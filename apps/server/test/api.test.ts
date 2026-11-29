@@ -8913,3 +8913,90 @@ describe('ชื่อภาษาอังกฤษของข้อมูล 
     expect('แก้วน้ำใส' in (await call('GET', '/api/v1/i18n/names')).body.names).toBe(false);
   });
 });
+
+describe('HANDOFF 209: VAT registration history (owner 29/11/2569)', () => {
+  it('VAT by document date: before/on/after registration for AR and AP, later cancel row, saved docs untouched, check list, log, last row kept, other tenant 404', async () => {
+    cookie = '';
+    expect((await call('POST', '/api/v1/auth/login', { username: 'admin', password: 'secret123' })).status).toBe(200);
+    const co = (await call('GET', '/api/v1/auth/me')).body.companies.find((c: { code: string }) => c.code === 'DEMO').id;
+    await call('POST', '/api/v1/auth/select', { company_id: co });
+    const acc = (await call('GET', '/api/v1/gl/accounts')).body as Array<{ id: string; account_no: string; is_control: boolean }>;
+    const leaf = (p: string) => acc.find((x) => !x.is_control && x.account_no.startsWith(p))!.id;
+    const inc = (await call('POST', '/api/v1/other-incomes', { code: '94-V209-01', name_th: 'income 209', accounts: { revenue: leaf('4') } })).body.id;
+    const exp = (await call('POST', '/api/v1/other-expenses', { code: '95-V209-01', name_th: 'expense 209', accounts: { expense: leaf('5') } })).body.id;
+    expect([inc, exp].every(Boolean)).toBe(true);
+    const typeOf = async (cls: string) => (await call('GET', `/api/v1/trade-defaults/${cls}`)).body.types[0].id as string;
+    const [oiT, oeT, qtT] = [await typeOf('OI'), await typeOf('OE'), await typeOf('QT')];
+    const cus = (await call('POST', '/api/v1/customers', { code: 'C209', name: 'customer 209', tax_id: tid(9209) })).body.id;
+    const cpu = (await call('GET', '/api/v1/items?q=01-INTL')).body.rows[0].id;
+    type H = { price_type: string; vat_amount: string; net_amount: string };
+    const head = async (id: string) => (await sql<H>`SELECT price_type, vat_amount::text, net_amount::text FROM doc_header WHERE id = ${id}`.execute(database.db)).rows[0]!;
+    const oi = async (date: string) => { const r = await call('POST', '/api/v1/other-income-docs', { doc_type_id: oiT, doc_date: date, price_type: '2', vat_rate: 7, party_name: 'walk-in 209', lines: [{ item_id: inc, amount: 1000 }] }); expect(r.status, JSON.stringify(r.body)).toBe(200); return head(r.body.id); };
+    const oe = async (date: string) => { const r = await call('POST', '/api/v1/other-expense-docs', { doc_type_id: oeT, doc_date: date, price_type: '2', vat_rate: 7, party_name: 'shop 209', lines: [{ item_id: exp, amount: 1000 }] }); expect(r.status, JSON.stringify(r.body)).toBe(200); return head(r.body.id); };
+    const qt = async (date: string) => { const r = await call('POST', '/api/v1/quotations', { doc_type_id: qtT, doc_date: date, party_id: cus, price_type: '2', vat_rate: 7, lines: [{ item_id: cpu, qty: 1, unit_price: 1000 }] }); expect(r.status, JSON.stringify(r.body)).toBe(200); return head(r.body.id); };
+    // ยังไม่มีประวัติ = ตามค่าตั้ง (จด) — เอกสารที่บันทึกก่อนตั้งประวัติมี VAT
+    expect((await call('GET', '/api/v1/company/vat-at?date=2027-02-10')).body).toMatchObject({ registered: true, reason: 'NO_HISTORY' });
+    const oldR = await call('POST', '/api/v1/other-income-docs', { doc_type_id: oiT, doc_date: '2027-02-10', price_type: '2', vat_rate: 7, party_name: 'old 209', lines: [{ item_id: inc, amount: 1000 }] });
+    expect(oldR.status, JSON.stringify(oldR.body)).toBe(200);
+    expect((await head(oldR.body.id)).vat_amount).toBe('70.00');
+    // จดทะเบียน VAT มีผล 01/03/2570 (2027-03-01)
+    const r1 = await call('POST', '/api/v1/company/vat-history', { effective_from: '2027-03-01', registered: true, pp20_no: 'PP20-209', remark: 'first registration' });
+    expect(r1.status, JSON.stringify(r1.body)).toBe(200);
+    expect((await call('POST', '/api/v1/company/vat-history', { effective_from: '2027-03-01', registered: false })).body.error.message).toMatch(/มีรายการที่มีผลวันที่ 2027-03-01 อยู่แล้ว/);
+    expect((await call('POST', '/api/v1/company/vat-history', { effective_from: '2027-04-01' })).body.error.message).toMatch(/จดทะเบียน/);
+    const at = async (date: string) => (await call('GET', `/api/v1/company/vat-at?date=${date}`)).body;
+    expect(await at('2027-02-28')).toMatchObject({ registered: false, reason: 'BEFORE_REGISTRATION', next_registered_from: '2027-03-01' });
+    expect(await at('2027-03-01')).toMatchObject({ registered: true, reason: 'REGISTERED', since: '2027-03-01', pp20_no: 'PP20-209' });
+    expect((await call('GET', '/api/v1/trade-defaults/IV?date=2027-02-28')).body).toMatchObject({ vat_registered: false, vat: { reason: 'BEFORE_REGISTRATION' } });
+    expect((await call('GET', '/api/v1/trade-defaults/IV?date=2027-03-02')).body.vat_registered).toBe(true);
+    // ขาย (AR: รายได้อื่น + ใบเสนอราคา) ก่อน / ตรงวัน / หลัง
+    expect(await oi('2027-02-28')).toEqual({ price_type: '0', vat_amount: '0.00', net_amount: '1000.00' });
+    expect(await oi('2027-03-01')).toEqual({ price_type: '2', vat_amount: '70.00', net_amount: '1070.00' });
+    expect(await oi('2027-03-02')).toEqual({ price_type: '2', vat_amount: '70.00', net_amount: '1070.00' });
+    expect((await qt('2027-02-28')).vat_amount).toBe('0.00');
+    expect((await qt('2027-03-01')).vat_amount).toBe('70.00');
+    // ซื้อ (AP: ค่าใช้จ่ายอื่น) ก่อนจด = VAT รวมเป็นค่าใช้จ่าย (ประเภทราคา 0) · ตรงวัน/หลัง = มีภาษีซื้อ
+    expect(await oe('2027-02-28')).toEqual({ price_type: '0', vat_amount: '0.00', net_amount: '1000.00' });
+    expect(await oe('2027-03-01')).toEqual({ price_type: '2', vat_amount: '70.00', net_amount: '1070.00' });
+    expect(await oe('2027-03-02')).toEqual({ price_type: '2', vat_amount: '70.00', net_amount: '1070.00' });
+    // ยกเลิกจดทะเบียน มีผล 01/09/2570
+    const r2 = await call('POST', '/api/v1/company/vat-history', { effective_from: '2027-09-01', registered: false, remark: 'cancelled' });
+    expect(r2.status, JSON.stringify(r2.body)).toBe(200);
+    expect(await at('2027-08-31')).toMatchObject({ registered: true });
+    expect(await at('2027-09-15')).toMatchObject({ registered: false, reason: 'CANCELLED', since: '2027-09-01' });
+    expect((await oi('2027-09-15')).vat_amount).toBe('0.00');
+    expect((await oe('2027-09-15')).price_type).toBe('0');
+    // ประวัติ: ล่าสุดก่อน · ถึงวันที่ · วันนี้ก่อนวันจด = ไม่จด · ค่าตั้งตามสถานะวันนี้
+    const hist = (await call('GET', '/api/v1/company/vat-history')).body;
+    expect(hist.rows.map((r: { effective_from: string; effective_to: string | null; registered: boolean }) => [r.effective_from, r.effective_to, r.registered])).toEqual([['2027-09-01', null, false], ['2027-03-01', '2027-08-31', true]]);
+    if (hist.today < '2027-03-01') {
+      expect(hist.now).toMatchObject({ registered: false, reason: 'BEFORE_REGISTRATION' });
+      expect((await call('GET', '/api/v1/company')).body.vat_registered).toBe(false);
+    }
+    // เอกสารเดิมไม่ถูกแก้อัตโนมัติ — แต่ขึ้นในรายการตรวจ (ช่วงไม่จด + มี VAT)
+    expect((await head(oldR.body.id)).vat_amount).toBe('70.00');
+    expect(hist.check.count).toBeGreaterThanOrEqual(1);
+    expect(hist.check.docs.some((x: { id: string; doc_class: string }) => x.id === oldR.body.id && x.doc_class === 'OI')).toBe(true);
+    expect(hist.check.docs.every((x: { doc_date: string }) => x.doc_date < '2027-03-01' || x.doc_date >= '2027-09-01')).toBe(true);
+    // แก้ / ลบ · ลบรายการสุดท้ายไม่ได้
+    expect((await call('PUT', `/api/v1/company/vat-history/${r1.body.id}`, { effective_from: '2027-03-01', registered: true, pp20_no: 'PP20-209-X' })).status).toBe(200);
+    expect((await call('PUT', `/api/v1/company/vat-history/${r1.body.id}`, { effective_from: '2027-09-01', registered: true })).body.error.message).toMatch(/อยู่แล้ว/);
+    expect((await call('DELETE', `/api/v1/company/vat-history/${r2.body.id}`)).status).toBe(200);
+    expect(await at('2027-09-15')).toMatchObject({ registered: true, pp20_no: 'PP20-209-X' });
+    expect((await call('DELETE', `/api/v1/company/vat-history/${r1.body.id}`)).body.error.message).toMatch(/อย่างน้อย 1 รายการ/);
+    const log = (await sql<{ action: string }>`SELECT action FROM sys_activity_log WHERE company_id = ${co} AND table_name = 'sys_vat_registration_history' ORDER BY occurred_at`.execute(database.db)).rows.map((r) => r.action);
+    expect(log).toEqual(['ADD', 'ADD', 'EDIT', 'DELETE']);
+    // ลูกค้าอื่น (ข้อ 7.1): ไม่เห็น แก้ ลบ ประวัติของบริษัทนี้
+    cookie = '';
+    expect((await call('POST', '/api/v1/auth/login', { username: 'b.admin', password: 'passB1234' })).status).toBe(200);
+    await call('POST', '/api/v1/auth/select', { company_id: (await call('GET', '/api/v1/auth/me')).body.companies[0].id });
+    expect((await call('PUT', `/api/v1/company/vat-history/${r1.body.id}`, { effective_from: '2020-01-01', registered: false })).status).toBe(404);
+    expect((await call('DELETE', `/api/v1/company/vat-history/${r1.body.id}`)).status).toBe(404);
+    expect((await call('GET', '/api/v1/company/vat-history')).body.rows.some((r: { id: string }) => r.id === r1.body.id)).toBe(false);
+    expect((await call('GET', '/api/v1/company/vat-at?date=2027-02-28')).body.reason).not.toBe('BEFORE_REGISTRATION');
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_vat_registration_history WHERE id = ${r1.body.id} AND deleted_at IS NULL AND pp20_no = 'PP20-209-X'`.execute(database.db)).rows[0]!.n).toBe(1);
+    // คืนสภาพ DEMO ให้ชุดทดสอบอื่น (ไม่มีประวัติ = จดตามค่าตั้ง)
+    await sql`UPDATE sys_vat_registration_history SET deleted_at = now() WHERE company_id = ${co}`.execute(database.db);
+    await sql`DELETE FROM sys_setting WHERE company_id = ${co} AND key = 'gen.vat_registered'`.execute(database.db);
+  });
+});

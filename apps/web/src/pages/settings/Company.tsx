@@ -12,6 +12,7 @@ import { useUnsaved } from '../../unsaved';
 import { StarterFillButton } from '../../components/StarterFill';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AddressHistory, useAddressHistory } from '../../components/AddressHistory';
+import { VatHistory } from '../../components/VatHistory';
 
 type Co = {
   name_th: string; name_en: string | null; address_th_1: string; address_th_2: string; address_en_1: string; address_en_2: string; phone: string | null; business_type: 'J' | 'P';
@@ -42,7 +43,8 @@ export function CompanyPage() {
     if (!f) return;
     setErr(null);
     try {
-      const r = await api.put<{ warning?: string }>('/api/v1/company', { ...f, vat_rate: Number(f.vat_rate) });
+      const { vat_registered: _vat, ...body } = f;   // จด/ไม่จด VAT แก้ที่ประวัติการจดทะเบียน VAT (HANDOFF 209)
+      const r = await api.put<{ warning?: string }>('/api/v1/company', { ...body, vat_rate: Number(f.vat_rate) });
       toast(r.warning ? `บันทึกแล้ว — ${r.warning}` : 'บันทึกรายละเอียดกิจการแล้ว', r.warning ? 'warn' : 'ok');
       setEdit(false); qc.invalidateQueries({ queryKey: ['company'] }); qc.invalidateQueries({ queryKey: ['project-options'] }); refresh();
     } catch (e) { setErr(e); }
@@ -74,7 +76,7 @@ export function CompanyPage() {
           <Field label="5.1 สาขา#" req hint="สำนักงานใหญ่ = 0"><input className="num" value={f.tax_branch_no} onChange={(e) => set('tax_branch_no', e.target.value.replace(/\D/g, ''))} maxLength={5} /></Field>
           <Field label="5.2 ชื่อย่อสาขา"><input value={f.branch_short_name} onChange={(e) => set('branch_short_name', e.target.value)} /></Field>
           <label className="inline chk wide"><input type="checkbox" checked={f.allow_blank_party_tax_id} onChange={(e) => set('allow_blank_party_tax_id', e.target.checked)} /> 5.3 ยอมให้เลขประจำตัวผู้เสียภาษีในทะเบียนผู้จำหน่าย/ลูกค้าว่างได้</label>
-          <label className="inline chk wide" title="ไม่ติ๊ก = บริษัทไม่ได้จดทะเบียนภาษีมูลค่าเพิ่ม: เอกสารซื้อ/ค่าใช้จ่ายรวม VAT เป็นค่าใช้จ่าย ไม่มีภาษีซื้อ ไม่เข้ารายงานภาษีซื้อ"><input type="checkbox" checked={f.vat_registered !== false} onChange={(e) => set('vat_registered', e.target.checked)} /> บริษัทจดทะเบียนภาษีมูลค่าเพิ่ม (VAT) — ไม่จด: VAT ในบิลซื้อ/ค่าใช้จ่ายรวมเป็นค่าใช้จ่าย</label>
+          <p className="hint wide">จดทะเบียนภาษีมูลค่าเพิ่ม (VAT): ใส่วันที่จดทะเบียน/ยกเลิกจดที่ "ประวัติการจดทะเบียน VAT" ด้านล่าง — เอกสารซื้อ/ขายมี VAT ตามวันที่เอกสาร</p>
           <Field label="6. เลขทะเบียนการค้า / นิติบุคคล"><input value={f.trade_reg_no ?? ''} onChange={(e) => set('trade_reg_no', e.target.value)} /></Field>
           <Field label="เลขที่บัญชีนายจ้าง (ประกันสังคม)"><input value={f.social_security_no ?? ''} onChange={(e) => set('social_security_no', e.target.value)} /></Field>
         </div>}
@@ -88,6 +90,7 @@ export function CompanyPage() {
         </div>}
       </fieldset>}
       {tab === 'info' && <AddressHistory onChanged={() => void q.refetch()} />}
+      {tab === 'tax' && <VatHistory />}
       {tab === 'modules' && <ModuleSwitches />}
       {tab === 'pos' && <WtsPosSetup />}
       {tab === 'living' && living && <WtsLivingSetup />}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -11,7 +11,8 @@ import { focusAfterTable, SearchPick } from '../../components/LkSelect';
 import { useLineEnd } from '../../components/LineEndPrompt';
 import { PartyAddress, savedPartyOf } from '../../components/PartyAddress';
 import { BranchPick } from '../../components/BranchPick';
-import { Confirm, cx, DateInput, DateText, ErrorBox, Field, KeyHints, Money, MoneyInput, navKey, PageHead, Pill, Tabs, toast, useHotkeys } from '../../ui';
+import { Confirm, cx, DateInput, DateText, ErrorBox, Field, KeyHints, Money, MoneyInput, navKey, PageHead, Pill, Tabs, toast, useHotkeys, useYearSystem } from '../../ui';
+import { useVatAt, vatOffNote } from '../../components/VatHistory';
 import { BranchScope, useShowBranchCol } from '../../components/BranchCol';
 import { DocBranch, useDocBranch } from '../../components/DocBranch';
 import { LineNoteButton, LineNotePreview, useLineNoteHotkey } from '../../components/Notes';
@@ -141,11 +142,22 @@ export function CashFormPage({ path }: { path: string }) {
   const [dirty, setDirty] = useState(false);
   // บริษัทไม่จด VAT / บิลเจ้าหนี้กลาง (เจ้าของ 19/11/2569): VAT รวมเป็นค่าใช้จ่าย (ประเภทราคา 0) · เจ้าหนี้กลางต้องมีผู้จ่ายเงิน (พนักงาน) + พิมพ์ใบรับรองแทนใบเสร็จ
   const isCentral = K.module === 'AP' && !!h?.party?.id && h.party.id === defs.data?.central_supplier_id;
-  const apNoVat = K.module === 'AP' && (defs.data?.vat_registered === false || isCentral);
+  // จด/ไม่จด VAT ตามวันที่เอกสาร (ประวัติการจดทะเบียน VAT · HANDOFF 209): จ่าย = VAT รวมเป็นค่าใช้จ่าย · รับ = ไม่มี VAT · เปลี่ยนวันที่ = ถามใหม่
+  const ys = useYearSystem();
+  const vatAt = useVatAt(h?.doc_date);
+  const noVatDate = vatAt.data ? !vatAt.data.registered : null;
+  const apNoVat = K.module === 'AP' && (noVatDate === true || isCentral);
+  const arNoVat = K.module === 'AR' && noVatDate === true;
+  const wasNoVat = useRef<boolean | null>(null);
   const [payer, setPayer] = useState<{ id: string; code: string; name: string } | null>(null);
   useEffect(() => { setPayer((cur.data as { payer?: { id: string; code: string; name: string } | null } | undefined)?.payer ?? null); }, [cur.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!h) setPayer(null); }, [h]);
-  useEffect(() => { if (apNoVat && h && h.price_type !== '0' && !roBase) setH((x) => x && { ...x, price_type: '0' }); }, [apNoVat, h?.price_type]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if ((apNoVat || arNoVat) && h && h.price_type !== '0' && !roBase) setH((x) => x && { ...x, price_type: '0' }); }, [apNoVat, arNoVat, h?.price_type]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // เปลี่ยนวันที่จากช่วงไม่จด → ช่วงจด: ประเภทราคากลับเป็นค่าของประเภทเอกสาร
+  useEffect(() => {
+    const prev = wasNoVat.current; wasNoVat.current = noVatDate;
+    if (prev === true && noVatDate === false && !isCentral && h && !roBase && h.price_type === '0') setH((x) => x && { ...x, price_type: (dtCode?.price_type || defs.data?.price_type || '2') as Head['price_type'] });
+  }, [noVatDate]);   // eslint-disable-line react-hooks/exhaustive-deps
   const date0 = me?.work_date ?? todayIso();
   const blankLine = (): Line => ({ key: nextKey(), item_id: '', item_code: '', description: '', amount: '', project_id: h?.project_id || null });
   if (!h && !id && defs.data) {
@@ -204,7 +216,7 @@ export function CashFormPage({ path }: { path: string }) {
     const cust = K.party === 'customer', who = cust ? r.bill.buyer : r.bill.supplier;
     if (r.supplier) await pickParty({ id: r.supplier.id, code: r.supplier.code, name: r.supplier.name });
     else if (who.name) set({ party: null, party_name: who.name.slice(0, 200) });
-    const asExp = K.module === 'AP' && (defs.data?.vat_registered === false || (!!r.supplier && r.supplier.id === defs.data?.central_supplier_id)) ? billAsExpense(r.bill) : null;
+    const asExp = K.module === 'AP' && (noVatDate === true || (!!r.supplier && r.supplier.id === defs.data?.central_supplier_id)) ? billAsExpense(r.bill) : null;
     set({ price_type: asExp ? '0' : r.bill.price_type, vat_rate: r.bill.vat_rate, ...(cust ? { ...(r.bill.doc_no ? { your_ref: r.bill.doc_no.slice(0, 30) } : {}), ...(r.bill.doc_date ? { doc_date: r.bill.doc_date } : {}) } : { ref_no: r.bill.doc_no, ref_date: r.bill.doc_date ?? '' }),
       ...(r.supplier && who.branch_no ? { party_tax_branch_no: who.branch_no } : {}) });
     setLines((ls) => [...ls.filter((l) => l.item_id), ...r.lines.map((l, i) => ({ ...blankLine(), item_id: l.item?.id ?? '', item_code: l.item?.code ?? '', item_name: l.item?.name_th ?? null, description: l.description, amount: asExp ? asExp[i]!.amount : l.amount }))]);
@@ -360,8 +372,8 @@ export function CashFormPage({ path }: { path: string }) {
             {K.deposit && <Field label="ครบกำหนด (วัน)" hint="ใช้ติดตามว่าตัดสินใจซื้อ/ส่งของเกินกำหนดหรือไม่"><div className="pair"><input type="number" min={0} value={h.credit_days} disabled={ro} onChange={(e) => set({ credit_days: e.target.value })} aria-label="ครบกำหนด (วัน)" /><span className="muted small" style={{ alignSelf: 'center' }}><DateText v={dueDate(h.doc_date, Number(h.credit_days || 0))} /></span></div></Field>}
             <Field label="แผนก"><AddWrap kind="dept"><select value={h.department_id} disabled={ro} onChange={(e) => set({ department_id: e.target.value })}><option value="">—</option>{depts.data?.filter((x) => x.status === 'A' || x.id === h.department_id).map((x) => <option key={x.id} value={x.id}>{x.code} {x.name_th}</option>)}</select></AddWrap></Field>
             {jobCol && <Field label="Job/โครงการ" hint="ค่าเริ่มต้นของทุกบรรทัด — แก้รายบรรทัดได้"><AddWrap kind="job"><JobSelect value={h.project_id} disabled={ro} onChange={(v) => { setLines((ls) => followHeadJob(ls, h.project_id, v)); set({ project_id: v ?? '' }); }} /></AddWrap></Field>}
-            <Field label="ประเภทราคา" hint={K.deposit ? 'ต้องตรงกับบิลที่จะนำมัดจำไปหัก' : undefined}><select value={h.price_type} disabled={ro || apNoVat} onChange={(e) => set({ price_type: e.target.value as Head['price_type'] })}><option value="0">0 ยกเว้นภาษี</option><option value="1">1 รวมภาษีแล้ว</option><option value="2">2 แยก VAT</option></select></Field>
-            {apNoVat && <p className="hint party-addr-note">{isCentral ? 'บิลไม่มีชื่อผู้ขาย (เจ้าหนี้กลาง) — ใบรับรองแทนใบเสร็จรับเงิน: ไม่ใช่ใบกำกับภาษี VAT รวมเป็นค่าใช้จ่าย ไม่หัก ณ ที่จ่าย' : 'บริษัทไม่ได้จดทะเบียน VAT — VAT รวมเป็นค่าใช้จ่าย (ใส่ราคารวม VAT)'}</p>}
+            <Field label="ประเภทราคา" hint={K.deposit ? 'ต้องตรงกับบิลที่จะนำมัดจำไปหัก' : undefined}><select value={h.price_type} disabled={ro || apNoVat || arNoVat} onChange={(e) => set({ price_type: e.target.value as Head['price_type'] })}><option value="0">0 ยกเว้นภาษี</option><option value="1">1 รวมภาษีแล้ว</option><option value="2">2 แยก VAT</option></select></Field>
+            {(apNoVat || arNoVat) && <p className="hint party-addr-note vat-off-note">{isCentral ? 'บิลไม่มีชื่อผู้ขาย (เจ้าหนี้กลาง) — ใบรับรองแทนใบเสร็จรับเงิน: ไม่ใช่ใบกำกับภาษี VAT รวมเป็นค่าใช้จ่าย ไม่หัก ณ ที่จ่าย' : ro && h.price_type !== '0' ? 'เอกสารนี้มี VAT แต่ลงวันที่ในช่วงที่บริษัทไม่ได้จดทะเบียน VAT — ตรวจสอบ (ระบบไม่แก้เอกสารเดิมให้)' : vatOffNote(vatAt.data, K.module === 'AP' ? 'AP' : 'AR', ys)}</p>}
             {isCentral && <Field label="ผู้จ่ายเงิน (พนักงาน)" hint="พนักงานที่จ่ายเงินจริงและลงชื่อในใบรับรองแทนใบเสร็จรับเงิน — จากทะเบียนพนักงาน (ระบบเงินเดือน)"><SearchPick<{ id: string; code: string; name: string; position?: string | null }> endpoint="/api/v1/payers" value={payer} required disabled={ro}
               label={(r: { name: string }) => r.name} describe={(r: { position?: string | null }) => r.position ?? ''} onPick={(r: { id: string; code: string; name: string } | null) => { setPayer(r ? { id: r.id, code: r.code, name: r.name } : null); setDirty(true); }} aria-label="ผู้จ่ายเงิน" /></Field>}
           </div>

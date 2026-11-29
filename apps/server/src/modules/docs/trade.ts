@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { allocateKit, computeDoc, d, dueDate, requiredLineIssues, TRADE_KINDS, type TradeKind } from '@buddy/core';
+import { allocateKit, computeDoc, d, dueDate, requiredLineIssues, todayIso, TRADE_KINDS, type TradeKind } from '@buddy/core';
 import type { Db } from '../../db.js';
 import { badRequest, notFound, parse, requireCompany, type AuthContext } from '../../http.js';
 import { previewQuery, previewSave } from './preview.js';
@@ -15,6 +15,7 @@ import { checkWht, readMoneyParts, saveBranch, whtSchema, writeWht } from './pay
 import { checkHold, noteHold } from './hold.js';
 import { checkJobs, jobsOfDoc } from '../projects.js';
 import { apTaxRules, payerOf } from './substitute.js';
+import { vatStatusOn, vatView } from '../company-vat.js';
 import { partyNameSql } from './party-name.js';
 import { sortedList, sortShape } from '../../list-sort.js';
 
@@ -485,11 +486,14 @@ export function tradeRoutes(app: FastifyInstance, db: Db) {
   app.get('/api/v1/trade-defaults/:cls', async (req) => {
     const a = requireCompany(req);
     const { cls } = parse(z.object({ cls: z.string().max(4) }), req.params);
+    // จด/ไม่จด VAT ณ วันที่เอกสาร (?date= · ไม่ระบุ = วันนี้ · HANDOFF 209)
+    const { date } = parse(z.object({ date: isoDate.optional() }), req.query);
     const s = await companySettings(db, a.companyId);
+    const vat = vatView(date ?? todayIso(), await vatStatusOn(db, a.companyId, date));
     const types = await db.selectFrom('md_doc_type').select(['id', 'code', 'name_th', 'next_no', 'price_type', 'vat_rate', 'vat_basis', 'warehouse_id', 'department_id'])
       .where('company_id', '=', a.companyId).where('doc_class', '=', cls).where('status', '=', 'A').where('deleted_at', 'is', null).orderBy('code').execute();
     // ภาระภาษีของสินค้าบริการ (ค่าเริ่มต้นระบบขาย ข้อ 11): 1 เกณฑ์สิทธิ 2 เกณฑ์เงินสด 3 ให้ผู้ใช้เลือกตอนเปิดบิล
     return { types, main_warehouse_id: (await stockSettings(db, a.companyId)).mainWarehouseId, vat_rate: s['gen.vat_rate'] ?? 7, price_type: s['gen.price_type'] ?? '2',
-      vat_registered: s['gen.vat_registered'] !== false, central_supplier_id: typeof s['ap.central_supplier_id'] === 'string' ? s['ap.central_supplier_id'] : null, service_vat_basis: String(s[cls === 'IV' || cls === 'HS' || cls === 'DR' || cls === 'CN' ? 'ar.service_vat_basis' : 'ap.service_vat_basis'] ?? '3') };
+      vat_registered: vat.registered, vat, central_supplier_id: typeof s['ap.central_supplier_id'] === 'string' ? s['ap.central_supplier_id'] : null, service_vat_basis: String(s[cls === 'IV' || cls === 'HS' || cls === 'DR' || cls === 'CN' ? 'ar.service_vat_basis' : 'ap.service_vat_basis'] ?? '3') };
   });
 }

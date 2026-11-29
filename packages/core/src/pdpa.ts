@@ -84,6 +84,7 @@ export const PDPA_REGISTER: PdpaEntry[] = [
   { table: 'sys_company_image', columns: ['name', 'data'], subject: 'TENANT', category: 'รูปลายเซ็นผู้มีอำนาจ/ผู้รับเงิน และโลโก้', purpose: 'พิมพ์ในเอกสาร', basis: 'CONTRACT', retention: SERVICE, erase: 'PURGE' },
   { table: 'sys_company', columns: ['name_th', 'name_en', 'address_th', 'address_en', 'zip_code', 'addr_no', 'addr_moo', 'addr_village', 'addr_building', 'addr_room', 'addr_floor', 'addr_soi', 'addr_road', 'addr_geo_code', 'phone', 'tax_id', 'social_security_no'], subject: 'TENANT', category: 'ชื่อ ที่อยู่ เลขผู้เสียภาษีของกิจการ (เป็นข้อมูลบุคคลเมื่อเจ้าของเป็นบุคคลธรรมดา)', purpose: 'พิมพ์หัวเอกสาร/แบบยื่นภาษี', basis: 'CONTRACT', retention: SERVICE, erase: 'PURGE' },
   { table: 'sys_address_history', columns: ['address_th', 'address_en', 'zip_code', 'addr_no', 'addr_moo', 'addr_village', 'addr_building', 'addr_room', 'addr_floor', 'addr_soi', 'addr_road', 'addr_geo_code'], subject: 'TENANT', category: 'ประวัติที่อยู่ของกิจการ/สาขาตามวันที่มีผล (HANDOFF 180 · เป็นข้อมูลบุคคลเมื่อเจ้าของเป็นบุคคลธรรมดา)', purpose: 'พิมพ์ที่อยู่ที่ถูกต้องตามวันที่เอกสาร', basis: 'CONTRACT', retention: SERVICE, erase: 'PURGE' },
+  { table: 'sys_vat_registration_history', columns: ['pp20_no', 'remark'], subject: 'TENANT', category: 'ประวัติการจดทะเบียน VAT ของกิจการ เลขที่ ภ.พ.20 (HANDOFF 209 · เป็นข้อมูลบุคคลเมื่อเจ้าของเป็นบุคคลธรรมดา)', purpose: 'ตรวจว่าเอกสารซื้อ/ขายมี VAT เฉพาะช่วงที่จดทะเบียน', basis: 'CONTRACT', retention: SERVICE, erase: 'PURGE' },
 ];
 
 /**

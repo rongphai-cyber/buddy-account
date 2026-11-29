@@ -10,6 +10,7 @@ export * from './fs-layout.js';
 export * from './print-paging.js';
 export * from './party-view.js';
 export * from './address-history.js';
+export * from './vat-registration.js';
 export * from './settings.js';
 export * from './baht.js';
 export * from './forms/wht50.js';

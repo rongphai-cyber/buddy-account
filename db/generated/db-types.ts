@@ -475,6 +475,35 @@ export interface SysAddressHistoryTable {
   /** เครื่องที่สร้างแถวนี้ */
   origin_device_id: Gen<string | null>;
 }
+/** ประวัติการจดทะเบียนภาษีมูลค่าเพิ่มของกิจการตามวันที่มีผล — เอกสารซื้อ/ขายมี VAT เฉพาะวันที่ที่จดทะเบียนอยู่ (HANDOFF 209 · เจ้าของ 29/11/2569 "การออกใบกำกับภาษีต้องออกวันที่เริ่มจดทะเบียนเท่านั้นก่อนหน้าจะไม่มีแสดง VAT") */
+export interface SysVatRegistrationHistoryTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** มีผลตั้งแต่วันที่ (วันที่จดทะเบียน หรือวันที่ยกเลิกจด) */
+  effective_from: string;
+  /** true = จดทะเบียน VAT · false = ไม่จด/ยกเลิกจดทะเบียน */
+  registered: Gen<boolean>;
+  /** เลขที่ใบทะเบียนภาษีมูลค่าเพิ่ม (ภ.พ.20) */
+  pp20_no: Gen<string | null>;
+  /** หมายเหตุ */
+  remark: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
 /** ผู้ใช้งาน */
 export interface SysUserTable {
   /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
@@ -5165,6 +5194,7 @@ export interface DB {
   sys_company: SysCompanyTable;
   sys_branch: SysBranchTable;
   sys_address_history: SysAddressHistoryTable;
+  sys_vat_registration_history: SysVatRegistrationHistoryTable;
   sys_user: SysUserTable;
   sys_user_security: SysUserSecurityTable;
   sys_user_invite: SysUserInviteTable;

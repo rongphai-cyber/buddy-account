@@ -1254,6 +1254,11 @@ select.perm-blocked { outline: 2px dashed var(--warn); outline-offset: -2px; }
 .grid th.sortable { cursor: pointer; user-select: none; }
 .grid tr.subtotal td { border-top: 1px solid var(--line); background: var(--surface-2, #f6f4fb); }
 .notebox.warn { background: var(--warn-soft, #fdf3dc); color: var(--warn, #8a5a00); }
+/* ประวัติการจดทะเบียน VAT (HANDOFF 209) */
+.notebox.ok { background: var(--ok-soft); color: var(--ok); }
+.vat-hist .notebox { margin: 8px 0; }
+.vat-hist .grid td:nth-child(-n+3), .vat-hist .grid th { white-space: nowrap; }
+.vat-hist .notebox .table-wrap { margin-top: 8px; background: var(--surface); color: var(--text, inherit); }
 .usage-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 10px; padding: 7px 12px; border-radius: 10px; font-size: 13.5px; }
 .usage-alert.warn { background: var(--warn-soft, #fdf3dc); color: var(--warn, #8a5a00); }
 .usage-alert.bad { background: var(--bad-soft, #fde5e8); color: var(--bad, #a3192f); font-weight: 600; }

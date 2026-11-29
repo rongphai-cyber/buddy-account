@@ -216,6 +216,13 @@ add(T('sys_address_history', 'ประวัติที่อยู่ขอ�
   C('remark', 'str200', th='หมายเหตุ เช่น ย้ายสำนักงาน'),
 ], idx=[('company_id','branch_id','effective_from')]))
 
+add(T('sys_vat_registration_history', 'ประวัติการจดทะเบียนภาษีมูลค่าเพิ่มของกิจการตามวันที่มีผล — เอกสารซื้อ/ขายมี VAT เฉพาะวันที่ที่จดทะเบียนอยู่ (HANDOFF 209 · เจ้าของ 29/11/2569 "การออกใบกำกับภาษีต้องออกวันที่เริ่มจดทะเบียนเท่านั้นก่อนหน้าจะไม่มีแสดง VAT")', 'sys', express='(ใหม่) — Express มีค่าตั้งจด/ไม่จดชุดเดียว', note='สถานะ ณ วันที่ = แถวที่ effective_from มากที่สุดที่ไม่เกินวันนั้น · ก่อนแถวแรก = ไม่จด (ยังไม่ได้จดทะเบียน) · ไม่มีแถวเลย = ตามค่าตั้ง gen.vat_registered · gen.vat_registered = สถานะวันนี้ (ปรับให้ทุกครั้งที่แก้ประวัติ)', cols=[
+  C('effective_from', 'date', nn=True, th='มีผลตั้งแต่วันที่ (วันที่จดทะเบียน หรือวันที่ยกเลิกจด)'),
+  C('registered', 'bool', nn=True, d='true', th='true = จดทะเบียน VAT · false = ไม่จด/ยกเลิกจดทะเบียน'),
+  C('pp20_no', 'str30', th='เลขที่ใบทะเบียนภาษีมูลค่าเพิ่ม (ภ.พ.20)'),
+  C('remark', 'str200', th='หมายเหตุ'),
+], idx=[('company_id','effective_from')]))
+
 add(T('sys_user','ผู้ใช้งาน', 'sys', express='SCUSER (ไฟล์ระบบรักษาความปลอดภัย บทที่ 23)', company=False, cols=[
   lk('tenant_id', 'sys_tenant', 'ลูกค้าผู้ใช้บริการที่ผู้ใช้สังกัด (ว่าง = เจ้าหน้าที่ผู้ให้บริการโปรแกรม)'),
   C('username', 'code30', nn=True, th='รหัสผู้ใช้ (USERID ใน Express ยาว 8)', src='USERID'),

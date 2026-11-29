@@ -516,6 +516,39 @@ COMMENT ON COLUMN sys_address_history.deleted_at IS 'ลบแบบ soft delete
 COMMENT ON COLUMN sys_address_history.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
 CREATE INDEX ix_sys_address_history_company_branch_effective_from ON sys_address_history (company_id, branch_id, effective_from);
 
+-- sys_vat_registration_history: ประวัติการจดทะเบียนภาษีมูลค่าเพิ่มของกิจการตามวันที่มีผล — เอกสารซื้อ/ขายมี VAT เฉพาะวันที่ที่จดทะเบียนอยู่ (HANDOFF 209 · เจ้าของ 29/11/2569 "การออกใบกำกับภาษีต้องออกวันที่เริ่มจดทะเบียนเท่านั้นก่อนหน้าจะไม่มีแสดง VAT")  [Express: (ใหม่) — Express มีค่าตั้งจด/ไม่จดชุดเดียว]
+CREATE TABLE sys_vat_registration_history (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  company_id uuid NOT NULL,
+  effective_from date NOT NULL,
+  registered boolean DEFAULT true NOT NULL,
+  pp20_no varchar(30),
+  remark varchar(200),
+  created_at timestamptz DEFAULT now() NOT NULL,
+  created_by uuid,
+  updated_at timestamptz DEFAULT now() NOT NULL,
+  updated_by uuid,
+  row_version bigint DEFAULT 1 NOT NULL,
+  deleted_at timestamptz,
+  origin_device_id uuid,
+  PRIMARY KEY (id)
+);
+COMMENT ON TABLE sys_vat_registration_history IS 'ประวัติการจดทะเบียนภาษีมูลค่าเพิ่มของกิจการตามวันที่มีผล — เอกสารซื้อ/ขายมี VAT เฉพาะวันที่ที่จดทะเบียนอยู่ (HANDOFF 209 · เจ้าของ 29/11/2569 "การออกใบกำกับภาษีต้องออกวันที่เริ่มจดทะเบียนเท่านั้นก่อนหน้าจะไม่มีแสดง VAT") | Express: (ใหม่) — Express มีค่าตั้งจด/ไม่จดชุดเดียว | สถานะ ณ วันที่ = แถวที่ effective_from มากที่สุดที่ไม่เกินวันนั้น · ก่อนแถวแรก = ไม่จด (ยังไม่ได้จดทะเบียน) · ไม่มีแถวเลย = ตามค่าตั้ง gen.vat_registered · gen.vat_registered = สถานะวันนี้ (ปรับให้ทุกครั้งที่แก้ประวัติ)';
+COMMENT ON COLUMN sys_vat_registration_history.id IS 'รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน)';
+COMMENT ON COLUMN sys_vat_registration_history.company_id IS 'บริษัท';
+COMMENT ON COLUMN sys_vat_registration_history.effective_from IS 'มีผลตั้งแต่วันที่ (วันที่จดทะเบียน หรือวันที่ยกเลิกจด)';
+COMMENT ON COLUMN sys_vat_registration_history.registered IS 'true = จดทะเบียน VAT · false = ไม่จด/ยกเลิกจดทะเบียน';
+COMMENT ON COLUMN sys_vat_registration_history.pp20_no IS 'เลขที่ใบทะเบียนภาษีมูลค่าเพิ่ม (ภ.พ.20)';
+COMMENT ON COLUMN sys_vat_registration_history.remark IS 'หมายเหตุ';
+COMMENT ON COLUMN sys_vat_registration_history.created_at IS 'เวลาสร้าง';
+COMMENT ON COLUMN sys_vat_registration_history.created_by IS 'ผู้สร้าง [Express: CREBY]';
+COMMENT ON COLUMN sys_vat_registration_history.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
+COMMENT ON COLUMN sys_vat_registration_history.updated_by IS 'ผู้แก้ไขล่าสุด [Express: USERID]';
+COMMENT ON COLUMN sys_vat_registration_history.row_version IS 'เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict)';
+COMMENT ON COLUMN sys_vat_registration_history.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
+COMMENT ON COLUMN sys_vat_registration_history.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
+CREATE INDEX ix_sys_vat_registration_history_company_effective_from ON sys_vat_registration_history (company_id, effective_from);
+
 -- sys_user: ผู้ใช้งาน  [Express: SCUSER (ไฟล์ระบบรักษาความปลอดภัย บทที่ 23)]
 CREATE TABLE sys_user (
   id uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -5746,6 +5779,12 @@ ALTER TABLE sys_address_history ADD CONSTRAINT fk_sys_address_history_created_by
 CREATE INDEX IF NOT EXISTS ix_fk_sys_address_history_created_by ON sys_address_history (created_by);
 ALTER TABLE sys_address_history ADD CONSTRAINT fk_sys_address_history_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_sys_address_history_updated_by ON sys_address_history (updated_by);
+ALTER TABLE sys_vat_registration_history ADD CONSTRAINT fk_sys_vat_registration_history_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_vat_registration_history_company_id ON sys_vat_registration_history (company_id);
+ALTER TABLE sys_vat_registration_history ADD CONSTRAINT fk_sys_vat_registration_history_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_vat_registration_history_created_by ON sys_vat_registration_history (created_by);
+ALTER TABLE sys_vat_registration_history ADD CONSTRAINT fk_sys_vat_registration_history_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_vat_registration_history_updated_by ON sys_vat_registration_history (updated_by);
 ALTER TABLE sys_user ADD CONSTRAINT fk_sys_user_tenant_id FOREIGN KEY (tenant_id) REFERENCES sys_tenant(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_sys_user_tenant_id ON sys_user (tenant_id);
 ALTER TABLE sys_user ADD CONSTRAINT fk_sys_user_user_group_id FOREIGN KEY (user_group_id) REFERENCES sys_user_group(id) DEFERRABLE INITIALLY DEFERRED;
@@ -6950,6 +6989,7 @@ END $$;
 CREATE TRIGGER trg_sys_company_ver BEFORE UPDATE ON sys_company FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_branch_ver BEFORE UPDATE ON sys_branch FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_address_history_ver BEFORE UPDATE ON sys_address_history FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
+CREATE TRIGGER trg_sys_vat_registration_history_ver BEFORE UPDATE ON sys_vat_registration_history FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_user_ver BEFORE UPDATE ON sys_user FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_user_group_ver BEFORE UPDATE ON sys_user_group FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_user_company_ver BEFORE UPDATE ON sys_user_company FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
@@ -7064,6 +7104,7 @@ CREATE TRIGGER trg_gl_balance_ver BEFORE UPDATE ON gl_balance FOR EACH ROW EXECU
 CREATE TRIGGER trg_sys_company_log AFTER INSERT OR UPDATE ON sys_company FOR EACH ROW EXECUTE FUNCTION sync_log_change();
 CREATE TRIGGER trg_sys_branch_log AFTER INSERT OR UPDATE ON sys_branch FOR EACH ROW EXECUTE FUNCTION sync_log_change();
 CREATE TRIGGER trg_sys_address_history_log AFTER INSERT OR UPDATE ON sys_address_history FOR EACH ROW EXECUTE FUNCTION sync_log_change();
+CREATE TRIGGER trg_sys_vat_registration_history_log AFTER INSERT OR UPDATE ON sys_vat_registration_history FOR EACH ROW EXECUTE FUNCTION sync_log_change();
 CREATE TRIGGER trg_sys_user_log AFTER INSERT OR UPDATE ON sys_user FOR EACH ROW EXECUTE FUNCTION sync_log_change();
 CREATE TRIGGER trg_sys_user_group_log AFTER INSERT OR UPDATE ON sys_user_group FOR EACH ROW EXECUTE FUNCTION sync_log_change();
 CREATE TRIGGER trg_sys_user_company_log AFTER INSERT OR UPDATE ON sys_user_company FOR EACH ROW EXECUTE FUNCTION sync_log_change();
@@ -7158,6 +7199,7 @@ CREATE TRIGGER trg_sync_conflict_log AFTER INSERT OR UPDATE ON sync_conflict FOR
 CREATE TRIGGER trg_sys_company_del AFTER DELETE ON sys_company FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
 CREATE TRIGGER trg_sys_branch_del AFTER DELETE ON sys_branch FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
 CREATE TRIGGER trg_sys_address_history_del AFTER DELETE ON sys_address_history FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
+CREATE TRIGGER trg_sys_vat_registration_history_del AFTER DELETE ON sys_vat_registration_history FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
 CREATE TRIGGER trg_sys_user_del AFTER DELETE ON sys_user FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
 CREATE TRIGGER trg_sys_user_group_del AFTER DELETE ON sys_user_group FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
 CREATE TRIGGER trg_sys_user_company_del AFTER DELETE ON sys_user_company FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
@@ -7251,6 +7293,7 @@ CREATE TRIGGER trg_pay_filing_del AFTER DELETE ON pay_filing FOR EACH ROW EXECUT
 CREATE TRIGGER trg_sync_conflict_del AFTER DELETE ON sync_conflict FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
 CREATE TRIGGER trg_sys_branch_rid BEFORE INSERT ON sys_branch FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_sys_address_history_rid BEFORE INSERT ON sys_address_history FOR EACH ROW EXECUTE FUNCTION sync_row_id();
+CREATE TRIGGER trg_sys_vat_registration_history_rid BEFORE INSERT ON sys_vat_registration_history FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_sys_user_company_rid BEFORE INSERT ON sys_user_company FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_sys_permission_rid BEFORE INSERT ON sys_permission FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_sys_device_rid BEFORE INSERT ON sys_device FOR EACH ROW EXECUTE FUNCTION sync_row_id();

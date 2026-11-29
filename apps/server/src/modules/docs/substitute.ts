@@ -7,18 +7,23 @@ import { badRequest, notFound, parse, requireCompany, type AuthContext } from '.
 import { logActivity } from '../../audit.js';
 import { companySettings, setSetting } from '../../company-template.js';
 import { companyAddressAt } from '../company-address.js';
+import { vatStatusOn } from '../company-vat.js';
 
 /**
  * เอกสารซื้อ/ค่าใช้จ่าย (เจ้าของ 19/11/2569 · HANDOFF 144):
  * - บริษัทไม่จดทะเบียน VAT (ค่าตั้ง gen.vat_registered = false): VAT ในบิลรวมเป็นค่าใช้จ่าย → ประเภทราคา 0 (ไม่มีภาษีซื้อ ไม่เข้ารายงานภาษีซื้อ)
  * - บิลไม่มีชื่อผู้ขาย: ใช้เจ้าหนี้กลาง (ap.central_supplier_id) + ผู้จ่ายเงินเป็นพนักงาน → ใบรับรองแทนใบเสร็จรับเงิน (บ.ก.111)
  *   ไม่ใช่ใบกำกับภาษี: ไม่มีภาษีซื้อ (ยอดทั้งหมดเป็นค่าใช้จ่าย) ไม่หัก ณ ที่จ่าย
+ * จด/ไม่จด ตามวันที่เอกสาร (ประวัติการจดทะเบียน VAT · HANDOFF 209 เจ้าของ 29/11/2569 "ต้องออกวันที่เริ่มจดทะเบียนเท่านั้นก่อนหน้าจะไม่มีแสดง VAT"):
+ * - ซื้อ (AP) วันที่ไม่จด = กติกาเดิม (VAT รวมเป็นค่าใช้จ่าย ประเภทราคา 0)
+ * - ขาย (AR) วันที่ไม่จด = ไม่มี VAT (ประเภทราคา 0 · VAT 0) — ไม่ใช่ใบกำกับภาษี
+ * เอกสารที่บันทึกแล้วไม่ถูกแก้อัตโนมัติ — ใช้กติกานี้เมื่อบันทึก/แก้ไขเท่านั้น
  */
 type Ctx = AuthContext & { companyId: string; apiKeyId?: string | null };
-export async function apTaxRules(db: Db, a: Ctx, module: string, partyId: string | null | undefined, b: { price_type: '0' | '1' | '2'; wht?: unknown[]; payer_employee_id?: string | null }) {
-  if (module !== 'AP') return { price_type: b.price_type, receipt_substitute: false, payer_employee_id: null };
+export async function apTaxRules(db: Db, a: Ctx, module: string, partyId: string | null | undefined, b: { price_type: '0' | '1' | '2'; doc_date?: string | null; wht?: unknown[]; payer_employee_id?: string | null }) {
+  const vatRegistered = (await vatStatusOn(db, a.companyId, b.doc_date)).registered;
+  if (module !== 'AP') return { price_type: (module === 'AR' && !vatRegistered ? '0' : b.price_type) as '0' | '1' | '2', receipt_substitute: false, payer_employee_id: null };
   const s = await companySettings(db, a.companyId);
-  const vatRegistered = s['gen.vat_registered'] !== false;
   const central = !!partyId && s['ap.central_supplier_id'] === partyId;
   let payer: string | null = null;
   if (central) {

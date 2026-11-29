@@ -21,6 +21,7 @@ import { ensureStandardGroups, permissionCompanies } from '../standard-groups.js
 import { applyStarter, lastStarter } from '../starter.js';
 import { applyPostingTemplate, companySettings, createFiscalYear, seedChart, seedDocTypes, seedLookups, setSetting } from '../company-template.js';
 import { companyAddressAt, saveCurrentAddress } from './company-address.js';
+import { vatRows, vatStatusOn } from './company-vat.js';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'รูปแบบวันที่ไม่ถูกต้อง');
 const uuid = z.string().uuid();
@@ -47,7 +48,7 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
       zip_code: c.zip_code, ...Object.fromEntries(ADDR_COLS.map((k) => [k, c[k]])),
       phone: c.phone, tax_id: c.tax_id, trade_reg_no: c.trade_reg_no, social_security_no: c.social_security_no, year_system: c.year_system,
       tax_branch_no: hq?.tax_branch_no ?? '00000', business_type: s['gen.business_type'] ?? 'J', branch_short_name: s['gen.branch_short_name'] ?? '',
-      allow_blank_party_tax_id: s['gen.allow_blank_party_tax_id'] ?? true, vat_registered: s['gen.vat_registered'] !== false, vat_rate: s['gen.vat_rate'] ?? 7, account_mask: s['gl.account_mask'] ?? '9999-99',
+      allow_blank_party_tax_id: s['gen.allow_blank_party_tax_id'] ?? true, vat_registered: (await vatStatusOn(db, a.companyId, todayIso())).registered, vat_rate: s['gen.vat_rate'] ?? 7, account_mask: s['gl.account_mask'] ?? '9999-99',
       voucher_numbering: s['gl.voucher_numbering'] ?? '4', use_department: s['gen.use_department'] ?? true, use_project: s['gen.use_project'] === true, posting_method: s['ic.posting_method'] ?? 'PERIODIC',
     };
   });
@@ -79,7 +80,8 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
       await saveCurrentAddress(tx, a, null, { address_th: join(b.address_th_1, b.address_th_2), address_en: join(b.address_en_1, b.address_en_2), zip_code: b.zip_code ?? null, ...Object.fromEntries(ADDR_COLS.map((k) => [k, b[k] ?? null])) });
       const set = (k: string, v: unknown) => setSetting(tx, a.companyId, k, v, a.userId);
       await set('gen.business_type', b.business_type); await set('gen.branch_short_name', b.branch_short_name ?? '');
-      await set('gen.allow_blank_party_tax_id', b.allow_blank_party_tax_id); if (b.vat_registered !== undefined) await set('gen.vat_registered', b.vat_registered); await set('gen.year_system', b.year_system);
+      await set('gen.allow_blank_party_tax_id', b.allow_blank_party_tax_id); // จด/ไม่จด VAT มีประวัติตามวันที่ (HANDOFF 209) — มีประวัติแล้วแก้ที่ ประวัติการจดทะเบียน VAT เท่านั้น · ยังไม่มีประวัติ = ค่าตั้งเดิม (API เดิม)
+      if (b.vat_registered !== undefined && !(await vatRows(tx, a.companyId)).length) await set('gen.vat_registered', b.vat_registered); await set('gen.year_system', b.year_system);
       await set('gen.vat_rate', b.vat_rate); await set('gl.account_mask', b.account_mask); await set('gl.voucher_numbering', b.voucher_numbering);
       await set('gen.use_department', b.use_department);
       if (b.use_project !== undefined) await set('gen.use_project', b.use_project);

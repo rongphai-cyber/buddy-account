@@ -351,6 +351,8 @@ export const API_RULES: Record<string, Rule> = {
   // บริษัท สาขา แผนก รอบบัญชี
   'GET /api/v1/company': LOOKUP, 'GET /api/v1/company/starter-data': M('SET.CO', 'read'), 'POST /api/v1/company/starter-data': M('SET.CO', 'edit'), 'PUT /api/v1/company': M('SET.CO', 'edit'), 'PUT /api/v1/company/ui-theme': M('SET.CO', 'edit'), 'GET /api/v1/company/modules': LOOKUP, 'PUT /api/v1/company/modules': M('SET.CO', 'edit'),
   'GET /api/v1/company/addresses': LOOKUP, 'GET /api/v1/company/address-at': LOOKUP, 'POST /api/v1/company/addresses': ADDR('edit'), 'PUT /api/v1/company/addresses/:id': ADDR('edit'), 'DELETE /api/v1/company/addresses/:id': ADDR('edit'),
+  // ประวัติการจดทะเบียน VAT (HANDOFF 209): หน้าจอเอกสารถามสถานะ ณ วันที่เอกสาร (LOOKUP) · ประวัติ/แก้ = รายละเอียดกิจการ
+  'GET /api/v1/company/vat-at': LOOKUP, 'GET /api/v1/company/vat-history': M('SET.CO', 'read'), 'POST /api/v1/company/vat-history': M('SET.CO', 'edit'), 'PUT /api/v1/company/vat-history/:id': M('SET.CO', 'edit'), 'DELETE /api/v1/company/vat-history/:id': M('SET.CO', 'edit'),
   'GET /api/v1/branches': LOOKUP, 'POST /api/v1/branches': M('SET.BRANCH', 'add'), 'PUT /api/v1/branches/:id': M('SET.BRANCH', 'edit'),
   'GET /api/v1/projects/options': LOOKUP, 'GET /api/v1/projects': M('GL.JOB', 'read'), 'GET /api/v1/projects/:id': M('GL.JOB', 'read'), 'POST /api/v1/projects': M('GL.JOB', 'add'), 'PUT /api/v1/projects/:id': M('GL.JOB', 'edit'), 'DELETE /api/v1/projects/:id': M('GL.JOB', 'delete'),
   'GET /api/v1/reports/jobs': M('RP.JOB', 'read'), 'GET /api/v1/reports/jobs/:id': M('RP.JOB', 'read'),

@@ -12,7 +12,8 @@ import { useCan, useSession } from '../../session';
 import { focusAfterTable, LkSelect, SearchPick, useLookups } from '../../components/LkSelect';
 import { useLineEnd } from '../../components/LineEndPrompt';
 import { useDocNo } from '../../components/DocNo';
-import { NumInput, Confirm, cx, DateInput, DateText, ErrorBox, Field, focusNext, KeyHints, Modal, Money, MoneyInput, navKey, PageHead, Pill, Tabs, toast, useHotkeys } from '../../ui';
+import { NumInput, Confirm, cx, DateInput, DateText, ErrorBox, Field, focusNext, KeyHints, Modal, Money, MoneyInput, navKey, PageHead, Pill, Tabs, toast, useHotkeys, useYearSystem } from '../../ui';
+import { useVatAt, vatOffNote } from '../../components/VatHistory';
 import { BranchScope, useShowBranchCol } from '../../components/BranchCol';
 import { DocBranch, useDocBranch } from '../../components/DocBranch';
 import { DiscountInput, LineAmountInput } from '../../components/DiscountInput';
@@ -406,7 +407,7 @@ export function TradeFormPage({ path }: { path: string }) {
   const applyBill = async (r: AiBillResult) => {
     if (r.supplier) await pickParty({ id: r.supplier.id, code: r.supplier.code, name: r.supplier.name });
     // บริษัทไม่จด VAT / เจ้าหนี้กลาง: VAT รวมเป็นค่าใช้จ่าย — บรรทัดเป็นยอดรวม VAT ประเภทราคา 0 (เจ้าของ 19/11/2569)
-    const asExp = K.module === 'AP' && (defs.data?.vat_registered === false || (!!r.supplier && r.supplier.id === defs.data?.central_supplier_id)) ? billAsExpense(r.bill) : null;
+    const asExp = K.module === 'AP' && (noVatDate === true || (!!r.supplier && r.supplier.id === defs.data?.central_supplier_id)) ? billAsExpense(r.bill) : null;
     // เลขที่ของกระดาษ (HANDOFF 171): ซื้อเงินเชื่อ/เงินสด = เลขที่ใบกำกับผู้จำหน่าย + ลงวันที่ · เอกสารอื่น = อ้างอิง (เลขที่ใบสั่งซื้อของลูกค้า ใบเสนอราคา/ใบลดหนี้ของผู้จำหน่าย)
     // ฝั่งขาย: ลูกค้า = ผู้ซื้อในเอกสาร (สาขาตามเอกสาร) · วันที่เอกสาร = วันที่ในกระดาษ (บิลเขียนมือคีย์ย้อนหลัง)
     const br = K.party === 'customer' ? r.bill.buyer.branch_no : r.bill.supplier.branch_no;
@@ -504,11 +505,23 @@ export function TradeFormPage({ path }: { path: string }) {
   const pd = usePartyDetail(K.party, h?.party?.id);
   // บริษัทไม่จด VAT / บิลเจ้าหนี้กลาง (เจ้าของ 19/11/2569): VAT รวมเป็นค่าใช้จ่าย (ประเภทราคา 0) · เจ้าหนี้กลางต้องมีผู้จ่ายเงิน (พนักงาน) + พิมพ์ใบรับรองแทนใบเสร็จ
   const isCentral = K.module === 'AP' && !!h?.party?.id && h.party.id === defs.data?.central_supplier_id;
-  const apNoVat = K.module === 'AP' && (defs.data?.vat_registered === false || isCentral);
+  // จด/ไม่จด VAT ตามวันที่เอกสาร (ประวัติการจดทะเบียน VAT · HANDOFF 209): ซื้อ = VAT รวมเป็นค่าใช้จ่าย · ขาย = ไม่มี VAT · เปลี่ยนวันที่ = ถามใหม่
+  const ys = useYearSystem();
+  const vatAt = useVatAt(h?.doc_date);
+  const noVatDate = vatAt.data ? !vatAt.data.registered : null;
+  const apNoVat = K.module === 'AP' && (noVatDate === true || isCentral);
+  const arNoVat = K.module === 'AR' && noVatDate === true;
+  const vatNote = !noVatDate ? null : readOnly && h && h.price_type !== '0' ? 'เอกสารนี้มี VAT แต่ลงวันที่ในช่วงที่บริษัทไม่ได้จดทะเบียน VAT — ตรวจสอบ (ระบบไม่แก้เอกสารเดิมให้)' : vatOffNote(vatAt.data, K.module === 'AP' ? 'AP' : 'AR', ys);
+  const wasNoVat = useRef<boolean | null>(null);
   const [payer, setPayer] = useState<{ id: string; code: string; name: string } | null>(null);
   useEffect(() => { setPayer((cur.data as { payer?: { id: string; code: string; name: string } | null } | undefined)?.payer ?? null); }, [cur.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!h) setPayer(null); }, [h]);
-  useEffect(() => { if (apNoVat && h && h.price_type !== '0' && !readOnly) setH((x) => x && { ...x, price_type: '0' }); }, [apNoVat, h?.price_type]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if ((apNoVat || arNoVat) && h && h.price_type !== '0' && !readOnly) setH((x) => x && { ...x, price_type: '0' }); }, [apNoVat, arNoVat, h?.price_type]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // เปลี่ยนวันที่จากช่วงไม่จด → ช่วงจด: ประเภทราคากลับเป็นค่าของประเภทเอกสาร
+  useEffect(() => {
+    const prev = wasNoVat.current; wasNoVat.current = noVatDate;
+    if (prev === true && noVatDate === false && !isCentral && h && !readOnly && h.price_type === '0') setH((x) => x && { ...x, price_type: (dtCode?.price_type || defs.data?.price_type || '2') as Head['price_type'] });
+  }, [noVatDate]);   // eslint-disable-line react-hooks/exhaustive-deps
   const branches = { data: pd.data };
   // Bill to = สาขาของลูกค้ารายเดียวกัน (เจ้าของ 18/11/2569 รอบ 2): สาขาตามแฟ้มลูกค้า + แท็บสาขา (+ เลขที่ที่เอกสารนี้ใช้อยู่)
   const masterBr = pd.data?.tax_branch_no || '00000';
@@ -577,8 +590,8 @@ export function TradeFormPage({ path }: { path: string }) {
             {K.module === 'AR' && <Field label="พนักงานขาย"><AddWrap kind="slm"><select value={h.salesperson_id} disabled={readOnly} onChange={(e) => set({ salesperson_id: e.target.value })}><option value="">—</option>{slms.data?.filter((x) => x.status === 'A' || x.id === h.salesperson_id).map((x) => <option key={x.id} value={x.id}>{x.code} {x.name}</option>)}</select></AddWrap></Field>}
             {K.module === 'AR' && <Field label="เขตการขาย"><LkSelect table="40" rows={lk.data?.['40']} value={h.sales_area_code} disabled={readOnly} onChange={(v) => set({ sales_area_code: v })} /></Field>}
             <Field label="ขนส่งโดย"><LkSelect table="41" rows={lk.data?.['41']} value={h.ship_via_code} disabled={readOnly} onChange={(v) => set({ ship_via_code: v })} /></Field>
-            <Field label="ประเภทราคา"><select value={h.price_type} disabled={readOnly || apNoVat} onChange={(e) => set({ price_type: e.target.value as Head['price_type'] })}><option value="0">0 ยกเว้นภาษี</option><option value="1">1 รวมภาษีแล้ว</option><option value="2">2 แยก VAT</option></select></Field>
-            {apNoVat && <p className="hint party-addr-note">{isCentral ? 'บิลไม่มีชื่อผู้ขาย (เจ้าหนี้กลาง) — ใบรับรองแทนใบเสร็จรับเงิน: ไม่ใช่ใบกำกับภาษี VAT รวมเป็นค่าใช้จ่าย ไม่หัก ณ ที่จ่าย' : 'บริษัทไม่ได้จดทะเบียน VAT — VAT รวมเป็นค่าใช้จ่าย (ใส่ราคารวม VAT)'}</p>}
+            <Field label="ประเภทราคา"><select value={h.price_type} disabled={readOnly || apNoVat || arNoVat} onChange={(e) => set({ price_type: e.target.value as Head['price_type'] })}><option value="0">0 ยกเว้นภาษี</option><option value="1">1 รวมภาษีแล้ว</option><option value="2">2 แยก VAT</option></select></Field>
+            {(apNoVat || arNoVat) && <p className="hint party-addr-note vat-off-note">{isCentral ? 'บิลไม่มีชื่อผู้ขาย (เจ้าหนี้กลาง) — ใบรับรองแทนใบเสร็จรับเงิน: ไม่ใช่ใบกำกับภาษี VAT รวมเป็นค่าใช้จ่าย ไม่หัก ณ ที่จ่าย' : vatNote}</p>}
             {isCentral && <Field label="ผู้จ่ายเงิน (พนักงาน)" hint="พนักงานที่จ่ายเงินจริงและลงชื่อในใบรับรองแทนใบเสร็จรับเงิน — จากทะเบียนพนักงาน (ระบบเงินเดือน)"><SearchPick<{ id: string; code: string; name: string; position?: string | null }> endpoint="/api/v1/payers" value={payer} required disabled={readOnly}
               label={(r: { name: string }) => r.name} describe={(r: { position?: string | null }) => r.position ?? ''} onPick={(r: { id: string; code: string; name: string } | null) => { setPayer(r ? { id: r.id, code: r.code, name: r.name } : null); setDirty(true); }} aria-label="ผู้จ่ายเงิน" /></Field>}
             {K.module === 'AP' && !K.order && <Field label="ภาระภาษีซื้อ" hint="บริการ: เกณฑ์เงินสด = ภาษีซื้อเกิดเมื่อจ่ายเงิน"><select value={h.vat_basis} disabled={readOnly} onChange={(e) => set({ vat_basis: e.target.value as '1' | '2' })}><option value="1">เกณฑ์สิทธิ</option><option value="2">เกณฑ์เงินสด</option></select></Field>}

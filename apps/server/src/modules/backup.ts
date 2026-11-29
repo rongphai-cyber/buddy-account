@@ -234,6 +234,13 @@ export const COMPANY_STEPS: Step[] = [
     await sql.raw(OCIO_BRANCH_FIX_FUNCTION).execute(tx);
     await sql.raw(OCIO_BRANCH_FIX_CALL).execute(tx);
   } },
+  // 0088 ประวัติการจดทะเบียน VAT (HANDOFF 209): แฟ้มสำรองรุ่นก่อนไม่มีประวัติ → ค่าตั้ง gen.vat_registered เป็นแถวแรก (มีผลตั้งแต่ต้นปีบัญชีแรก/เอกสารเก่าสุด)
+  { n: 88, name: 'ประวัติการจดทะเบียน VAT (แถวแรก = ค่าตั้งเดิม)', run: (tx, id) => sql`INSERT INTO sys_vat_registration_history (company_id, effective_from, registered, remark)
+      SELECT c.id, coalesce(least((SELECT min(y.start_date) FROM gl_fiscal_year y WHERE y.company_id = c.id AND y.deleted_at IS NULL),
+                                  (SELECT min(h.doc_date) FROM doc_header h WHERE h.company_id = c.id AND h.deleted_at IS NULL)), c.created_at::date),
+             NOT EXISTS (SELECT 1 FROM sys_setting s WHERE s.company_id = c.id AND s.branch_id IS NULL AND s.key = 'gen.vat_registered' AND s.deleted_at IS NULL AND s.value = 'false'::jsonb),
+             'ค่าตั้งเดิม (ย้ายเข้าประวัติอัตโนมัติ)'
+        FROM sys_company c WHERE c.id = ${id} AND NOT EXISTS (SELECT 1 FROM sys_vat_registration_history v WHERE v.company_id = c.id AND v.deleted_at IS NULL)`.execute(tx) },
 ];
 /** แฟ้มสำรองผู้ใช้: 0060 คัดลอกสิทธิ์ ยอดยกมาลูกหนี้ → เงินมัดจำยกมา (ทำกับบริษัทของลูกค้ารายนี้) */
 export const USER_STEPS: Step[] = [

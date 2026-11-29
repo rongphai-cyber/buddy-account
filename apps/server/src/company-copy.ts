@@ -15,7 +15,7 @@ import { assetSchedule, fiscalYears, withProjectedYears, ASSET_COLS, type AssetR
  */
 export const COPY_SETUP = ['gl_account', 'gl_default_account', 'gl_journal_book', 'gl_template', 'gl_template_line', 'md_lookup', 'md_unit', 'md_warehouse', 'md_department', 'md_bank', 'md_project',
   'md_item_account_group', 'md_asset_account_group', 'md_doc_type', 'md_doc_type_account', 'md_payment_method', 'sys_setting', 'sys_print_form', 'sys_report_custom', 'gl_fs_report', 'gl_fs_line',
-  'sys_company_image', 'sys_address_history'];
+  'sys_company_image', 'sys_address_history', 'sys_vat_registration_history'];
 /** กลุ่มข้อมูลหลักที่เลือกได้ (เหมือนหน้าจอ "เปิดแฟ้มข้อมูลใหม่" ของ Express ch04 S-CO-07) */
 export const COPY_GROUPS = {
   customers: ['md_customer', 'md_customer_ship_to', 'md_customer_branch'],
