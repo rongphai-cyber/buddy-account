@@ -138,7 +138,9 @@ export function StockDocFormPage({ cls }: { cls: StockKind['cls'] }) {
     }).concat(c.editable && can('edit') ? [blank(c.project_id)] : []));
   }
   const roBase = !!id && (!cur.data?.editable || !can('edit'));
-  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: (n) => void save(!!n), onDiscard: () => { setH(null); setDirty(false); } });
+  /** ล้างฟอร์มทั้งหมด (ใบใหม่ถัดไป · เลขที่ในเส้นทางเปลี่ยน — แล้วหน้าจอโหลดใบนั้นจากเซิร์ฟเวอร์ · HANDOFF 211) */
+  const clearForm = () => { setH(null); setLines([]); setReason(''); setErr(null); setDirty(false); setBusy(false); };
+  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: (n) => void save(!!n), onDiscard: () => { setH(null); setDirty(false); } , reset: clearForm });
   const ro = roBase || ed.locked;
   const cancelled = cur.data?.doc_status === 'C';
   const jobs = useJobs();
@@ -186,15 +188,17 @@ export function StockDocFormPage({ cls }: { cls: StockKind['cls'] }) {
     if (miss.length) { setErr(new Error(miss[0]!.message)); const k = used[miss[0]!.line - 1]!.key, f = miss[0]!.field; setTimeout(() => (document.querySelector(`td[data-cell="${f}-${k}"] select, td[data-cell="${f}-${k}"] input`) as HTMLElement | null)?.focus(), 50); return; }
     setErr(null); setBusy(true);
     const body = bodyOf()!;
+    /** ใบใหม่ที่บันทึกแล้ว: ปุ่มบันทึกค้างเป็น "กำลังทำ" จนหน้าจอเปลี่ยนเป็นใบที่บันทึก (กันกด F9 ซ้ำแล้วได้เอกสารซ้ำ) */
+    let going = false;
     try {
       const r = id ? await api.put<{ id: string; doc_no: string }>(`/api/v1/${K.path}/${id}`, body) : await api.post<{ id: string; doc_no: string }>(`/api/v1/${K.path}`, body);
       toast(`บันทึก ${r.doc_no} แล้ว`); setDirty(false); if (id) ed.lock();
       await qc.invalidateQueries({ queryKey: [K.path] }); qc.invalidateQueries({ queryKey: ['stock'] }); qc.invalidateQueries({ queryKey: ['doc-journal'] });
-      if (andNew) { setH(null); setLines([]); nav(`${K.route}/new`, { replace: true }); }
+      if (andNew) { clearForm(); ed.go(`${K.route}/new`); }
       // โหลดเอกสารที่บันทึกใหม่ (ต้นทุนที่คำนวณได้)
-      else if (!id) { setH(null); setLines([]); nav(`${K.route}/${r.id}`, { replace: true }); }
+      else if (!id) { going = true; ed.go(`${K.route}/${r.id}`); }
       else { await qc.refetchQueries({ queryKey: [K.path, 'one', id] }); setH(null); }
-    } catch (e) { setErr(e); } finally { setBusy(false); }
+    } catch (e) { setErr(e); } finally { if (!going) setBusy(false); }
   };
   // Enter ที่บรรทัดว่าง (มีรายการแล้ว) = ถามว่าจะทำอะไรต่อ ไม่ข้ามออกจากตารางเงียบ ๆ (เจ้าของ 18/11/2569)
   // บรรทัดว่างพอดีจอ ~5 บรรทัด (เจ้าของ 18/11/2569) — บรรทัดว่างไม่บันทึก
@@ -210,7 +214,7 @@ export function StockDocFormPage({ cls }: { cls: StockKind['cls'] }) {
     catch (e) { setAskCancel(false); setErr(e); }
   };
   useHotkeys({ F9: () => save(), 'Ctrl+S': () => save(), 'Ctrl+Enter': () => save(true), 'Alt+C': id && can('cancel') && !cancelled && (cur.data?.editable || cur.data?.from_count) ? () => setAskCancel(true) : undefined,
-    Escape: () => { void confirmLeave().then((ok) => { if (ok) nav(K.route); }); } }, []);
+    Escape: () => ed.back(K.route) }, [], { inFields: ['Escape'] });
   const whRows = lk.data?.WH;
   return (
     <div className={cx('page', 'doc-fit', tColor && 'book-colored', cancelled && 'doc-cancelled')} data-tone="inventory" style={bookStyle(tColor)}>
@@ -219,7 +223,7 @@ export function StockDocFormPage({ cls }: { cls: StockKind['cls'] }) {
         <span className="doc-state"><DocBranch value={br.value} onChange={(v) => { br.set(v); setDirty(true); }} disabled={ro} /> {cancelled ? <Pill tone="x">ยกเลิก</Pill> : id ? <Pill tone="n">บันทึกแล้ว</Pill> : <Pill tone="m">ใหม่ — ยังไม่บันทึก</Pill>}{dirty && <Pill tone="c">มีการแก้ไขที่ยังไม่บันทึก</Pill>}{ed.locked && !roBase && <Pill tone="n">ดูอย่างเดียว — กด แก้ไข (Alt+E)</Pill>}{!cancelled && cur.data?.doc_no?.startsWith('MIG-') && <Pill tone="d">ปรับยอดตอนย้ายข้อมูล — แก้ไข/ยกเลิกไม่ได้</Pill>}{!cancelled && cur.data?.from_count && <Pill tone="d">สร้างจากการตรวจนับ — แก้ที่หน้ารายการตรวจนับ</Pill>}</span></div>
       <div className="toolbar">
         {/* + ใหม่: หน้าจอว่างเริ่มคีย์ใหม่ทุกครั้ง (ข้อกำหนดเจ้าของ 01/11/2569 — แถบเครื่องมือมาตรฐาน) */}
-        <button onClick={() => { void confirmLeave().then((ok) => { if (ok) { setH(null); setLines([]); setDirty(false); nav(`${K.route}/new`); } }) }}>+ ใหม่</button>
+        <button onClick={() => { void confirmLeave().then((ok) => { if (ok) { clearForm(); nav(`${K.route}/new`); } }) }}>+ ใหม่</button>
         <button className="primary" disabled={busy || ro} onClick={() => save()}>บันทึก <kbd>F9</kbd></button>
         {ed.editButton}
         <button disabled={busy || ro} onClick={() => save(true)}>บันทึก+ใหม่ <kbd>Ctrl+Enter</kbd></button>
@@ -227,7 +231,7 @@ export function StockDocFormPage({ cls }: { cls: StockKind['cls'] }) {
         <DocActions kind="doc" id={id} dirty={dirty} menu={MENU} del={{ cancelled, cancelUrl: `/api/v1/${K.path}/${id}/cancel`, listPath: K.route }} />
         {cls === 'JU' && !ro && <button disabled={!used.some((l) => d(l.qty || 0).gt(0))} onClick={() => setProdCost(true)} title="รวมต้นทุนจากการเบิกวัตถุดิบและค่าแรง/โสหุ้ย แล้วกระจายเป็นทุนต่อหน่วยของสินค้าที่รับเข้า (บทที่ 26)">🏭 ต้นทุนการผลิต</button>}
         {!ro && h && <AiBillButton target={K.path} party="none" onApply={applyBill} />}
-        <button onClick={() => nav(K.route)}>รายการ <kbd>Esc</kbd></button>
+        <button onClick={() => ed.back(K.route)}>รายการ <kbd>Esc</kbd></button>
         <ImportExcelButton cls={K.cls} menu={'IC.TRN'} label={K.label} />
       </div>
       <div className="type-row"><DocTypeTabs types={defs.data?.types} value={h?.doc_type_id ?? ''} locked={!!id} onChange={pickType} /><TypeNotice show={!id && !!h && !h.doc_type_id} /></div>

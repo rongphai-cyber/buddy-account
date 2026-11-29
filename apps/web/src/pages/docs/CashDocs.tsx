@@ -187,7 +187,9 @@ export function CashFormPage({ path }: { path: string }) {
       taxable_amount: v('taxable_amount'), vat_amount: v('vat_amount'), net_amount: v('net_amount'), errors: [] };
   };
   const roBase = !!id && (!cur.data?.editable || !can('edit') || noLines);
-  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: (n) => void save(!!n), onDiscard: () => { setH(null); setDirty(false); } });
+  /** ล้างฟอร์มทั้งหมด (ใบใหม่ถัดไป · เลขที่ในเส้นทางเปลี่ยน — แล้วหน้าจอโหลดใบนั้นจากเซิร์ฟเวอร์ · HANDOFF 211) */
+  const clearForm = () => { setH(null); setLines([]); setPays([]); setWhts([]); setReason(''); setErr(null); setDirty(false); setBusy(false); };
+  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: (n) => void save(!!n), onDiscard: () => { setH(null); setDirty(false); }, reset: clearForm });
   const readOnly = roBase || ed.locked;
   const ro = readOnly;
   const set = (p: Partial<Head>) => { setH((x) => ({ ...x!, ...p })); setDirty(true); };
@@ -278,6 +280,8 @@ export function CashFormPage({ path }: { path: string }) {
     if (!payChosen && needsPay()) { setPayAsk({ next: 'save', andNew }); return; }
     setErr(null); setBusy(true);
     const body = bodyOf()!;
+    /** ใบใหม่ที่บันทึกแล้ว: ปุ่มบันทึกค้างเป็น "กำลังทำ" จนหน้าจอเปลี่ยนเป็นใบที่บันทึก (กันกด F9 ซ้ำแล้วได้เอกสารซ้ำ) */
+    let going = false;
     try {
       const r = id ? await api.put<{ id: string; doc_no: string; journal_id?: string | null; warnings?: string[] }>(`/api/v1/${K.path}/${id}`, body) : await api.post<{ id: string; doc_no: string; journal_id?: string | null; warnings?: string[] }>(`/api/v1/${K.path}`, body);
       toast(r.journal_id ? `บันทึก${K.label} ${r.doc_no} แล้ว — ลงบัญชีแล้ว` : `บันทึก${K.label} ${r.doc_no} แล้ว (ไม่ลงบัญชี)`);
@@ -286,10 +290,11 @@ export function CashFormPage({ path }: { path: string }) {
       qc.invalidateQueries({ queryKey: [K.path] }); qc.invalidateQueries({ queryKey: ['doc-journal', r.id] }); qc.invalidateQueries({ queryKey: ['doc-vat'] });
       if (K.module === 'AP' && calc && !d(calc.vat_amount).isZero()) setVatCheck(r.id);   // มีภาษีซื้อ: ตรวจรายการในแฟ้มภาษีซื้อทันที
       setPayOk('');
-      if (andNew) { setH(null); setLines([]); setPays([]); setWhts([]); nav(`${K.route}/new`, { replace: true }); }
-      else if (!id) { nav(`${K.route}/${r.id}`, { replace: true }); setH(null); }
+      if (andNew) { clearForm(); ed.go(`${K.route}/new`); }
+      // ใบใหม่: ไปที่ใบที่บันทึก — ล้างฟอร์มแล้วโหลดจาก server เมื่อเลขที่ในเส้นทางเปลี่ยน (HANDOFF 211)
+      else if (!id) { going = true; ed.go(`${K.route}/${r.id}`); }
       else { await qc.refetchQueries({ queryKey: [K.path, 'one', id] }); setH(null); }
-    } catch (e) { setErr(e); } finally { setBusy(false); }
+    } catch (e) { setErr(e); } finally { if (!going) setBusy(false); }
   };
   // Enter ที่บรรทัดว่าง (มีรายการแล้ว) = ถามว่าจะทำอะไรต่อ ไม่ข้ามออกจากตารางเงียบ ๆ (เจ้าของ 18/11/2569)
   // มัดจำ (คำอธิบาย + จำนวนเงิน): ช่องที่ต้องมีด้วยการทำงาน ไม่ใช้ * (เจ้าของ 18/11/2569) — บรรทัดแรก หรือบรรทัดที่เริ่มคีย์แล้ว ต้องมีคำอธิบายและจำนวนเงินมากกว่า 0
@@ -300,7 +305,7 @@ export function CashFormPage({ path }: { path: string }) {
     if (K.lines !== 'text' || ro || e.ctrlKey || e.altKey || e.shiftKey || !isBlankTextLine(l)) return;
     if ((e.key === 'Enter' && othersDone(l)) || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); le.onEmptyEscape(e.currentTarget); }
   };
-  const le = useLineEnd({ onSave: () => void save(), hasLines: K.lines === 'text' ? lines.some(isCompleteTextLine) : lines.some((l) => l.item_id), word: K.deposit ? 'มัดจำ' : K.module === 'AR' ? 'รายได้' : 'ค่าใช้จ่าย', onDiscard: id ? undefined : () => { setH(null); setLines([]); setPays([]); setWhts([]); setDirty(false); nav(`${K.route}/new`); } });
+  const le = useLineEnd({ onSave: () => void save(), hasLines: K.lines === 'text' ? lines.some(isCompleteTextLine) : lines.some((l) => l.item_id), word: K.deposit ? 'มัดจำ' : K.module === 'AR' ? 'รายได้' : 'ค่าใช้จ่าย', onDiscard: id ? undefined : () => { clearForm(); ed.go(`${K.route}/new`); } });
   const cancelDoc = async () => {
     try { await api.post(`/api/v1/${K.path}/${id}/cancel`, { reason }); toast('ยกเลิกเอกสารแล้ว'); setAskCancel(false); qc.invalidateQueries({ queryKey: [K.path] }); nav(K.route); }
     catch (e) { setAskCancel(false); setErr(e); }
@@ -315,7 +320,7 @@ export function CashFormPage({ path }: { path: string }) {
   }, [hOn, ro, lines.length]);   // eslint-disable-line react-hooks/exhaustive-deps
   useHotkeys({ F9: () => save(), 'Ctrl+S': () => save(), 'Ctrl+Enter': () => save(true), F7: () => setTab('pay'), 'Ctrl+F7': id ? () => setTab('vat') : undefined, 'Ctrl+F10': K.whtEntries ? () => setTab('wht') : undefined, 'Ctrl+Insert': ro ? undefined : addLine,
     'Alt+C': id && can('cancel') && cur.data?.doc_status !== 'C' ? () => setAskCancel(true) : undefined,
-    Escape: () => { void confirmLeave().then((ok) => { if (ok) nav(K.route); }); } }, []);
+    Escape: () => ed.back(K.route) }, [], { inFields: ['Escape'] });
   const dtCode = defs.data?.types.find((x) => x.id === h?.doc_type_id);
   const cancelled = cur.data?.doc_status === 'C';
   // รายได้/ค่าใช้จ่ายอื่น: ต้องมีรหัสคู่ค้าหรือชื่อ (ข้อกำหนดเจ้าของ — Enter ห้ามปล่อยผ่าน) · ไม่มีรหัส → ไปช่องชื่อ
@@ -331,7 +336,7 @@ export function CashFormPage({ path }: { path: string }) {
         <span className="doc-state"><DocBranch value={br.value} onChange={(v) => { br.set(v); setDirty(true); }} disabled={ro} /> {cancelled ? <Pill tone="x">ยกเลิก</Pill> : id ? <Pill tone="n">ลงบัญชีแล้ว</Pill> : <Pill tone="m">ใหม่ — ยังไม่บันทึก</Pill>}{dirty && <Pill tone="c">มีการแก้ไขที่ยังไม่บันทึก</Pill>}{ed.locked && !roBase && <Pill tone="n">ดูอย่างเดียว — กด แก้ไข (Alt+E)</Pill>}
           {K.deposit && id && cur.data?.remaining != null && <Pill tone={d(cur.data.remaining).isZero() ? 'd' : 'm'}>มัดจำคงเหลือ {fmt(cur.data.remaining)}</Pill>}</span></div>
       <div className="toolbar">
-        <button onClick={() => { void confirmLeave().then((ok) => { if (ok) { setH(null); setLines([]); setPays([]); setWhts([]); nav(`${K.route}/new`); } }) }}>+ ใหม่</button>
+        <button onClick={() => { void confirmLeave().then((ok) => { if (ok) { clearForm(); nav(`${K.route}/new`); } }) }}>+ ใหม่</button>
         <button className="primary" disabled={busy || ro} onClick={() => save()}>บันทึก <kbd>F9</kbd></button>
         {ed.editButton}
         <button disabled={busy || ro} onClick={() => save(true)}>บันทึก+ใหม่</button>
@@ -341,7 +346,7 @@ export function CashFormPage({ path }: { path: string }) {
         {id && (cur.data as { receipt_substitute?: boolean } | undefined)?.receipt_substitute && <SubstituteReceiptButton id={id} />}
         {K.cls === 'AI' && id && !cancelled && cur.data?.remaining != null && d(cur.data.remaining).gt(0) && d(String(cur.data.vat_amount ?? 0)).isZero() && canRefund('add') &&
           <button title="คืนยอดมัดจำคงเหลือให้ลูกค้า (เงินสด/โอน/เช็ค)" onClick={() => nav(`${DEPOSIT_REFUND.route}/new?ai=${id}`)}>คืนเงินมัดจำ</button>}
-        <button onClick={() => nav(K.route)}>รายการ <kbd>Esc</kbd></button>
+        <button onClick={() => ed.back(K.route)}>รายการ <kbd>Esc</kbd></button>
         <ImportExcelButton cls={K.cls} menu={K.menu} label={K.label} />
       </div>
       <div className="type-row"><DocTypeTabs types={defs.data?.types} value={h?.doc_type_id ?? ''} locked={!!id} onChange={pickType} /><TypeNotice show={!id && !!h && !h.doc_type_id} /></div>

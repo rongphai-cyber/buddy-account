@@ -141,7 +141,9 @@ export function DepositRefundFormPage() {
     }, setErr);
   }, [fromAi, prefilled, h]);
   const roBase = !!id && (!cur.data?.editable || !can('edit'));
-  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: (n) => void save(!!n), onDiscard: () => { setH(null); setDirty(false); } });
+  /** ล้างฟอร์มทั้งหมด (ใบใหม่ถัดไป · เลขที่ในเส้นทางเปลี่ยน — แล้วหน้าจอโหลดใบนั้นจากเซิร์ฟเวอร์ · HANDOFF 211) */
+  const clearForm = () => { setH(null); setDeps({}); setPays([]); setReason(''); setErr(null); setDirty(false); setBusy(false); };
+  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: (n) => void save(!!n), onDiscard: () => { setH(null); setDirty(false); } , reset: clearForm });
   const ro = roBase || ed.locked;
   const set = (p: Partial<Head>) => { setH((x) => ({ ...x!, ...p })); setDirty(true); };
   // ยอดที่จ่ายจริง = ยอดคืน (+ VAT เมื่อมัดจำแยก VAT) · มี VAT = ใบลดหนี้
@@ -193,16 +195,19 @@ export function DepositRefundFormPage() {
     if (rt.hasVat && !h.remark.trim()) { setErr(new Error(purpose99 ? 'รหัสเหตุผล 99 เหตุอื่น ต้องระบุสาเหตุ — ป้อนในช่อง "เหตุผลที่ลดหนี้"' : 'คืนมัดจำที่มีภาษีมูลค่าเพิ่ม = ใบลดหนี้ ต้องระบุเหตุผล — ป้อนเหตุผลในช่อง "เหตุผลที่ลดหนี้" เช่น ยกเลิกสัญญา คืนเงินมัดจำ')); return; }
     if (!payChosen && needsPay()) { setPayAsk({ next: 'save', andNew }); return; }
     setErr(null); setBusy(true);
+    /** ใบใหม่ที่บันทึกแล้ว: ปุ่มบันทึกค้างเป็น "กำลังทำ" จนหน้าจอเปลี่ยนเป็นใบที่บันทึก (กันกด F9 ซ้ำแล้วได้เอกสารซ้ำ) */
+    let going = false;
     try {
       const body = bodyOf()!;
       const r = id ? await api.put<{ id: string; doc_no: string; journal_id?: string | null }>(`/api/v1/${K.path}/${id}`, body) : await api.post<{ id: string; doc_no: string; journal_id?: string | null }>(`/api/v1/${K.path}`, body);
       toast(r.journal_id ? `บันทึก${K.label} ${r.doc_no} แล้ว — ลงบัญชีแล้ว` : `บันทึก${K.label} ${r.doc_no} แล้ว (ไม่ลงบัญชี)`);
       setDirty(false); setPayOk(''); if (id) ed.lock();
       qc.invalidateQueries({ queryKey: [K.path] }); qc.invalidateQueries({ queryKey: ['deposits-open'] }); qc.invalidateQueries({ queryKey: ['ar-deposits'] }); qc.invalidateQueries({ queryKey: ['doc-journal', r.id] });
-      if (andNew) { reset(); nav(`${K.route}/new`, { replace: true }); }
-      else if (!id) { nav(`${K.route}/${r.id}`, { replace: true }); setH(null); }
+      if (andNew) { reset(); ed.go(`${K.route}/new`); }
+      // ใบใหม่: ไปที่ใบที่บันทึก — ล้างฟอร์มแล้วโหลดจาก server เมื่อเลขที่ในเส้นทางเปลี่ยน (HANDOFF 211)
+      else if (!id) { going = true; ed.go(`${K.route}/${r.id}`); }
       else { await qc.refetchQueries({ queryKey: [K.path, 'one', id] }); setH(null); }
-    } catch (e) { setErr(e); } finally { setBusy(false); }
+    } catch (e) { setErr(e); } finally { if (!going) setBusy(false); }
   };
   const cancelDoc = async () => {
     try { await api.post(`/api/v1/${K.path}/${id}/cancel`, { reason }); toast('ยกเลิกเอกสารแล้ว — ยอดมัดจำกลับเป็นคงเหลือ'); setAskCancel(false); qc.invalidateQueries({ queryKey: [K.path] }); qc.invalidateQueries({ queryKey: ['deposits-open'] }); nav(K.route); }
@@ -211,7 +216,7 @@ export function DepositRefundFormPage() {
   const cancelled = cur.data?.doc_status === 'C';
   useHotkeys({ F9: () => save(), 'Ctrl+S': () => save(), 'Ctrl+Enter': () => save(true), F6: () => setTab('deposits'), F7: () => setTab('pay'),
     'Alt+C': id && can('cancel') && !cancelled ? () => setAskCancel(true) : undefined,
-    Escape: () => { void confirmLeave().then((ok) => { if (ok) nav(K.route); }); } }, []);
+    Escape: () => ed.back(K.route) }, [], { inFields: ['Escape'] });
   const docNo = id ? cur.data?.doc_no : dn.value ?? (tCur ? `${tCur.code}**NEW**` : '');
   return (
     <div className={cx('page', 'doc-fit', tColor && 'book-colored', cancelled && 'doc-cancelled')} data-tone="sales" style={bookStyle(tColor)}>
@@ -226,7 +231,7 @@ export function DepositRefundFormPage() {
         <button disabled={busy || ro} onClick={() => save(true)}>บันทึก+ใหม่</button>
         <button disabled={!id || cancelled || !can('cancel')} title={denyWhy('cancel')} onClick={() => setAskCancel(true)}>ยกเลิกเอกสาร</button>
         <DocActions kind="doc" id={id} dirty={dirty} menu={K.menu} del={{ cancelled, cancelUrl: `/api/v1/${K.path}/${id}/cancel`, listPath: K.route }} />
-        <button onClick={() => nav(K.route)}>รายการ <kbd>Esc</kbd></button>
+        <button onClick={() => ed.back(K.route)}>รายการ <kbd>Esc</kbd></button>
       </div>
       <div className="type-row"><DocTypeTabs types={defs.data?.types} value={h?.doc_type_id ?? ''} locked={!!id} onChange={(v) => set({ doc_type_id: v })} /><TypeNotice show={!id && !!h && !h.doc_type_id} /></div>
       </div>

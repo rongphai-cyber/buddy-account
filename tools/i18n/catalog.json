@@ -1180,36 +1180,8 @@
 ]
 },
 {
-"th": "เครดิต",
-"n": 32,
-"files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/PostingTab.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Opening.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/reports/JournalBook.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/web/src/pages/settings/RepostPanel.tsx",
-"apps/web/src/pages/settings/YearFix.tsx",
-"apps/server/src/modules/docs/opening.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/parties.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "แก้ไข",
-"n": 32,
+"n": 33,
 "files": [
 "apps/web/src/readonly.tsx",
 "apps/web/src/ui.tsx",
@@ -1241,6 +1213,34 @@
 "apps/server/src/modules/payroll/runs.ts",
 "apps/server/src/modules/reports/gl.ts",
 "packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "เครดิต",
+"n": 32,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/PostingTab.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/reports/JournalBook.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/web/src/pages/settings/RepostPanel.tsx",
+"apps/web/src/pages/settings/YearFix.tsx",
+"apps/server/src/modules/docs/opening.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/parties.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -22093,6 +22093,13 @@
 ]
 },
 {
+"th": "{0} — บันทึกเอกสารก่อน",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
+]
+},
+{
 "th": "{0} — บันทึกโดยผู้มีสิทธิ์อนุมัติ",
 "n": 1,
 "files": [
@@ -22979,6 +22986,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
+"th": "{0}ใหม่ยังไม่ได้บันทึก — แก้ไขได้หลังบันทึก",
+"n": 1,
+"files": [
+"apps/web/src/components/DocEdit.tsx"
 ]
 },
 {
@@ -24057,6 +24071,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/Dashboard.tsx"
+]
+},
+{
+"th": "กลับไปป้อนต่อ",
+"n": 1,
+"files": [
+"apps/web/src/components/DocEdit.tsx"
 ]
 },
 {
@@ -26255,6 +26276,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
+"th": "ข้อมูลที่ป้อนจะหายไป — {0}นี้ยังไม่ได้บันทึก เลขที่ยังไม่ถูกใช้",
+"n": 1,
+"files": [
+"apps/web/src/components/DocEdit.tsx"
 ]
 },
 {
@@ -40776,6 +40804,13 @@
 ]
 },
 {
+"th": "ป้อนหน่วยนับ — เลือกจากรายการ หรือกด Insert / ➕ เพิ่มหน่วยใหม่",
+"n": 1,
+"files": [
+"packages/core/src/doc-line-rules.ts"
+]
+},
+{
 "th": "ป้อนหมายเลขสินค้า (Serial No.)",
 "n": 1,
 "files": [
@@ -44280,6 +44315,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "ยกเลิก{0}นี้",
+"n": 1,
+"files": [
+"apps/web/src/components/DocEdit.tsx"
+]
+},
+{
+"th": "ยกเลิก{0}ใหม่ที่ยังไม่บันทึก?",
+"n": 1,
+"files": [
+"apps/web/src/components/DocEdit.tsx"
 ]
 },
 {
@@ -73057,6 +73106,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/provider/ProviderConsole.tsx"
+]
+},
+{
+"th": "← → หรือ Tab เลือกปุ่ม · Enter กดปุ่มที่เลือก · Esc กลับไปป้อนต่อ",
+"n": 1,
+"files": [
+"apps/web/src/components/DocEdit.tsx"
 ]
 },
 {

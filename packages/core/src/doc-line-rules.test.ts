@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fillRowCount, isStockItemType, missingUnitIssues, descriptionAfterPick, isBlankTextLine, isCompleteTextLine, requiredLineIssues, textLineIssues } from './doc-line-rules.js';
+import { fillRowCount, isStockItemType, lineUnitMissing, missingUnitIssues, descriptionAfterPick, isBlankTextLine, isCompleteTextLine, requiredLineIssues, textLineIssues } from './doc-line-rules.js';
 
 describe('document line rules (เจ้าของ 18/11/2569)', () => {
   it('every purchase/sale line needs a unit — the message names the line and the fix', () => {
@@ -18,6 +18,16 @@ describe('document line rules (เจ้าของ 18/11/2569)', () => {
     expect(r[0]!.message).toBe('บรรทัดที่ 1 (X): สินค้าที่มีสต๊อกต้องระบุคลัง — เลือกคลังในช่อง "คลัง"');
     expect(r[1]!.message).toBe('บรรทัดที่ 2 (X): ยังไม่ได้ใส่จำนวน — ใส่จำนวนในช่อง "จำนวน"');
     expect(requiredLineIssues([{ ...ok, qty: -3 }])).toEqual([]);   // ติดลบได้ (คืนของ)
+  });
+  it('HANDOFF 211: Enter on an empty unit stays — same rule as save; lines without an item are not affected', () => {
+    expect(lineUnitMissing({ item_id: 'i1', code: '99-SERV-000001', item_type: '3', unit_id: null })).toBe(true);   // บริการไม่มีหน่วย = ต้องเลือก
+    expect(lineUnitMissing({ item_id: 'i1', item_type: '0', unit_id: '' })).toBe(true);
+    expect(lineUnitMissing({ item_id: 'i1', item_type: '0', unit_id: 'u1' })).toBe(false);   // เลือกรหัสแล้วได้หน่วยจากแฟ้มสินค้า
+    expect(lineUnitMissing({ item_id: '', unit_id: null })).toBe(false);   // บรรทัดว่าง
+    expect(lineUnitMissing({ item_id: null, unit_id: null })).toBe(false);
+    // จอกับการบันทึกตรงกัน: ทุกกรณีที่จอกั้น การบันทึกก็ไม่ผ่าน และกลับกัน
+    for (const l of [{ item_id: 'a', item_type: '3', unit_id: null }, { item_id: 'a', item_type: '0', unit_id: 'u' }, { item_id: 'a', item_type: '4', unit_id: undefined }])
+      expect(lineUnitMissing(l)).toBe(requiredLineIssues([{ ...l, qty: 1, warehouse_id: 'w' }]).some((x) => x.field === 'unit'));
   });
   it('blank rows: about 5, fewer on short screens', () => {
     expect(fillRowCount(900)).toBe(5);

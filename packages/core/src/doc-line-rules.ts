@@ -27,6 +27,18 @@ export function requiredLineIssues(lines: RequiredLine[]): LineIssue[] {
   return out;
 }
 
+/**
+ * ช่องหน่วยนับของบรรทัดว่างอยู่ทั้งที่ต้องมี — กฎเดียวกับตอนบันทึก (requiredLineIssues) จอกับการบันทึกจึงตรงกัน
+ * ใช้กั้น Enter ที่ช่องหน่วย (เจ้าของ 29/11/2569 "กรณีหน่วยนับไม่มีต้องบังคับให้ต้องใส่และต้องไม่ให้ Enter ผ่านไปได้" · HANDOFF 211)
+ * บรรทัดที่ยังไม่เลือกรหัส = ไม่บังคับ
+ */
+export function lineUnitMissing(l: { item_id?: string | null; code?: string | null; item_type?: string | null; unit_id?: string | null }): boolean {
+  if (!l.item_id) return false;
+  return requiredLineIssues([{ code: l.code, item_type: l.item_type, unit_id: l.unit_id, qty: 1, warehouse_id: 'any' }]).some((x) => x.field === 'unit');
+}
+/** คำเตือนติดช่องหน่วยเมื่อกด Enter ตอนว่าง */
+export const UNIT_ENTER_HINT = 'ป้อนหน่วยนับ — เลือกจากรายการ หรือกด Insert / ➕ เพิ่มหน่วยใหม่';
+
 /** เฉพาะหน่วยนับ (รอบแรก) — คงไว้ให้ผู้เรียกเดิม */
 export function missingUnitIssues(lines: UnitLine[]): LineIssue[] {
   return requiredLineIssues(lines.map((l) => ({ ...l, qty: 1 })));

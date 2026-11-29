@@ -136,7 +136,9 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
     if (kind === 'vr') { setPick(new Set((c.dps ?? []).map((x) => x.id))); setPays(paysFrom(c.payments ?? [])); }
   }
   const roBase = !!id && (!cur.data?.editable || !can('edit'));
-  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: () => void save(), onDiscard: () => { setH(null); setDirty(false); }, noNew: true });
+  /** ล้างฟอร์มทั้งหมด (ใบใหม่ถัดไป · เลขที่ในเส้นทางเปลี่ยน — แล้วหน้าจอโหลดใบนั้นจากเซิร์ฟเวอร์ · HANDOFF 211) */
+  const clearForm = () => { setH(null); setLines([]); setPick(new Set()); setPays([]); setReason(''); setErr(null); setDirty(false); setBusy(false); };
+  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: () => void save(), onDiscard: () => { setH(null); setDirty(false); }, noNew: true , reset: clearForm });
   const ro = roBase || ed.locked;
   const set = (p: Partial<NonNullable<typeof h>>) => { setH((x) => ({ ...x!, ...p })); setDirty(true); };
   const setLine = (k: number, p: Partial<Line>) => { setLines((ls) => ls.map((l) => (l.key === k ? { ...l, ...p } : l))); setDirty(true); };
@@ -196,14 +198,17 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
     if (!h || busy || ro || !can(id ? 'edit' : 'add')) return;
     setErr(null); setBusy(true);
     const body = bodyOf()!;
+    /** ใบใหม่ที่บันทึกแล้ว: ปุ่มบันทึกค้างเป็น "กำลังทำ" จนหน้าจอเปลี่ยนเป็นใบที่บันทึก (กันกด F9 ซ้ำแล้วได้เอกสารซ้ำ) */
+    let going = false;
     try {
       const r = id ? await api.put<{ id: string; doc_no: string; journal_id?: string | null }>(`/api/v1/${K.api}/${id}`, body) : await api.post<{ id: string; doc_no: string; journal_id?: string | null }>(`/api/v1/${K.api}`, body);
       toast(r.journal_id ? `บันทึก ${r.doc_no} แล้ว — ลงบัญชีแล้ว` : `บันทึก ${r.doc_no} แล้ว (ไม่ลงบัญชี)`); setDirty(false); if (id) ed.lock();
       qc.invalidateQueries({ queryKey: [K.api] }); qc.invalidateQueries({ queryKey: ['petty-payments'] }); qc.invalidateQueries({ queryKey: ['doc-journal', r.id] });
       const vatL = kind === 'dp' ? roleSum('INPUT_VAT') : d(0), whtL = kind === 'dp' ? roleSum('WHT_PAYABLE') : d(0);
-      if (!id) { nav(`${BASE}/${kind}/${r.id}`, { replace: true }); setH(null); } else { await qc.refetchQueries({ queryKey: [K.api, 'one', id] }); setH(null); }
+      // ใบใหม่: ไปที่ใบที่บันทึก — ล้างฟอร์มแล้วโหลดจาก server เมื่อเลขที่ในเส้นทางเปลี่ยน (HANDOFF 211)
+      if (!id) { going = true; ed.go(`${BASE}/${kind}/${r.id}`); } else { await qc.refetchQueries({ queryKey: [K.api, 'one', id] }); setH(null); }
       void askTax(r.id, vatL, whtL);
-    } catch (e) { setErr(e); } finally { setBusy(false); }
+    } catch (e) { setErr(e); } finally { if (!going) setBusy(false); }
   };
   // จ่ายค่าใช้จ่ายจากเงินสดย่อย: Enter ที่ช่องบัญชีว่าง = เลือกบัญชี · Esc = ถามบันทึก/ยกเลิก (เจ้าของ 18/11/2569 "ทุกหน้าจอของ ชื้อขาย ค่าใช้จ่าย")
   // บรรทัดว่างพอดีจอ ~5 บรรทัด (เจ้าของ 18/11/2569) — บรรทัดว่างไม่บันทึก
@@ -213,14 +218,14 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
     const want = fillRowCount(window.innerHeight);
     if (lines.length < want) setLines((ls) => [...ls, ...Array.from({ length: want - ls.length }, () => blank(ls.at(-1)))]);
   }, [hOn, ro, lines.length]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const le = useLineEnd({ onSave: () => void save(), hasLines: lines.some((l) => l.account_id), word: 'ค่าใช้จ่าย', onDiscard: id ? undefined : () => { setH(null); setLines([]); setPick(new Set()); setPays([]); setDirty(false); nav(`${BASE}/${kind}/new`); } });
+  const le = useLineEnd({ onSave: () => void save(), hasLines: lines.some((l) => l.account_id), word: 'ค่าใช้จ่าย', onDiscard: id ? undefined : () => { clearForm(); ed.go(`${BASE}/${kind}/new`); } });
   const cancelDoc = async () => {
     try { await api.post(`/api/v1/${K.api}/${id}/cancel`, { reason }); toast('ยกเลิกเอกสารแล้ว'); setAskCancel(false); qc.invalidateQueries({ queryKey: [K.api] }); nav(kind === 'dp' ? BASE : `${BASE}/vr`); }
     catch (e) { setAskCancel(false); setErr(e); }
   };
   useHotkeys({ F9: save, 'Ctrl+S': save, 'Ctrl+Insert': ro || kind === 'vr' ? undefined : () => setLines((ls) => [...ls, blank(ls.at(-1))]),
     'Alt+C': id && can('cancel') && cur.data?.doc_status !== 'C' ? () => setAskCancel(true) : undefined,
-    Escape: () => { void confirmLeave().then((ok) => { if (ok) nav(kind === 'dp' ? BASE : `${BASE}/vr`); }); } }, []);
+    Escape: () => ed.back(kind === 'dp' ? BASE : `${BASE}/vr`) }, [], { inFields: ['Escape'] });
   const cancelled = cur.data?.doc_status === 'C';
   const dtCode = defs.data?.types.find((x) => x.id === h?.doc_type_id);
   const acctName = (aid: string | null) => accts.data?.find((a) => a.id === aid)?.name_th ?? '';
@@ -230,13 +235,13 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
       <div className="doc-title"><p className="eyebrow">การเงิน › เงินสดย่อย › {K.label}</p><h1>{id ? cur.data?.doc_no : dn.value ?? (dtCode ? `${dtCode.code}**NEW**` : '')}</h1><CancelStamp show={cancelled} reason={(cur.data as { cancel_reason?: string | null } | undefined)?.cancel_reason} /><SourceStamp doc={cur.data as Parameters<typeof SourceStamp>[0]['doc']} />{tCur && <span className="book-pill" title="ประเภทเอกสาร">{!id ? 'กำลังบันทึก: ' : ''}{tCur.code} {tCur.name_th}</span>}
         <span className="doc-state"><DocBranch value={br.value} onChange={(v) => { br.set(v); setDirty(true); }} disabled={ro} /> {cancelled ? <Pill tone="x">ยกเลิก</Pill> : id ? <Pill tone="n">{kind === 'vr' ? 'ลงบัญชีแล้ว' : cur.data?.vr_no ? <>เบิกชดเชยแล้วใน <DocLink id={cur.data.vr_id} no={cur.data.vr_no} cls="VR" /></> : WAIT_VR}</Pill> : <Pill tone="m">ใหม่ — ยังไม่บันทึก</Pill>}{dirty && <Pill tone="c">มีการแก้ไขที่ยังไม่บันทึก</Pill>}{ed.locked && !roBase && <Pill tone="n">ดูอย่างเดียว — กด แก้ไข (Alt+E)</Pill>}</span></div>
       <div className="toolbar">
-        <button onClick={() => { void confirmLeave().then((ok) => { if (ok) { setH(null); setLines([]); setPick(new Set()); setPays([]); nav(`${BASE}/${kind}/new`); } }) }}>+ ใหม่</button>
+        <button onClick={() => { void confirmLeave().then((ok) => { if (ok) { clearForm(); nav(`${BASE}/${kind}/new`); } }) }}>+ ใหม่</button>
         <button className="primary" disabled={busy || ro} onClick={save}>บันทึก <kbd>F9</kbd></button>
         {ed.editButton}
         <button disabled={!id || cancelled || !can('cancel')} title={denyWhy('cancel')} onClick={() => setAskCancel(true)}>ยกเลิกเอกสาร</button>
         <DocActions kind="doc" id={id} dirty={dirty} menu={'GL.PC'} del={{ cancelled, cancelUrl: `/api/v1/${K.api}/${id}/cancel`, listPath: kind === 'dp' ? BASE : `${BASE}/vr` }} />
         {kind === 'dp' && !ro && h && <AiBillButton target="petty-payments" party="none" onApply={applyBill} />}
-        <button onClick={() => nav(kind === 'dp' ? BASE : `${BASE}/vr`)}>รายการ <kbd>Esc</kbd></button>
+        <button onClick={() => ed.back(kind === 'dp' ? BASE : `${BASE}/vr`)}>รายการ <kbd>Esc</kbd></button>
         {kind === 'dp' && <ImportExcelButton cls="DP" menu="GL.PC" label={K.label} />}
       </div>
       <div className="type-row"><DocTypeTabs types={defs.data?.types} value={h?.doc_type_id ?? ''} locked={!!id} onChange={pickType} /><TypeNotice show={!id && !!h && !h.doc_type_id} /></div>

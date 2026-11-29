@@ -122,7 +122,9 @@ export function DepositOpeningFormPage() {
   const fromSource = !!cur.data?.source_system;
   const cancelled = cur.data?.doc_status === 'C';
   const roBase = !!id && (!cur.data?.editable || !can('edit'));
-  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: (n) => void save(!!n), onDiscard: () => { setH(null); setDirty(false); } });
+  /** ล้างฟอร์มทั้งหมด (ใบใหม่ถัดไป · เลขที่ในเส้นทางเปลี่ยน — แล้วหน้าจอโหลดใบนั้นจากเซิร์ฟเวอร์ · HANDOFF 211) */
+  const clearForm = () => { setH(null); setReason(''); setErr(null); setDirty(false); setBusy(false); };
+  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: (n) => void save(!!n), onDiscard: () => { setH(null); setDirty(false); } , reset: clearForm });
   const ro = roBase || ed.locked;
   const set = (p: Partial<Head>) => { setH((x) => ({ ...x!, ...p })); setDirty(true); };
   const bodyOf = () => h && ({ branch_id: br.body, party_id: h.party?.id, doc_no: h.doc_no, doc_date: h.doc_date, ref_no: h.ref_no || null, price_type: '0', amount: h.amount || '0', vat_rate: '0',
@@ -133,15 +135,18 @@ export function DepositOpeningFormPage() {
     if (!h.doc_no.trim()) { setErr(new Error('ป้อนเลขที่เอกสาร (แนะนำใส่ปีนำหน้า เช่น AI68/0001)')); return; }
     if (!d(h.amount || 0).gt(0)) { setErr(new Error('ป้อนจำนวนเงินมัดจำคงเหลือยกมา (มากกว่า 0)')); return; }
     setErr(null); setBusy(true);
+    /** ใบใหม่ที่บันทึกแล้ว: ปุ่มบันทึกค้างเป็น "กำลังทำ" จนหน้าจอเปลี่ยนเป็นใบที่บันทึก (กันกด F9 ซ้ำแล้วได้เอกสารซ้ำ) */
+    let going = false;
     try {
       const body = bodyOf()!;
       const r = id ? await api.put<{ id: string; doc_no: string; journal_id: string | null }>(`/api/v1/${K.api}/${id}`, body) : await api.post<{ id: string; doc_no: string; journal_id: string | null }>(`/api/v1/${K.api}`, body);
       toast(r.journal_id ? `บันทึก ${r.doc_no} แล้ว — ลงบัญชีแล้ว` : `บันทึก ${r.doc_no} แล้ว (ไม่ลงบัญชี)`); setDirty(false); if (id) ed.lock();
       qc.invalidateQueries({ queryKey: [K.api] }); qc.invalidateQueries({ queryKey: ['deposits-open'] }); qc.invalidateQueries({ queryKey: ['doc-journal', r.id] });
-      if (andNew) { setH((x) => ({ ...x!, party: null, doc_no: '', ref_no: '', amount: '', remark: '' })); nav(`${K.route}/new`, { replace: true }); }
-      else if (!id) { nav(`${K.route}/${r.id}`, { replace: true }); setH(null); }
+      if (andNew) { setH((x) => ({ ...x!, party: null, doc_no: '', ref_no: '', amount: '', remark: '' })); ed.go(`${K.route}/new`); }
+      // ใบใหม่: ไปที่ใบที่บันทึก — ล้างฟอร์มแล้วโหลดจาก server เมื่อเลขที่ในเส้นทางเปลี่ยน (HANDOFF 211)
+      else if (!id) { going = true; ed.go(`${K.route}/${r.id}`); }
       else { await qc.refetchQueries({ queryKey: [K.api, 'one', id] }); setH(null); }
-    } catch (e) { setErr(e); } finally { setBusy(false); }
+    } catch (e) { setErr(e); } finally { if (!going) setBusy(false); }
   };
   const cancelDoc = async () => {
     try { await api.post(`/api/v1/${K.api}/${id}/cancel`, { reason }); toast('ยกเลิกรายการแล้ว — ใบสำคัญถูกยกเลิก'); setAskCancel(false); qc.invalidateQueries({ queryKey: [K.api] }); nav(K.route); }
@@ -150,7 +155,7 @@ export function DepositOpeningFormPage() {
   const usedNow = (cur.data?.links ?? []).filter((x) => x.doc_status !== 'C');
   const canCancel = !!id && !cancelled && can('cancel') && !usedNow.length;
   useHotkeys({ F9: () => save(), 'Ctrl+S': () => save(), 'Ctrl+Enter': () => save(true), 'Alt+C': canCancel ? () => setAskCancel(true) : undefined,
-    Escape: () => { void confirmLeave().then((ok) => { if (ok) nav(K.route); }); } }, []);
+    Escape: () => ed.back(K.route) }, [], { inFields: ['Escape'] });
   const startHint = meta.data?.start_date ? <>วันเริ่มใช้ <DateText v={meta.data.start_date} /> · </> : null;
   const defAcc = meta.data?.opening_account;
   return (
@@ -160,13 +165,13 @@ export function DepositOpeningFormPage() {
           {dirty && <Pill tone="c">มีการแก้ไขที่ยังไม่บันทึก</Pill>}{ed.locked && !roBase && !cancelled && <Pill tone="n">ดูอย่างเดียว — กด แก้ไข (Alt+E)</Pill>}
           {roBase && !cancelled && id && cur.data && !fromSource && !!usedNow.length && <Pill tone="d">มีเอกสารใช้มัดจำนี้แล้ว — แก้ไข/ยกเลิกไม่ได้</Pill>}</span></div>
       <div className="toolbar">
-        <button onClick={() => { void confirmLeave().then((ok) => { if (ok) { setH(null); setDirty(false); nav(`${K.route}/new`); } }) }}>+ ใหม่</button>
+        <button onClick={() => { void confirmLeave().then((ok) => { if (ok) { clearForm(); nav(`${K.route}/new`); } }) }}>+ ใหม่</button>
         <button className="primary" disabled={busy || ro} onClick={() => save()}>บันทึก <kbd>F9</kbd></button>
         {ed.editButton}
         <button disabled={busy || ro} onClick={() => save(true)}>บันทึก+ใหม่ <kbd>Ctrl+Enter</kbd></button>
         <button disabled={!canCancel} title={usedNow.length ? `มี ${usedNow[0]!.doc_no} ใช้มัดจำนี้อยู่ — ยกเลิก ${usedNow[0]!.doc_no} ก่อน` : undefined} onClick={() => setAskCancel(true)}>ยกเลิกรายการ <kbd>Alt+C</kbd></button>
         <DocActions kind="doc" id={id} dirty={dirty} menu={K.menu} del={{ cancelled, cancelUrl: `/api/v1/${K.api}/${id}/cancel`, listPath: K.route }} />
-        <button onClick={() => nav(K.route)}>รายการ <kbd>Esc</kbd></button>
+        <button onClick={() => ed.back(K.route)}>รายการ <kbd>Esc</kbd></button>
       </div>
       {fromSource && <p className="notebox">ใบนี้มาจาก <b>{sourceSystemLabel(cur.data!.source_system!)}</b> (ระบบต้นทางของเงินประกัน/มัดจำ) จึงดูได้อย่างเดียว — แก้ไขหรือยกเลิกที่ {sourceSystemLabel(cur.data!.source_system!)} แล้วระบบส่งรุ่นใหม่มาเอง เพื่อให้ทะเบียนเงินประกันของสองระบบตรงกัน · ผู้ใช้ระดับอนุมัติ 9 ยกเลิก/ลบที่นี่ได้โดยระบุเหตุผล (บันทึกในบันทึกการทำงาน)</p>}
       {ed.dialog}

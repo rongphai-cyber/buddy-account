@@ -255,7 +255,7 @@ export function JournalFormPage() {
   useHotkeys({
     F9: () => save(), 'Ctrl+S': () => save(), 'Ctrl+Enter': () => save(true), 'Alt+C': () => !isNew && editBase && can('cancel') && setCancelAsk(true), 'Ctrl+F6': () => isNew && setCopyPick(true),
     'Ctrl+Insert': addLine, 'Alt+N': () => leave(newUrl(h.journal_book_id)), Escape: () => leave(`/gl/journals${h.journal_book_id ? `?book=${h.journal_book_id}` : ''}`),
-  }, [h, lines, editable, editBase, dirty, busy, drafts]);
+  }, [h, lines, editable, editBase, dirty, busy, drafts], { inFields: ['Escape'] });   // Esc ในช่องก็ปิดใบสำคัญได้ (HANDOFF 211)
 
   const acctOf = (aid: string | null) => accts.data?.find((a) => a.id === aid);
   // บรรทัดบัญชีภาษีซื้อ/ภาษีขาย/เช็คจ่าย/เช็ครับล่วงหน้า → แท็บป้อนรายละเอียด (S-GL-03 / S-GL-04)

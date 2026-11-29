@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { billAsExpense, billWhtRow, computeDoc, d, descriptionAfterPick, dueDate, fillRowCount, fmt, isStockItemType, requiredLineIssues, TRADE_KINDS, todayIso, wht50FormOf, type TradeKind } from '@buddy/core';
+import { billAsExpense, billWhtRow, computeDoc, d, descriptionAfterPick, dueDate, fillRowCount, fmt, isStockItemType, lineUnitMissing, requiredLineIssues, TRADE_KINDS, todayIso, UNIT_ENTER_HINT, wht50FormOf, type TradeKind } from '@buddy/core';
 import { PartyAddress, savedPartyOf, usePartyDetail } from '../../components/PartyAddress';
 import { api } from '../../api';
 import { HoldNote, holdTag } from './HoldNote';
@@ -332,7 +332,9 @@ export function TradeFormPage({ path }: { path: string }) {
       taxable_amount: v('taxable_amount'), vat_amount: v('vat_amount'), net_amount: v('net_amount'), errors: [] };
   };
   const roBase = !!id && (!cur.data?.editable || !can('edit') || noLines);
-  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: (n) => void save(!!n), onDiscard: () => { setH(null); setDirty(false); } });
+  /** ล้างฟอร์มทั้งหมด (ใบใหม่ถัดไป · เลขที่ในเส้นทางเปลี่ยน — แล้วหน้าจอโหลดใบนั้นจากเซิร์ฟเวอร์ · HANDOFF 211) */
+  const clearForm = () => { setH(null); setLines([]); setPays([]); setDeps({}); setWhts([]); setWhtAmt(''); setDelivery(''); setRefDate(''); setNotFree(new Set()); setAskFree(null); setReason(''); setErr(null); setDirty(false); setBusy(false); };
+  const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: (n) => void save(!!n), onDiscard: () => { setH(null); setDirty(false); }, reset: clearForm });
   const readOnly = roBase || ed.locked;
   const set = (p: Partial<Head>) => { setH((x) => ({ ...x!, ...p })); setDirty(true); };
   const setLine = (k: number, p: Partial<Line>) => { setLines((ls) => ls.map((l) => (l.key === k ? { ...l, ...p } : l))); setDirty(true); };
@@ -473,6 +475,8 @@ export function TradeFormPage({ path }: { path: string }) {
     if (zero) { setAskFree({ key: zero.key, andNew }); return; }
     setErr(null); setBusy(true);
     const body = bodyOf()!;
+    /** ใบใหม่ที่บันทึกแล้ว: ปุ่มบันทึกค้างเป็น "กำลังทำ" จนหน้าจอเปลี่ยนเป็นใบที่บันทึก (กันกด F9 ซ้ำแล้วได้เอกสารซ้ำ) */
+    let going = false;
     try {
       const r = id ? await api.put<{ id: string; doc_no: string; journal_id?: string | null; warnings?: string[] }>(`/api/v1/${K.path}/${id}`, body) : await api.post<{ id: string; doc_no: string; journal_id?: string | null; warnings?: string[] }>(`/api/v1/${K.path}`, body);
       toast(r.journal_id ? `บันทึก${K.label} ${r.doc_no} แล้ว — ลงบัญชีแล้ว` : `บันทึก${K.label} ${r.doc_no} แล้ว (ไม่ลงบัญชี)`);
@@ -482,24 +486,22 @@ export function TradeFormPage({ path }: { path: string }) {
       qc.invalidateQueries({ queryKey: [K.path] }); qc.invalidateQueries({ queryKey: ['doc-journal', r.id] }); qc.invalidateQueries({ queryKey: ['doc-vat'] });
       // มีภาษีซื้อ: เปิดรายการในแฟ้มภาษีซื้อให้ตรวจเลขที่/วันที่ใบกำกับทันที (แบบ Express)
       if (VAT_KIND_OF[K.cls] === 'P' && !K.order && calc && !d(calc.vat_amount).isZero() && h.vat_basis !== '2') setVatCheck(r.id);
-      if (andNew) { setH(null); setLines([]); setPays([]); setDeps({}); setWhts([]); setWhtAmt(''); nav(`${K.route}/new`, { replace: true }); }
-      else {
-        // แสดงเอกสารตามที่บันทึกจริง (ค่าที่ระบบเติมให้ เช่น คลังหลัก) — โหลดใหม่จาก server
-        if (id) await qc.refetchQueries({ queryKey: [K.path, 'one', id] });
-        setH(null); setLines([]);
-        if (!id) nav(`${K.route}/${r.id}`, { replace: true });
-      }
-    } catch (e) { setErr(e); } finally { setBusy(false); }
+      if (andNew) { clearForm(); ed.go(`${K.route}/new`); }
+      // ใบใหม่: ไปที่ใบที่บันทึก — หน้าจอล้างฟอร์มแล้วโหลดใบนั้นจาก server เมื่อเลขที่ในเส้นทางเปลี่ยน (HANDOFF 211: เดิมล้างก่อนเปลี่ยนหน้า → ฟอร์มว่างค้าง)
+      else if (!id) { going = true; ed.go(`${K.route}/${r.id}`); }
+      // แสดงเอกสารตามที่บันทึกจริง (ค่าที่ระบบเติมให้ เช่น คลังหลัก) — โหลดใหม่จาก server
+      else { await qc.refetchQueries({ queryKey: [K.path, 'one', id] }); setH(null); setLines([]); }
+    } catch (e) { setErr(e); } finally { if (!going) setBusy(false); }
   };
   // Enter ที่บรรทัดว่าง (มีรายการแล้ว) = ถามว่าจะทำอะไรต่อ ไม่ข้ามออกจากตารางเงียบ ๆ (เจ้าของ 18/11/2569)
-  const le = useLineEnd({ onSave: () => void save(), hasLines: lines.some((l) => l.item_id), onDiscard: id ? undefined : () => { setH(null); setLines([]); setPays([]); setDeps({}); setDirty(false); nav(`${K.route}/new`); } });
+  const le = useLineEnd({ onSave: () => void save(), hasLines: lines.some((l) => l.item_id), onDiscard: id ? undefined : () => { clearForm(); ed.go(`${K.route}/new`); } });
   const cancelDoc = async () => {
     try { await api.post(`/api/v1/${K.path}/${id}/cancel`, { reason }); toast('ยกเลิกเอกสารแล้ว'); setAskCancel(false); qc.invalidateQueries({ queryKey: [K.path] }); nav(K.route); }
     catch (e) { setAskCancel(false); setErr(e); }
   };
   useHotkeys({ F9: () => save(), 'Ctrl+S': () => save(), 'Ctrl+Enter': () => save(true), F7: K.payments ? () => setTab('pay') : undefined, 'Ctrl+F7': id && !K.order && VAT_KIND_OF[K.cls] ? () => setTab('vat') : undefined,
     'Ctrl+F10': K.cls === 'HP' ? () => setTab('wht') : id && (K.cls === 'RR' || K.cls === 'CP') ? () => setTab('whtb') : undefined, 'Alt+C': id && can('cancel') && cur.data?.doc_status !== 'C' ? () => setAskCancel(true) : undefined,
-    Escape: () => { void confirmLeave().then((ok) => { if (ok) nav(K.route); }); }, 'Ctrl+Insert': readOnly ? undefined : addLine, F6: K.orderRef && !readOnly ? () => setPickOrder(true) : K.refInvoice && !readOnly && h?.ref?.id ? () => setPickRef(true) : undefined }, []);
+    Escape: () => ed.back(K.route), 'Ctrl+Insert': readOnly ? undefined : addLine, F6: K.orderRef && !readOnly ? () => setPickOrder(true) : K.refInvoice && !readOnly && h?.ref?.id ? () => setPickRef(true) : undefined }, [], { inFields: ['Escape'] });
   const dtCode = defs.data?.types.find((t) => t.id === h?.doc_type_id);
   // สาขาของคู่ค้าให้เลือก (สำนักงานใหญ่ + แฟ้มคู่ค้า + ที่เคยใช้)
   const pd = usePartyDetail(K.party, h?.party?.id);
@@ -542,7 +544,7 @@ export function TradeFormPage({ path }: { path: string }) {
       <div className="doc-title"><p className="eyebrow">{K.module === 'AR' ? 'ขาย' : 'ซื้อ'} › {K.label}</p><h1>{docNo}</h1><CancelStamp show={cancelled} reason={(cur.data as { cancel_reason?: string | null } | undefined)?.cancel_reason} /><SourceStamp doc={cur.data as Parameters<typeof SourceStamp>[0]['doc']} />{tCur && <span className="book-pill" title="ประเภทเอกสาร">{!id ? 'กำลังบันทึก: ' : ''}{tCur.code} {tCur.name_th}</span>}
         <span className="doc-state"><DocBranch value={br.value} onChange={(v) => { br.set(v); setDirty(true); }} disabled={readOnly} /> {cancelled ? <Pill tone="x">ยกเลิก</Pill> : id ? <Pill tone="n">{K.order ? 'บันทึกแล้ว (ไม่ลงบัญชี)' : 'ลงบัญชีแล้ว'}</Pill> : <Pill tone="m">ใหม่ — ยังไม่บันทึก</Pill>}{dirty && <Pill tone="c">มีการแก้ไขที่ยังไม่บันทึก</Pill>}{ed.locked && !roBase && !cancelled && <Pill tone="n">ดูอย่างเดียว — กด แก้ไข (Alt+E)</Pill>}{roBase && !cancelled && id && <Pill tone="d">{cur.data?.is_opening ? 'ยอดยกมา — แก้ที่เมนูคงค้าง-ยกมา' : K.order ? `${K.module === 'AR' ? 'ส่งของ' : 'รับของ'}แล้ว — แก้ไขไม่ได้` : 'ชำระแล้ว — แก้ไขไม่ได้'}</Pill>}</span></div>
       <div className="toolbar">
-        <button onClick={() => { void confirmLeave().then((ok) => { if (ok) { setH(null); setLines([]); setPays([]); setDeps({}); nav(`${K.route}/new`); } }) }}>+ ใหม่</button>
+        <button onClick={() => { void confirmLeave().then((ok) => { if (ok) { clearForm(); nav(`${K.route}/new`); } }) }}>+ ใหม่</button>
         <button className="primary" disabled={busy || readOnly} onClick={() => save()}>บันทึก <kbd>F9</kbd></button>
         {ed.editButton}
         <button disabled={busy || readOnly} onClick={() => save(true)}>บันทึก+ใหม่</button>
@@ -552,7 +554,7 @@ export function TradeFormPage({ path }: { path: string }) {
         {/* ใบเสนอราคา/ใบสั่งขาย/ใบสั่งซื้อไม่ลงบัญชี — ไม่มีปุ่มอ่านบิล/นำเข้า (เจ้าของ 22/11/2569 "เอาออก") */}
         {!K.order && !readOnly && h && <AiBillButton target={K.path} party={K.party} onApply={applyBill} />}
         {id && (cur.data as { receipt_substitute?: boolean } | undefined)?.receipt_substitute && <SubstituteReceiptButton id={id} />}
-        <button onClick={() => nav(K.route)}>รายการ <kbd>Esc</kbd></button>
+        <button onClick={() => ed.back(K.route)}>รายการ <kbd>Esc</kbd></button>
         {!K.order && <ImportExcelButton cls={K.cls} menu={K.menu} label={K.label} />}
       </div>
       <div className="type-row"><DocTypeTabs types={defs.data?.types} value={h?.doc_type_id ?? ''} locked={!!id} onChange={pickType} /><TypeNotice show={!id && !!h && !h.doc_type_id} /></div>
@@ -618,7 +620,7 @@ export function TradeFormPage({ path }: { path: string }) {
                   <td><div className="desc-cell"><input value={l.description} title={l.description || undefined} maxLength={200} disabled={readOnly} onChange={(e) => setLine(l.key, { description: e.target.value })} aria-label="รายละเอียด" /><LineNoteButton note={l.line_note} print={l.line_note_print} disabled={readOnly} label={l.item_code} onChange={(v) => setLine(l.key, v)} /></div><LineNotePreview note={l.line_note} print={l.line_note_print} />{l.source_no && <span className="small muted">อ้าง <DocLink id={l.source_header_id} no={l.source_no} cls={K.orderRef} keep={dirty} /></span>}</td>
                   <td data-cell={`warehouse-${l.key}`} className={cx(needWh(l) && !l.warehouse_id && !readOnly && 'cell-err')}><LkSelect byId table="21" rows={lk.data?.WH} value={l.warehouse_id} disabled={readOnly} onChange={(v) => setLine(l.key, { warehouse_id: v || null })} aria-label="คลัง" data-required={needWh(l) ? 'คลัง' : undefined} /></td>
                   <td data-cell={`qty-${l.key}`} className={cx(!!l.item_id && !Number(l.qty || 0) && !readOnly && 'cell-err')}><NumInput neg value={l.qty} disabled={readOnly} onChange={(v) => setLine(l.key, { qty: v })} aria-label="จำนวน" data-required={l.item_id ? 'จำนวน' : undefined} /></td>
-                  <td data-cell={`unit-${l.key}`} className={cx(!!l.item_id && !l.unit_id && !readOnly && 'cell-err')} title={l.item_id && !l.unit_id ? 'ต้องมีหน่วยนับ — เลือกหน่วย' : undefined}><LkSelect byId table="20" rows={lk.data?.UNIT} value={l.unit_id} disabled={readOnly} onChange={(v) => setLine(l.key, { unit_id: v || null })} aria-label="หน่วย" data-required={l.item_id ? 'หน่วย' : undefined} /></td>
+                  <td data-cell={`unit-${l.key}`} className={cx(lineUnitMissing(l) && !readOnly && 'cell-err')} title={lineUnitMissing(l) ? 'ต้องมีหน่วยนับ — เลือกหน่วย' : undefined}><LkSelect byId table="20" rows={lk.data?.UNIT} value={l.unit_id} disabled={readOnly} onChange={(v) => setLine(l.key, { unit_id: v || null })} aria-label="หน่วย" data-required={l.item_id ? 'หน่วย' : undefined} data-required-hint={UNIT_ENTER_HINT} /></td>
                   <td><NumInput places={2} value={l.unit_price} disabled={readOnly || l.is_free} onChange={(v) => setLine(l.key, { unit_price: v })} aria-label="ราคาต่อหน่วย" /></td>
                   <td><DiscountInput value={l.discount_text} disabled={readOnly} label="ส่วนลด" base={d(l.qty || 0).times(d(l.unit_price || 0)).toFixed(2)} onChange={(v) => setLine(l.key, { discount_text: v })} /></td>
                   {jobOn && <td><JobSelect value={l.project_id} disabled={readOnly} label={`Job บรรทัด ${i + 1}`} onChange={(v) => setLine(l.key, { project_id: v })} /></td>}

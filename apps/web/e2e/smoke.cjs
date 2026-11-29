@@ -505,6 +505,71 @@ require('fs').mkdirSync(OUT, { recursive: true });
     const l = await act(); if (l !== 'รายละเอียด|2|') throw new Error('line 2: focus after quick-add = ' + l);
     await shot('15q-quick-add-focus');
   });
+  await step('HANDOFF 211: F9 on a new IV/AI shows the saved doc · Esc back to the list · buttons grey on a new doc', async () => {
+    // ใบที่บันทึกในขั้นนี้ยกเลิกท้ายขั้น (ยอดไม่เปลี่ยน — สำเนาที่ทดสอบ) · ลูกค้า/สินค้าเลือกจากข้อมูลที่มี
+    const st = () => page.evaluate(() => {
+      const btn = (t) => { const b = [...document.querySelectorAll('.doc-sticky .toolbar button')].find((x) => x.textContent.trim().startsWith(t)); return b ? (b.disabled ? 'off' : 'on') : 'none'; };
+      return { url: location.pathname, pills: [...document.querySelectorAll('.doc-state .pill')].map((p) => p.textContent).join('|'), party: document.querySelector('.head-grid .pick input')?.value ?? '',
+        line1: document.querySelector('input[aria-label="รหัสสินค้า 1"]')?.value ?? '', lines: [...document.querySelectorAll('.table-wrap.lines tbody tr input')].map((x) => x.value).join('|'),
+        edit: btn('แก้ไข'), cancel: btn('ยกเลิก'), del: btn('🗑'), navOn: [...document.querySelectorAll('.doc-nav button')].filter((b) => !b.disabled).length, nav: document.querySelectorAll('.doc-nav button').length,
+        modal: document.querySelector('.modal')?.textContent ?? '' };
+    });
+    const api = (u) => page.evaluate(async (x) => (await fetch(x)).json(), u);
+    const cust = (await api('/api/v1/customers?q=&limit=50')).rows.find((c) => c.status === 'A' && !c.on_hold);
+    const items = (await api('/api/v1/item-search?module=AR&q=&limit=50')).rows.filter((r) => r.sales_unit_id || r.base_unit_id);
+    const item = items.find((r) => r.item_type === '3') ?? items[0];
+    if (!cust || !item) throw new Error('no active customer / item with a unit');
+    const pickParty = async () => {
+      await page.locator('.head-grid .pick input').first().click(); await page.keyboard.type(cust.code); await page.locator('li[role=option]').first().waitFor({ timeout: 15000 }); await page.waitForTimeout(300); await page.keyboard.press('Enter');
+      await page.waitForTimeout(3000);
+      if (await page.locator('.modal').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(800); }   // มีเงินมัดจำคงเหลือ → ไม่หัก
+    };
+    const cancelDoc = async () => {
+      await page.keyboard.press('Alt+C'); await page.waitForSelector('.modal input');
+      await page.locator('.modal input').first().fill('ทดสอบระบบ'); await page.locator('.modal .modal-foot button.danger').click();
+      await page.waitForFunction(() => !document.querySelector('.modal'), null, { timeout: 15000 });
+    };
+    // ใบใหม่: แก้ไข / ยกเลิกเอกสาร / ลบ / ⏮◀▶⏭ เป็นสีเทา · ไม่ได้คีย์อะไร Esc = กลับรายการทันที
+    await page.goto(BASE + '/sa/invoices/new'); await page.waitForSelector('.head-grid .pick input'); await page.waitForTimeout(800);
+    let s = await st();
+    if (s.edit !== 'off' || s.cancel !== 'off' || s.del !== 'off' || s.nav !== 4 || s.navOn !== 0) throw new Error('new IV buttons ' + JSON.stringify(s));
+    await page.keyboard.press('Escape'); await page.waitForURL(/\/sa\/invoices$/, { timeout: 5000 });
+    // คีย์ลูกค้า + 1 บรรทัด → F9 → ใบที่บันทึกแสดงลูกค้าและรายการ (เดิม: ฟอร์มว่าง + ป้ายลงบัญชีแล้ว)
+    await page.goto(BASE + '/sa/invoices/new'); await page.waitForSelector('.head-grid .pick input'); await page.waitForTimeout(800);
+    await pickParty();
+    await page.locator('input[aria-label="รหัสสินค้า 1"]').click(); await page.keyboard.type(item.code); await page.locator('li[role=option]').first().waitFor({ timeout: 15000 }); await page.waitForTimeout(500); await page.keyboard.press('Enter'); await page.waitForTimeout(800);
+    if (await page.locator('.modal').count()) { await page.keyboard.press('Enter'); await page.waitForTimeout(500); }   // ภาระภาษี (บริการ)
+    await page.locator('input[aria-label="ราคาต่อหน่วย"]').first().fill('100');
+    await page.keyboard.press('F9');
+    await page.waitForURL(/\/sa\/invoices\/[0-9a-f-]{36}$/, { timeout: 15000 });
+    await page.waitForFunction(() => !!document.querySelector('input[aria-label="รหัสสินค้า 1"]')?.value, null, { timeout: 15000 });
+    s = await st();
+    if (!s.party.startsWith(cust.code) || !s.line1.startsWith(item.code) || !/ลงบัญชีแล้ว/.test(s.pills) || s.edit !== 'on') throw new Error('saved IV ' + JSON.stringify(s));
+    await shot('15r-211-saved-iv');
+    const ivUrl = s.url;
+    await cancelDoc();
+    await page.goto(BASE + ivUrl); await page.waitForFunction(() => !!document.querySelector('input[aria-label="รหัสสินค้า 1"]')?.value, null, { timeout: 15000 });
+    await page.keyboard.press('Escape'); await page.waitForURL(/\/sa\/invoices$/, { timeout: 5000 });
+    // รับเงินมัดจำ (หน้าจออีกแบบ) — F9 แล้วเห็นลูกค้าและรายการ
+    await page.goto(BASE + '/sa/deposits/new'); await page.waitForSelector('.head-grid .pick input'); await page.waitForTimeout(800);
+    await pickParty();
+    await page.locator('.table-wrap.lines tbody tr').first().locator('input').first().click(); await page.keyboard.type('มัดจำทดสอบ 211');
+    await page.locator('.table-wrap.lines tbody tr').first().locator('input.num, input[inputmode=decimal]').first().click(); await page.keyboard.type('100'); await page.keyboard.press('Tab');
+    await page.keyboard.press('F9'); await page.waitForTimeout(1200);
+    if (await page.locator('.modal').count()) await page.keyboard.press('Enter');   // วิธีรับเงิน: เงินสดทั้งจำนวน
+    await page.waitForURL(/\/sa\/deposits\/[0-9a-f-]{36}$/, { timeout: 15000 });
+    await page.waitForFunction(() => [...document.querySelectorAll('.table-wrap.lines tbody tr input')].some((x) => x.value === 'มัดจำทดสอบ 211'), null, { timeout: 15000 });
+    s = await st();
+    if (!s.party.startsWith(cust.code)) throw new Error('saved AI ' + JSON.stringify(s));
+    await cancelDoc();
+    // ใบใหม่ที่คีย์แล้ว: Esc ถามครั้งเดียว (ค่าเริ่มต้น = กลับไปป้อนต่อ) → ยกเลิกเอกสารนี้ → รายการ
+    await page.goto(BASE + '/sa/invoices/new'); await page.waitForSelector('.head-grid .pick input'); await page.waitForTimeout(800);
+    await pickParty();
+    await page.keyboard.press('Escape'); await page.waitForSelector('.modal:has-text("ยกเลิกเอกสารใหม่ที่ยังไม่บันทึก")', { timeout: 5000 });
+    if (!/กลับไปป้อนต่อ/.test(await page.evaluate(() => document.activeElement?.textContent ?? ''))) throw new Error('Esc dialog default button');
+    await shot('15s-211-esc-new');
+    await page.locator('.modal button:has-text("ยกเลิกเอกสารนี้")').click(); await page.waitForURL(/\/sa\/invoices$/, { timeout: 5000 });
+  });
   await step('periods', async () => { await page.goto(BASE + '/settings/periods'); await page.waitForSelector('.period-cell'); await shot('16-periods'); });
   await step('company', async () => { await page.goto(BASE + '/settings/company'); await page.waitForSelector('.card .field input'); await shot('17-company'); });
   await step('planned menu', async () => { await page.goto(BASE + '/planned/SA.IV'); await page.waitForSelector('.notebox'); await shot('18-planned'); });

@@ -282,7 +282,8 @@ export function navKey(e: RKE<HTMLElement>, onEnd?: () => void) {
     t.addEventListener('change', () => t.removeAttribute('aria-invalid'), { once: true });
     const fieldName = t.dataset.required || 'ช่องนี้';
     if (notPositive && (t as HTMLInputElement).value.trim()) toast(`"${fieldName}" ต้องมากกว่า 0 — ใส่จำนวนที่มากกว่า 0 ก่อน`, 'warn', t);
-    else toast(`ต้อง${t.matches('select') ? 'เลือก' : 'กรอก'} ${t.dataset.required ? `"${t.dataset.required}"` : 'ช่องนี้'} ก่อน`, 'warn', t);
+    // data-required-hint = คำเตือนเฉพาะช่อง (เช่น หน่วยนับ: เลือกจากรายการ หรือเพิ่มหน่วยใหม่ — HANDOFF 211)
+    else toast(t.dataset.requiredHint || `ต้อง${t.matches('select') ? 'เลือก' : 'กรอก'} ${t.dataset.required ? `"${t.dataset.required}"` : 'ช่องนี้'} ก่อน`, 'warn', t);
     try { (t as HTMLSelectElement).showPicker?.(); } catch { /* บางเบราว์เซอร์ไม่ให้เปิดเอง */ }
     return;
   }
@@ -302,7 +303,7 @@ export function navKey(e: RKE<HTMLElement>, onEnd?: () => void) {
  * (เช่น F9 ในหน้าต่างเพิ่มบัญชี/ต้นแบบ ต้องไม่บันทึกใบสำคัญที่เปิดอยู่ข้างหลังด้วย)
  */
 type HotkeyMap = Record<string, (() => void) | undefined | false>;
-const hotkeyLayers: Array<{ map?: { current: HotkeyMap } }> = [];
+const hotkeyLayers: Array<{ map?: { current: HotkeyMap }; inFields?: string[] }> = [];
 function onHotkey(e: KeyboardEvent) {
   const k = [e.ctrlKey || e.metaKey ? 'Ctrl' : '', e.altKey ? 'Alt' : '', e.shiftKey ? 'Shift' : '', e.key.length === 1 ? e.key.toUpperCase() : e.key].filter(Boolean).join('+');
   for (let i = hotkeyLayers.length - 1; i >= 0; i--) {
@@ -311,8 +312,9 @@ function onHotkey(e: KeyboardEvent) {
     const fn = layer.map.current[k];
     if (!fn) continue;
     // ปุ่มธรรมดา (ลูกศร Enter Delete) ไม่ทำงานขณะพิมพ์ในช่องข้อมูล — ใช้ได้เฉพาะ F-keys, Insert, Ctrl/Alt
+    // inFields = ปุ่มที่หน้าจอให้ทำงานในช่องด้วย (หน้าเอกสาร: Esc = ปิดเอกสาร/กลับรายการ — ช่องค้นหา/รายการที่เปิดอยู่รับ Esc ไปก่อน · HANDOFF 211)
     const inField = (e.target as HTMLElement)?.matches?.('input, select, textarea');
-    if (inField && !/^F\d+$/.test(e.key) && e.key !== 'Insert' && !e.ctrlKey && !e.altKey && !e.metaKey) return;
+    if (inField && !/^F\d+$/.test(e.key) && e.key !== 'Insert' && !e.ctrlKey && !e.altKey && !e.metaKey && !layer.inFields?.includes(k)) return;
     e.preventDefault(); e.stopPropagation(); fn();
     return;
   }
@@ -364,11 +366,11 @@ export function revealSelectedRow() {
   requestAnimationFrame(() => document.querySelector<HTMLElement>('.page tr.sel')?.scrollIntoView({ block: 'nearest' }));
 }
 
-export function useHotkeys(map: HotkeyMap, _deps: unknown[] = [], opts?: { base?: boolean }) {
+export function useHotkeys(map: HotkeyMap, _deps: unknown[] = [], opts?: { base?: boolean; inFields?: string[] }) {
   const ref = useRef(map);
   ref.current = map;
   // base = ชั้นล่างสุด (ปุ่มลัดทั้งโปรแกรม) — หน้าจอที่กำหนดปุ่มเดียวกันเองได้ก่อน
-  useEffect(() => pushHotkeyLayer({ map: ref }, opts?.base), []);
+  useEffect(() => pushHotkeyLayer({ map: ref, inFields: opts?.inFields }, opts?.base), []);
 }
 
 export function Field({ label, hint, error, children, wide, req }: { label: string; hint?: ReactNode; error?: string; children: ReactNode; wide?: boolean; req?: boolean }) {

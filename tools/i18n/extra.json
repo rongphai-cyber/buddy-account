@@ -4332,5 +4332,13 @@
  "ไม่มีภาษีซื้อ VAT รวมเป็นค่าใช้จ่าย (ใส่ราคารวม VAT)": "no input VAT, VAT is an expense (enter VAT-inclusive prices)",
  "ไม่ได้จดทะเบียน VAT": "Not VAT registered",
  "— ตรวจและแก้ไขเอง (ระบบไม่แก้เอกสารเดิมให้)": "— check and correct them yourself (the system does not change saved documents)",
- "— ยังไม่มีประวัติ ใช้ค่านี้กับเอกสารทุกวันที่": "— no history yet, this applies to documents on every date"
+ "— ยังไม่มีประวัติ ใช้ค่านี้กับเอกสารทุกวันที่": "— no history yet, this applies to documents on every date",
+ "ยกเลิก{0}ใหม่ที่ยังไม่บันทึก?": "Discard this unsaved new {0}?",
+ "ยกเลิก{0}นี้": "Discard this {0}",
+ "กลับไปป้อนต่อ": "Back to keying",
+ "ข้อมูลที่ป้อนจะหายไป — {0}นี้ยังไม่ได้บันทึก เลขที่ยังไม่ถูกใช้": "What you entered will be lost — this {0} is not saved and no number has been used",
+ "← → หรือ Tab เลือกปุ่ม · Enter กดปุ่มที่เลือก · Esc กลับไปป้อนต่อ": "← → or Tab to choose a button · Enter to press it · Esc to go back to keying",
+ "{0}ใหม่ยังไม่ได้บันทึก — แก้ไขได้หลังบันทึก": "This new {0} is not saved yet — you can edit it after saving",
+ "{0} — บันทึกเอกสารก่อน": "{0} — save the document first",
+ "ป้อนหน่วยนับ — เลือกจากรายการ หรือกด Insert / ➕ เพิ่มหน่วยใหม่": "Enter a unit — choose from the list, or press Insert / ➕ to add a new unit"
 }

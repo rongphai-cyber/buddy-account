@@ -40,6 +40,15 @@ export function useUnsaved(dirty: boolean, opts: { word?: string; save?: () => u
   return id.current;
 }
 
+/**
+ * หน้าจอเพิ่งบันทึก/ทิ้งงานแล้วเปลี่ยนหน้าเองทันที — ไม่ค้างแล้วตั้งแต่ตอนนี้ (ไม่ต้องรอ render รอบถัดไป)
+ * ไม่งั้นด่านเปลี่ยนหน้าเห็นสถานะเก่าแล้วเลื่อนการเปลี่ยนหน้าออกไป (HANDOFF 211)
+ */
+export function markClean(id: number) {
+  const e = entries.get(id);
+  if (e) e.dirty = false;
+}
+
 /* ───────── หน้าต่างถาม (หนึ่งเดียว แสดงโดย UnsavedHost) ───────── */
 type Ask = { word: string; canSave: boolean; resolve: (c: 'save' | 'discard' | 'stay') => void };
 let showAsk: ((a: Ask | null) => void) | null = null;

@@ -265,12 +265,13 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
   };
   const navBtn = (k: 'first' | 'prev' | 'next' | 'last', icon: string, label: string) => {
     const t = nb.data?.[k];
-    return <button key={k} className="icon-btn nav-btn" disabled={!t || t.id === id} onClick={() => go(t)} title={t && t.id !== id ? `${label}: ${t.no}` : label} aria-label={label}>{icon}</button>;
+    return <button key={k} className="icon-btn nav-btn" disabled={!t || t.id === id} onClick={() => go(t)} title={t && t.id !== id ? `${label}: ${t.no}` : id ? label : `${label} — บันทึกเอกสารก่อน`} aria-label={label}>{icon}</button>;
   };
   return (
     <>
       {del && <DocDelete kind={kind} id={id} docNo={del.docNo ?? r?.data.doc_no} cancelled={del.cancelled} cancelUrl={del.cancelUrl} listPath={del.listPath} canDelete={can('delete')} canCancel={can('cancel')} deleteWhy={denyWhy('delete') ?? denyWhy('cancel')} />}
-      {id && <span className="doc-nav">{navBtn('first', '⏮', 'เอกสารแรก')}{navBtn('prev', '◀', 'ก่อนหน้า')}{navBtn('next', '▶', 'ถัดไป')}{navBtn('last', '⏭', 'เอกสารสุดท้าย')}</span>}
+      {/* ใบใหม่: แสดงเป็นสีเทา (ยังไม่มีเลขที่ให้เลื่อนไป — HANDOFF 211) */}
+      <span className="doc-nav">{navBtn('first', '⏮', 'เอกสารแรก')}{navBtn('prev', '◀', 'ก่อนหน้า')}{navBtn('next', '▶', 'ถัดไป')}{navBtn('last', '⏭', 'เอกสารสุดท้าย')}</span>
       <span className="split-btn" onClick={(e) => e.stopPropagation()}>
         <button disabled={!id || !r || !can('print')} onClick={() => doPrint(1)} title={denyWhy('print') ?? r?.block ?? `พิมพ์แบบฟอร์ม 1 (Alt+P)${r && r.data.print_count > 0 ? ` · พิมพ์แล้ว ${r.data.print_count} ครั้ง` : ''}`}>🖨 พิมพ์ <kbd>Alt+P</kbd>{r && r.data.print_count > 0 && <span className="badge" aria-label={`พิมพ์แล้ว ${r.data.print_count} ครั้ง`}>{r.data.print_count}</span>}</button>
         <button className="caret" disabled={!id || !r || !can('print')} onClick={() => setOpen((x) => !x)} title="เลือกแบบฟอร์ม (Shift+Alt+P)" aria-haspopup="menu" aria-expanded={open}>▾</button>
