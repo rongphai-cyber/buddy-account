@@ -45,6 +45,7 @@ export * from './payroll-files.js';
 export * from './payroll-import.js';
 export * from './source-totals.js';
 export * from './tenant-modules.js';
+export * from './import-sources.js';
 export * from './hub.js';
 export * from './living-setup.js';
 export * from './usage.js';

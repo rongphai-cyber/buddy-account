@@ -13,10 +13,12 @@ import { applyPostingTemplate } from '../company-template.js';
 import { importExpress, validateExpress, folderSource, type ImportReport } from '../import/express/migrate.js';
 import { ensureStandardGroups } from '../standard-groups.js';
 import { defaultTenant } from './company.js';
-import { tenantOffMenus } from './permissions.js';
+import { confirmSecondFactor } from './security.js';
 
 /**
  * T0.12 นำข้อมูลจากโปรแกรม Express ผ่านหน้าจอ: อัปโหลดแฟ้ม .DBF ของบริษัท → ย้ายข้อมูลเป็นบริษัทใหม่ (ทรานแซกชันเดียว)
+ * HANDOFF 212: เมนู อื่น ๆ › นำเข้าจากระบบบัญชีอื่น (เลือกโปรแกรม Express) — ผู้ดูแลระบบของลูกค้าใช้ได้เองทุกลูกค้า (ไม่ต้องให้ผู้ให้บริการเปิด)
+ *   นำเข้าเป็นบริษัทใหม่เสมอ (รหัสซ้ำบริษัทที่มีอยู่ = ไม่รับ) จึงทับข้อมูลบริษัทเดิมไม่ได้ · เริ่มนำเข้าต้องพิมพ์รหัสบริษัทใหม่ + รหัสยืนยันตัวตน (ถ้าเปิด 2FA) แบบลบบริษัท
  * → ใส่กฎการลงบัญชี → ตรวจกระทบยอดกับ Express · ใช้ได้ทั้ง PostgreSQL และ PGlite (โหมดติดตั้งในเครื่อง)
  * งานเก็บในหน่วยความจำของเครื่องแม่ข่าย (แฟ้มที่อัปโหลดอยู่โฟลเดอร์ชั่วคราว ลบเมื่อเสร็จ/ยกเลิก)
  */
@@ -44,11 +46,10 @@ async function jobOf(db: Db, a: AuthContext, id: string) {
   await requireDemoForProvider(db, a, j.tenantId);
   return j;
 }
-async function admin(db: Db, a: AuthContext) {
-  if (!a.isAdmin) throw forbidden('เฉพาะผู้ดูแลระบบนำข้อมูลจาก Express ได้');
+async function admin(_db: Db, a: AuthContext) {
   if (a.apiKeyId) throw forbidden('กุญแจ API นำเข้าข้อมูลไม่ได้');
-  // HANDOFF 200: ปกติผู้ให้บริการย้ายข้อมูลให้ — ลูกค้าใช้ได้เมื่อผู้ให้บริการเปิด "นำข้อมูลจาก Express" ให้รายลูกค้า (TENANT_FEATURES)
-  if (!a.isPlatform && (await tenantOffMenus(db, a.tenantId)).includes('OT.IMPORT')) throw forbidden('นำข้อมูลจาก Express ยังไม่เปิดให้กิจการของคุณ — ติดต่อผู้ให้บริการให้ย้ายข้อมูลให้ หรือขอเปิดใช้');
+  // HANDOFF 212: เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN · ADMIN_MENUS OT.IMPORT) — ไม่ต้องให้ผู้ให้บริการเปิดรายลูกค้าแล้ว (เดิม HANDOFF 200)
+  if (!a.isAdmin) throw forbidden('นำเข้าจากระบบบัญชีอื่น เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN) ของกิจการ — ให้ผู้ดูแลระบบของคุณนำเข้า');
 }
 const codeSchema = z.string().trim().min(1, 'ป้อนรหัสบริษัท').max(20).regex(/^[A-Za-z0-9_-]+$/, 'รหัสบริษัทใช้ตัวอักษรอังกฤษ ตัวเลข _ -');
 
@@ -76,7 +77,8 @@ async function run(database: Database, j: Job) {
     if (j.tenantId) await ensureStandardGroups(db, j.tenantId, j.userId ?? null, { createGroups: false, companyIds: [report.company_id] });
     j.step = 'ตรวจกระทบยอดกับ Express'; j.pct = 95;
     const validation = await validateExpress(db, src, report.company_id).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
-    await logActivity(db, { companyId: report.company_id, userId: j.userId }, { module: 'SYS', action: 'IMPORT_EXPRESS', docNo: j.code, detail: { files: Object.keys(j.files).length, counts: report.counts } });
+    await logActivity(db, { companyId: report.company_id, userId: j.userId }, { module: 'SYS', action: 'IMPORT_EXPRESS', docNo: j.code, table: 'sys_company', rowId: report.company_id,
+      detail: { source: 'express', files: Object.keys(j.files).length, counts: report.counts, tenant_id: j.tenantId } });
     j.report = { ...report, validation }; j.status = 'done'; j.step = 'เสร็จ'; j.pct = 100;
   } catch (e) {
     j.status = 'error'; j.error = e instanceof Error ? e.message : String(e); j.step = 'ไม่สำเร็จ — ไม่มีข้อมูลใดถูกบันทึก';
@@ -92,6 +94,8 @@ export function expressImportRoutes(app: FastifyInstance, database: Database) {
   app.post('/api/v1/express-import/jobs', async (req) => {
     const a = requireAuth(req); await admin(db, a);
     const b = parse(z.object({ code: codeSchema, tenant_id: z.string().uuid().optional() }), req.body);
+    // ข้อ 7.1: ลูกค้านำเข้าได้เฉพาะลูกค้าของตัวเอง — ส่งลูกค้าอื่นมา = ไม่รับ (ไม่เงียบแล้วใช้ของตัวเอง)
+    if (!a.isPlatform && b.tenant_id && b.tenant_id !== a.tenantId) throw forbidden('นำเข้าได้เฉพาะกิจการของคุณ');
     const tenantId = a.isPlatform ? (b.tenant_id ?? (await defaultTenant(db))) : a.tenantId!;
     // HANDOFF 204: ผู้ให้บริการนำเข้าได้เฉพาะลูกค้าข้อมูลตัวอย่าง — ลูกค้าจริงให้ผู้ดูแลของลูกค้านำเข้าเอง (ผู้ให้บริการเปิดเมนูให้ — HANDOFF 200)
     await requireDemoForProvider(db, a, tenantId);
@@ -121,12 +125,16 @@ export function expressImportRoutes(app: FastifyInstance, database: Database) {
   app.post('/api/v1/express-import/jobs/:id/run', async (req) => {
     const a = requireAuth(req); await admin(db, a);
     const j = await jobOf(db, a, parse(z.object({ id: z.string().uuid() }), req.params).id);
+    // HANDOFF 212: ยืนยันแบบลบบริษัท — พิมพ์รหัสบริษัทใหม่ + รหัสยืนยันตัวตน (บัญชีที่เปิด 2FA)
+    const b = parse(z.object({ confirm_code: z.string({ required_error: 'พิมพ์รหัสบริษัทใหม่เพื่อยืนยันการนำเข้า' }).trim().min(1, 'พิมพ์รหัสบริษัทใหม่เพื่อยืนยันการนำเข้า'), totp_code: z.string().trim().max(20).nullable().optional() }), req.body ?? {});
     if (j.status !== 'upload') throw badRequest('งานนี้เริ่มไปแล้ว');
     const missing = EXPRESS_REQUIRED.filter((f) => !(f in j.files));
     if (missing.length) throw badRequest(`ยังไม่ได้อัปโหลด ${missing.map((m) => m + '.DBF').join(', ')} — เลือกโฟลเดอร์ข้อมูลบริษัทของ Express ให้ครบ`);
     if (!existsSync(j.dir)) throw badRequest('แฟ้มที่อัปโหลดหายไป (เครื่องแม่ข่ายเริ่มใหม่) — เริ่มงานใหม่');
     if ([...jobs.values()].some((x) => x.status === 'running')) throw new AppError(409, 'IMPORT_BUSY', 'มีงานนำเข้ากำลังทำอยู่ — รอให้เสร็จก่อน');
     await checkCompany(db, j.tenantId, j.code);
+    if (b.confirm_code.toUpperCase() !== j.code.toUpperCase()) throw badRequest(`พิมพ์รหัสบริษัท "${j.code}" ให้ตรงเพื่อยืนยันการนำเข้า`, [{ field: 'confirm_code', message: 'ไม่ตรง' }]);
+    await confirmSecondFactor(db, a.userId, b.totp_code);
     void run(database, j);
     return view(j);
   });

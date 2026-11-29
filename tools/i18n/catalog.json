@@ -5838,6 +5838,16 @@
 ]
 },
 {
+"th": "ไม่ตรง",
+"n": 5,
+"files": [
+"apps/web/src/pages/settings/YearFix.tsx",
+"apps/server/src/modules/company-move.ts",
+"apps/server/src/modules/company.ts",
+"apps/server/src/modules/express-import.ts"
+]
+},
+{
 "th": "ไม่พบ{0}นี้",
 "n": 5,
 "files": [
@@ -7243,15 +7253,6 @@
 ]
 },
 {
-"th": "ไม่ตรง",
-"n": 4,
-"files": [
-"apps/web/src/pages/settings/YearFix.tsx",
-"apps/server/src/modules/company-move.ts",
-"apps/server/src/modules/company.ts"
-]
-},
-{
 "th": "ไม่พบบัญชีนี้ในผังบัญชี",
 "n": 4,
 "files": [
@@ -8107,15 +8108,6 @@
 ]
 },
 {
-"th": "นำข้อมูลจาก Express",
-"n": 3,
-"files": [
-"packages/core/src/activity-actions.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/tenant-modules.ts"
-]
-},
-{
 "th": "นำข้อมูลผู้ใช้กลับ",
 "n": 3,
 "files": [
@@ -8399,6 +8391,14 @@
 "apps/web/src/pages/payroll/Employees.tsx",
 "packages/core/src/date.ts",
 "packages/core/src/i18n.ts"
+]
+},
+{
+"th": "พิมพ์รหัสบริษัท {0} เพื่อยืนยัน",
+"n": 3,
+"files": [
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -8690,6 +8690,15 @@
 ]
 },
 {
+"th": "รหัสบริษัทเพื่อยืนยัน",
+"n": 3,
+"files": [
+"apps/web/src/pages/settings/Backup.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
 "th": "รหัสผ่านของแฟ้ม",
 "n": 3,
 "files": [
@@ -8713,6 +8722,24 @@
 "apps/web/src/pages/parties/Parties.tsx",
 "packages/core/src/reports.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "รหัสยืนยันตัวตน",
+"n": 3,
+"files": [
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/Import.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx"
+]
+},
+{
+"th": "รหัสยืนยันตัวตน 6 หลัก",
+"n": 3,
+"files": [
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/Import.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx"
 ]
 },
 {
@@ -9368,6 +9395,15 @@
 "apps/web/src/App.tsx",
 "apps/web/src/pages/settings/Users.tsx",
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "เฉพาะบัญชีที่เปิดยืนยันสองขั้น (จากแอปยืนยันตัวตน)",
+"n": 3,
+"files": [
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/Import.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx"
 ]
 },
 {
@@ -12221,6 +12257,14 @@
 ]
 },
 {
+"th": "นำเข้าจากระบบบัญชีอื่น",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/Import.tsx",
+"packages/core/src/menu.ts"
+]
+},
+{
 "th": "นำเข้าทับใบสำคัญ",
 "n": 2,
 "files": [
@@ -12372,6 +12416,14 @@
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx",
 "apps/server/src/modules/permissions.ts"
+]
+},
+{
+"th": "บริษัทใหม่",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -13192,13 +13244,6 @@
 ]
 },
 {
-"th": "พิมพ์รหัสบริษัท {0} เพื่อยืนยัน",
-"n": 2,
-"files": [
-"apps/web/src/pages/settings/CompaniesAdmin.tsx"
-]
-},
-{
 "th": "พิมพ์รหัสบริษัทที่จะย้ายเพื่อยืนยัน",
 "n": 2,
 "files": [
@@ -13218,6 +13263,13 @@
 "files": [
 "apps/web/src/pages/settings/MoveCompanies.tsx",
 "apps/server/src/modules/company.ts"
+]
+},
+{
+"th": "พิมพ์รหัสบริษัทใหม่เพื่อยืนยันการนำเข้า",
+"n": 2,
+"files": [
+"apps/server/src/modules/express-import.ts"
 ]
 },
 {
@@ -13946,14 +13998,6 @@
 ]
 },
 {
-"th": "รหัสบริษัทเพื่อยืนยัน",
-"n": 2,
-"files": [
-"apps/web/src/pages/settings/Backup.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx"
-]
-},
-{
 "th": "รหัสบริษัทใช้ตัวอักษรอังกฤษ ตัวเลข _ -",
 "n": 2,
 "files": [
@@ -14006,22 +14050,6 @@
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx",
 "apps/web/src/pages/settings/Users.tsx"
-]
-},
-{
-"th": "รหัสยืนยันตัวตน",
-"n": 2,
-"files": [
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx"
-]
-},
-{
-"th": "รหัสยืนยันตัวตน 6 หลัก",
-"n": 2,
-"files": [
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx"
 ]
 },
 {
@@ -15792,14 +15820,6 @@
 ]
 },
 {
-"th": "เฉพาะบัญชีที่เปิดยืนยันสองขั้น (จากแอปยืนยันตัวตน)",
-"n": 2,
-"files": [
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx"
-]
-},
-{
 "th": "เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN) ของกิจการ",
 "n": 2,
 "files": [
@@ -16827,6 +16847,13 @@
 "files": [
 "packages/core/src/gl-link.ts",
 "packages/core/src/payroll.ts"
+]
+},
+{
+"th": "โฟลเดอร์",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -18001,6 +18028,13 @@
 ]
 },
 {
+"th": "(รหัสซ้ำบริษัทที่มีอยู่นำเข้าไม่ได้) และไม่แก้ไขแฟ้มของ Express",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
 "th": "(รหัสผ่านที่ผู้สมัครตั้งไว้) + บริษัทแรกชื่อ",
 "n": 1,
 "files": [
@@ -18047,6 +18081,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/PaySetup.tsx"
+]
+},
+{
+"th": "(ลองใหม่ได้)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -19457,6 +19498,13 @@
 ]
 },
 {
+"th": "3. ส่งแฟ้มขึ้นเครื่องแม่ข่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
 "th": "3. หมายเลขโทรศัพท์",
 "n": 1,
 "files": [
@@ -19468,13 +19516,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx"
-]
-},
-{
-"th": "3. เริ่มนำเข้า",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -19559,6 +19600,13 @@
 "n": 1,
 "files": [
 "packages/core/src/forms/wht50.ts"
+]
+},
+{
+"th": "4. ตรวจและยืนยันการนำเข้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -20472,6 +20520,20 @@
 ]
 },
 {
+"th": "Express (เอ็กซ์เพรส)",
+"n": 1,
+"files": [
+"packages/core/src/import-sources.ts"
+]
+},
+{
+"th": "Express: อ่านแฟ้ม .DBF ของโปรแกรม Express โดยตรง (ไม่ต้องติดตั้ง FoxPro) แล้วสร้างเป็นบริษัทใหม่พร้อมข้อมูลทั้งหมด: ผังบัญชี แฟ้มหลัก เอกสาร ใบสำคัญ เช็ค ภาษี ทรัพย์สิน ยอดยกมา แบบงบการเงิน — ไม่แก้ไขแฟ้มของ Express",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
 "th": "F9 บันทึกแล้วไปต่อ · Esc หรือ Enter กลับไปคีย์ต่อ · ← → หรือ Tab เลือกปุ่ม",
 "n": 1,
 "files": [
@@ -21040,13 +21102,6 @@
 },
 {
 "th": "m + '.DBF').join(', ')} — ไม่ใช่โฟลเดอร์ข้อมูลบริษัทของ Express หรือเลือกผิดโฟลเดอร์ (ต้องเลือกโฟลเดอร์ของบริษัท ไม่ใช่โฟลเดอร์โปรแกรม)",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Import.tsx"
-]
-},
-{
-"th": "null))?.error ?? {0}; throw new ApiError(r.status, e.code ?? 'ERROR', e.message ?? `อัปโหลด ${1}.DBF ไม่สำเร็จ`); } } setUpl(null); setJob(await api.post",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Import.tsx"
@@ -24928,6 +24983,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "กำลังเริ่ม…",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -34465,6 +34527,13 @@
 ]
 },
 {
+"th": "ถ้าไม่สำเร็จจะไม่มีข้อมูลใดถูกบันทึก",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
 "th": "ถ้าไม่ใช่การทำงานปกติ: เปลี่ยนรหัสผ่าน/ล้าง 2FA ของบัญชีนี้ และดูรายการที่ ศูนย์ผู้ให้บริการ › สิ่งที่เจ้าหน้าที่ทำกับบัญชีลูกค้า",
 "n": 1,
 "files": [
@@ -35711,20 +35780,6 @@
 ]
 },
 {
-"th": "นำข้อมูลจาก Express ยังไม่เปิดให้กิจการของคุณ — ติดต่อผู้ให้บริการให้ย้ายข้อมูลให้ หรือขอเปิดใช้",
-"n": 1,
-"files": [
-"apps/server/src/modules/express-import.ts"
-]
-},
-{
-"th": "นำข้อมูลจากโปรแกรม Express",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Import.tsx"
-]
-},
-{
 "th": "นำข้อมูลผู้ใช้กลับแล้ว ({0} รายการ){1}",
 "n": 1,
 "files": [
@@ -35935,10 +35990,45 @@
 ]
 },
 {
+"th": "นำเข้าจากระบบบัญชีอื่น (Express)",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "นำเข้าจากระบบบัญชีอื่น (เดิม นำข้อมูลจาก Express — ผู้ดูแลระบบของลูกค้าใช้ได้เองตั้งแต่ HANDOFF 212)",
+"n": 1,
+"files": [
+"packages/core/src/tenant-modules.ts"
+]
+},
+{
+"th": "นำเข้าจากระบบบัญชีอื่น เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN) ของกิจการ — ให้ผู้ดูแลระบบของคุณนำเข้า",
+"n": 1,
+"files": [
+"apps/server/src/modules/express-import.ts"
+]
+},
+{
 "th": "นำเข้าจากหน้าร้าน",
 "n": 1,
 "files": [
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "นำเข้าจากโปรแกรม",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
+"th": "นำเข้าจากโปรแกรม:",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -36051,6 +36141,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "นำเข้าได้เฉพาะกิจการของคุณ",
+"n": 1,
+"files": [
+"apps/server/src/modules/express-import.ts"
 ]
 },
 {
@@ -36943,10 +37040,17 @@
 ]
 },
 {
-"th": "บริษัทใหม่",
+"th": "บริษัทใหม่ รหัส {0}",
 "n": 1,
 "files": [
-"apps/web/src/pages/settings/CompaniesAdmin.tsx"
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
+"th": "บริษัทใหม่นับเป็นหนึ่งบริษัทในแพ็กเกจของกิจการ · กลุ่มผู้ใช้ตั้งต้นของกิจการได้สิทธิ์ในบริษัทนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -38693,6 +38797,13 @@
 ]
 },
 {
+"th": "บันทึกในแฟ้มบันทึกเหตุการณ์ของบริษัทใหม่ (ผู้นำเข้า จำนวนแฟ้ม จำนวนแถว)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
 "th": "บันทึกใบนำฝาก {0} แล้ว",
 "n": 1,
 "files": [
@@ -39019,13 +39130,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Signups.tsx"
-]
-},
-{
-"th": "ปกติผู้ให้บริการย้ายข้อมูลให้ — เปิดเมื่อลูกค้าต้องการนำเข้าเอง",
-"n": 1,
-"files": [
-"packages/core/src/tenant-modules.ts"
 ]
 },
 {
@@ -42557,10 +42661,24 @@
 ]
 },
 {
+"th": "พิมพ์รหัสบริษัท \"{0}\" ให้ตรงเพื่อยืนยันการนำเข้า",
+"n": 1,
+"files": [
+"apps/server/src/modules/express-import.ts"
+]
+},
+{
 "th": "พิมพ์รหัสบริษัท \"{0}\" ให้ตรงเพื่อยืนยันการลบ",
 "n": 1,
 "files": [
 "apps/server/src/modules/company.ts"
+]
+},
+{
+"th": "พิมพ์รหัสบริษัท {0} ให้ตรงก่อน",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -44426,6 +44544,13 @@
 ]
 },
 {
+"th": "ยกเลิก — ไม่นำเข้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
 "th": "ยกเลิก/ลบ/รับรอง ที่กลุ่มให้ไว้ ใช้ได้เมื่อระดับอนุมัติ 5 ขึ้นไป",
 "n": 1,
 "files": [
@@ -44752,6 +44877,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DocDelete.tsx"
+]
+},
+{
+"th": "ยกเลิกแล้ว — ลบแฟ้มที่ส่งขึ้นไป ไม่มีข้อมูลใดถูกบันทึก",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -47163,6 +47295,13 @@
 ]
 },
 {
+"th": "ย้ายข้อมูลจากโปรแกรมบัญชีที่ใช้อยู่เดิมมาเป็นบริษัทใหม่ใน Buddy Account — ไม่แก้ไขบริษัทที่มีอยู่และไม่แก้ไขแฟ้มของโปรแกรมเดิม",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
 "th": "ย้ายจริงได้เมื่อตั้ง FILES_DRIVER=r2 และค่า R2_* ครบแล้ว",
 "n": 1,
 "files": [
@@ -47839,6 +47978,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/wts-living.ts"
+]
+},
+{
+"th": "รหัส {0} —",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -54933,6 +55079,20 @@
 ]
 },
 {
+"th": "สร้างเป็น",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
+"th": "สร้างเป็นบริษัทใหม่พร้อมข้อมูลทั้งหมด: ผังบัญชี แฟ้มหลัก เอกสาร ใบสำคัญ เช็ค ภาษี ทรัพย์สิน ยอดยกมา แบบงบการเงิน",
+"n": 1,
+"files": [
+"packages/core/src/import-sources.ts"
+]
+},
+{
 "th": "สร้างเมื่อ",
 "n": 1,
 "files": [
@@ -56379,6 +56539,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "ส่งแฟ้มแล้วยังไม่บันทึกข้อมูลใด — ขั้นถัดไปตรวจและยืนยันก่อนเริ่มนำเข้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -58349,7 +58516,7 @@
 ]
 },
 {
-"th": "อื่น ๆ › นำข้อมูลจาก Express",
+"th": "อื่น ๆ › นำเข้าจากระบบบัญชีอื่น",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Import.tsx"
@@ -58409,6 +58576,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/ai.ts"
+]
+},
+{
+"th": "อ่านก่อนเริ่มนำเข้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -58507,13 +58681,6 @@
 "n": 1,
 "files": [
 "packages/core/src/ai-bill.ts"
-]
-},
-{
-"th": "อ่านแฟ้ม .DBF ของโปรแกรม Express โดยตรง (ไม่ต้องติดตั้ง FoxPro) แล้วสร้างเป็นบริษัทใหม่พร้อมข้อมูลทั้งหมด: ผังบัญชี แฟ้มหลัก เอกสาร ใบสำคัญ เช็ค ภาษี ทรัพย์สิน ยอดยกมา แบบงบการเงิน — ไม่แก้ไขแฟ้มของ Express",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -60005,13 +60172,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/company.ts"
-]
-},
-{
-"th": "เฉพาะผู้ดูแลระบบนำข้อมูลจาก Express ได้",
-"n": 1,
-"files": [
-"apps/server/src/modules/express-import.ts"
 ]
 },
 {
@@ -62955,7 +63115,7 @@
 ]
 },
 {
-"th": "เมนูนี้เปิดให้เฉพาะรายเมื่อต้องการใช้ (นำข้อมูลจาก Express · เครื่องสาขาออฟไลน์) — ติดต่อผู้ให้บริการเพื่อขอเปิดใช้ หรือให้ผู้ให้บริการทำให้",
+"th": "เมนูนี้เปิดให้เฉพาะรายเมื่อต้องการใช้ (เครื่องสาขาออฟไลน์ · กุญแจ API) — ติดต่อผู้ให้บริการเพื่อขอเปิดใช้ หรือให้ผู้ให้บริการทำให้",
 "n": 1,
 "files": [
 "apps/web/src/App.tsx"
@@ -63085,6 +63245,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/JobCost.tsx"
+]
+},
+{
+"th": "เริ่มนำเข้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {
@@ -68233,6 +68400,13 @@
 ]
 },
 {
+"th": "โปรแกรมอื่น — ติดต่อผู้ให้บริการ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
 "th": "โปรแกรมเครื่องสาขา ({0}) กับสำนักงานใหญ่ ({1}) เป็นคนละรุ่น — อัปเดตเครื่องสาขา",
 "n": 1,
 "files": [
@@ -68247,10 +68421,10 @@
 ]
 },
 {
-"th": "โฟลเดอร์",
+"th": "โฟลเดอร์ข้อมูลบริษัทของโปรแกรม Express (แฟ้ม .DBF เช่น ISINFO.DBF GLACC.DBF)",
 "n": 1,
 "files": [
-"apps/web/src/pages/settings/Import.tsx"
+"packages/core/src/import-sources.ts"
 ]
 },
 {
@@ -69003,7 +69177,7 @@
 ]
 },
 {
-"th": "ใช้เวลาหลายนาทีสำหรับข้อมูลหลายปี · ระหว่างนำเข้าใช้งานอื่นได้ตามปกติ · ถ้าไม่สำเร็จจะไม่มีข้อมูลใดถูกบันทึก (ลองใหม่ได้)",
+"th": "ใช้เวลาหลายนาทีสำหรับข้อมูลหลายปี · ระหว่างนำเข้าใช้งานอื่นได้ตามปกติ ·",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Import.tsx"
@@ -72402,6 +72576,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/AiBill.tsx"
+]
+},
+{
+"th": "ไม่แก้ไขหรือเขียนทับบริษัทที่มีอยู่",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Import.tsx"
 ]
 },
 {

@@ -114,6 +114,15 @@ export function resolvePrintLang(o: { pick?: string | null; party?: string | nul
   if (ok(o.form)) return { lang: o.form, from: 'form' };
   return { lang: o.screen === 'en' ? 'en' : 'th', from: 'screen' };
 }
+/**
+ * ชื่อคู่ค้าบนแผ่นเอกสาร (HANDOFF 212 ต่อจาก 210): แผ่นอังกฤษใช้ชื่อภาษาอังกฤษในแฟ้มลูกค้า/ผู้จำหน่าย ถ้ามี · ไม่มี = ชื่อบนเอกสาร
+ * name_en ส่งมาเฉพาะเมื่อชื่อบนเอกสารเป็นชื่อเดียวกับในแฟ้ม (เอกสารที่พิมพ์ชื่ออื่นไว้ เช่น ลูกค้าเงินสด คงชื่อที่คีย์)
+ * แฟ้มลูกค้า/ผู้จำหน่ายไม่มีที่อยู่ภาษาอังกฤษ — ที่อยู่คงตามเอกสาร
+ */
+export function printPartyName(p: { name: string; name_en?: string | null }, lang: PrintLang): string {
+  const en = (p.name_en ?? '').trim();
+  return lang === 'en' && en ? en : p.name;
+}
 export type SettleDetail = 'auto' | 'bills' | 'items';
 export const SETTLE_DETAILS: Array<{ key: SettleDetail; label: string }> = [
   { key: 'auto', label: 'อัตโนมัติ (ใบเสร็จรับเงิน/ใบกำกับภาษีแสดงรายการสินค้า · ใบเสร็จแสดงเลขที่บิล)' }, { key: 'bills', label: 'แสดงเลขที่บิลที่ชำระเป็นแถวในตาราง' },

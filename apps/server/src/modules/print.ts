@@ -71,15 +71,17 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
       print_count: H.state.printCount, approved: H.state.approved };
   }
   const fam = printFamily(H.scope);
-  const party = h.customer_id || h.supplier_id ? (await sql<Row>`SELECT p.code, p.name, p.address_1, p.address_2, p.address_3, p.zip_code, p.phone, p.tax_id, p.tax_branch_no, p.doc_lang
+  const party = h.customer_id || h.supplier_id ? (await sql<Row>`SELECT p.code, p.name, p.name_en, p.address_1, p.address_2, p.address_3, p.zip_code, p.phone, p.tax_id, p.tax_branch_no, p.doc_lang
       FROM ${sql.table(h.customer_id ? 'md_customer' : 'md_supplier')} p WHERE p.id = ${h.customer_id ?? h.supplier_id} AND p.company_id = ${a.companyId}`.execute(db)).rows[0] : undefined;
-  const billTo = h.bill_to_customer_id ? (await sql<Row>`SELECT code, name, address_1, address_2, address_3, zip_code, phone, tax_id, tax_branch_no, doc_lang FROM md_customer WHERE id = ${h.bill_to_customer_id} AND company_id = ${a.companyId}`.execute(db)).rows[0] : undefined;
+  const billTo = h.bill_to_customer_id ? (await sql<Row>`SELECT code, name, name_en, address_1, address_2, address_3, zip_code, phone, tax_id, tax_branch_no, doc_lang FROM md_customer WHERE id = ${h.bill_to_customer_id} AND company_id = ${a.companyId}`.execute(db)).rows[0] : undefined;
   const pp = billTo ?? party;
   const branchNo = h.party_tax_branch_no ?? pp?.tax_branch_no ?? null;
   const partyOut = pp || h.party_name ? { code: txt(pp?.code), name: txt(h.party_name || pp?.name), address: txt(h.party_address) || joinAddr(pp?.address_1, pp?.address_2, pp?.address_3, pp?.zip_code),
     phone: txt(pp?.phone), tax_id: txt(h.party_tax_id || pp?.tax_id), branch: branchNo ? (branchNo === '00000' ? 'สำนักงานใหญ่' : `สาขาที่ ${branchNo}`) : '',
     // ภาษาเอกสารของคู่ค้า (HANDOFF 210): Bill to ที่ตั้งไว้ก่อน แล้วจึงลูกค้า/ผู้จำหน่ายของเอกสาร · '' = ตามแบบฟอร์ม
-    doc_lang: txt(billTo?.doc_lang || party?.doc_lang).trim() } : null;
+    doc_lang: txt(billTo?.doc_lang || party?.doc_lang).trim(),
+    // ชื่อภาษาอังกฤษในแฟ้ม (HANDOFF 212 · แผ่นอังกฤษ printPartyName) — เฉพาะเมื่อชื่อบนเอกสารเป็นชื่อในแฟ้ม (ชื่อที่คีย์ต่างไป เช่น ลูกค้าเงินสด = ไม่ส่ง)
+    name_en: pp && (!txt(h.party_name).trim() || txt(h.party_name).trim() === txt(pp.name).trim()) ? txt(pp.name_en).trim() : '' } : null;
   const look = async (table: string, idv: string | null | undefined, cols = 'code, name_th AS name') => (idv ? (await sql<Row>`SELECT ${sql.raw(cols)} FROM ${sql.table(table)} WHERE id = ${idv} AND company_id = ${a.companyId}`.execute(db)).rows[0] : undefined);
   const [slm, dept, wh, toWh, bank, toBank, jnl] = await Promise.all([look('md_salesperson', h.salesperson_id, 'code, name'), look('md_department', h.department_id), look('md_warehouse', h.warehouse_id),
     look('md_warehouse', h.to_warehouse_id), look('md_bank_account', h.bank_account_id, 'code, name'), look('md_bank_account', h.to_bank_account_id, 'code, name'),

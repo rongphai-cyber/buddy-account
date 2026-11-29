@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { actionLabel, formatDate, TENANT_FEATURES, TENANT_MODULES } from '@buddy/core';
+import { actionLabel, formatDate, RETIRED_TENANT_FEATURES, TENANT_FEATURES, TENANT_MODULES } from '@buddy/core';
 import { api } from '../../api';
 import { useSession } from '../../session';
 import { DateInput, ErrorBox, Field, KeyHints, Modal, PageHead, Pill, useHotkeys, useYearSystem } from '../../ui';
@@ -20,7 +20,7 @@ const FILTER_ACTIONS = ['NEW_TENANT', 'EDIT_TENANT', 'TENANT_MODULES', 'PV_VIEW'
 const RESULT: Record<string, [string, 'n' | 'm' | 'd' | 'x']> = { ok: ['ทำแล้ว', 'm'], sent: ['ทำแล้ว · ส่งอีเมลแล้ว', 'm'], failed: ['ทำแล้ว · ส่งอีเมลไม่สำเร็จ', 'd'], skipped: ['ทำแล้ว · ไม่ได้ส่งอีเมล', 'x'] };
 const actText = actionLabel;
 /** ชื่อโปรแกรม/เมนูที่เปิดให้เฉพาะราย (ตัดคำอธิบายในวงเล็บ) */
-const MOD_LABEL = new Map<string, string>([...TENANT_MODULES, ...TENANT_FEATURES].map((m) => [m.key, m.label.replace(/\s*\(.*\)$/, '')]));
+const MOD_LABEL = new Map<string, string>([...TENANT_MODULES, ...TENANT_FEATURES, ...RETIRED_TENANT_FEATURES].map((m) => [m.key, m.label.replace(/\s*\(.*\)$/, '')]));
 const modName = (k: string) => MOD_LABEL.get(k) ?? k;
 const TST: Record<string, string> = { A: 'ใช้งาน', S: 'ระงับ', I: 'เลิกใช้' };
 type Info = { on?: string[]; off?: string[]; until?: Array<{ key: string; to: string | null }>; status_from?: string | null; status_to?: string | null; package?: string | null;

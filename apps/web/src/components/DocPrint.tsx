@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { levelDeny, useDenyText } from '../readonly';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printTextEn, resolvePrintLang, sheetCopies, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintLang, type PrintLangSource, type PrintVAlign, type YearSystem } from '@buddy/core';
+import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printPartyName, printTextEn, resolvePrintLang, sheetCopies, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintLang, type PrintLangSource, type PrintVAlign, type YearSystem } from '@buddy/core';
 import { CloseScreen, DocDelete } from './DocDelete';
 import { api } from '../api';
 import type { CompanyImages } from './CompanyImages';
@@ -18,8 +18,8 @@ export interface PrintData {
   kind: 'doc' | 'journal'; scope: string; family: PrintFamily; title: string; title_en: string; doc_no: string; doc_date: string; cancelled: boolean;
   /** address_en = ที่อยู่ภาษาอังกฤษของบริษัท (แบบฟอร์มภาษาอังกฤษ · ว่าง = ใช้ที่อยู่ไทย) */
   company: { name: string; name_en: string; address: string; address_en?: string; phone: string; tax_id: string; branch: string };
-  /** doc_lang = ภาษาเอกสารในแฟ้มลูกค้า/ผู้จำหน่าย (HANDOFF 210 · '' = ตามแบบฟอร์ม) */
-  party: { code: string; name: string; address: string; phone: string; tax_id: string; branch: string; doc_lang?: string } | null;
+  /** doc_lang = ภาษาเอกสารในแฟ้มลูกค้า/ผู้จำหน่าย (HANDOFF 210 · '' = ตามแบบฟอร์ม) · name_en = ชื่อภาษาอังกฤษในแฟ้ม (แผ่นอังกฤษ HANDOFF 212) */
+  party: { code: string; name: string; address: string; phone: string; tax_id: string; branch: string; doc_lang?: string; name_en?: string } | null;
   fields: Record<string, string>; lines: Array<Record<string, string>>; totals: Array<{ label: string; value: string; value2?: string }>;
   amount_text: string; payments: Array<{ method: string; ref: string; date: string; amount: string }>; notes: string[];
   journal: Array<Record<string, string>>; print_count: number; approved: boolean;
@@ -175,7 +175,7 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
           <div className="ds-info">
             {L.show_party && data.party ? <div className="ds-party">
               {partyText && <div className="ds-label">{partyText}</div>}
-              <div><b>{data.party.name}</b>{data.party.code && <span className="ds-muted"> ({data.party.code})</span>}</div>
+              <div><b>{printPartyName(data.party, en ? 'en' : 'th')}</b>{data.party.code && <span className="ds-muted"> ({data.party.code})</span>}</div>
               {data.party.address && <div>{data.party.address}</div>}
               {(data.party.tax_id || data.party.branch) && <div>{data.party.tax_id && `${en ? EN.taxId : 'เลขประจำตัวผู้เสียภาษี'} ${data.party.tax_id}`} {en ? printTextEn(data.party.branch) : data.party.branch}</div>}
               {data.party.phone && <div>{en ? EN.tel : 'โทร'} {data.party.phone}</div>}

@@ -51,17 +51,25 @@ const SOURCE_NAMES: Record<string, string> = { 'wts-sop': 'WTS-HR' };
 export const sourceSystemLabel = (code: string) => SOURCE_NAMES[code.toLowerCase()] ?? code.toUpperCase();
 
 /**
- * เมนูที่ซ่อนจากลูกค้าจนกว่าจะเปิดให้รายลูกค้า (HANDOFF 200 · เจ้าของ 26/11/2569) — ที่เดียวที่กำหนด (หน้าจอและ server ใช้ชุดนี้ คู่กับ PLATFORM_MENUS)
+ * เมนูที่ซ่อนจากลูกค้าจนกว่าจะเปิดให้รายลูกค้า (HANDOFF 200 · เจ้าของ 26/11/2569 · 212 นำเข้าจากระบบบัญชีอื่นออกจากชุดนี้) — ที่เดียวที่กำหนด (หน้าจอและ server ใช้ชุดนี้ คู่กับ PLATFORM_MENUS)
  * เก็บใน sys_tenant_module (module_key = key) ตารางเดียวกับโปรแกรมของลูกค้า แต่ไม่ใช่ไทล์ใน Hub · เจ้าหน้าที่ผู้ให้บริการใช้ได้เสมอ
  * auto = เปิดเองเมื่อลูกค้าใช้โปรแกรมนี้ (active) · autoDevices = เปิดเองเมื่อลูกค้ามีเครื่องสาขาที่ลงทะเบียนไว้แล้ว (เครื่องเดิมจัดการต่อได้)
  */
 export const TENANT_FEATURES: ReadonlyArray<{ key: string; label: string; menus: readonly string[]; auto: readonly TenantModuleKey[]; autoDevices?: boolean; hint: string }> = [
-  { key: 'express_import', label: 'นำข้อมูลจาก Express', menus: ['OT.IMPORT'], auto: [], hint: 'ปกติผู้ให้บริการย้ายข้อมูลให้ — เปิดเมื่อลูกค้าต้องการนำเข้าเอง' },
+  // HANDOFF 212 (เจ้าของ 29/11/2569): นำเข้าจากระบบบัญชีอื่น (OT.IMPORT เดิม express_import) ไม่ต้องเปิดให้รายลูกค้าแล้ว — ผู้ดูแลระบบของลูกค้าใช้ได้เอง (ADMIN_MENUS ใน menu.ts)
   { key: 'devices', label: 'เครื่องสาขา (ออฟไลน์)', menus: ['SET.DEVICE'], auto: ['pos'], autoDevices: true, hint: 'เปิดเองเมื่อลูกค้าใช้ WTS-POS หรือมีเครื่องสาขาที่ลงทะเบียนไว้แล้ว — ติ๊กเพื่อเปิดให้แม้ไม่มี' },
   // HANDOFF 204 (เจ้าของ 27/11/2569 ข้อ d4): ผู้ให้บริการเปิดให้รายลูกค้า แล้วผู้ดูแลของลูกค้าสร้างกุญแจเอง — ผู้ให้บริการไม่เห็นรหัสกุญแจ (รหัสกุญแจ = เข้าถึงข้อมูลบัญชี)
   { key: 'api_keys', label: 'กุญแจ API (เชื่อมต่อระบบอื่น)', menus: ['SET.API'], auto: [], hint: 'เปิดเมื่อลูกค้าเชื่อมโปรแกรมอื่นกับ Buddy (เช่น WTS-POS WTS-Living ระบบของลูกค้า) — ผู้ดูแลของลูกค้าสร้าง/ยกเลิกกุญแจเองที่ เริ่มระบบ › กุญแจ API · กุญแจเดิมใช้ได้ตามเดิม' },
 ];
 export const isTenantFeatureKey = (k: string) => TENANT_FEATURES.some((f) => f.key === k);
+/**
+ * สวิตช์ที่เลิกใช้แล้ว (แถวเดิมใน sys_tenant_module ยังอยู่แต่ไม่มีผล) — ชื่อไว้แสดงในประวัติ (สิ่งที่เจ้าหน้าที่ทำกับบัญชีลูกค้า)
+ * PUT /tenants/:id/modules รับรหัสนี้ได้แต่ไม่บันทึก (หน้าจอผู้ให้บริการที่เปิดค้างไว้ก่อนปรับรุ่นบันทึกได้ตามเดิม)
+ */
+export const RETIRED_TENANT_FEATURES: ReadonlyArray<{ key: string; label: string }> = [
+  { key: 'express_import', label: 'นำเข้าจากระบบบัญชีอื่น (เดิม นำข้อมูลจาก Express — ผู้ดูแลระบบของลูกค้าใช้ได้เองตั้งแต่ HANDOFF 212)' },
+];
+export const isRetiredTenantFeature = (k: string) => RETIRED_TENANT_FEATURES.some((f) => f.key === k);
 /** เมนูที่ต้องเปิดให้รายลูกค้า */
 export const TENANT_MENUS: ReadonlySet<string> = new Set(TENANT_FEATURES.flatMap((f) => f.menus));
 export const tenantOnlyMenu = (code: string) => TENANT_MENUS.has(code);

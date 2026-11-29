@@ -26,7 +26,7 @@ export const ACTION_LABEL: Readonly<Record<string, string>> = {
   // บริษัทและข้อมูลทั้งบริษัท
   NEW_COMPANY: 'เพิ่มบริษัท', COPY_COMPANY: 'สร้างบริษัทโดยคัดลอกจากบริษัทเดิม', DELETE_COMPANY: 'ลบบริษัท', RESTORE_COMPANY: 'กู้บริษัทที่ลบ', STARTER_DATA: 'ใส่ข้อมูลตั้งต้นของบริษัท',
   CHART_TEMPLATE: 'ผังบัญชีตั้งต้น', SET_LOGO: 'ตั้งโลโก้บริษัท', BRANCH_SETUP: 'ตั้งสาขา', SETTINGS: 'แก้ค่าตั้งของบริษัท', BACKUP: 'สำรองข้อมูลบริษัท', RESTORE: 'นำข้อมูลสำรองมาใช้',
-  BACKUP_USERS: 'สำรองข้อมูลผู้ใช้', RESTORE_USERS: 'นำข้อมูลผู้ใช้กลับ', IMPORT_EXPRESS: 'นำข้อมูลจาก Express', FIX_YEAR: 'แก้วันที่ปีผิดระบบ', ADD_YEAR: 'เพิ่มปีบัญชี',
+  BACKUP_USERS: 'สำรองข้อมูลผู้ใช้', RESTORE_USERS: 'นำข้อมูลผู้ใช้กลับ', IMPORT_EXPRESS: 'นำเข้าจากระบบบัญชีอื่น (Express)', FIX_YEAR: 'แก้วันที่ปีผิดระบบ', ADD_YEAR: 'เพิ่มปีบัญชี',
   PDPA_REQUEST: 'คำขอข้อมูลส่วนบุคคล (PDPA)', PDPA_ACCESS: 'ส่งสำเนาข้อมูลส่วนบุคคล (PDPA)', PDPA_ERASE: 'ลบข้อมูลส่วนบุคคล (PDPA)',
   // โปรแกรมที่เชื่อมและเครื่องสาขา
   HUB_LAUNCH: 'เปิดโปรแกรมจาก Hub', WTS_POS_SETUP: 'ตั้งการเชื่อม WTS-POS', WTS_LIVING_SETUP: 'ตั้งการเชื่อม WTS-Living', ADD_DEVICE: 'เพิ่มเครื่องสาขา', DEVICE_CODE: 'ออกรหัสติดตั้งเครื่องสาขา',

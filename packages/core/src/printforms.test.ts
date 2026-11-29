@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, receiptItemTotals, resolvePrintLang } from './printforms.js';
+import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang } from './printforms.js';
 import { bahtTextEn } from './baht.js';
 import { formatDateEn } from './date.js';
 
@@ -184,6 +184,11 @@ describe('ภาษาที่พิมพ์ (HANDOFF 210 เจ้าขอ�
     expect(resolvePrintLang({})).toEqual({ lang: 'th', from: 'screen' });
     // ค่าแปลก ๆ ไม่นับ
     expect(resolvePrintLang({ pick: 'fr', party: 'x', form: 'auto', screen: 'en' })).toEqual({ lang: 'en', from: 'screen' });
+  });
+  it('ชื่อคู่ค้า (HANDOFF 212): แผ่นอังกฤษใช้ชื่อภาษาอังกฤษถ้ามี · ไม่มี/แผ่นไทย = ชื่อบนเอกสาร', () => {
+    expect(printPartyName({ name: 'บริษัท ก จำกัด', name_en: 'A Co., Ltd.' }, 'en')).toBe('A Co., Ltd.');
+    expect(printPartyName({ name: 'บริษัท ก จำกัด', name_en: 'A Co., Ltd.' }, 'th')).toBe('บริษัท ก จำกัด');
+    expect(['', '  ', null, undefined].map((name_en) => printPartyName({ name: 'บริษัท ก จำกัด', name_en }, 'en'))).toEqual(Array(4).fill('บริษัท ก จำกัด'));
   });
   it('แบบฟอร์ม: ค่าเริ่มต้น = ตามภาษาหน้าจอ · เลือก ไทย/อังกฤษ คงไว้ · ฟอร์มต้นแบบทุกชนิด = auto', () => {
     expect(PRINT_LANGS.map((o) => o.key)).toEqual(['auto', 'th', 'en']);

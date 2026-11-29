@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { fmt } from '@buddy/core';
+import { fmt, IMPORT_SOURCES, importSourceOf } from '@buddy/core';
 import { api, ApiError } from '../../api';
 import { useSession } from '../../session';
 import { ErrorBox, Field, PageHead, toast } from '../../ui';
@@ -16,8 +16,35 @@ const QUALITY_TH: Record<string, string> = {
   istab_duplicate_code_renamed: 'รหัสซ้ำในตารางข้อมูล (เปลี่ยนรหัส)', periods_created_for_old_years: 'สร้างรอบบัญชีให้ข้อมูลปีเก่า', doc_type_created_for_prefix: 'สร้างประเภทเอกสารให้คำนำหน้าที่ไม่มีในระบบ',
 };
 
-/** T0.12 นำข้อมูลจากโปรแกรม Express — เลือกโฟลเดอร์ข้อมูลบริษัท (.DBF) อัปโหลด แล้วย้ายเป็นบริษัทใหม่ */
+/**
+ * อื่น ๆ › นำเข้าจากระบบบัญชีอื่น (OT.IMPORT · HANDOFF 212 เจ้าของ 29/11/2569) — เลือกโปรแกรมต้นทางจาก IMPORT_SOURCES (@buddy/core)
+ * เลือกแล้วจำในที่อยู่ ?from=<รหัส> · ผู้ดูแลระบบของกิจการใช้เอง (ไม่ต้องให้ผู้ให้บริการเปิด)
+ */
 export function ImportPage() {
+  const { me } = useSession();
+  const [sp, setSp] = useSearchParams();
+  const src = importSourceOf(sp.get('from'));
+  if (!me?.user.is_admin) return <div className="page"><div className="notebox">เฉพาะผู้ดูแลระบบ</div></div>;
+  return (
+    <div className="page" data-tone="home">
+      <PageHead eyebrow="อื่น ๆ › นำเข้าจากระบบบัญชีอื่น" title="นำเข้าจากระบบบัญชีอื่น"
+        lead="ย้ายข้อมูลจากโปรแกรมบัญชีที่ใช้อยู่เดิมมาเป็นบริษัทใหม่ใน Buddy Account — ไม่แก้ไขบริษัทที่มีอยู่และไม่แก้ไขแฟ้มของโปรแกรมเดิม" />
+      <section className="card import-src">
+        <h2>นำเข้าจากโปรแกรม:</h2>
+        <div className="import-src-list" role="radiogroup" aria-label="นำเข้าจากโปรแกรม">
+          {IMPORT_SOURCES.map((x) => <button key={x.key} type="button" role="radio" aria-checked={src?.key === x.key} className={src?.key === x.key ? 'on' : undefined}
+            onClick={() => setSp(src?.key === x.key ? {} : { from: x.key }, { replace: true })}>
+            <b>{x.label}</b><span className="small muted">{x.needs}</span></button>)}
+        </div>
+        <p className="hint">โปรแกรมอื่น — ติดต่อผู้ให้บริการ</p>
+      </section>
+      {src?.key === 'express' && <ExpressImport />}
+    </div>
+  );
+}
+
+/** T0.12 นำข้อมูลจากโปรแกรม Express — เลือกโฟลเดอร์ข้อมูลบริษัท (.DBF) ส่งขึ้นเครื่องแม่ข่าย ตรวจ/ยืนยัน (รหัสบริษัท + 2FA) แล้วย้ายเป็นบริษัทใหม่ */
+function ExpressImport() {
   const { me, select } = useSession();
   const nav = useNavigate();
   const files = useQuery({ enabled: !!me?.user.is_admin, queryKey: ['express-files'], queryFn: () => api.get<{ required: string[]; files: string[] }>('/api/v1/express-import/files') });
@@ -29,7 +56,12 @@ export function ImportPage() {
   const [job, setJob] = useState<Job | null>(null);
   const [upl, setUpl] = useState<{ done: number; total: number; name: string } | null>(null);
   const [err, setErr] = useState<unknown>(null);
+  // HANDOFF 212: ยืนยันก่อนเริ่มนำเข้า (แบบลบบริษัท: พิมพ์รหัสบริษัท + รหัสยืนยันตัวตน)
+  const [confirm, setConfirm] = useState('');
+  const [totp, setTotp] = useState('');
+  const [running, setRunning] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const totpRef = useRef<HTMLInputElement>(null);
   useEffect(() => { input.current?.setAttribute('webkitdirectory', ''); input.current?.setAttribute('directory', ''); }, []);
   // ระหว่างนำเข้า: ดูสถานะทุก 1.5 วินาที
   useEffect(() => {
@@ -37,12 +69,15 @@ export function ImportPage() {
     const t = setInterval(() => { api.get<Job>(`/api/v1/express-import/jobs/${job.id}`).then(setJob).catch(setErr); }, 1500);
     return () => clearInterval(t);
   }, [job?.id, job?.status]);
-  if (!me?.user.is_admin) return <div className="page"><div className="notebox">เฉพาะผู้ดูแลระบบ</div></div>;
+  if (!me) return null;
   const known = new Set(files.data?.files ?? []);
   const need = files.data?.required ?? [];
   const missing = need.filter((n) => !picked.some((p) => p.name === n));
   const total = picked.reduce((s, p) => s + p.file.size, 0);
-  const busy = !!upl || job?.status === 'running';
+  const busy = !!upl || running || job?.status === 'running';
+  /** ส่งแฟ้มครบแล้ว รอยืนยัน */
+  const ready = !!job && job.status === 'upload' && !upl && job.missing.length === 0;
+  const confirmOk = !!job && confirm.trim().toUpperCase() === job.code.toUpperCase();
 
   const choose = (list: FileList | null) => {
     setErr(null); setJob(null);
@@ -59,20 +94,40 @@ export function ImportPage() {
     setFolder(top);
     if (!code) setCode(top.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20));
   };
-  const start = async () => {
-    setErr(null);
+  /** ขั้น 3: ส่งแฟ้มขึ้นเครื่องแม่ข่าย (ยังไม่บันทึกข้อมูลใด) → ขั้น 4 ตรวจและยืนยัน */
+  const upload = async () => {
+    setErr(null); setConfirm(''); setTotp('');
+    let id: string | null = null;
     try {
       const j = await api.post<Job>('/api/v1/express-import/jobs', { code, ...(me.user.is_platform && tenant ? { tenant_id: tenant } : {}) });
-      setJob(j);
+      id = j.id; setJob(j);
+      let last = j;
       for (let i = 0; i < picked.length; i++) {
         const p = picked[i]!;
         setUpl({ done: i, total: picked.length, name: p.name });
         const r = await fetch(`/api/v1/express-import/jobs/${j.id}/files/${p.name}`, { method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'application/octet-stream' }, body: p.file });
         if (!r.ok) { const e = (await r.json().catch(() => null))?.error ?? {}; throw new ApiError(r.status, e.code ?? 'ERROR', e.message ?? `อัปโหลด ${p.name}.DBF ไม่สำเร็จ`); }
+        last = (await r.json()) as Job;
       }
-      setUpl(null);
-      setJob(await api.post<Job>(`/api/v1/express-import/jobs/${j.id}/run`));
-    } catch (e) { setUpl(null); setErr(e); }
+      setUpl(null); setJob(last);
+    } catch (e) {
+      setUpl(null); setErr(e); setJob(null);
+      // ส่งแฟ้มไม่ครบ: ลบงานและแฟ้มที่ส่งไปแล้ว — เริ่มใหม่ได้
+      if (id) void api.del(`/api/v1/express-import/jobs/${id}`).catch(() => undefined);
+    }
+  };
+  /** ขั้น 4: เริ่มนำเข้า — ต้องพิมพ์รหัสบริษัทใหม่ให้ตรง + รหัสยืนยันตัวตน (บัญชีที่เปิดยืนยันสองขั้น) */
+  const run = async () => {
+    if (!job || !confirmOk || running) return;
+    setErr(null); setRunning(true);
+    try { setJob(await api.post<Job>(`/api/v1/express-import/jobs/${job.id}/run`, { confirm_code: confirm.trim(), totp_code: totp.trim() || null })); setTotp(''); }
+    catch (e) { setErr(e); } finally { setRunning(false); }
+  };
+  /** ยกเลิกก่อนเริ่ม: ลบแฟ้มที่ส่งขึ้นไป */
+  const cancel = async () => {
+    if (!job) return;
+    setErr(null);
+    try { await api.del(`/api/v1/express-import/jobs/${job.id}`); setJob(null); setConfirm(''); setTotp(''); toast('ยกเลิกแล้ว — ลบแฟ้มที่ส่งขึ้นไป ไม่มีข้อมูลใดถูกบันทึก'); } catch (e) { setErr(e); }
   };
   const openCompany = async () => {
     if (!job?.report) return;
@@ -82,11 +137,10 @@ export function ImportPage() {
   const v = job?.report?.validation as Record<string, unknown> | undefined;
   const tb = v?.trial_balance_debit_credit as [number, number] | undefined;
   return (
-    <div className="page" data-tone="home">
-      <PageHead eyebrow="อื่น ๆ › นำข้อมูลจาก Express" title="นำข้อมูลจากโปรแกรม Express"
-        lead="อ่านแฟ้ม .DBF ของโปรแกรม Express โดยตรง (ไม่ต้องติดตั้ง FoxPro) แล้วสร้างเป็นบริษัทใหม่พร้อมข้อมูลทั้งหมด: ผังบัญชี แฟ้มหลัก เอกสาร ใบสำคัญ เช็ค ภาษี ทรัพย์สิน ยอดยกมา แบบงบการเงิน — ไม่แก้ไขแฟ้มของ Express" />
+    <>
+      <p className="hint">Express: อ่านแฟ้ม .DBF ของโปรแกรม Express โดยตรง (ไม่ต้องติดตั้ง FoxPro) แล้วสร้างเป็นบริษัทใหม่พร้อมข้อมูลทั้งหมด: ผังบัญชี แฟ้มหลัก เอกสาร ใบสำคัญ เช็ค ภาษี ทรัพย์สิน ยอดยกมา แบบงบการเงิน — ไม่แก้ไขแฟ้มของ Express</p>
       <ErrorBox error={err} />
-      {(!job || job.status === 'upload') && <section className="card">
+      {(!job || (job.status === 'upload' && !!upl)) && <section className="card">
         <h2>1. เลือกโฟลเดอร์ข้อมูลบริษัทของ Express</h2>
         <p className="hint">โฟลเดอร์ที่มีแฟ้ม ISINFO.DBF GLACC.DBF … ของบริษัทนั้น (เช่น <code>C:\ExpressI\TESTRice</code>) — ระบบเลือกเฉพาะแฟ้มที่ใช้ ({files.data?.files.length ?? '…'} แฟ้ม) แล้วส่งขึ้นเครื่องแม่ข่าย</p>
         <div className="toolbar">
@@ -103,10 +157,33 @@ export function ImportPage() {
           {me.user.is_platform && <Field label="ลูกค้าผู้ใช้บริการ" hint="ว่าง = ลูกค้าเริ่มต้น"><select value={tenant} disabled={busy} onChange={(e) => setTenant(e.target.value)}><option value="">— ลูกค้าเริ่มต้น —</option>{tenants.data?.map((t) => <option key={t.id} value={t.id}>{t.code} · {t.name}</option>)}</select></Field>}
         </div>
         <div className="actions">
-          <button className="primary" disabled={busy || !picked.length || missing.length > 0 || !code} onClick={start}>{upl ? `กำลังส่งแฟ้ม ${upl.done + 1}/${upl.total} (${upl.name})…` : '3. เริ่มนำเข้า'}</button>
+          <button className="primary" disabled={busy || !picked.length || missing.length > 0 || !code} onClick={() => void upload()}>{upl ? `กำลังส่งแฟ้ม ${upl.done + 1}/${upl.total} (${upl.name})…` : '3. ส่งแฟ้มขึ้นเครื่องแม่ข่าย'}</button>
         </div>
         {upl && <div className="progress"><div style={{ width: `${Math.round((upl.done / upl.total) * 100)}%` }} /></div>}
-        <p className="hint">ใช้เวลาหลายนาทีสำหรับข้อมูลหลายปี · ระหว่างนำเข้าใช้งานอื่นได้ตามปกติ · ถ้าไม่สำเร็จจะไม่มีข้อมูลใดถูกบันทึก (ลองใหม่ได้)</p>
+        <p className="hint">ส่งแฟ้มแล้วยังไม่บันทึกข้อมูลใด — ขั้นถัดไปตรวจและยืนยันก่อนเริ่มนำเข้า</p>
+      </section>}
+      {ready && job && <section className="card import-confirm" data-testid="import-confirm">
+        <h2>4. ตรวจและยืนยันการนำเข้า</h2>
+        <p>โฟลเดอร์ <b>{folder || '—'}</b> · ส่งแล้ว {Object.keys(job.files).length} แฟ้ม ({mb(Object.values(job.files).reduce((a, b) => a + b, 0))}) → <b>บริษัทใหม่ รหัส {job.code}</b></p>
+        <div className="notebox warn">
+          <b>อ่านก่อนเริ่มนำเข้า</b>
+          <ul>
+            <li>สร้างเป็น<b>บริษัทใหม่</b> รหัส {job.code} — <b>ไม่แก้ไขหรือเขียนทับบริษัทที่มีอยู่</b> (รหัสซ้ำบริษัทที่มีอยู่นำเข้าไม่ได้) และไม่แก้ไขแฟ้มของ Express</li>
+            <li>บริษัทใหม่นับเป็นหนึ่งบริษัทในแพ็กเกจของกิจการ · กลุ่มผู้ใช้ตั้งต้นของกิจการได้สิทธิ์ในบริษัทนี้</li>
+            <li>ใช้เวลาหลายนาทีสำหรับข้อมูลหลายปี · ระหว่างนำเข้าใช้งานอื่นได้ตามปกติ · <b>ถ้าไม่สำเร็จจะไม่มีข้อมูลใดถูกบันทึก</b> (ลองใหม่ได้)</li>
+            <li>บันทึกในแฟ้มบันทึกเหตุการณ์ของบริษัทใหม่ (ผู้นำเข้า จำนวนแฟ้ม จำนวนแถว)</li>
+          </ul>
+        </div>
+        <div className="form-grid">
+          <Field label={`พิมพ์รหัสบริษัท ${job.code} เพื่อยืนยัน`} req><input autoFocus className="mono" value={confirm} disabled={running} maxLength={20} onChange={(e) => setConfirm(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); totpRef.current?.focus(); } }} aria-label="รหัสบริษัทเพื่อยืนยัน" /></Field>
+          <Field label="รหัสยืนยันตัวตน 6 หลัก" hint="เฉพาะบัญชีที่เปิดยืนยันสองขั้น (จากแอปยืนยันตัวตน)"><input ref={totpRef} value={totp} disabled={running} inputMode="numeric" autoComplete="one-time-code" maxLength={11}
+            onChange={(e) => setTotp(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void run(); } }} aria-label="รหัสยืนยันตัวตน" /></Field>
+        </div>
+        <div className="actions">
+          <button className="primary" disabled={!confirmOk || running} title={confirmOk ? undefined : `พิมพ์รหัสบริษัท ${job.code} ให้ตรงก่อน`} onClick={() => void run()}>{running ? 'กำลังเริ่ม…' : 'เริ่มนำเข้า'}</button>
+          <button type="button" disabled={running} onClick={() => void cancel()}>ยกเลิก — ไม่นำเข้า</button>
+        </div>
       </section>}
       {job && job.status !== 'upload' && <section className="card">
         <h2>{job.status === 'running' ? 'กำลังนำเข้า…' : job.status === 'done' ? '✅ นำเข้าเสร็จแล้ว' : '❌ นำเข้าไม่สำเร็จ'} — บริษัท {job.code}</h2>
@@ -139,6 +216,6 @@ export function ImportPage() {
           </>}
         </>}
       </section>}
-    </div>
+    </>
   );
 }

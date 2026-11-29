@@ -173,7 +173,8 @@ export const MENU: MenuItem[] = [
     m('OT.CHECK', 'ตรวจสอบข้อมูล', 'P6', '/reports/center?g=5,5.A', ['ch21:S-CK-04']),
     m('OT.LOG', 'แฟ้มบันทึกเหตุการณ์ทำงาน', 'P6', '/tools/activity-log', ['ch23:S-SEC-04', 'ch23:S-SEC-04a']),
     m('OT.PASS', 'รหัสผ่านและยืนยันตัวตน', 'P0', '/account/password', ['ch23:S-SEC-05']),
-    m('OT.IMPORT', 'นำข้อมูลจาก Express', 'P0', '/admin/import'),
+    // HANDOFF 212 (เจ้าของ 29/11/2569): ชื่อไม่ระบุโปรแกรม — หน้าจอให้เลือกโปรแกรมต้นทาง (IMPORT_SOURCES) · ผู้ดูแลระบบของลูกค้าใช้เอง (ADMIN_MENUS)
+    m('OT.IMPORT', 'นำเข้าจากระบบบัญชีอื่น', 'P0', '/admin/import'),
     m('OT.IMPTRADE', 'นำเข้ารายการขาย/ซื้อจาก Excel', 'P7', '/tools/trade-import'),
     m('OT.IMPJNL', 'นำเข้าใบสำคัญ (สมุดรายวัน) จาก Excel', 'P7', '/gl/journals/import'),
   ]),
@@ -221,8 +222,9 @@ export const PROVIDER_ROUTES: readonly string[] = ['/provider', '/provider/actio
  * เมนูเฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN ของลูกค้า · เจ้าหน้าที่ผู้ให้บริการ) — ตั้งให้ผ่านตารางสิทธิ์/สิทธิ์รวม (ALL · เมนูหลัก · กลุ่ม · ระดับ 9) ไม่ได้
  * ที่เดียวที่กำหนด (server: decide → 'admin' · หน้าจอ: แถวคงที่ในตารางสิทธิ์ · เปิดที่อยู่ตรง)
  * fade = ผู้อื่นเห็นจางพร้อมเหตุผล (ตรวจวันที่ปีผิดระบบ HANDOFF 198) · hide = ผู้อื่นไม่เห็นเลย (บริษัททั้งหมด/ลบบริษัท HANDOFF 201 "ไม่รวมให้พนักงานเห็น")
+ * HANDOFF 212: นำเข้าจากระบบบัญชีอื่น (สร้างบริษัทใหม่ทั้งบริษัท — API ให้เฉพาะผู้ดูแลระบบ) = hide พนักงานไม่เห็นเหมือนเดิม (เดิมซ่อนจากลูกค้าทุกคน HANDOFF 200)
  */
-export const ADMIN_MENUS: Readonly<Record<string, 'fade' | 'hide'>> = { 'SET.YEARFIX': 'fade', 'SET.COS': 'hide', 'SET.PVLOG': 'hide' };
+export const ADMIN_MENUS: Readonly<Record<string, 'fade' | 'hide'>> = { 'SET.YEARFIX': 'fade', 'SET.COS': 'hide', 'SET.PVLOG': 'hide', 'OT.IMPORT': 'hide' };
 export const adminOnlyMenu = (code: string): 'fade' | 'hide' | null => ADMIN_MENUS[code] ?? null;
 /** เมนูนี้เฉพาะเจ้าหน้าที่ผู้ให้บริการ (HANDOFF 199) */
 export const providerOnly = (code: string) => PLATFORM_MENUS.has(code);
