@@ -2282,6 +2282,7 @@ CREATE TABLE md_customer (
   title varchar(30),
   name varchar(120) NOT NULL,
   name_en varchar(120),
+  doc_lang char(2) CHECK (doc_lang IN ('th','en')),
   address_1 varchar(100),
   address_2 varchar(100),
   address_3 varchar(100),
@@ -2339,6 +2340,7 @@ COMMENT ON COLUMN md_customer.customer_type IS 'ประเภทลูกค�
 COMMENT ON COLUMN md_customer.title IS 'คำนำหน้า [Express: ARMAS.PRENAM]';
 COMMENT ON COLUMN md_customer.name IS 'ชื่อลูกค้า [Express: ARMAS.CUSNAM]';
 COMMENT ON COLUMN md_customer.name_en IS 'ชื่อภาษาอังกฤษ [Express: ARMAS.CUSNAM2]';
+COMMENT ON COLUMN md_customer.doc_lang IS 'ภาษาเอกสารที่พิมพ์ให้ลูกค้ารายนี้ th=ไทย en=อังกฤษ · ว่าง = ตามแบบฟอร์ม/ภาษาหน้าจอ (ใหม่ — เจ้าของ 29/11/2569 HANDOFF 210)';
 COMMENT ON COLUMN md_customer.address_1 IS 'ที่อยู่ 1 [Express: ARMAS.ADDR01]';
 COMMENT ON COLUMN md_customer.address_2 IS 'ที่อยู่ 2 [Express: ARMAS.ADDR02]';
 COMMENT ON COLUMN md_customer.address_3 IS 'ที่อยู่ 3 [Express: ARMAS.ADDR03]';
@@ -2520,6 +2522,7 @@ CREATE TABLE md_supplier (
   title varchar(30),
   name varchar(120) NOT NULL,
   name_en varchar(120),
+  doc_lang char(2) CHECK (doc_lang IN ('th','en')),
   address_1 varchar(100),
   address_2 varchar(100),
   address_3 varchar(100),
@@ -2572,6 +2575,7 @@ COMMENT ON COLUMN md_supplier.supplier_type IS 'ประเภท lookup 46 [Ex
 COMMENT ON COLUMN md_supplier.title IS 'คำนำหน้า [Express: APMAS.PRENAM]';
 COMMENT ON COLUMN md_supplier.name IS 'ชื่อผู้จำหน่าย [Express: APMAS.SUPNAM]';
 COMMENT ON COLUMN md_supplier.name_en IS 'ชื่อภาษาอังกฤษ [Express: APMAS.SUPNAM2]';
+COMMENT ON COLUMN md_supplier.doc_lang IS 'ภาษาเอกสารที่พิมพ์ให้ผู้จำหน่ายรายนี้ (ใบสั่งซื้อ ใบสำคัญจ่าย ฯลฯ) th=ไทย en=อังกฤษ · ว่าง = ตามแบบฟอร์ม/ภาษาหน้าจอ (ใหม่ — HANDOFF 210)';
 COMMENT ON COLUMN md_supplier.address_1 IS 'ที่อยู่ 1 [Express: APMAS.ADDR01]';
 COMMENT ON COLUMN md_supplier.address_2 IS 'ที่อยู่ 2 [Express: APMAS.ADDR02]';
 COMMENT ON COLUMN md_supplier.address_3 IS 'ที่อยู่ 3 [Express: APMAS.ADDR03]';

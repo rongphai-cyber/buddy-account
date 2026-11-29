@@ -48,8 +48,11 @@ export interface PrintLayout {
   /** ส่วนกลาง: สีแถบหัวตาราง/แถบยอดรวมทั้งสิ้น + สีตัวอักษรบนแถบ · ขนาดอักษร/สีของตัวอักษรในตารางรายการและยอดรวม */
   band_color: string; band_text_color: string;
   body_pt: number; body_color: string;
-  /** ภาษาของแบบฟอร์ม: th = ไทย · en = อังกฤษ (หัวข้อ/คำกำกับ/จำนวนเงินตัวอักษร/วันที่ — ข้อมูลที่ผู้ใช้คีย์คงเดิม) */
-  lang: PrintLang;
+  /**
+   * ภาษาของแบบฟอร์ม: auto = ตามภาษาหน้าจอ (ค่าเริ่มต้น HANDOFF 210) · th = ไทยเสมอ · en = อังกฤษเสมอ
+   * (หัวข้อ/คำกำกับ/จำนวนเงินตัวอักษร/วันที่ — ข้อมูลที่ผู้ใช้คีย์คงเดิม) · ภาษาที่พิมพ์จริงดู resolvePrintLang
+   */
+  lang: PrintFormLang;
   /** ช่องลงชื่อในแบบฟอร์มภาษาอังกฤษ (ลำดับเดียวกับ signatures) */
   signatures_en: string[];
   /**
@@ -87,8 +90,30 @@ export const PRINT_FONTS: Array<{ key: string; label: string }> = [
   { key: 'Sarabun', label: 'Sarabun (สารบรรณ — แบบหนังสือราชการ)' }, { key: 'Noto Sans Thai', label: 'Noto Sans Thai (อ่านง่าย มีหัว)' },
   { key: 'Prompt', label: 'Prompt (ไม่มีหัว ทันสมัย)' }, { key: 'Kanit', label: 'Kanit (ไม่มีหัว หนา)' },
 ];
+/** ภาษาที่พิมพ์ออกจริง */
 export type PrintLang = 'th' | 'en';
-export const PRINT_LANGS: Array<{ key: PrintLang; label: string }> = [{ key: 'th', label: 'ภาษาไทย' }, { key: 'en', label: 'ภาษาอังกฤษ (English)' }];
+/** ภาษาที่ตั้งในแบบฟอร์ม: auto = ตามภาษาหน้าจอของผู้พิมพ์ (HANDOFF 210) */
+export type PrintFormLang = 'auto' | PrintLang;
+export const PRINT_LANGS: Array<{ key: PrintFormLang; label: string }> = [
+  { key: 'auto', label: 'ตามภาษาหน้าจอ (ค่าเริ่มต้น)' }, { key: 'th', label: 'ภาษาไทยเสมอ' }, { key: 'en', label: 'ภาษาอังกฤษเสมอ (English)' },
+];
+/** ภาษาเอกสารของลูกค้า/ผู้จำหน่าย (แฟ้มลูกค้า/ผู้จำหน่าย HANDOFF 210): '' = ตามแบบฟอร์ม */
+export const PARTY_DOC_LANGS: Array<{ key: '' | PrintLang; label: string }> = [
+  { key: '', label: 'ตามแบบฟอร์ม' }, { key: 'th', label: 'ภาษาไทย' }, { key: 'en', label: 'ภาษาอังกฤษ (English)' },
+];
+export type PrintLangSource = 'pick' | 'party' | 'form' | 'screen';
+/**
+ * ภาษาที่พิมพ์เอกสาร (เจ้าของ 29/11/2569 HANDOFF 210 "ตามหน้าจอ+ลูกค้า") — เลือกตามลำดับ:
+ * 1. ผู้ใช้เลือกตอนพิมพ์ (ไทย/English) · 2. ภาษาเอกสารของลูกค้า/ผู้จำหน่ายในแฟ้ม (ถ้าตั้ง)
+ * 3. ภาษาของแบบฟอร์ม (ถ้าไม่ใช่ "ตามภาษาหน้าจอ") · 4. ภาษาหน้าจอของผู้พิมพ์
+ */
+export function resolvePrintLang(o: { pick?: string | null; party?: string | null; form?: string | null; screen?: string | null }): { lang: PrintLang; from: PrintLangSource } {
+  const ok = (v: string | null | undefined): v is PrintLang => v === 'th' || v === 'en';
+  if (ok(o.pick)) return { lang: o.pick, from: 'pick' };
+  if (ok(o.party)) return { lang: o.party, from: 'party' };
+  if (ok(o.form)) return { lang: o.form, from: 'form' };
+  return { lang: o.screen === 'en' ? 'en' : 'th', from: 'screen' };
+}
 export type SettleDetail = 'auto' | 'bills' | 'items';
 export const SETTLE_DETAILS: Array<{ key: SettleDetail; label: string }> = [
   { key: 'auto', label: 'อัตโนมัติ (ใบเสร็จรับเงิน/ใบกำกับภาษีแสดงรายการสินค้า · ใบเสร็จแสดงเลขที่บิล)' }, { key: 'bills', label: 'แสดงเลขที่บิลที่ชำระเป็นแถวในตาราง' },
@@ -258,7 +283,7 @@ export function defaultLayout(scope: string, base: PrintBase, title = ''): Print
     // แบบไม่มีเส้น (พิมพ์ลงกระดาษที่มีหัวแล้ว) และกระดาษต่อเนื่อง ไม่พิมพ์โลโก้
     logo: base === 'plain' || base === 'cont' ? 'none' : 'left', logo_mm: base === 'half' ? 12 : 18, signature_images: [], settle_detail: 'auto',
     co_align: 'left', title_align: 'right', co_name_pt: 0, co_name_color: '', co_info_pt: 0, co_info_color: '', title_pt: 0, title_color: '',
-    band_color: '', band_text_color: '', body_pt: 0, body_color: '', lang: 'th', signatures_en: SIGN_EN[fam],
+    band_color: '', band_text_color: '', body_pt: 0, body_color: '', lang: 'auto', signatures_en: SIGN_EN[fam],
     logo_v: 'top', co_v: 'top', title_v: 'top', co_name2_pt: 0, co_name2_color: '', top_bar: '', font: '',
     // กระดาษที่พิมพ์หัว/เส้นไว้แล้ว และกระดาษต่อเนื่อง ไม่พิมพ์เส้นเพิ่ม
     blank_area: base === 'plain' || base === 'cont' ? 'none' : 'lines',
@@ -300,7 +325,7 @@ export function normalizeLayout(scope: string, base: PrintBase, raw: unknown): P
     co_align: align(x.co_align, def.co_align), title_align: align(x.title_align, def.title_align),
     co_name_pt: pt(x.co_name_pt), co_name_color: color(x.co_name_color), co_info_pt: pt(x.co_info_pt), co_info_color: color(x.co_info_color),
     title_pt: pt(x.title_pt), title_color: color(x.title_color), band_color: color(x.band_color), band_text_color: color(x.band_text_color),
-    body_pt: pt(x.body_pt), body_color: color(x.body_color), lang: x.lang === 'en' ? 'en' : 'th',
+    body_pt: pt(x.body_pt), body_color: color(x.body_color), lang: x.lang === 'en' || x.lang === 'th' ? x.lang : 'auto',
     signatures_en: Array.isArray(x.signatures_en) ? (x.signatures_en as unknown[]).slice(0, 4).map((v) => (typeof v === 'string' ? v.trim().slice(0, 60) : '')) : def.signatures_en,
     logo_v: valign(x.logo_v), co_v: valign(x.co_v), title_v: valign(x.title_v),
     co_name2_pt: pt(x.co_name2_pt), co_name2_color: color(x.co_name2_color),

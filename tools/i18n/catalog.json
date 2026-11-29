@@ -4337,6 +4337,19 @@
 ]
 },
 {
+"th": "ไทย",
+"n": 7,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/components/LangSwitch.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/reports/Statements.tsx",
+"apps/web/src/pages/settings/PrintForms.tsx",
+"packages/core/src/menu.ts",
+"packages/core/src/payroll-import.ts"
+]
+},
+{
 "th": "กลับไปหน้า{0}",
 "n": 6,
 "files": [
@@ -5281,6 +5294,14 @@
 ]
 },
 {
+"th": "ภาษาเอกสาร",
+"n": 5,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
 "th": "ภาษีที่หัก",
 "n": 5,
 "files": [
@@ -5814,17 +5835,6 @@
 "files": [
 "apps/server/src/modules/doc-import.ts",
 "apps/server/src/modules/trade-import.ts"
-]
-},
-{
-"th": "ไทย",
-"n": 5,
-"files": [
-"apps/web/src/components/LangSwitch.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/reports/Statements.tsx",
-"packages/core/src/menu.ts",
-"packages/core/src/payroll-import.ts"
 ]
 },
 {
@@ -27350,7 +27360,7 @@
 ]
 },
 {
-"th": "คำกำกับ หัวคอลัมน์ ยอดรวม จำนวนเงินตัวอักษร และวันที่ (เช่น 19 Nov 2026 ปี ค.ศ.) เป็นภาษาอังกฤษ · ชื่อ/ที่อยู่บริษัทใช้ภาษาอังกฤษถ้ามี (รายละเอียดกิจการ) · รายการสินค้าและข้อมูลที่คีย์คงเดิม · ชื่อเอกสารภาษาไทยอยู่บรรทัดรอง",
+"th": "คำกำกับ หัวคอลัมน์ ยอดรวม จำนวนเงินตัวอักษร และวันที่ (เช่น 19 Nov 2026 ปี ค.ศ.) เป็นภาษาอังกฤษ · ชื่อ/ที่อยู่บริษัทใช้ภาษาอังกฤษถ้ามี (รายละเอียดกิจการ) · รายการสินค้าและข้อมูลที่คีย์คงเดิม · ชื่อเอกสารภาษาไทยอยู่บรรทัดรอง · ลูกค้าที่ตั้งภาษาเอกสารไว้ และการเลือกตอนพิมพ์ มาก่อน",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
@@ -31872,6 +31882,13 @@
 ]
 },
 {
+"th": "ดูตัวอย่างเป็น",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "ดูทางจอภาพ (ไม่นับครั้งที่พิมพ์)",
 "n": 1,
 "files": [
@@ -33083,6 +33100,13 @@
 ]
 },
 {
+"th": "ตามที่พิมพ์จริง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "ตามที่พิมพ์บนใบกำกับภาษีของกิจการ",
 "n": 1,
 "files": [
@@ -33101,6 +33125,34 @@
 "n": 1,
 "files": [
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "ตามภาษาของแบบฟอร์ม",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
+]
+},
+{
+"th": "ตามภาษาหน้าจอ",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
+]
+},
+{
+"th": "ตามภาษาหน้าจอ (ค่าเริ่มต้น)",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
+]
+},
+{
+"th": "ตามภาษาเอกสารของลูกค้า/ผู้จำหน่าย",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
 ]
 },
 {
@@ -33206,6 +33258,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/Wht50.tsx"
+]
+},
+{
+"th": "ตามแบบฟอร์ม",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
 ]
 },
 {
@@ -42470,6 +42529,13 @@
 ]
 },
 {
+"th": "พิมพ์ตามภาษาหน้าจอของผู้พิมพ์ (หน้าจอ English = เอกสารภาษาอังกฤษ) · ลูกค้า/ผู้จำหน่ายที่ตั้ง \"ภาษาเอกสาร\" ในแฟ้ม ใช้ภาษานั้นก่อน · ตอนพิมพ์เลือก ไทย/English เองได้ทุกครั้ง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "พิมพ์ที่อยู่ที่ถูกต้องตามวันที่เอกสาร",
 "n": 1,
 "files": [
@@ -42953,10 +43019,31 @@
 ]
 },
 {
+"th": "ภาษาของตัวอย่าง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "ภาษาของแบบฟอร์ม",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ภาษาของใบกำกับภาษี ใบเสร็จ ใบเสนอราคา ฯลฯ ที่พิมพ์ให้ลูกค้ารายนี้ · ตามแบบฟอร์ม = ตามที่ตั้งในแบบฟอร์มพิมพ์ (ค่าเริ่มต้น ตามภาษาหน้าจอ) · ตอนพิมพ์เลือก ไทย/English เองได้",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "ภาษาของใบสั่งซื้อ ใบสำคัญจ่าย ฯลฯ ที่พิมพ์ให้ผู้จำหน่ายรายนี้ · ตามแบบฟอร์ม = ตามที่ตั้งในแบบฟอร์มพิมพ์ (ค่าเริ่มต้น ตามภาษาหน้าจอ) · ตอนพิมพ์เลือก ไทย/English เองได้",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -42974,13 +43061,6 @@
 ]
 },
 {
-"th": "ภาษาอังกฤษ = เอกสารสำหรับลูกค้าต่างชาติ",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/PrintForms.tsx"
-]
-},
-{
 "th": "ภาษาอังกฤษ/ตัวเลข เช่น ACC FIN",
 "n": 1,
 "files": [
@@ -42995,10 +43075,45 @@
 ]
 },
 {
+"th": "ภาษาอังกฤษเสมอ (English)",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
+]
+},
+{
+"th": "ภาษาเอกสารเลือก ภาษาไทย / English / ตามแบบฟอร์ม",
+"n": 1,
+"files": [
+"apps/server/src/modules/parties.ts"
+]
+},
+{
+"th": "ภาษาแบบฟอร์มพิมพ์ ไทย → ตามภาษาหน้าจอ",
+"n": 1,
+"files": [
+"apps/server/src/modules/backup.ts"
+]
+},
+{
 "th": "ภาษาไทย บรรทัด {0}",
 "n": 1,
 "files": [
 "apps/web/src/components/AddressFields.tsx"
+]
+},
+{
+"th": "ภาษาไทยทุกครั้งแม้หน้าจอเป็น English · ลูกค้าที่ตั้งภาษาเอกสารไว้ และการเลือกตอนพิมพ์ มาก่อน",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ภาษาไทยเสมอ",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
 ]
 },
 {
@@ -65098,6 +65213,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "เลือกเองครั้งนี้",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
 ]
 },
 {

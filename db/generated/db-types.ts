@@ -2073,6 +2073,8 @@ export interface MdCustomerTable {
   name: string;
   /** ชื่อภาษาอังกฤษ */
   name_en: Gen<string | null>;
+  /** ภาษาเอกสารที่พิมพ์ให้ลูกค้ารายนี้ th=ไทย en=อังกฤษ · ว่าง = ตามแบบฟอร์ม/ภาษาหน้าจอ (ใหม่ — เจ้าของ 29/11/2569 HANDOFF 210) */
+  doc_lang: Gen<string | null>;
   /** ที่อยู่ 1 */
   address_1: Gen<string | null>;
   /** ที่อยู่ 2 */
@@ -2298,6 +2300,8 @@ export interface MdSupplierTable {
   name: string;
   /** ชื่อภาษาอังกฤษ */
   name_en: Gen<string | null>;
+  /** ภาษาเอกสารที่พิมพ์ให้ผู้จำหน่ายรายนี้ (ใบสั่งซื้อ ใบสำคัญจ่าย ฯลฯ) th=ไทย en=อังกฤษ · ว่าง = ตามแบบฟอร์ม/ภาษาหน้าจอ (ใหม่ — HANDOFF 210) */
+  doc_lang: Gen<string | null>;
   /** ที่อยู่ 1 */
   address_1: Gen<string | null>;
   /** ที่อยู่ 2 */

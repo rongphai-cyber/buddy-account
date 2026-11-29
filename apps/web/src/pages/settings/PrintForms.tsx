@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
-import { DOC_CLASSES, normalizeLayout, PRINT_BASES, PRINT_BLANK_AREAS, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, PRINT_HEAD_FIELDS, printFamily, SETTLE_DETAILS, type PrintAlign, type PrintBase, type PrintFormEntry, type PrintLayout, type PrintVAlign } from '@buddy/core';
+import { DOC_CLASSES, normalizeLayout, PRINT_BASES, PRINT_BLANK_AREAS, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, PRINT_HEAD_FIELDS, printFamily, SETTLE_DETAILS, type PrintAlign, type PrintBase, type PrintFormEntry, type PrintLang, type PrintLayout, type PrintVAlign } from '@buddy/core';
 import { api } from '../../api';
 import { useCan } from '../../session';
 import { Confirm, ErrorBox, Field, PageHead, Tabs, toast, useHotkeys, useYearSystem } from '../../ui';
-import { PrintSheet, type PrintData } from '../../components/DocPrint';
+import { PrintSheet, sheetLang, type PrintData } from '../../components/DocPrint';
 import { PagedSheets } from '../../printPages';
 import { CompanyImagesPanel, useCompanyImages } from '../../components/CompanyImages';
 import { confirmLeave, useUnsaved } from '../../unsaved';
@@ -63,6 +63,9 @@ export function PrintFormsPage() {
   const heads = PRINT_HEAD_FIELDS.filter((f) => !f.families || f.families.includes(fam));
   const preview: PrintFormEntry | null = useMemo(() => (L ? { slot, name, base, layout: L, custom: true } : null), [L, slot, name, base]);
   const sampleData: PrintData | undefined = sample.data?.data;
+  // ดูตัวอย่างเป็นภาษา… (HANDOFF 210) — null = ตามลำดับเดียวกับตอนพิมพ์ (ลูกค้าของเอกสารตัวอย่าง > แบบฟอร์ม > ภาษาหน้าจอ)
+  const [pvLang, setPvLang] = useState<PrintLang | null>(null);
+  const pvEn = !!preview && sheetLang(sampleData ?? { party: null }, preview, pvLang).lang === 'en';
   const { images } = useCompanyImages();
   const signList = Object.entries(images.signs);
 
@@ -113,7 +116,7 @@ export function PrintFormsPage() {
             <Field label="ต้นแบบ / ขนาดกระดาษ" wide hint={PRINT_BASES.find((b) => b.key === base)?.hint}><select value={base} onChange={(e) => { setBase(e.target.value as PrintBase); setDirty(true); }}>{PRINT_BASES.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}</select></Field>
             <Field label="หัวเรื่อง" wide hint={`ว่าง = ชื่อประเภทเอกสาร${sampleData ? ` (${sampleData.title})` : ''}`}><input value={L.title} maxLength={120} placeholder="เช่น ใบส่งของ/ใบกำกับภาษี" onChange={(e) => set({ title: e.target.value })} /></Field>
             <Field label="หัวเรื่องภาษาอังกฤษ" wide><input value={L.title_en} maxLength={120} placeholder="INVOICE / TAX INVOICE" onChange={(e) => set({ title_en: e.target.value })} /></Field>
-            <Field label="ภาษาของแบบฟอร์ม" wide hint={L.lang === 'en' ? 'คำกำกับ หัวคอลัมน์ ยอดรวม จำนวนเงินตัวอักษร และวันที่ (เช่น 19 Nov 2026 ปี ค.ศ.) เป็นภาษาอังกฤษ · ชื่อ/ที่อยู่บริษัทใช้ภาษาอังกฤษถ้ามี (รายละเอียดกิจการ) · รายการสินค้าและข้อมูลที่คีย์คงเดิม · ชื่อเอกสารภาษาไทยอยู่บรรทัดรอง' : 'ภาษาอังกฤษ = เอกสารสำหรับลูกค้าต่างชาติ'}>
+            <Field label="ภาษาของแบบฟอร์ม" wide hint={L.lang === 'auto' ? 'พิมพ์ตามภาษาหน้าจอของผู้พิมพ์ (หน้าจอ English = เอกสารภาษาอังกฤษ) · ลูกค้า/ผู้จำหน่ายที่ตั้ง "ภาษาเอกสาร" ในแฟ้ม ใช้ภาษานั้นก่อน · ตอนพิมพ์เลือก ไทย/English เองได้ทุกครั้ง' : L.lang === 'en' ? 'คำกำกับ หัวคอลัมน์ ยอดรวม จำนวนเงินตัวอักษร และวันที่ (เช่น 19 Nov 2026 ปี ค.ศ.) เป็นภาษาอังกฤษ · ชื่อ/ที่อยู่บริษัทใช้ภาษาอังกฤษถ้ามี (รายละเอียดกิจการ) · รายการสินค้าและข้อมูลที่คีย์คงเดิม · ชื่อเอกสารภาษาไทยอยู่บรรทัดรอง · ลูกค้าที่ตั้งภาษาเอกสารไว้ และการเลือกตอนพิมพ์ มาก่อน' : 'ภาษาไทยทุกครั้งแม้หน้าจอเป็น English · ลูกค้าที่ตั้งภาษาเอกสารไว้ และการเลือกตอนพิมพ์ มาก่อน'}>
               <select value={L.lang} onChange={(e) => set({ lang: e.target.value as PrintLayout['lang'] })}>{PRINT_LANGS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></Field>
             <Field label="สำเนาที่พิมพ์ (คั่นด้วย ,)" wide hint="เช่น ต้นฉบับ, สำเนา — หนึ่งแผ่นต่อคำ ว่าง = แผ่นเดียว"><input defaultValue={L.copies.join(', ')} key={`c${slot}${scope}${L.copies.join()}`} onBlur={(e) => set({ copies: list(e.target.value) })} /></Field>
             <Field label="พิมพ์ซ้ำ" wide hint="ติ๊ก = เอกสารที่พิมพ์ไปแล้ว พิมพ์อีกครั้งได้แผ่นเท่าเดิมแต่คำว่า ต้นฉบับ เปลี่ยนเป็น สำเนา (แบบฟอร์มที่ไม่มีคำกำกับจะขึ้นคำว่า สำเนา) — ใบกำกับภาษีต้นฉบับออกได้ครั้งเดียว">
@@ -147,8 +150,8 @@ export function PrintFormsPage() {
           </div>
           <p className="muted small">ตำแหน่ง 9 ช่อง: ซ้าย/กลาง/ขวา × บน/กลาง/ล่าง · อยู่ช่องเดียวกัน = ชื่อบริษัทแล้วชื่อเอกสารเรียงลงมา โลโก้อยู่ข้างข้อความ · ข้อความยาวขึ้นบรรทัดใหม่ ไม่ทับกัน</p>
           <table className="grid pf-look"><thead><tr><th>ส่วน</th><th>ขนาดอักษร (pt)</th><th>สี</th></tr></thead><tbody>
-            <tr><th>{L.lang === 'en' ? 'ชื่อบริษัทภาษาอังกฤษ (บรรทัดแรก)' : 'ชื่อบริษัทภาษาไทย (บรรทัดแรก)'}</th><td><PtInput label="ขนาดชื่อบริษัท" value={L.co_name_pt} onChange={(v) => set({ co_name_pt: v })} /></td><td><ColorInput label="สีชื่อบริษัท" dflt="#111111" value={L.co_name_color} onChange={(v) => set({ co_name_color: v })} /></td></tr>
-            <tr><th>{L.lang === 'en' ? 'ชื่อบริษัทภาษาไทย (บรรทัดที่สอง)' : 'ชื่อบริษัทภาษาอังกฤษ (บรรทัดที่สอง)'}</th><td><PtInput label="ขนาดชื่อบริษัทบรรทัดที่สอง" value={L.co_name2_pt} onChange={(v) => set({ co_name2_pt: v })} /></td><td><ColorInput label="สีชื่อบริษัทบรรทัดที่สอง" dflt="#33333d" value={L.co_name2_color} onChange={(v) => set({ co_name2_color: v })} /></td></tr>
+            <tr><th>{pvEn ? 'ชื่อบริษัทภาษาอังกฤษ (บรรทัดแรก)' : 'ชื่อบริษัทภาษาไทย (บรรทัดแรก)'}</th><td><PtInput label="ขนาดชื่อบริษัท" value={L.co_name_pt} onChange={(v) => set({ co_name_pt: v })} /></td><td><ColorInput label="สีชื่อบริษัท" dflt="#111111" value={L.co_name_color} onChange={(v) => set({ co_name_color: v })} /></td></tr>
+            <tr><th>{pvEn ? 'ชื่อบริษัทภาษาไทย (บรรทัดที่สอง)' : 'ชื่อบริษัทภาษาอังกฤษ (บรรทัดที่สอง)'}</th><td><PtInput label="ขนาดชื่อบริษัทบรรทัดที่สอง" value={L.co_name2_pt} onChange={(v) => set({ co_name2_pt: v })} /></td><td><ColorInput label="สีชื่อบริษัทบรรทัดที่สอง" dflt="#33333d" value={L.co_name2_color} onChange={(v) => set({ co_name2_color: v })} /></td></tr>
             <tr><th>ที่อยู่และข้อมูลบริษัท</th><td><PtInput label="ขนาดที่อยู่บริษัท" value={L.co_info_pt} onChange={(v) => set({ co_info_pt: v })} /></td><td><ColorInput label="สีที่อยู่บริษัท" dflt="#33333d" value={L.co_info_color} onChange={(v) => set({ co_info_color: v })} /></td></tr>
             <tr><th>ชื่อเอกสาร</th><td><PtInput label="ขนาดชื่อเอกสาร" value={L.title_pt} onChange={(v) => set({ title_pt: v })} /></td><td><ColorInput label="สีชื่อเอกสาร" dflt="#6f5db8" value={L.title_color} onChange={(v) => set({ title_color: v })} /></td></tr>
           </tbody></table>
@@ -197,7 +200,11 @@ export function PrintFormsPage() {
         </div>
         <div className="pf-preview">
           <p className="muted small">{sampleData ? `ตัวอย่างจากเอกสารล่าสุด ${sampleData.doc_no}` : sample.isLoading ? 'กำลังโหลดตัวอย่าง…' : 'ยังไม่มีเอกสารชนิดนี้ — ตัวอย่างจะแสดงเมื่อมีเอกสาร'}</p>
-          {sampleData && preview && <PagedSheets className="ds-preview"><PrintSheet data={sampleData} form={preview} prior={0} ys={ys} images={images} /></PagedSheets>}
+          {sampleData && preview && <div className="print-lang"><span className="small">ดูตัวอย่างเป็น</span><div className="seg" role="group" aria-label="ภาษาของตัวอย่าง">
+            <button type="button" className={!pvEn ? 'on' : undefined} aria-pressed={!pvEn} onClick={() => setPvLang('th')}>ไทย</button>
+            <button type="button" className={pvEn ? 'on' : undefined} aria-pressed={pvEn} onClick={() => setPvLang('en')} data-no-i18n>English</button></div>
+            {pvLang && <button type="button" className="link-btn small" onClick={() => setPvLang(null)}>ตามที่พิมพ์จริง</button>}</div>}
+          {sampleData && preview && <PagedSheets className="ds-preview"><PrintSheet data={sampleData} form={preview} prior={0} ys={ys} images={images} lang={pvLang} /></PagedSheets>}
         </div>
       </div>}
       {askDel && <Confirm title="กลับไปใช้ต้นแบบ" danger text={`ลบแบบฟอร์มของบริษัท ${scope} หมายเลข ${slot} (${cur?.name ?? ''})?`} okText="ลบ" onOk={remove} onClose={() => setAskDel(false)} />}

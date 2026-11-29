@@ -3,7 +3,7 @@ import { makeTranslator, type Translator } from '@buddy/core';
 /**
  * สลับ 2 ภาษา (ข้อกำหนดเจ้าของข้อ 9) — หน้าจอเขียนเป็นภาษาไทย ชั้นนี้แปลข้อความที่แสดงเป็นภาษาอังกฤษเมื่อเลือก EN
  * แปลทั้งข้อความในหน้า ป้าย/คำแนะนำ (placeholder title aria-label) และข้อความแจ้งจาก server
- * ไม่แปล: สิ่งที่ผู้ใช้พิมพ์ (input/textarea) เอกสารพิมพ์ (ใช้ภาษาตามแบบฟอร์ม) และส่วนที่ติด data-no-i18n
+ * ไม่แปล: สิ่งที่ผู้ใช้พิมพ์ (input/textarea) เอกสารพิมพ์ (ภาษาตามหน้าจอ+ลูกค้า HANDOFF 210 — DocPrint sheetLang ใช้ getLang) และส่วนที่ติด data-no-i18n
  * พจนานุกรม apps/web/src/i18n/en.json โหลดเฉพาะเมื่อเลือกภาษาอังกฤษ
  */
 export type Lang = 'th' | 'en';

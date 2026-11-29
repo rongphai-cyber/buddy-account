@@ -118,11 +118,16 @@ async function saveContacts(db: Db, a: AuthContext & { companyId: string }, type
 const contactsOf = (db: Db, companyId: string, type: 'C' | 'S', id: string) =>
   db.selectFrom('md_party_contact').select(['name', 'position', 'phone', 'email', 'is_primary']).where('company_id', '=', companyId).where('party_type', '=', type).where('party_id', '=', id).where('deleted_at', 'is', null).orderBy('line_no').execute();
 
+/**
+ * ภาษาเอกสารที่พิมพ์ให้คู่ค้ารายนี้ (HANDOFF 210): th / en · '' หรือ null = ตามแบบฟอร์ม
+ * ไม่ส่งช่องนี้ (เช่น นำเข้า Excel ที่ไม่มีคอลัมน์นี้) = คงค่าเดิม
+ */
+const docLang = z.enum(['', 'th', 'en'], { errorMap: () => ({ message: 'ภาษาเอกสารเลือก ภาษาไทย / English / ตามแบบฟอร์ม' }) }).nullable().optional().transform((v) => (v === undefined ? undefined : v || null));
 /** ลูกค้า (S-AR-01) และผู้จำหน่าย (S-AP-01) — คู่มือบทที่ 7 */
 export function partyRoutes(app: FastifyInstance, db: Db) {
   /* ---------------------------------------------------------------- ลูกค้า */
   const customerBody = z.object({
-    code: z.string().trim().min(1, 'ป้อนรหัสลูกค้า').max(20), title: str(30), name: z.string().trim().min(1, 'ป้อนชื่อลูกค้า').max(120), name_en: str(120),
+    code: z.string().trim().min(1, 'ป้อนรหัสลูกค้า').max(20), title: str(30), name: z.string().trim().min(1, 'ป้อนชื่อลูกค้า').max(120), name_en: str(120), doc_lang: docLang,
     address_1: str(100), address_2: str(100), address_3: str(100), zip_code: str(10), ...addrShape, phone: str(60), email: str(120), contact: str(60), remark: str(2000),
     status: z.enum(['A', 'I']).default('A'), on_hold: z.boolean().default(false), on_hold_reason: str(200), tax_id: str(20), tax_branch_no: str(5), customer_type: str(4), ar_account_id: uuid.nullable().optional(),
     salesperson_id: uuid.nullable().optional(), sales_area_code: str(10), ship_via_code: str(10), credit_days: num, payment_terms: str(60),
@@ -271,7 +276,7 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
 
   /* ---------------------------------------------------------------- ผู้จำหน่าย */
   const supplierBody = z.object({
-    code: z.string().trim().min(1, 'ป้อนรหัสผู้จำหน่าย').max(20), title: str(30), name: z.string().trim().min(1, 'ป้อนชื่อผู้จำหน่าย').max(120), name_en: str(120),
+    code: z.string().trim().min(1, 'ป้อนรหัสผู้จำหน่าย').max(20), title: str(30), name: z.string().trim().min(1, 'ป้อนชื่อผู้จำหน่าย').max(120), name_en: str(120), doc_lang: docLang,
     address_1: str(100), address_2: str(100), address_3: str(100), zip_code: str(10), ...addrShape, phone: str(60), email: str(120), contact: str(60), remark: str(2000),
     status: z.enum(['A', 'I']).default('A'), on_hold: z.boolean().default(false), on_hold_reason: str(200), tax_id: str(20), tax_branch_no: str(5), supplier_type: str(4), ap_account_id: uuid.nullable().optional(),
     price_type: z.enum(['', '0', '1', '2']).nullable().optional().transform((v) => v || null), vat_rate: num, ship_via_code: str(10), credit_days: num, payment_terms: str(60), discount_text: str(20), credit_limit: num,

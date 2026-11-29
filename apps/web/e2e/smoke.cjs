@@ -570,6 +570,36 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await shot('15s-211-esc-new');
     await page.locator('.modal button:has-text("ยกเลิกเอกสารนี้")').click(); await page.waitForURL(/\/sa\/invoices$/, { timeout: 5000 });
   });
+  await step('HANDOFF 210: form left on auto prints English on an English screen · ไทย/English at print time · customer document language', async () => {
+    // ดูทางจอภาพอย่างเดียว (ไม่นับครั้งที่พิมพ์ ไม่แก้ข้อมูล) · คืนหน้าจอเป็นภาษาไทยท้ายขั้น
+    const iv = (await page.evaluate(async () => (await (await fetch('/api/v1/sales-invoices?limit=5')).json()).rows))?.[0];
+    if (!iv) throw new Error('no IV to preview');
+    const sheet = () => page.evaluate(() => { const s = document.querySelector('.modal .doc-sheet'); return { lang: s?.getAttribute('lang') ?? '', meta: [...(s?.querySelectorAll('.ds-meta th') ?? [])].map((x) => x.textContent).join('|'),
+      pressed: [...document.querySelectorAll('.modal [data-testid=print-lang] .seg button')].map((b) => b.getAttribute('aria-pressed')).join('|') }; });
+    try {
+      await page.evaluate(() => localStorage.setItem('buddy.lang', 'en'));
+      await page.goto(BASE + '/sa/invoices/' + iv.id); await page.waitForSelector('button.caret[aria-haspopup=menu]:not([disabled])', { timeout: 15000 });
+      await page.click('button.caret[aria-haspopup=menu]'); await page.waitForSelector('.pop-menu [data-testid=print-lang]');
+      const menuPressed = await page.evaluate(() => [...document.querySelectorAll('.pop-menu [data-testid=print-lang] .seg button')].map((b) => b.getAttribute('aria-pressed')).join('|'));
+      if (menuPressed !== 'false|true') throw new Error('print menu default on an English screen = ' + menuPressed);
+      await page.locator('.pop-menu li').nth(1).locator('.icon-btn').click(); await page.waitForSelector('.modal .doc-sheet', { timeout: 15000 });
+      let s = await sheet();
+      if (s.lang !== 'en' || !/^No\.\|Date/.test(s.meta) || s.pressed !== 'false|true') throw new Error('auto form on English screen ' + JSON.stringify(s));
+      await shot('15t-210-preview-en');
+      await page.locator('.modal [data-testid=print-lang] .seg button').first().click(); await page.waitForTimeout(300);
+      s = await sheet();
+      if (s.lang === 'en' || !/^เลขที่\|วันที่/.test(s.meta) || s.pressed !== 'true|false') throw new Error('pick Thai at print time ' + JSON.stringify(s));
+      await page.keyboard.press('Escape');
+    } finally {
+      await page.evaluate(() => localStorage.setItem('buddy.lang', 'th'));
+    }
+    await page.goto(BASE + '/ar/customers'); await page.locator('table.grid tbody tr.row-open').first().click({ timeout: 15000 });
+    await page.waitForSelector('.modal select[aria-label="ภาษาเอกสาร"]', { timeout: 15000 });
+    const opts = await page.locator('.modal select[aria-label="ภาษาเอกสาร"] option').evaluateAll((os) => os.map((o) => o.value).join('|'));
+    if (opts !== '|th|en') throw new Error('customer document language options ' + opts);
+    await shot('15u-210-customer-lang');
+    await page.keyboard.press('Escape');
+  });
   await step('periods', async () => { await page.goto(BASE + '/settings/periods'); await page.waitForSelector('.period-cell'); await shot('16-periods'); });
   await step('company', async () => { await page.goto(BASE + '/settings/company'); await page.waitForSelector('.card .field input'); await shot('17-company'); });
   await step('planned menu', async () => { await page.goto(BASE + '/planned/SA.IV'); await page.waitForSelector('.notebox'); await shot('18-planned'); });

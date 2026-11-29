@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_POS9, receiptItemTotals } from './printforms.js';
+import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, receiptItemTotals, resolvePrintLang } from './printforms.js';
 import { bahtTextEn } from './baht.js';
 import { formatDateEn } from './date.js';
 
@@ -87,7 +87,7 @@ describe('แบบฟอร์มพิมพ์เอกสาร (S-RD-01/02)
 describe('แบบฟอร์มพิมพ์: ส่วนหัว/ส่วนกลาง/ภาษาอังกฤษ (HANDOFF 151)', () => {
   it('ฟอร์มเดิม (ไม่มีค่าใหม่) = หน้าตาเดิม: ชื่อบริษัทซ้าย ชื่อเอกสารขวา ไม่มีขนาด/สีพิเศษ ภาษาไทย', () => {
     const L = normalizeLayout('IV', 'pro', { title: 'x', font_pt: 11 });
-    expect([L.co_align, L.title_align, L.co_name_pt, L.co_name_color, L.title_pt, L.band_color, L.body_pt, L.body_color, L.lang]).toEqual(['left', 'right', 0, '', 0, '', 0, '', 'th']);
+    expect([L.co_align, L.title_align, L.co_name_pt, L.co_name_color, L.title_pt, L.band_color, L.body_pt, L.body_color, L.lang]).toEqual(['left', 'right', 0, '', 0, '', 0, '', 'auto']);
     expect(L.signatures_en).toEqual(['Received by', 'Delivered by', 'Authorized Signature']);
     expect(L.columns.find((c) => c.key === 'price')?.label_en).toBe('Unit Price');
   });
@@ -168,5 +168,28 @@ describe('receipt with item detail: totals from the original invoices (HANDOFF 1
   it('English words for the new lines and the partly-paid reference', () => {
     expect(['ยอดชำระครั้งนี้', 'รวมตามใบแจ้งหนี้', 'ชำระตามใบกำกับภาษีที่ออกแล้ว'].map(printLabelEn)).toEqual(['Paid This Receipt', 'Total per Invoices', 'Paid on Tax Invoices Already Issued']);
     expect(printTextEn('IV0000137 (2026-11-04) ชำระบางส่วน')).toBe('IV0000137 (2026-11-04) partly paid');
+  });
+});
+
+describe('ภาษาที่พิมพ์ (HANDOFF 210 เจ้าของ "ตามหน้าจอ+ลูกค้า")', () => {
+  it('ลำดับ: เลือกตอนพิมพ์ > ภาษาเอกสารของลูกค้า > ภาษาของแบบฟอร์ม > ภาษาหน้าจอ', () => {
+    expect(resolvePrintLang({ pick: 'th', party: 'en', form: 'en', screen: 'en' })).toEqual({ lang: 'th', from: 'pick' });
+    expect(resolvePrintLang({ pick: null, party: 'en', form: 'th', screen: 'th' })).toEqual({ lang: 'en', from: 'party' });
+    expect(resolvePrintLang({ party: 'th', form: 'auto', screen: 'en' })).toEqual({ lang: 'th', from: 'party' });
+    expect(resolvePrintLang({ party: null, form: 'en', screen: 'th' })).toEqual({ lang: 'en', from: 'form' });
+    expect(resolvePrintLang({ party: '', form: 'th', screen: 'en' })).toEqual({ lang: 'th', from: 'form' });
+    // แบบฟอร์ม "ตามภาษาหน้าจอ" + หน้าจออังกฤษ = พิมพ์อังกฤษ (กรณีของเจ้าของ: IV ฟอร์มเดิม หน้าจอ EN)
+    expect(resolvePrintLang({ form: 'auto', screen: 'en' })).toEqual({ lang: 'en', from: 'screen' });
+    expect(resolvePrintLang({ form: 'auto', screen: 'th' })).toEqual({ lang: 'th', from: 'screen' });
+    expect(resolvePrintLang({})).toEqual({ lang: 'th', from: 'screen' });
+    // ค่าแปลก ๆ ไม่นับ
+    expect(resolvePrintLang({ pick: 'fr', party: 'x', form: 'auto', screen: 'en' })).toEqual({ lang: 'en', from: 'screen' });
+  });
+  it('แบบฟอร์ม: ค่าเริ่มต้น = ตามภาษาหน้าจอ · เลือก ไทย/อังกฤษ คงไว้ · ฟอร์มต้นแบบทุกชนิด = auto', () => {
+    expect(PRINT_LANGS.map((o) => o.key)).toEqual(['auto', 'th', 'en']);
+    expect(['th', 'en', 'auto', undefined, 'xx'].map((lang) => normalizeLayout('IV', 'pro', { lang }).lang)).toEqual(['th', 'en', 'auto', 'auto', 'auto']);
+    for (const scope of ['IV', 'RE', 'PS', 'GL', 'RL', 'BT', 'DP', 'BS', 'HS']) expect(printMenu(scope, []).every((f) => f.layout.lang === 'auto')).toBe(true);
+    // ฟอร์มที่บริษัทตั้งอังกฤษไว้ยังเป็นอังกฤษ
+    expect(printMenu('IV', [{ slot: 7, name: 'EN', base: 'pro', layout: { lang: 'en' } }]).find((f) => f.slot === 7)!.layout.lang).toBe('en');
   });
 });

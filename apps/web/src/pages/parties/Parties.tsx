@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, fmt } from '@buddy/core';
+import { d, fmt, PARTY_DOC_LANGS } from '@buddy/core';
 import { api, type FiscalYear } from '../../api';
 import { useCan } from '../../session';
 import { AccountCell } from '../../components/AccountCell';
@@ -131,7 +131,12 @@ function BillsGrid({ rows }: { rows: Bill[] }) {
 
 const WHT_COND: Array<[string, string]> = [['1', '1 หักภาษี ณ ที่จ่าย'], ['2', '2 ออกภาษีให้ตลอดไป'], ['3', '3 ออกภาษีให้ครั้งเดียว']];
 const ADDR_KEYS = ['addr_no', 'addr_moo', 'addr_village', 'addr_building', 'addr_room', 'addr_floor', 'addr_soi', 'addr_road', 'addr_geo_code'];
-const HEAD_KEYS = ['code', 'title', 'name', 'name_en', 'address_1', 'address_2', 'address_3', 'zip_code', ...ADDR_KEYS, 'phone', 'contact', 'remark', 'status', 'tax_id', 'tax_branch_no', 'ship_via_code', 'credit_days', 'payment_terms', 'discount_text', 'credit_limit', 'wht_form', 'wht_rate', 'wht_condition'];
+/** ภาษาเอกสารที่พิมพ์ให้คู่ค้ารายนี้ (HANDOFF 210) — ว่าง = ตามแบบฟอร์ม */
+function PartyLangSelect({ f, set }: { f: Form; set: (p: Form) => void }) {
+  return <select value={val(f, 'doc_lang')} onChange={(e) => set({ doc_lang: e.target.value })} aria-label="ภาษาเอกสาร">
+    {PARTY_DOC_LANGS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select>;
+}
+const HEAD_KEYS = ['code', 'title', 'name', 'name_en', 'doc_lang', 'address_1', 'address_2', 'address_3', 'zip_code', ...ADDR_KEYS, 'phone', 'contact', 'remark', 'status', 'tax_id', 'tax_branch_no', 'ship_via_code', 'credit_days', 'payment_terms', 'discount_text', 'credit_limit', 'wht_form', 'wht_rate', 'wht_condition'];
 const RATE_KEYS = new Set(['vat_rate', 'wht_rate', 'commission_rate']);
 const toForm = (r: Record<string, unknown>, keys: string[]): Form => Object.fromEntries(keys.map((k) => {
   const v = r[k];
@@ -249,6 +254,7 @@ export function CustomerForm({ id, onClose, onSaved, initial }: { id: string | n
           <Field label="ชื่อผู้ติดต่อ"><input {...t('contact', 60)} /></Field>
           <Field label="อีเมล"><input type="email" {...t('email', 120)} /></Field>
           <Field label="ชื่อภาษาอังกฤษ"><input {...t('name_en', 120)} /></Field>
+          <Field label="ภาษาเอกสาร" hint="ภาษาของใบกำกับภาษี ใบเสร็จ ใบเสนอราคา ฯลฯ ที่พิมพ์ให้ลูกค้ารายนี้ · ตามแบบฟอร์ม = ตามที่ตั้งในแบบฟอร์มพิมพ์ (ค่าเริ่มต้น ตามภาษาหน้าจอ) · ตอนพิมพ์เลือก ไทย/English เองได้"><PartyLangSelect f={f} set={set} /></Field>
           <Field label="หมายเหตุ" wide hint="เช่น วางบิลทุกวันที่ 15 และ 30 ของเดือน"><textarea rows={2} value={val(f, 'remark')} maxLength={2000} onChange={(e) => set({ remark: e.target.value })} /></Field>
           {id && cur.data && <div className="field wide party-stats">
             <span>วันที่บิลล่าสุด <b>{cur.data.last_invoice_date ? <DateText v={cur.data.last_invoice_date} /> : '—'}</b></span>
@@ -420,6 +426,7 @@ export function SupplierForm({ id, onClose, onSaved, initial, startTab }: { id: 
           <Field label="ชื่อผู้ติดต่อ" hint="ผู้ติดต่อในการซื้อ"><input {...t('contact', 60)} /></Field>
           <Field label="อีเมล"><input type="email" {...t('email', 120)} /></Field>
           <Field label="ชื่อภาษาอังกฤษ"><input {...t('name_en', 120)} /></Field>
+          <Field label="ภาษาเอกสาร" hint="ภาษาของใบสั่งซื้อ ใบสำคัญจ่าย ฯลฯ ที่พิมพ์ให้ผู้จำหน่ายรายนี้ · ตามแบบฟอร์ม = ตามที่ตั้งในแบบฟอร์มพิมพ์ (ค่าเริ่มต้น ตามภาษาหน้าจอ) · ตอนพิมพ์เลือก ไทย/English เองได้"><PartyLangSelect f={f} set={set} /></Field>
           <Field label="หมายเหตุ" wide><textarea rows={2} value={val(f, 'remark')} maxLength={2000} onChange={(e) => set({ remark: e.target.value })} /></Field>
           {id && cur.data && <div className="field wide party-stats">
             <span>วันที่ซื้อล่าสุด <b>{cur.data.last_bill_date ? <DateText v={cur.data.last_bill_date} /> : '—'}</b></span>

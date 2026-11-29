@@ -241,6 +241,11 @@ export const COMPANY_STEPS: Step[] = [
              NOT EXISTS (SELECT 1 FROM sys_setting s WHERE s.company_id = c.id AND s.branch_id IS NULL AND s.key = 'gen.vat_registered' AND s.deleted_at IS NULL AND s.value = 'false'::jsonb),
              'ค่าตั้งเดิม (ย้ายเข้าประวัติอัตโนมัติ)'
         FROM sys_company c WHERE c.id = ${id} AND NOT EXISTS (SELECT 1 FROM sys_vat_registration_history v WHERE v.company_id = c.id AND v.deleted_at IS NULL)`.execute(tx) },
+  // 0089 ภาษาแบบฟอร์มพิมพ์ (HANDOFF 210): แฟ้มสำรองรุ่นก่อน — ฟอร์มที่บันทึกเป็นไทย (ค่าเริ่มต้นเดิม) = ตามภาษาหน้าจอ · ฟอร์มอังกฤษคงเดิม
+  { n: 89, name: 'ภาษาแบบฟอร์มพิมพ์ ไทย → ตามภาษาหน้าจอ', run: (tx, id) => sql`UPDATE sys_print_form
+      SET layout = jsonb_set(CASE WHEN jsonb_typeof(layout) = 'string' THEN (layout #>> '{}')::jsonb ELSE layout END, '{lang}', '"auto"'::jsonb)
+      WHERE company_id = ${id} AND jsonb_typeof(CASE WHEN jsonb_typeof(layout) = 'string' THEN (layout #>> '{}')::jsonb ELSE layout END) = 'object'
+        AND coalesce(CASE WHEN jsonb_typeof(layout) = 'string' THEN (layout #>> '{}')::jsonb ELSE layout END ->> 'lang', 'th') <> 'en'`.execute(tx) },
 ];
 /** แฟ้มสำรองผู้ใช้: 0060 คัดลอกสิทธิ์ ยอดยกมาลูกหนี้ → เงินมัดจำยกมา (ทำกับบริษัทของลูกค้ารายนี้) */
 export const USER_STEPS: Step[] = [

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { levelDeny, useDenyText } from '../readonly';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printTextEn, sheetCopies, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintVAlign, type YearSystem } from '@buddy/core';
+import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printTextEn, resolvePrintLang, sheetCopies, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintLang, type PrintLangSource, type PrintVAlign, type YearSystem } from '@buddy/core';
 import { CloseScreen, DocDelete } from './DocDelete';
 import { api } from '../api';
 import type { CompanyImages } from './CompanyImages';
@@ -12,12 +12,14 @@ import { DocNotesDialog } from './Notes';
 import { PrintJob } from '../printFrame';
 import { PagedSheets } from '../printPages';
 import { ensurePrintFont, printFontStack } from '../printFonts';
+import { getLang } from '../i18n';
 
 export interface PrintData {
   kind: 'doc' | 'journal'; scope: string; family: PrintFamily; title: string; title_en: string; doc_no: string; doc_date: string; cancelled: boolean;
   /** address_en = ที่อยู่ภาษาอังกฤษของบริษัท (แบบฟอร์มภาษาอังกฤษ · ว่าง = ใช้ที่อยู่ไทย) */
   company: { name: string; name_en: string; address: string; address_en?: string; phone: string; tax_id: string; branch: string };
-  party: { code: string; name: string; address: string; phone: string; tax_id: string; branch: string } | null;
+  /** doc_lang = ภาษาเอกสารในแฟ้มลูกค้า/ผู้จำหน่าย (HANDOFF 210 · '' = ตามแบบฟอร์ม) */
+  party: { code: string; name: string; address: string; phone: string; tax_id: string; branch: string; doc_lang?: string } | null;
   fields: Record<string, string>; lines: Array<Record<string, string>>; totals: Array<{ label: string; value: string; value2?: string }>;
   amount_text: string; payments: Array<{ method: string; ref: string; date: string; amount: string }>; notes: string[];
   journal: Array<Record<string, string>>; print_count: number; approved: boolean;
@@ -40,13 +42,36 @@ const sty = (pt: number, color: string): CSSProperties | undefined => (pt >= 6 |
 const inkOn = (hex: string) => { const n = parseInt(hex.slice(1), 16); const [r, g, b] = [n >> 16 & 255, n >> 8 & 255, n & 255]; return 0.299 * r + 0.587 * g + 0.114 * b > 160 ? '#1d1d24' : '#ffffff'; };
 
 /**
+ * ภาษาที่พิมพ์แผ่นนี้ (เจ้าของ 29/11/2569 HANDOFF 210 "ตามหน้าจอ+ลูกค้า"):
+ * เลือกตอนพิมพ์ > ภาษาเอกสารของลูกค้า/ผู้จำหน่าย > ภาษาของแบบฟอร์ม (ไทย/อังกฤษเสมอ) > ภาษาหน้าจอของผู้พิมพ์
+ */
+export const sheetLang = (data: Pick<PrintData, 'party'>, form: PrintFormEntry, pick?: PrintLang | null) =>
+  resolvePrintLang({ pick, party: data.party?.doc_lang, form: form.layout.lang, screen: getLang() });
+const LANG_FROM: Record<PrintLangSource, string> = { pick: 'เลือกเองครั้งนี้', party: 'ตามภาษาเอกสารของลูกค้า/ผู้จำหน่าย', form: 'ตามภาษาของแบบฟอร์ม', screen: 'ตามภาษาหน้าจอ' };
+
+/** ปุ่มเลือกภาษาเอกสารตอนพิมพ์ ไทย / English — ค่าเริ่มต้นตามลำดับใน sheetLang (บอกที่มาใต้ปุ่ม) */
+function PrintLangPick({ data, form, pick, onPick }: { data: PrintData; form: PrintFormEntry; pick: PrintLang | null; onPick: (l: PrintLang) => void }) {
+  const cur = sheetLang(data, form, pick);
+  return <div className="print-lang" data-testid="print-lang">
+    <span className="small">ภาษาเอกสาร</span>
+    <div className="seg" role="group" aria-label="ภาษาเอกสาร">
+      <button type="button" className={cur.lang === 'th' ? 'on' : undefined} aria-pressed={cur.lang === 'th'} onClick={() => onPick('th')}>ไทย</button>
+      <button type="button" className={cur.lang === 'en' ? 'on' : undefined} aria-pressed={cur.lang === 'en'} onClick={() => onPick('en')} data-no-i18n>English</button>
+    </div>
+    <span className="muted small">{LANG_FROM[cur.from]}</span>
+  </div>;
+}
+
+/**
  * แผ่นเอกสารตามแบบฟอร์ม — ใช้ทั้งดูทางจอภาพและพิมพ์ (หนึ่งแผ่นต่อสำเนา)
  * prior = ครั้งที่พิมพ์ไปแล้วก่อนครั้งนี้ (พิมพ์ซ้ำ = "ต้นฉบับ" เป็น "สำเนา" · sheetCopies) — ไม่ส่ง = ตามข้อมูลเอกสาร (ดูทางจอภาพ = หน้าตาของการพิมพ์ครั้งถัดไป)
  * HANDOFF 151: ตำแหน่ง/ขนาด/สีของส่วนหัว · สีแถบและตัวอักษรในตาราง · ภาษาอังกฤษ — ค่าเริ่มต้นได้หน้าตา (DOM) เดิมทุกอย่าง
  */
-export function PrintSheet({ data, form, ys, images, prior }: { data: PrintData; form: PrintFormEntry; ys: YearSystem; images?: CompanyImages | null; prior?: number }) {
+export function PrintSheet({ data, form, ys, images, prior, lang }: { data: PrintData; form: PrintFormEntry; ys: YearSystem; images?: CompanyImages | null; prior?: number;
+  /** ภาษาที่ผู้ใช้เลือกตอนพิมพ์ (ไม่ส่ง = ตามลูกค้า/แบบฟอร์ม/หน้าจอ — sheetLang) */
+  lang?: PrintLang | null }) {
   const L = form.layout;
-  const en = L.lang === 'en';
+  const en = sheetLang(data, form, lang).lang === 'en';
   // ใบเสร็จ: แสดงรายการสินค้า/บริการของบิล (ฟอร์มเลือก หรืออัตโนมัติเมื่อเป็นใบกำกับภาษี)
   // HANDOFF 153: แถวสินค้า/บริการตามบิลเดิม (คอลัมน์แบบใบแจ้งหนี้ของต้นแบบเดียวกัน) · เลขที่บิลเป็นเอกสารอ้างอิงที่หัวเอกสาร · ยอดรวมตามบิลเดิม (item_totals)
   const items = data.family === 'settle' && !!data.items && (L.settle_detail === 'items' || (L.settle_detail !== 'bills' && !!data.receipt_tax));
@@ -216,6 +241,9 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
   const [preview, setPreview] = useState<PrintFormEntry | null>(null);
   // แบบฟอร์ม + ครั้งที่พิมพ์ก่อนครั้งนี้ (จากเซิร์ฟเวอร์ตอนนับ — ข้อมูลเอกสารที่โหลดใหม่ระหว่างพิมพ์จะไม่เปลี่ยนต้นฉบับเป็นสำเนา)
   const [printing, setPrinting] = useState<{ form: PrintFormEntry; prior: number } | null>(null);
+  // ภาษาที่เลือกตอนพิมพ์ (HANDOFF 210) — ใช้กับเอกสารใบนี้จนเปลี่ยนใบ · null = ตามลูกค้า/แบบฟอร์ม/หน้าจอ
+  const [pick, setPick] = useState<PrintLang | null>(null);
+  useEffect(() => { setPick(null); }, [id]);
   const [info, setInfo] = useState(false);
   const [range, setRange] = useState(false);
   const [notes, setNotes] = useState(false);
@@ -276,6 +304,7 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
         <button disabled={!id || !r || !can('print')} onClick={() => doPrint(1)} title={denyWhy('print') ?? r?.block ?? `พิมพ์แบบฟอร์ม 1 (Alt+P)${r && r.data.print_count > 0 ? ` · พิมพ์แล้ว ${r.data.print_count} ครั้ง` : ''}`}>🖨 พิมพ์ <kbd>Alt+P</kbd>{r && r.data.print_count > 0 && <span className="badge" aria-label={`พิมพ์แล้ว ${r.data.print_count} ครั้ง`}>{r.data.print_count}</span>}</button>
         <button className="caret" disabled={!id || !r || !can('print')} onClick={() => setOpen((x) => !x)} title="เลือกแบบฟอร์ม (Shift+Alt+P)" aria-haspopup="menu" aria-expanded={open}>▾</button>
         {open && r && <ul className="pop-menu" role="menu">
+          {r.forms[0] && <li role="none" className="pm-lang"><PrintLangPick data={r.data} form={r.forms.find((f) => f.slot === 1) ?? r.forms[0]} pick={pick} onPick={setPick} /></li>}
           {r.forms.map((f) => <li key={f.slot} role="none"><button role="menuitem" onClick={() => doPrint(f.slot)}><b>{f.slot}</b> {f.name}{f.custom && <span className="muted small"> (ของบริษัท)</span>}</button>
             <button className="icon-btn" title="ดูทางจอภาพ (ไม่นับครั้งที่พิมพ์)" onClick={() => { setOpen(false); setPreview(f); }}>👁</button></li>)}
           {canForm('edit') && <li role="none"><button role="menuitem" onClick={() => nav(`/settings/print-forms?scope=${r.data.scope}`)}>✎ แก้ไขแบบฟอร์ม…</button></li>}
@@ -290,14 +319,15 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
       {preview && r && <Modal title={`ดูทางจอภาพ — ${preview.slot}. ${preview.name}`} size="wide" onClose={() => setPreview(null)}
         footer={<><button onClick={() => setPreview(null)}>ปิด</button>
           {canForm('edit') && <button title="แก้ช่องลงชื่อ ข้อความท้ายเอกสาร และพื้นที่ว่างในตาราง ของแบบฟอร์มนี้" onClick={() => nav(`/settings/print-forms?scope=${r.data.scope}&slot=${preview.slot}&tab=sign`)}>✎ แก้ไขส่วนท้าย</button>}
-          {!screenOnly && <button disabled={!can('print') || !id} title="เปิดเอกสารในแท็บใหม่ แล้วพิมพ์/บันทึกเป็น PDF จากหน้านั้น (ใช้เมื่อกดพิมพ์แล้วไม่ออก)" onClick={() => id && window.open(`/print/${kind}/${id}?slot=${preview.slot}`, '_blank')}>↗ เปิดหน้าพิมพ์ในแท็บใหม่</button>}
+          {!screenOnly && <button disabled={!can('print') || !id} title="เปิดเอกสารในแท็บใหม่ แล้วพิมพ์/บันทึกเป็น PDF จากหน้านั้น (ใช้เมื่อกดพิมพ์แล้วไม่ออก)" onClick={() => id && window.open(`/print/${kind}/${id}?slot=${preview.slot}&lang=${sheetLang(r.data, preview, pick).lang}`, '_blank')}>↗ เปิดหน้าพิมพ์ในแท็บใหม่</button>}
           {!screenOnly && <button className="primary" disabled={!can('print')} onClick={() => doPrint(preview.slot)}>🖨 พิมพ์</button>}</>}>
         {r.block && <p className="err-msg">{r.block}</p>}
+        <PrintLangPick data={r.data} form={preview} pick={pick} onPick={setPick} />
         {r.data.print_count > 0 && preview.layout.reprint_copy && <p className="muted small" data-testid="reprint-note">เอกสารนี้พิมพ์แล้ว {r.data.print_count} ครั้ง — พิมพ์ซ้ำออกเป็น "สำเนา" (ต้นฉบับออกได้ครั้งเดียว · ตั้งที่ แบบฟอร์มพิมพ์เอกสาร › ทั่วไป/กระดาษ)</p>}
-        <PagedSheets className="ds-preview"><PrintSheet data={r.data} form={preview} ys={ys} images={r.images} /></PagedSheets>
+        <PagedSheets className="ds-preview"><PrintSheet data={r.data} form={preview} ys={ys} images={r.images} lang={pick} /></PagedSheets>
       </Modal>}
       {/* พิมพ์ในกรอบแยก (HANDOFF 151 — เดิมแผ่นอยู่ในหน้าแล้วเอาออกหลังพิมพ์ ตัวอย่างก่อนพิมพ์บางครั้งว่าง) */}
-      {printing && r && <PrintJob title={r.data.doc_no} onDone={() => setPrinting(null)}><div className="doc-print"><PrintSheet data={r.data} form={printing.form} prior={printing.prior} ys={ys} images={r.images} /></div></PrintJob>}
+      {printing && r && <PrintJob title={r.data.doc_no} onDone={() => setPrinting(null)}><div className="doc-print"><PrintSheet data={r.data} form={printing.form} prior={printing.prior} ys={ys} images={r.images} lang={pick} /></div></PrintJob>}
       {info && id && <RecordInfo kind={kind} id={id} onClose={() => setInfo(false)} />}
       {notes && id && <DocNotesDialog id={id} canEdit={can('edit')} onClose={() => setNotes(false)} />}
       {range && <ApproveRange kind={kind} scope={r?.data.scope} typeId={typeId ?? null} onClose={() => setRange(false)} onDone={() => qc.invalidateQueries({ queryKey: ['print'] })} />}
@@ -309,7 +339,7 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
  * หน้าพิมพ์แยก /print/:kind/:id?slot=n — เอกสารอย่างเดียวเต็มหน้า แล้วเปิดหน้าต่างพิมพ์ให้
  * ใช้เมื่อกดพิมพ์จากหน้าจอเอกสารแล้วไม่ออก (เช่น เปิดโปรแกรมในหน้าต่างที่พิมพ์ไม่ได้) — พิมพ์ซ้ำ/บันทึก PDF ได้ด้วย Ctrl+P
  */
-export function PrintPage({ kind, id, slot }: { kind: 'doc' | 'journal'; id: string; slot: number }) {
+export function PrintPage({ kind, id, slot, lang }: { kind: 'doc' | 'journal'; id: string; slot: number; lang?: PrintLang | null }) {
   const ys = useYearSystem();
   const q = useQuery({ queryKey: ['print', kind, id], queryFn: () => api.get<PrintResp>(`/api/v1/print/${kind}/${id}`), staleTime: 0 });
   const f = q.data?.forms.find((x) => x.slot === slot) ?? q.data?.forms[0];
@@ -330,7 +360,7 @@ export function PrintPage({ kind, id, slot }: { kind: 'doc' | 'journal'; id: str
     <div className="print-page">
       <div className="print-page-bar no-print"><b>{q.data.data.doc_no}</b> · {f.slot}. {f.name}{q.data.block && <span className="err-msg"> {q.data.block}</span>}
         <button className="primary" disabled={!!q.data.block} onClick={() => window.print()}>🖨 พิมพ์ (Ctrl+P)</button><button onClick={() => window.close()}>ปิดแท็บ</button></div>
-      <PagedSheets className="print-page-body"><PrintSheet data={q.data.data} form={f} prior={prior} ys={ys} images={q.data.images} /></PagedSheets>
+      <PagedSheets className="print-page-body"><PrintSheet data={q.data.data} form={f} prior={prior} ys={ys} images={q.data.images} lang={lang} /></PagedSheets>
     </div>
   );
 }

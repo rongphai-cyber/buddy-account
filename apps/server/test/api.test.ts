@@ -9000,3 +9000,69 @@ describe('HANDOFF 209: VAT registration history (owner 29/11/2569)', () => {
     await sql`DELETE FROM sys_setting WHERE company_id = ${co} AND key = 'gen.vat_registered'`.execute(database.db);
   });
 });
+
+describe('HANDOFF 210: print language follows the screen + the customer (owner 29/11/2569)', () => {
+  it('customer/supplier document language saved, kept when not sent, logged · print data carries it · forms default to auto, old Thai forms → auto, English kept · other tenant 404', async () => {
+    cookie = '';
+    expect((await call('POST', '/api/v1/auth/login', { username: 'admin', password: 'secret123' })).status).toBe(200);
+    const co = (await call('GET', '/api/v1/auth/me')).body.companies.find((c: { code: string }) => c.code === 'DEMO').id;
+    await call('POST', '/api/v1/auth/select', { company_id: co });
+    // ลูกค้า: ภาษาเอกสาร English
+    const c1 = await call('POST', '/api/v1/customers', { code: 'C210', name: 'customer 210', name_en: 'Customer 210 Ltd.', tax_id: tid(9210), doc_lang: 'en' });
+    expect(c1.status, JSON.stringify(c1.body)).toBe(200);
+    const cus = c1.body.id as string;
+    expect((await call('GET', `/api/v1/customers/${cus}`)).body.doc_lang).toBe('en');
+    // ค่าผิด = ข้อความบอกวิธีแก้
+    const bad = await call('PUT', `/api/v1/customers/${cus}`, { code: 'C210', name: 'customer 210', tax_id: tid(9210), doc_lang: 'fr' });
+    expect(bad.status).toBe(400);
+    expect(JSON.stringify(bad.body)).toMatch(/ภาษาไทย \/ English \/ ตามแบบฟอร์ม/);
+    // ไม่ส่งช่องนี้ (เช่น นำเข้า Excel) = คงค่าเดิม · ส่งว่าง = ตามแบบฟอร์ม (null)
+    expect((await call('PUT', `/api/v1/customers/${cus}`, { code: 'C210', name: 'customer 210 b', tax_id: tid(9210) })).status).toBe(200);
+    expect((await call('GET', `/api/v1/customers/${cus}`)).body.doc_lang).toBe('en');
+    expect((await call('PUT', `/api/v1/customers/${cus}`, { code: 'C210', name: 'customer 210 b', tax_id: tid(9210), doc_lang: '' })).status).toBe(200);
+    expect((await call('GET', `/api/v1/customers/${cus}`)).body.doc_lang).toBeNull();
+    expect((await call('PUT', `/api/v1/customers/${cus}`, { code: 'C210', name: 'customer 210 b', tax_id: tid(9210), doc_lang: 'en' })).status).toBe(200);
+    const log = (await sql<{ action: string; before: string | null }>`SELECT action, detail->'before'->>'doc_lang' AS before FROM sys_activity_log
+        WHERE company_id = ${co} AND table_name = 'md_customer' AND row_id = ${cus} ORDER BY seq`.execute(database.db)).rows;
+    expect(log.map((r) => [r.action, r.before])).toEqual([['ADD', null], ['EDIT', 'en'], ['EDIT', 'en'], ['EDIT', null]]);
+    // ผู้จำหน่าย: ภาษาเอกสารไทย
+    const s1 = await call('POST', '/api/v1/suppliers', { code: 'S210', name: 'supplier 210', tax_id: tid(9211), doc_lang: 'th' });
+    expect(s1.status, JSON.stringify(s1.body)).toBe(200);
+    expect((await call('GET', `/api/v1/suppliers/${s1.body.id}`)).body.doc_lang).toBe('th');
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_activity_log WHERE company_id = ${co} AND table_name = 'md_supplier' AND row_id = ${s1.body.id} AND action = 'ADD'`.execute(database.db)).rows[0]!.n).toBe(1);
+    // เอกสารของลูกค้ารายนี้: ข้อมูลพิมพ์มีภาษาเอกสารของลูกค้า · ฟอร์มต้นแบบทุกหมายเลข = ตามภาษาหน้าจอ (auto)
+    const qtT = (await call('GET', '/api/v1/trade-defaults/QT')).body.types[0].id;
+    const cpu = (await call('GET', '/api/v1/items?q=01-INTL')).body.rows[0].id;
+    const qt = await call('POST', '/api/v1/quotations', { doc_type_id: qtT, doc_date: '2026-11-29', party_id: cus, price_type: '2', vat_rate: 7, lines: [{ item_id: cpu, qty: 1, unit_price: 1000 }] });
+    expect(qt.status, JSON.stringify(qt.body)).toBe(200);
+    const pr = (await call('GET', `/api/v1/print/doc/${qt.body.id}`)).body;
+    expect(pr.data.party.doc_lang).toBe('en');
+    expect(pr.forms.every((f: { layout: { lang: string } }) => f.layout.lang === 'auto')).toBe(true);
+    // บันทึกฟอร์ม: ไทยเสมอ คงไทย · ไม่ส่งภาษา = auto
+    expect((await call('PUT', '/api/v1/print-forms/QT/7', { name: 'Thai only', base: 'pro', layout: { lang: 'th' } })).status).toBe(200);
+    expect((await call('PUT', '/api/v1/print-forms/QT/8', { name: 'no lang', base: 'pro', layout: { title: 'x' } })).status).toBe(200);
+    const menu = (await call('GET', '/api/v1/print-forms?scope=QT')).body.menu as Array<{ slot: number; layout: { lang: string } }>;
+    expect([7, 8].map((n) => menu.find((f) => f.slot === n)!.layout.lang)).toEqual(['th', 'auto']);
+    // migration 0089 / ขั้นนำกลับแฟ้มสำรองรุ่นก่อน: ฟอร์มที่เก็บเป็นไทย (และไม่มีภาษา · สตริง JSON) → auto · อังกฤษคงเดิม
+    await sql`UPDATE sys_print_form SET deleted_at = now() WHERE company_id = ${co} AND scope = 'SO'`.execute(database.db);
+    for (const [slot, layout] of [[1, { lang: 'th', title: 'old th' }], [2, { lang: 'en', title: 'old en' }], [3, { title: 'no lang' }]] as const)
+      await sql`INSERT INTO sys_print_form (company_id, scope, slot, name, base, layout) VALUES (${co}, 'SO', ${slot}, ${`f${slot}`}, 'pro', ${JSON.stringify(layout)}::jsonb)`.execute(database.db);
+    await sql`INSERT INTO sys_print_form (company_id, scope, slot, name, base, layout) VALUES (${co}, 'SO', 4, 'f4', 'pro', to_jsonb(${JSON.stringify({ lang: 'th', title: 'string' })}::text))`.execute(database.db);
+    const { COMPANY_STEPS } = await import('../src/modules/backup.js');
+    await database.db.transaction().execute((tx) => COMPANY_STEPS.find((s) => s.n === 89)!.run(tx as never, co));
+    const after = (await sql<{ slot: number; lang: string | null; title: string | null; t: string }>`SELECT slot, layout->>'lang' AS lang, layout->>'title' AS title, jsonb_typeof(layout) AS t
+        FROM sys_print_form WHERE company_id = ${co} AND scope = 'SO' AND deleted_at IS NULL ORDER BY slot`.execute(database.db)).rows;
+    expect(after.map((r) => [r.slot, r.lang, r.title, r.t])).toEqual([[1, 'auto', 'old th', 'object'], [2, 'en', 'old en', 'object'], [3, 'auto', 'no lang', 'object'], [4, 'auto', 'string', 'object']]);
+    // ลูกค้าอื่น (ข้อ 7.1): ไม่เห็น/แก้ ลูกค้า ผู้จำหน่าย และข้อมูลพิมพ์ของบริษัทนี้
+    cookie = '';
+    expect((await call('POST', '/api/v1/auth/login', { username: 'b.admin', password: 'passB1234' })).status).toBe(200);
+    await call('POST', '/api/v1/auth/select', { company_id: (await call('GET', '/api/v1/auth/me')).body.companies[0].id });
+    expect((await call('GET', `/api/v1/customers/${cus}`)).status).toBe(404);
+    { const r = await call('PUT', `/api/v1/customers/${cus}`, { code: 'C210X', name: 'hijack', tax_id: tid(9212), doc_lang: 'th' }); expect(r.status, JSON.stringify(r.body)).toBe(404); }
+    { const r = await call('PUT', `/api/v1/suppliers/${s1.body.id}`, { code: 'S210X', name: 'hijack', tax_id: tid(9213), doc_lang: 'en' }); expect(r.status, JSON.stringify(r.body)).toBe(404); }
+    expect((await call('GET', `/api/v1/print/doc/${qt.body.id}`)).status).toBe(404);
+    expect((await sql<{ l: string }>`SELECT doc_lang AS l FROM md_customer WHERE id = ${cus}`.execute(database.db)).rows[0]!.l).toBe('en');
+    expect((await sql<{ l: string }>`SELECT doc_lang AS l FROM md_supplier WHERE id = ${s1.body.id}`.execute(database.db)).rows[0]!.l).toBe('th');
+    await sql`UPDATE sys_print_form SET deleted_at = now() WHERE company_id = ${co} AND scope IN ('SO', 'QT') AND slot IN (1, 2, 3, 4, 7, 8)`.execute(database.db);
+  });
+});

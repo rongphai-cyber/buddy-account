@@ -127,7 +127,10 @@ export function App() {
   if (loc.pathname === '/hub' && me.company) return <><HubPage /><Toasts /></>;
   // หน้าพิมพ์แยก (เปิดจากปุ่ม "เปิดหน้าพิมพ์ในแท็บใหม่"): เอกสารอย่างเดียว ไม่มีเมนู
   const pm = /^\/print\/(doc|journal)\/([0-9a-f-]{36})$/.exec(loc.pathname);
-  if (pm) return <><PrintPage kind={pm[1] as 'doc' | 'journal'} id={pm[2]!} slot={Number(new URLSearchParams(loc.search).get('slot')) || 1} /><Toasts /></>;
+  if (pm) {
+    const sp = new URLSearchParams(loc.search), lg = sp.get('lang');
+    return <><PrintPage kind={pm[1] as 'doc' | 'journal'} id={pm[2]!} slot={Number(sp.get('slot')) || 1} lang={lg === 'th' || lg === 'en' ? lg : null} /><Toasts /></>;
+  }
   return <><Shell /><AuxTools /><Toasts /><UnsavedHost /><ConflictHost /></>;
 }
 
