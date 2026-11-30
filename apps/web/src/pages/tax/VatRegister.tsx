@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { d, docPath, endOfMonth, fmt, formatDate, todayIso } from '@buddy/core';
 import { ListExportButton } from '../../components/ListExport';
@@ -23,8 +23,11 @@ export function VatRegisterPage({ kind }: { kind: 'P' | 'S' }) {
   const ys = useYearSystem();
   const { me } = useSession();
   const today = me?.work_date ?? todayIso();
-  const [year, setYear] = useState(Number(today.slice(0, 4)));
-  const [month, setMonth] = useState(Number(today.slice(5, 7)));
+  // ?month=YYYY-MM — เปิดตรงเดือน (หน้ารอบบัญชีคลิกจำนวนภาษีซื้อ/ขายของปี · HANDOFF 221)
+  const [sp] = useSearchParams();
+  const start = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.get('month') ?? '') ? sp.get('month')! : today;
+  const [year, setYear] = useState(Number(start.slice(0, 4)));
+  const [month, setMonth] = useState(Number(start.slice(5, 7)));
   const [late, setLate] = useState<'all' | 'N' | 'Y'>('all');
   const [status, setStatus] = useState<'N' | 'C' | 'all'>('N');
   const [q, setQ] = useState('');
@@ -35,7 +38,7 @@ export function VatRegisterPage({ kind }: { kind: 'P' | 'S' }) {
   const title = kind === 'P' ? 'แฟ้มภาษีซื้อ' : 'แฟ้มภาษีขาย';
   const print = () => window.print();
   useHotkeys({ Insert: can('add') && !edit ? () => setEdit('new') : undefined, 'Ctrl+P': print }, []);
-  const years = Array.from({ length: 7 }, (_, i) => Number(today.slice(0, 4)) - 5 + i);
+  const years = [...new Set([...Array.from({ length: 7 }, (_, i) => Number(today.slice(0, 4)) - 5 + i), year])].sort((a, b) => a - b);
   const rows = list.data?.rows ?? [];
   const live = rows.filter((r) => r.doc_status !== 'C');
   const t = list.data?.totals;

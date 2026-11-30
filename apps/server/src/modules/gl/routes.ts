@@ -14,6 +14,7 @@ import { addManualVat, vatEntryBody } from '../vat.js';
 import { saveWht, whtEntryBody } from '../wht.js';
 import { cancelJournal, createJournal, getJournal, nextVoucherNo, updateJournal } from './journals.js';
 import { listLimit } from '../../list-export.js';
+import { deleteFiscalYear, whyNotDeletable, yearDocuments, yearUsage } from './fiscal-years.js';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'รูปแบบวันที่ไม่ถูกต้อง');
 const uuid = z.string().uuid();
@@ -186,7 +187,26 @@ export function glRoutes(app: FastifyInstance, db: Db) {
     const periods = await db.selectFrom('gl_period as p').leftJoin('sys_user as u', 'u.id', 'p.locked_by')
       .select(['p.id', 'p.fiscal_year_id', 'p.period_no', 'p.start_date', 'p.end_date', 'p.is_locked', 'p.locked_at', 'u.display_name as locked_by_name'])
       .where('p.company_id', '=', a.companyId).where('p.deleted_at', 'is', null).orderBy('p.start_date').execute();
-    return years.map((y) => ({ ...y, periods: periods.filter((p) => p.fiscal_year_id === y.id) }));
+    // HANDOFF 221: ปีนี้มีอะไรอยู่ (ใบสำคัญ เอกสาร ภาษีซื้อ/ขาย หัก ณ ที่จ่าย ยอดยกมา …) และลบได้ไหม (ไม่ได้ = เหตุผล)
+    const usage = await yearUsage(db, a.companyId);
+    const plain = years.map((y) => ({ id: y.id, code: y.code, start_date: String(y.start_date).slice(0, 10), end_date: String(y.end_date).slice(0, 10) }));
+    return years.map((y, i) => {
+      const items = usage.get(y.id) ?? [];
+      return { ...y, usage: items, delete_block: whyNotDeletable(plain[i]!, plain, items, a.workDate), periods: periods.filter((p) => p.fiscal_year_id === y.id) };
+    });
+  });
+
+  /** HANDOFF 221: ลบปีบัญชีที่ไม่มีรายการ (ปีแรกสุดหรือปีล่าสุด ไม่ใช่ปีของวันทำการ ไม่ใช่ปีเดียว) */
+  app.delete('/api/v1/gl/periods/years/:id', async (req) => {
+    const a = requireCompany(req);
+    const { id } = parse(z.object({ id: uuid }), req.params);
+    return deleteFiscalYear(db, a, id);
+  });
+  /** เอกสารในปีบัญชี — หน้ารอบบัญชีคลิกจำนวนเอกสารเพื่อหาว่าเป็นเอกสารอะไร */
+  app.get('/api/v1/gl/periods/years/:id/documents', async (req) => {
+    const a = requireCompany(req);
+    const { id } = parse(z.object({ id: uuid }), req.params);
+    return yearDocuments(db, a.companyId, id);
   });
 
   app.post('/api/v1/gl/periods/years', async (req) => {
@@ -205,7 +225,7 @@ export function glRoutes(app: FastifyInstance, db: Db) {
     const a = requireCompany(req);
     const { id } = parse(z.object({ id: uuid }), req.params);
     const { locked } = parse(z.object({ locked: z.boolean() }), req.body);
-    const p = await db.selectFrom('gl_period').select(['id', 'start_date', 'end_date']).where('id', '=', id).where('company_id', '=', a.companyId).executeTakeFirst();
+    const p = await db.selectFrom('gl_period').select(['id', 'start_date', 'end_date']).where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst();
     if (!p) throw notFound('งวดบัญชี');
     // เปิดงวด = เปิดงวดนี้และงวดหลังจากนั้นที่ปิดอยู่ — ห้ามเปิดงวดในปีที่ประมวลผลสิ้นปีแล้ว (HANDOFF 176: ยอดยกมาปีถัดไปต้องต่อเนื่อง)
     if (!locked) {

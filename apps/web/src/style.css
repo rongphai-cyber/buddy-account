@@ -408,6 +408,10 @@ pre { background: var(--surface-2); border: 1px solid var(--line); border-radius
 .row input { width: auto; flex: 1 1 140px; }
 .periods { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .period-cell { flex-direction: column; align-items: flex-start; gap: 0; }
+/* HANDOFF 221: หัวปีบัญชี — สิ่งที่อยู่ในปี + ปุ่มลบปีที่ว่าง (ชิดขวา) */
+.year-head { align-items: center; }
+.year-head > button.danger { margin-left: auto; }
+.year-empty { color: var(--ok, inherit); }
 .period-cell.locked { background: var(--surface-2); color: var(--muted); }
 .period-cell.frozen { cursor: not-allowed; opacity: .75; }
 .period-cell.open { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }

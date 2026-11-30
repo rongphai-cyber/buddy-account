@@ -400,7 +400,7 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
   });
   /** เป้าการขาย 24 งวด นับจากต้นปีบัญชี (ปีที่เลือกหรือตามวันทำการ) */
   async function targetPeriods(a: AuthContext & { companyId: string }, fyId?: string) {
-    const fy = fyId ? await db.selectFrom('gl_fiscal_year').select(['id', 'code', 'start_date']).where('id', '=', fyId).where('company_id', '=', a.companyId).executeTakeFirst()
+    const fy = fyId ? await db.selectFrom('gl_fiscal_year').select(['id', 'code', 'start_date']).where('id', '=', fyId).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst()
       : await fiscalYearOf(db, a.companyId, a.workDate ?? new Date().toISOString().slice(0, 10));
     if (!fy) return { fy: null, periods: [] };
     const periods = await db.selectFrom('gl_period').select(['id', 'period_no', 'start_date', 'end_date']).where('company_id', '=', a.companyId).where('deleted_at', 'is', null)

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { d, docPath, endOfMonth, todayIso, WHT_INCOME_TYPES } from '@buddy/core';
 import { ListExportButton } from '../../components/ListExport';
@@ -35,9 +35,12 @@ export function WhtRegisterPage() {
   const ys = useYearSystem();
   const { me } = useSession();
   const today = me?.work_date ?? todayIso();
-  const [form, setForm] = useState<'S03' | 'S53' | 'all'>('S53');
-  const [year, setYear] = useState(Number(today.slice(0, 4)));
-  const [month, setMonth] = useState(Number(today.slice(5, 7)));
+  // ?month=YYYY-MM&form=all — เปิดตรงเดือน (หน้ารอบบัญชีคลิกจำนวนภาษีหัก ณ ที่จ่ายของปี · HANDOFF 221)
+  const [sp] = useSearchParams();
+  const start = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.get('month') ?? '') ? sp.get('month')! : today;
+  const [form, setForm] = useState<'S03' | 'S53' | 'all'>(sp.get('form') === 'all' || sp.get('form') === 'S03' ? sp.get('form') as 'all' | 'S03' : 'S53');
+  const [year, setYear] = useState(Number(start.slice(0, 4)));
+  const [month, setMonth] = useState(Number(start.slice(5, 7)));
   const [status, setStatus] = useState<'N' | 'C' | 'all'>('N');
   const [q, setQ] = useState('');
   const [edit, setEdit] = useState<Entry | null>(null);
@@ -47,7 +50,7 @@ export function WhtRegisterPage() {
     income_type: 'ค่าบริการ', condition: '1', paid_amount: '', rate: '3', tax_amount: '', header_id: null, doc_no: null, doc_class: null, doc_status: 'N' });
   const openRow = async (r: Row) => setEdit(await loadWhtEntry(r.id));
   useHotkeys({ Insert: can('add') && !edit ? () => setEdit(blank()) : undefined }, []);
-  const years = Array.from({ length: 7 }, (_, i) => Number(today.slice(0, 4)) - 5 + i);
+  const years = [...new Set([...Array.from({ length: 7 }, (_, i) => Number(today.slice(0, 4)) - 5 + i), year])].sort((a, b) => a - b);
   return (
     <div className="page" data-tone="finance">
       <PageHead eyebrow="ภาษี › ภาษีหัก ณ ที่จ่าย" title="แฟ้มภาษีหัก ณ ที่จ่าย"

@@ -365,7 +365,7 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/projects/options': LOOKUP, 'GET /api/v1/projects': M('GL.JOB', 'read'), 'GET /api/v1/projects/:id': M('GL.JOB', 'read'), 'POST /api/v1/projects': M('GL.JOB', 'add'), 'PUT /api/v1/projects/:id': M('GL.JOB', 'edit'), 'DELETE /api/v1/projects/:id': M('GL.JOB', 'delete'),
   'GET /api/v1/reports/jobs': M('RP.JOB', 'read'), 'GET /api/v1/reports/jobs/:id': M('RP.JOB', 'read'),
   'GET /api/v1/departments': LOOKUP, 'POST /api/v1/departments': M('SET.DEPT', 'add'), 'PUT /api/v1/departments/:id': M('SET.DEPT', 'edit'), 'DELETE /api/v1/departments/:id': M('SET.DEPT', 'delete'),
-  'GET /api/v1/gl/periods': LOOKUP, 'POST /api/v1/gl/periods/years': M('SET.PRD', 'add'), 'POST /api/v1/gl/periods/:id/lock': M('OT.LOCK', 'edit'),
+  'GET /api/v1/gl/periods': LOOKUP, 'POST /api/v1/gl/periods/years': M('SET.PRD', 'add'), 'DELETE /api/v1/gl/periods/years/:id': M('SET.PRD', 'delete'), 'GET /api/v1/gl/periods/years/:id/documents': M('SET.PRD', 'read'),'POST /api/v1/gl/periods/:id/lock': M('OT.LOCK', 'edit'),
   // บัญชี
   'GET /api/v1/gl/accounts': LOOKUP, 'POST /api/v1/gl/accounts': M('GL.ACC', 'add'), 'PUT /api/v1/gl/accounts/:id': M('GL.ACC', 'edit'),
   'POST /api/v1/gl/accounts/:id/renumber': M('GL.ACC', 'edit'), 'DELETE /api/v1/gl/accounts/:id': M('GL.ACC', 'delete'),

@@ -1,7 +1,7 @@
 [
 {
 "th": "ยกเลิก",
-"n": 182,
+"n": 183,
 "files": [
 "apps/web/src/App.tsx",
 "apps/web/src/readonly.tsx",
@@ -81,7 +81,7 @@
 },
 {
 "th": "สถานะ",
-"n": 119,
+"n": 120,
 "files": [
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -123,6 +123,7 @@
 "apps/web/src/pages/settings/DocTypes.tsx",
 "apps/web/src/pages/settings/Packages.tsx",
 "apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
 "apps/web/src/pages/settings/PlatformAiKey.tsx",
 "apps/web/src/pages/settings/Signups.tsx",
 "apps/web/src/pages/settings/Sync.tsx",
@@ -208,7 +209,7 @@
 },
 {
 "th": "วันที่",
-"n": 102,
+"n": 103,
 "files": [
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/components/DocTaxTabs.tsx",
@@ -240,6 +241,7 @@
 "apps/web/src/pages/reports/ReportCenter.tsx",
 "apps/web/src/pages/settings/ActivityLog.tsx",
 "apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
 "apps/web/src/pages/settings/RepostPanel.tsx",
 "apps/web/src/pages/tax/Etax.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
@@ -677,7 +679,7 @@
 },
 {
 "th": "ปิด",
-"n": 54,
+"n": 55,
 "files": [
 "apps/web/src/ui.tsx",
 "apps/web/src/components/AiBill.tsx",
@@ -723,7 +725,7 @@
 },
 {
 "th": "เลขที่",
-"n": 51,
+"n": 52,
 "files": [
 "apps/web/src/components/AddressFields.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -745,6 +747,7 @@
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/web/src/pages/reports/JournalBook.tsx",
 "apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
 "apps/web/src/pages/tax/Etax.tsx",
 "apps/web/src/pages/tax/Wht50.tsx",
 "apps/server/src/modules/reports/analysis.ts",
@@ -864,7 +867,7 @@
 },
 {
 "th": "เอกสาร",
-"n": 46,
+"n": 47,
 "files": [
 "apps/web/src/unsaved.tsx",
 "apps/web/src/components/DocEdit.tsx",
@@ -892,6 +895,7 @@
 "apps/server/src/modules/docs/engine.ts",
 "apps/server/src/modules/docs/routes.ts",
 "apps/server/src/modules/docs/substitute.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
 "apps/server/src/modules/reports/gl.ts",
 "apps/server/src/modules/reports/stock.ts"
 ]
@@ -1036,7 +1040,7 @@
 },
 {
 "th": "ปกติ",
-"n": 38,
+"n": 39,
 "files": [
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/pages/docs/BillDocs.tsx",
@@ -1052,6 +1056,7 @@
 "apps/web/src/pages/inventory/StockOpening.tsx",
 "apps/web/src/pages/payroll/Filing.tsx",
 "apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
 "apps/web/src/pages/settings/Usage.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
@@ -1268,6 +1273,33 @@
 ]
 },
 {
+"th": "ภาษีหัก ณ ที่จ่าย",
+"n": 33,
+"files": [
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/docs/settle.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/payroll.ts",
+"packages/core/src/posting-desc.ts",
+"packages/core/src/settle-report.ts",
+"packages/core/src/source-totals.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "เครดิต",
 "n": 33,
 "files": [
@@ -1330,32 +1362,6 @@
 "apps/server/src/modules/payroll/runs.ts",
 "apps/server/src/modules/reports/gl.ts",
 "packages/core/src/activity-actions.ts"
-]
-},
-{
-"th": "ภาษีหัก ณ ที่จ่าย",
-"n": 32,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/docs/settle.ts",
-"apps/server/src/modules/reports/settle-detail.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/payroll.ts",
-"packages/core/src/posting-desc.ts",
-"packages/core/src/settle-report.ts",
-"packages/core/src/source-totals.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -1931,6 +1937,23 @@
 ]
 },
 {
+"th": "ประเภท",
+"n": 20,
+"files": [
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/Permissions.tsx",
+"apps/server/src/modules/reports/parties.ts"
+]
+},
+{
 "th": "ลำดับ",
 "n": 20,
 "files": [
@@ -1963,19 +1986,24 @@
 ]
 },
 {
-"th": "ประเภท",
-"n": 19,
+"th": "ใบสำคัญ",
+"n": 20,
 "files": [
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/ChartTemplate.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankRecon.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Books.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
 "apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Permissions.tsx",
-"apps/server/src/modules/reports/parties.ts"
+"apps/web/src/pages/settings/Backup.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/modules/neighbors.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/gl/journals.ts"
 ]
 },
 {
@@ -2059,26 +2087,6 @@
 "packages/core/src/master-import.ts",
 "packages/core/src/payroll-import.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "ใบสำคัญ",
-"n": 19,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankRecon.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Books.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Backup.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/server/src/owned.ts",
-"apps/server/src/modules/neighbors.ts",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/gl/journals.ts"
 ]
 },
 {
@@ -2272,6 +2280,22 @@
 ]
 },
 {
+"th": "ปีบัญชี",
+"n": 16,
+"files": [
+"apps/web/src/App.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/web/src/pages/gl/InventoryAccount.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/modules/gl/budget.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/gl/inventory.ts",
+"apps/server/src/modules/gl/prior-year.ts",
+"apps/server/src/modules/gl/yearend.ts"
+]
+},
+{
 "th": "ผู้ติดต่อ",
 "n": 16,
 "files": [
@@ -2282,6 +2306,24 @@
 "apps/server/src/mail/templates.ts",
 "apps/server/src/modules/reports/parties.ts",
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "ภาษีซื้อ",
+"n": 16,
+"files": [
+"apps/web/src/components/DocTaxTabs.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/posting-desc.ts",
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -2455,7 +2497,7 @@
 ]
 },
 {
-"th": "ภาษีซื้อ",
+"th": "ภาษีขาย",
 "n": 15,
 "files": [
 "apps/web/src/components/DocTaxTabs.tsx",
@@ -2463,7 +2505,7 @@
 "apps/web/src/pages/gl/JournalImport.tsx",
 "apps/web/src/pages/gl/JvLinks.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
-"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
 "apps/server/src/modules/reports/tax.ts",
 "packages/core/src/gl-link.ts",
 "packages/core/src/journal-import.ts",
@@ -2581,21 +2623,6 @@
 ]
 },
 {
-"th": "ปีบัญชี",
-"n": 14,
-"files": [
-"apps/web/src/App.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/InventoryAccount.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/server/src/modules/gl/budget.ts",
-"apps/server/src/modules/gl/inventory.ts",
-"apps/server/src/modules/gl/prior-year.ts",
-"apps/server/src/modules/gl/yearend.ts"
-]
-},
-{
 "th": "ป้อนเหตุผลที่ยกเลิก",
 "n": 14,
 "files": [
@@ -2612,22 +2639,6 @@
 "apps/server/src/modules/docs/stockopening.ts",
 "apps/server/src/modules/docs/trade.ts",
 "apps/server/src/modules/gl/routes.ts"
-]
-},
-{
-"th": "ภาษีขาย",
-"n": 14,
-"files": [
-"apps/web/src/components/DocTaxTabs.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/posting-desc.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -2733,6 +2744,24 @@
 ]
 },
 {
+"th": "ยอดยกมา",
+"n": 13,
+"files": [
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/server/src/modules/docs/engine.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/activity-actions.ts"
+]
+},
+{
 "th": "ส่วนลด",
 "n": 13,
 "files": [
@@ -2828,23 +2857,6 @@
 "packages/core/src/items.ts",
 "packages/core/src/starter-data.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "ยอดยกมา",
-"n": 12,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Opening.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/server/src/modules/docs/engine.ts",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/activity-actions.ts"
 ]
 },
 {
@@ -3009,6 +3021,19 @@
 "apps/web/src/pages/reports/TrialBalance.tsx",
 "apps/web/src/pages/settings/ActivityLog.tsx",
 "apps/web/src/pages/tax/Wht50.tsx"
+]
+},
+{
+"th": "งบประมาณ",
+"n": 11,
+"files": [
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/web/src/pages/gl/Jobs.tsx",
+"apps/web/src/pages/reports/JobCost.tsx",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"packages/core/src/activity-actions.ts",
+"packages/core/src/fs-layout.ts",
+"packages/core/src/menu.ts"
 ]
 },
 {
@@ -3270,18 +3295,6 @@
 "apps/web/src/pages/payroll/Filing.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "งบประมาณ",
-"n": 10,
-"files": [
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/Jobs.tsx",
-"apps/web/src/pages/reports/JobCost.tsx",
-"packages/core/src/activity-actions.ts",
-"packages/core/src/fs-layout.ts",
-"packages/core/src/menu.ts"
 ]
 },
 {
@@ -4601,6 +4614,17 @@
 ]
 },
 {
+"th": "ไม่มีรายการ",
+"n": 7,
+"files": [
+"apps/web/src/pages/reports/JobCost.tsx",
+"apps/web/src/pages/reports/JournalBook.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/server/src/modules/reports/stock.ts",
+"apps/server/src/modules/reports/tax.ts"
+]
+},
+{
 "th": "กลับไปหน้า{0}",
 "n": 6,
 "files": [
@@ -5106,16 +5130,6 @@
 "apps/web/src/pages/fa/Assets.tsx",
 "apps/web/src/pages/payroll/Employees.tsx",
 "packages/core/src/reports.ts"
-]
-},
-{
-"th": "ไม่มีรายการ",
-"n": 6,
-"files": [
-"apps/web/src/pages/reports/JobCost.tsx",
-"apps/web/src/pages/reports/JournalBook.tsx",
-"apps/server/src/modules/reports/stock.ts",
-"apps/server/src/modules/reports/tax.ts"
 ]
 },
 {
@@ -5981,6 +5995,17 @@
 "apps/web/src/pages/settings/Password.tsx",
 "apps/server/src/botguard.ts",
 "packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "เปิดรายการ",
+"n": 5,
+"files": [
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -6932,6 +6957,15 @@
 ]
 },
 {
+"th": "ยอดปีที่แล้ว",
+"n": 4,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"packages/core/src/menu.ts"
+]
+},
+{
 "th": "ยอดรวมทั้งสิ้น",
 "n": 4,
 "files": [
@@ -7440,16 +7474,6 @@
 "files": [
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/server/src/modules/reports/tax.ts"
-]
-},
-{
-"th": "เปิดรายการ",
-"n": 4,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx"
 ]
 },
 {
@@ -8976,14 +9000,6 @@
 "files": [
 "apps/web/src/pages/docs/MoneyParts.tsx",
 "apps/web/src/pages/docs/SettleDocs.tsx"
-]
-},
-{
-"th": "ยอดปีที่แล้ว",
-"n": 3,
-"files": [
-"apps/web/src/pages/gl/PriorYear.tsx",
-"packages/core/src/menu.ts"
 ]
 },
 {
@@ -10654,6 +10670,13 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/gl/JvLinks.tsx"
+]
+},
+{
+"th": "+ เพิ่มปีบัญชี",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -15124,6 +15147,21 @@
 ]
 },
 {
+"th": "ลบปีบัญชี",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx",
+"packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "ลบปีบัญชีนี้",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "ลบรายการนี้",
 "n": 2,
 "files": [
@@ -16545,6 +16583,14 @@
 "files": [
 "apps/web/src/components/CopyChoices.tsx",
 "apps/web/src/pages/settings/CompaniesAdmin.tsx"
+]
+},
+{
+"th": "เป้าการขาย",
+"n": 2,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/modules/gl/fiscal-years.ts"
 ]
 },
 {
@@ -18520,6 +18566,13 @@
 ]
 },
 {
+"th": "(ยกมา)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "(ยอดคงเหลือต้องดุล และกำไรปีนั้นต้องอยู่ในบัญชีรายได้/ค่าใช้จ่าย ไม่ใช่กำไรสะสม)",
 "n": 1,
 "files": [
@@ -19189,13 +19242,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Serials.tsx"
-]
-},
-{
-"th": "+ เพิ่มปีบัญชี",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -22657,6 +22703,13 @@
 ]
 },
 {
+"th": "{0} ใบสำคัญ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "{0} ใบสำคัญ {1} เดบิต {2} เครดิต {3}",
 "n": 1,
 "files": [
@@ -23802,13 +23855,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Import.tsx"
-]
-},
-{
-"th": "· {0} ใบสำคัญ",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -29496,6 +29542,13 @@
 ]
 },
 {
+"th": "ค่าเสื่อมราคา",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/fiscal-years.ts"
+]
+},
+{
 "th": "ค่าเสื่อมราคา-ยานพาหนะ",
 "n": 1,
 "files": [
@@ -32730,6 +32783,13 @@
 ]
 },
 {
+"th": "ดูรายการเอกสารในปีนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "ดูรายบัญชีเทียบงบ",
 "n": 1,
 "files": [
@@ -35618,6 +35678,13 @@
 "n": 1,
 "files": [
 "apps/web/src/App.tsx"
+]
+},
+{
+"th": "ทำงานปี …",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/fiscal-years.ts"
 ]
 },
 {
@@ -40920,6 +40987,13 @@
 ]
 },
 {
+"th": "ปีบัญชี {0} ยังมีรายการ: {1} — ลบปีไม่ได้ ถ้าต้องการลบ ให้ยกเลิกและลบรายการเหล่านั้นก่อน (คลิกจำนวนที่หน้ารอบบัญชีเพื่อเปิดรายการ)",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/fiscal-years.ts"
+]
+},
+{
 "th": "ปีบัญชี {0} ย้ายแล้วรหัสปีจะเป็น {1} ซ้ำกับปีบัญชีที่มีอยู่ — ตรวจปีบัญชี {2} ก่อน แล้วตรวจใหม่",
 "n": 1,
 "files": [
@@ -40931,6 +41005,27 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/year-fix.ts"
+]
+},
+{
+"th": "ปีบัญชี {0} อยู่ระหว่างปี {1} กับ {2} — ลบได้เฉพาะปีแรกสุดหรือปีล่าสุด (ลบปีกลางแล้วรอบบัญชีจะขาดช่วง)",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/fiscal-years.ts"
+]
+},
+{
+"th": "ปีบัญชี {0} เป็นปีของวันทำการ {1} — ลบไม่ได้ ถ้าต้องการลบ ให้เปลี่ยนวันทำการเป็นปีอื่นก่อน (คลิก \"ทำงานปี …\" ที่แถบบน)",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/fiscal-years.ts"
+]
+},
+{
+"th": "ปีบัญชี {0} เป็นปีเดียวของบริษัท — บริษัทต้องมีปีบัญชีอย่างน้อย 1 ปี (เพิ่มปีที่ถูกต้องก่อน แล้วจึงลบปีนี้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/fiscal-years.ts"
 ]
 },
 {
@@ -52974,6 +53069,20 @@
 ]
 },
 {
+"th": "ลบปีบัญชี {0} และงวดทั้ง 12 งวด? ปีนี้ไม่มีรายการ — ลบแล้วจะไม่แสดงในหน้านี้และในรายการเลือกปีที่ทำงาน (เพิ่มกลับได้ด้วย \"+ เพิ่มปีบัญชี\")",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "ลบปีบัญชี {0} แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "ลบผู้จำหน่าย {0}? ลบได้เฉพาะผู้จำหน่ายที่ยังไม่มีเอกสาร — ถ้ามีเอกสารแล้วให้เปลี่ยนสถานะเป็นเลิกใช้",
 "n": 1,
 "files": [
@@ -56761,6 +56870,13 @@
 ]
 },
 {
+"th": "สินค้าคงเหลือปลายงวด",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/fiscal-years.ts"
+]
+},
+{
 "th": "สินค้าชำรุดเสียหาย",
 "n": 1,
 "files": [
@@ -59523,6 +59639,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/ActivityLog.tsx"
+]
+},
+{
+"th": "อื่น ๆ: {0}",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/fiscal-years.ts"
 ]
 },
 {
@@ -63138,6 +63261,13 @@
 ]
 },
 {
+"th": "เปิดสมุดรายวันช่วงวันที่ของปีนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "เปิดหน้าอนุมัติใบสมัคร",
 "n": 1,
 "files": [
@@ -63380,13 +63510,6 @@
 "n": 1,
 "files": [
 "packages/core/src/ai-bill.ts"
-]
-},
-{
-"th": "เป้าการขาย",
-"n": 1,
-"files": [
-"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -66981,6 +67104,13 @@
 ]
 },
 {
+"th": "เอกสารที่ลงวันที่ในปีนี้ หรือผูกงวดบัญชี/งวดภาษีของปีนี้ — คลิกเลขที่เพื่อเปิดเอกสาร ถ้าต้องการลบปี ให้ยกเลิกแล้วลบเอกสารเหล่านี้ก่อน",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "เอกสารที่สร้างในเดือนนั้น: เอกสารซื้อ ขาย การเงิน คลัง ทุกชนิด (รวมที่มาจาก API / WTS-POS / WTS-Living / นำเข้า Excel และที่ยกเลิกภายหลัง) + ใบสำคัญที่บันทึกเอง (ไม่นับใบสำคัญที่ระบบสร้างจากเอกสาร ค่าเสื่อม หรือปิดบัญชีสิ้นปี และข้อมูลที่ย้ายมาจาก Express)",
 "n": 1,
 "files": [
@@ -67209,6 +67339,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "เอกสารในปีบัญชี {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -69078,6 +69215,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Stock.tsx"
+]
+},
+{
+"th": "แสดง 200 รายการแรก",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {

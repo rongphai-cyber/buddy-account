@@ -697,6 +697,19 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.keyboard.press('Escape');
   });
   await step('periods', async () => { await page.goto(BASE + '/settings/periods'); await page.waitForSelector('.period-cell'); await shot('16-periods'); });
+  await step('HANDOFF 221: รอบบัญชี — ติ๊ก "แสดงปีที่ไม่มีรายการ" แสดงสิ่งที่อยู่ในแต่ละปี · ปีที่มีใบสำคัญไม่มีปุ่มลบปี (ไม่ลบจริง — สำเนา DEMO)', async () => {
+    await page.getByLabel('แสดงปีที่ไม่มีรายการ').check();
+    await page.waitForSelector('section[data-year] .year-head');
+    const ys = await page.$$eval('section[data-year]', (els) => els.map((s) => ({ code: s.getAttribute('data-year'), jn: Number(s.getAttribute('data-journals')),
+      text: s.querySelector('.year-head .muted')?.textContent ?? '', del: !!Array.from(s.querySelectorAll('.year-head button')).find((b) => b.textContent?.includes('ลบปีบัญชีนี้')) })));
+    if (!ys.length) throw new Error('no fiscal years shown');
+    for (const y of ys) {
+      if (!/ใบสำคัญ|ไม่มีรายการ|เอกสาร|ภาษี|ยอด|อื่น/.test(y.text)) throw new Error(`year ${y.code} shows no contents: ${y.text}`);
+      if (y.jn > 0 && y.del) throw new Error(`year ${y.code} has ${y.jn} vouchers but shows the delete button`);
+    }
+    if (!ys.some((y) => y.jn > 0 && y.text.includes('ใบสำคัญ'))) throw new Error('no year shows its voucher count');
+    await shot('16b-221-periods-contents');
+  });
   await step('company', async () => { await page.goto(BASE + '/settings/company'); await page.waitForSelector('.card .field input'); await shot('17-company'); });
   await step('planned menu', async () => { await page.goto(BASE + '/planned/SA.IV'); await page.waitForSelector('.notebox'); await shot('18-planned'); });
   await step('mobile', async () => { await page.setViewportSize({ width: 390, height: 844 }); await page.goto(await jvNew()); await page.waitForSelector('.lines'); await shot('19-mobile');
