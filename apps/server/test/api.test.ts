@@ -2359,12 +2359,15 @@ describe('Buddy Account API (PGlite)', () => {
       expect((await call('POST', `/api/v1/${path}/${id}/cancel`, { reason: 'ล้างข้อมูลทดสอบ' })).status).toBe(200);
     expect(await bal()).toBe('');
     expect((await call('PUT', `/api/v1/stock-issues/${ou.id}`, ouBody)).body.error.message).toMatch(/ยกเลิกแล้ว/);
-    // ใบปรับยอดตอนย้ายข้อมูลแก้/ยกเลิกไม่ได้
+    // ใบปรับยอดตอนย้ายข้อมูลแก้ไม่ได้ · ยกเลิก/ลบทั้งใบได้ (HANDOFF 225 — เจ้าของ: ไม่ให้ระบบปรับสต๊อกเอง ให้คนตรวจนับและคีย์)
     await sql`UPDATE doc_header SET doc_no = 'MIG-ADJ-T43' WHERE id = ${ju2.id}`.execute(database.db);
     await sql`UPDATE doc_header SET doc_status = 'N' WHERE id = ${ju2.id}`.execute(database.db);
     expect((await call('GET', `/api/v1/stock-adjustments/${ju2.id}`)).body.editable).toBe(false);
-    expect((await call('POST', `/api/v1/stock-adjustments/${ju2.id}/cancel`, { reason: 'x' })).body.error.message).toMatch(/ย้ายข้อมูล/);
-    await sql`UPDATE doc_header SET doc_status = 'C' WHERE id = ${ju2.id}`.execute(database.db);
+    expect((await call('PUT', `/api/v1/stock-adjustments/${ju2.id}`, {})).status).toBe(400);
+    const migCancel = await call('POST', `/api/v1/stock-adjustments/${ju2.id}/cancel`, { reason: 'ไม่มีสต๊อกจริง' });
+    expect(migCancel.status, JSON.stringify(migCancel.body)).toBe(200);
+    expect((await call('POST', `/api/v1/docs/doc/${ju2.id}/delete`, { reason: 'ไม่มีสต๊อกจริง' })).status).toBe(200);
+    expect(await bal()).toBe('');
   });
   it('stock count (T4.4): prepare, enter counts, live system qty and difference, adjust to a JU/TK document, reopen, isolation', async () => {
     const typeOf = async (cls: string) => (await call('GET', `/api/v1/trade-defaults/${cls}`)).body.types[0].id as string;

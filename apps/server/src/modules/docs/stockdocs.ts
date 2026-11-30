@@ -41,12 +41,15 @@ export const body = z.object({
 });
 export type StockDocBody = z.infer<typeof body>;
 type Body = StockDocBody;
-/** ใบปรับยอดตอนย้ายข้อมูล (ทำให้สต๊อกเท่า STLOC ของ Express) — แก้/ยกเลิกไม่ได้ */
+/**
+ * ใบปรับยอดตอนย้ายข้อมูล (ตัวย้ายข้อมูลรุ่นก่อน HANDOFF 225 สร้างให้สต๊อกเท่า STLOC ของ Express) — แก้ไม่ได้ · ยกเลิก/ลบทั้งใบได้ (HANDOFF 225)
+ * เจ้าของ 30/11/2569: การปรับปรุงสต๊อกต้องให้พนักงาน/ผู้จัดการตรวจนับและคีย์เองแต่ละงวด ไม่ให้ระบบปรับอัตโนมัติ
+ */
 const isMigAdj = (docNo: string) => docNo.startsWith('MIG-');
 /** ใบปรับปรุงที่สร้างจากการตรวจนับ — แก้ที่หน้ารายการตรวจนับ (ยกเลิกแล้วผลนับกลับเป็น "บันทึกยอดนับแล้ว") */
 export const countLinked = async (db: Db, headerId: string) => !!(await sql`SELECT 1 FROM inv_stock_count c JOIN doc_line l ON l.id = c.adjust_line_id WHERE l.header_id = ${headerId} AND c.deleted_at IS NULL LIMIT 1`.execute(db)).rows.length;
 const COUNT_MSG = 'เอกสารนี้สร้างจากการตรวจนับ แก้ไขไม่ได้ — ยกเลิกเอกสาร (ผลนับกลับเป็น "บันทึกยอดนับแล้ว") แล้วแก้ยอดนับและปรับปรุงใหม่ที่หน้ารายการตรวจนับ';
-const MIG_MSG = 'เอกสารนี้สร้างตอนย้ายข้อมูลจาก Express เพื่อให้ยอดสต๊อกตรง แก้ไข/ยกเลิกไม่ได้ — ปรับยอดด้วยเอกสารปรับปรุงใบใหม่';
+const MIG_MSG = 'เอกสารนี้สร้างตอนย้ายข้อมูลจาก Express แก้ไขไม่ได้ — ถ้ายอดไม่ถูกต้อง ให้ยกเลิกเอกสาร (Alt+C) หรือลบ (Alt+D) ทั้งใบ แล้วตรวจนับและคีย์ปรับปรุงเองที่ สินค้า › รายการตรวจนับสินค้า';
 
 /** บันทึกเอกสารคลัง (ใน transaction ของผู้เรียก) — allowZero: ใบปรับปรุงจากการตรวจนับสร้างบรรทัดแม้ผลต่างเป็น 0 */
 export async function writeStockDoc(db: Db, a: Ctx, K: StockKind, id: string | null, b: Body, opt: { allowZero?: boolean; fromCount?: boolean } = {}) {
@@ -192,7 +195,6 @@ export function stockDocRoutes(app: FastifyInstance, db: Db) {
       const { reason } = parse(z.object({ reason: z.string().trim().min(1, 'ป้อนเหตุผลที่ยกเลิก').max(200) }), req.body);
       const h = await db.selectFrom('doc_header').select(['id', 'doc_no']).where('id', '=', id).where('company_id', '=', a.companyId).where('doc_class', '=', K.cls).where('deleted_at', 'is', null).executeTakeFirst();
       if (!h) throw notFound(K.label);
-      if (isMigAdj(h.doc_no)) throw badRequest(MIG_MSG);
       return cancelStockDoc(db, a, id, reason);
     });
   }

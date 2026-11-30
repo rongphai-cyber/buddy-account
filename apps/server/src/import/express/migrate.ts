@@ -1250,25 +1250,24 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
     done('inv_stock_balance', await insert('inv_stock_balance', rows), 'STLOC');
   }
 
-  // ปรับยอดสต๊อกให้ตรงยอดคงเหลือของ Express (STLOC.LOCBAL/LOCVAL) ณ วันย้ายระบบ — ยอดในระบบใหม่คำนวณสดจากบรรทัดเอกสาร
-  progress('ปรับยอดสต๊อกให้ตรง Express', 94);
+  // สต๊อกที่ยอดคงเหลือของ Express (STLOC.LOCBAL/LOCVAL) ไม่ตรงกับความเคลื่อนไหวของเอกสาร — ยอดในระบบใหม่คำนวณสดจากบรรทัดเอกสาร
+  // HANDOFF 225 (เจ้าของ 30/11/2569): ไม่สร้างใบปรับปรุงอัตโนมัติ (เดิม MIG-ADJ-IC) — การปรับปรุงสต๊อกต้องให้พนักงาน/ผู้จัดการตรวจนับและคีย์เอง
+  // รายงานรายการที่ไม่ตรงไว้ใน quality "stock_differs_from_express" (รหัสสินค้า@คลัง ยอด Express / ยอดจากเอกสาร) ให้ตรวจนับ
+  progress('ตรวจยอดสต๊อกเทียบ Express', 94);
   {
-    const res = await sql<{ i: string; w: string; dq: string; dv: string }>`
+    const res = await sql<{ i: string; w: string; dq: string; dv: string; bq: string; lq: string; ic: string | null; wc: string | null }>`
 WITH live AS (SELECT l.item_id, l.warehouse_id, sum(l.base_qty * l.stock_effect) q,
                      sum(CASE WHEN l.movement_code = '8' THEN coalesce(l.cost_amount, 0) ELSE coalesce(l.cost_amount, 0) * l.stock_effect END) v
                 FROM doc_line l JOIN doc_header h ON h.id = l.header_id
                WHERE h.company_id = ${COMPANY} AND h.doc_status <> 'C' AND l.stock_effect <> 0 AND l.item_id IS NOT NULL AND l.warehouse_id IS NOT NULL GROUP BY 1, 2),
      b AS (SELECT item_id, warehouse_id, qty_on_hand q, value_on_hand v FROM inv_stock_balance WHERE company_id = ${COMPANY} AND item_id IS NOT NULL AND warehouse_id IS NOT NULL)
-SELECT coalesce(b.item_id, live.item_id) i, coalesce(b.warehouse_id, live.warehouse_id) w, (coalesce(b.q, 0) - coalesce(live.q, 0))::text dq, (coalesce(b.v, 0) - coalesce(live.v, 0))::text dv
-  FROM b FULL JOIN live ON live.item_id = b.item_id AND live.warehouse_id = b.warehouse_id`.execute(tx);
-    const stk = res.rows.map((x) => [x.i, x.w, Number(x.dq), Number(x.dv)] as const).filter(([, , dq, dv]) => Math.abs(dq) >= 0.0001 || Math.abs(dv) >= 0.005);
-    if (stk.length) {
-      const hrow = await hdrRow('MIG-ADJ-IC', 'JU', 'IC', lastDayOfData(), 'JU', { remark: '[ย้ายข้อมูล] ปรับยอดสต๊อกให้ตรงยอดคงเหลือของ Express (STLOC)' });
-      await insert('doc_header', [hrow]); done('doc_header', 1, 'ปรับปรุงสต๊อกการย้ายข้อมูล');
-      done('doc_line', await insert('doc_line', stk.map(([i, w, dq, dv], n) => base({ id: U('stkadj', i, w), header_id: hrow.id, line_no: n + 1, line_kind: 'I', item_id: i, warehouse_id: w,
-        description: '[ย้ายข้อมูล] ปรับยอดตาม STLOC', qty: pyRound(dq, 4), factor: 1, base_qty: pyRound(Math.abs(dq), 4), stock_effect: dq >= 0 ? 1 : -1, movement_code: '8', cost_unit: 0, cost_amount: pyRound(dv, 2) }))), 'STLOC (ปรับปรุง)');
-      Q('stock_adjusted_to_stloc', stk.length);
-    }
+SELECT x.*, it.code ic, wh.code wc FROM (
+SELECT coalesce(b.item_id, live.item_id) i, coalesce(b.warehouse_id, live.warehouse_id) w, (coalesce(b.q, 0) - coalesce(live.q, 0))::text dq, (coalesce(b.v, 0) - coalesce(live.v, 0))::text dv,
+       coalesce(b.q, 0)::text bq, coalesce(live.q, 0)::text lq
+  FROM b FULL JOIN live ON live.item_id = b.item_id AND live.warehouse_id = b.warehouse_id) x
+  LEFT JOIN md_item it ON it.id = x.i LEFT JOIN md_warehouse wh ON wh.id = x.w`.execute(tx);
+    const stk = res.rows.filter((x) => Math.abs(Number(x.dq)) >= 0.0001 || Math.abs(Number(x.dv)) >= 0.005);
+    for (const x of stk) Q('stock_differs_from_express', `${x.ic ?? x.i}@${x.wc ?? x.w}: Express ${pyRound(Number(x.bq), 4)} / เอกสาร ${pyRound(Number(x.lq), 4)} (มูลค่าต่าง ${pyRound(Number(x.dv), 2)})`);
   }
 
   /* ------------------------------------------------------------------ ค่าเริ่มต้นจาก ISINFO → sys_setting (คู่มือบทที่ 5) */

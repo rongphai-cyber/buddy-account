@@ -4612,5 +4612,9 @@
  "เอกสาร {0} มีการรับ/จ่ายชำระแล้ว ({1}) — แก้ไขหรือยกเลิกใบเสร็จ/ใบสำคัญจ่าย {2} ที่ตัดเอกสารนี้ก่อน (การเงิน › {3})": "Document {0} has been paid ({1}) — edit or void the receipt/payment voucher {2} that settles this document first (Finance › {3})",
  "เอกสาร {0} มีการรับ/จ่ายชำระแล้ว (ใบสำคัญ {1}) — ยกเลิกใบสำคัญ {2} ที่ตัดเอกสารนี้ก่อน (บัญชี › ลงประจำวัน)": "Document {0} has been paid (voucher {1}) — void voucher {2} that settles this document first (Accounting › Journal Entry)",
  "และยอดเงินมัดจำคงเหลือกลับเป็นยอดก่อนปรับ": "and the remaining deposit balance returns to the amount before adjustment",
- "ใบสำคัญ (บัญชี)": "Journal voucher"
+ "ใบสำคัญ (บัญชี)": "Journal voucher",
+ "{0}@{1}: Express {2} / เอกสาร {3} (มูลค่าต่าง {4})": "{0}@{1}: Express {2} / documents {3} (value difference {4})",
+ "ตรวจยอดสต๊อกเทียบ Express": "Checking stock against Express",
+ "ปรับยอดตอนย้ายข้อมูล — แก้ไขไม่ได้ (ยกเลิก/ลบได้)": "Adjusted during data migration — cannot be edited (can be voided/deleted)",
+ "เอกสารนี้สร้างตอนย้ายข้อมูลจาก Express แก้ไขไม่ได้ — ถ้ายอดไม่ถูกต้อง ให้ยกเลิกเอกสาร (Alt+C) หรือลบ (Alt+D) ทั้งใบ แล้วตรวจนับและคีย์ปรับปรุงเองที่ สินค้า › รายการตรวจนับสินค้า": "This document was created when migrating data from Express and cannot be edited — if the quantities are wrong, void it (Alt+C) or delete it (Alt+D) as a whole, then count the stock and key in the adjustment yourself at Inventory › Stock count"
 }

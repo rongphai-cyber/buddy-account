@@ -21414,13 +21414,6 @@
 ]
 },
 {
-"th": "STLOC (ปรับปรุง)",
-"n": 1,
-"files": [
-"apps/server/src/import/express/migrate.ts"
-]
-},
-{
 "th": "Sarabun (สารบรรณ — แบบหนังสือราชการ)",
 "n": 1,
 "files": [
@@ -21653,20 +21646,6 @@
 },
 {
 "th": "[ย้ายข้อมูล] ปรับยอดตัดชำระ/มัดจำคงเหลือให้ตรงกับ Express (ชำระนอกใบเสร็จ/ใบสำคัญจ่าย)",
-"n": 1,
-"files": [
-"apps/server/src/import/express/migrate.ts"
-]
-},
-{
-"th": "[ย้ายข้อมูล] ปรับยอดตาม STLOC",
-"n": 1,
-"files": [
-"apps/server/src/import/express/migrate.ts"
-]
-},
-{
-"th": "[ย้ายข้อมูล] ปรับยอดสต๊อกให้ตรงยอดคงเหลือของ Express (STLOC)",
 "n": 1,
 "files": [
 "apps/server/src/import/express/migrate.ts"
@@ -23420,6 +23399,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "{0}@{1}: Express {2} / เอกสาร {3} (มูลค่าต่าง {4})",
+"n": 1,
+"files": [
+"apps/server/src/import/express/migrate.ts"
 ]
 },
 {
@@ -33076,6 +33062,13 @@
 ]
 },
 {
+"th": "ตรวจยอดสต๊อกเทียบ Express",
+"n": 1,
+"files": [
+"apps/server/src/import/express/migrate.ts"
+]
+},
+{
 "th": "ตรวจยอดสินค้า (ติดลบ/มูลค่าค้าง/เทียบยอดที่ย้ายมา)",
 "n": 1,
 "files": [
@@ -40587,13 +40580,6 @@
 ]
 },
 {
-"th": "ปรับปรุงสต๊อกการย้ายข้อมูล",
-"n": 1,
-"files": [
-"apps/server/src/import/express/migrate.ts"
-]
-},
-{
 "th": "ปรับปรุงสินค้า",
 "n": 1,
 "files": [
@@ -40608,7 +40594,7 @@
 ]
 },
 {
-"th": "ปรับยอดตอนย้ายข้อมูล — แก้ไข/ยกเลิกไม่ได้",
+"th": "ปรับยอดตอนย้ายข้อมูล — แก้ไขไม่ได้ (ยกเลิก/ลบได้)",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/StockDocs.tsx"
@@ -40616,13 +40602,6 @@
 },
 {
 "th": "ปรับยอดลูกหนี้/เจ้าหนี้คงค้าง",
-"n": 1,
-"files": [
-"apps/server/src/import/express/migrate.ts"
-]
-},
-{
-"th": "ปรับยอดสต๊อกให้ตรง Express",
 "n": 1,
 "files": [
 "apps/server/src/import/express/migrate.ts"
@@ -67530,7 +67509,7 @@
 ]
 },
 {
-"th": "เอกสารนี้สร้างตอนย้ายข้อมูลจาก Express เพื่อให้ยอดสต๊อกตรง แก้ไข/ยกเลิกไม่ได้ — ปรับยอดด้วยเอกสารปรับปรุงใบใหม่",
+"th": "เอกสารนี้สร้างตอนย้ายข้อมูลจาก Express แก้ไขไม่ได้ — ถ้ายอดไม่ถูกต้อง ให้ยกเลิกเอกสาร (Alt+C) หรือลบ (Alt+D) ทั้งใบ แล้วตรวจนับและคีย์ปรับปรุงเองที่ สินค้า › รายการตรวจนับสินค้า",
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/stockdocs.ts"
