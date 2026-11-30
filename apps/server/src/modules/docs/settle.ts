@@ -322,16 +322,27 @@ export function settleRoutes(app: FastifyInstance, db: Db) {
       const { id } = parse(z.object({ id: uuid }), req.params);
       const h = await db.selectFrom('doc_header').selectAll().where('id', '=', id).where('company_id', '=', a.companyId).where('doc_class', '=', K.cls).where('deleted_at', 'is', null).executeTakeFirst();
       if (!h) throw notFound(K.label);
-      const partyId = (h.customer_id ?? h.supplier_id)!;
-      const settlements = await db.selectFrom('doc_settlement as s').innerJoin('doc_header as i', 'i.id', 's.invoice_header_id')
-        .select(['s.invoice_header_id', 'i.doc_class', 'i.doc_no', 'i.doc_date', 'i.due_date', 'i.net_amount as invoice_amount', 's.amount', 's.vat_amount', 's.line_note', 's.line_note_print'])
-        .where('s.payment_header_id', '=', id).where('s.deleted_at', 'is', null).orderBy('i.doc_date').orderBy('i.doc_no').execute();
-      const open = new Map((await openItems(db, a.companyId, K, partyId, id, settlements.map((s) => s.invoice_header_id))).map((o) => [o.header_id, o.outstanding]));
+      const partyId = h.customer_id ?? h.supplier_id;
+      // คู่ค้าของบิลแต่ละใบ — ใบปรับปรุงการย้ายข้อมูล (MIG-ADJ) ตัดบิลหลายลูกค้า/ผู้จำหน่ายในใบเดียว (HANDOFF 223)
+      const settlements = (await sql<{ invoice_header_id: string; doc_class: string; doc_no: string; doc_date: string; due_date: string | null; invoice_amount: string; amount: string; vat_amount: string | null; line_note: string | null; line_note_print: boolean | null; is_opening: boolean; party_code: string | null; party_name: string | null }>`
+        SELECT s.invoice_header_id, i.doc_class, i.doc_no, i.doc_date, i.due_date, i.net_amount AS invoice_amount, s.amount, s.vat_amount, s.line_note, s.line_note_print, i.is_opening,
+               p.code AS party_code, ${partyNameSql('i', 'p')} AS party_name
+          FROM doc_settlement s JOIN doc_header i ON i.id = s.invoice_header_id LEFT JOIN ${sql.table(partyTbl)} p ON p.id = i.${sql.ref(partyCol)}
+         WHERE s.payment_header_id = ${id} AND s.deleted_at IS NULL AND i.company_id = ${a.companyId} ORDER BY ${partyId ? sql`` : sql`p.code, `}i.doc_date, i.doc_no`.execute(db)).rows;
+      // บิลที่ยังค้าง (ไม่นับยอดที่ใบนี้ตัด) — ใบที่ไม่มีคู่ค้าที่หัว (MIG-ADJ) อ่านจาก view ตรง ๆ
+      const view = K.module === 'AR' ? 'v_ar_outstanding' : 'v_ap_outstanding';
+      const open = partyId ? new Map((await openItems(db, a.companyId, K, partyId, id, settlements.map((s) => s.invoice_header_id))).map((o) => [o.header_id, o.outstanding]))
+        : new Map((await sql<{ header_id: string; outstanding: string }>`SELECT o.header_id, abs(o.outstanding)::text AS outstanding FROM ${sql.table(view)} o WHERE o.company_id = ${a.companyId} AND o.header_id = ANY(${settlements.map((s) => s.invoice_header_id)}::uuid[])`.execute(db)).rows.map((o) => [o.header_id, o.outstanding]));
       const { payments, wht } = await readMoneyParts(db, a.companyId, id);
-      const pc = await db.selectFrom(partyTbl).select('code').where('id', '=', partyId).executeTakeFirst();
+      const pc = partyId ? await db.selectFrom(partyTbl).select('code').where('id', '=', partyId).executeTakeFirst() : null;
+      /**
+       * ใบปรับปรุงการย้ายข้อมูลจาก Express (MIG-ADJ-AR/AP — ตัวย้ายข้อมูลสร้างให้ยอดตัดชำระของแต่ละบิลเท่า RCVAMT/PAYAMT ของ Express)
+       * ไม่มีคู่ค้าที่หัว (ตัดบิลหลายราย) → หน้าจอแสดงแบบดูอย่างเดียว รายการบิลที่ตัดพร้อมคู่ค้า (HANDOFF 223) · แก้ไขไม่ได้
+       */
+      const migration = !partyId;
       // ใบเสร็จ: ภาษีหัก ณ ที่จ่ายในแฟ้มเป็นของรายการที่แพลตฟอร์มหัก (ส่วนที่ลูกค้าหักเราป้อนเป็นยอดที่หัว)
-      return { ...h, party_code: pc?.code ?? null, settlements: settlements.map((s) => ({ ...s, outstanding: open.get(s.invoice_header_id) ?? s.amount })), payments, wht: K.cls === 'RE' ? [] : wht,
-        charges: K.cls === 'RE' ? await readCharges(db, a.companyId, id) : [], charge_wht: K.cls === 'RE' ? wht : [], deposits: K.cls === 'RE' ? await readDepositLinks(db, a.companyId, id) : [], editable: h.doc_status !== 'C' };
+      return { ...h, party_code: pc?.code ?? null, migration, settlements: settlements.map((s) => ({ ...s, outstanding: open.get(s.invoice_header_id) ?? (migration ? '0.00' : s.amount) })), payments, wht: K.cls === 'RE' ? [] : wht,
+        charges: K.cls === 'RE' ? await readCharges(db, a.companyId, id) : [], charge_wht: K.cls === 'RE' ? wht : [], deposits: K.cls === 'RE' || migration ? await readDepositLinks(db, a.companyId, id) : [], editable: h.doc_status !== 'C' && !migration };
     });
     // ตัวอย่างการลงบัญชีก่อนบันทึก (บันทึกจริงในทรานแซกชันแล้วย้อนกลับ)
     app.post(`${base}/posting-preview`, async (req) => { const a = requireCompany(req); const { id } = parse(previewQuery, req.query); return previewSave(db, a.companyId, (tx) => saveSettle(tx, a, K, id ?? null, parse(body, req.body))); });

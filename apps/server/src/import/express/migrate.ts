@@ -15,6 +15,7 @@ import { CompiledQuery, sql, type Kysely, type Transaction } from 'kysely';
 import { SETTING_DEFS } from '@buddy/core';
 import type { DB } from '../../db.js';
 import { fillPartyFromMaster } from '../../modules/docs/party-name.js';
+import { amountOnlySql } from '../../modules/docs/opening-move.js';
 import { dbfRecords, daysInMonth, isoOf, pyFloatParse, pyStrip, PY_WS, type DbfRecord, type DbfValue } from './dbf.js';
 
 /* ================================================================== API */
@@ -637,7 +638,8 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
     let dclass = dclass0;
     if (T(forceClass) && forceClass !== dclass) { Q('doc_class_from_rectype_differs_from_prefix', `${pyStr(docnum)}:${dclass}->${forceClass}`); dclass = forceClass!; }
     const hid = U('doc', module, docnum); HDR.set(K(module, docnum), hid); if (!HDR.has(K('*', docnum))) HDR.set(K('*', docnum), hid);
-    const row = base({ id: hid, branch_id: BRANCH, doc_type_id: dtid, doc_class: dclass, module, doc_no: docnum, doc_date: or(d, '1900-01-01'), period_id: await periodOf(d) });
+    // kw.period_id ระบุมาเอง (บิลก่อนวันเริ่มใช้ — HANDOFF 223) = ไม่หา/สร้างงวดจากวันที่
+    const row = base({ id: hid, branch_id: BRANCH, doc_type_id: dtid, doc_class: dclass, module, doc_no: docnum, doc_date: or(d, '1900-01-01'), period_id: 'period_id' in kw ? kw.period_id : await periodOf(d) });
     Object.assign(row, kw); return row;
   }
   const status = (v: V) => (v === 'N' || v === 'M' || v === 'C' ? v : 'N');
@@ -645,13 +647,26 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
   const RECTYP_AR: Record<string, string> = { '0': 'AI', '1': 'HS', '3': 'IV', '4': 'DR', '5': 'CN', '7': 'OI', '9': 'RE' };
   const RECTYP_AP: Record<string, string> = { '0': 'AE', '1': 'HP', '3': 'RR', '4': 'CP', '5': 'DN', '7': 'OE', '9': 'PS' };
   const LINKS: Array<[string, DbfValue, string, V, string]> = [], BILLS: Array<[string, DbfValue, string, V]> = [];
+  /**
+   * HANDOFF 223: บิลค้างยกมาของ Express = ใบกำกับ/บิลซื้อ (RECTYP 3) ลงวันที่ก่อนงวดแรก (ISPRD.BEG1) มีแต่ยอดเงิน (คู่มือ S-OB-03/04)
+   * → เอกสารยอดยกมา (is_opening เหมือนที่คีย์ที่หน้าจอคงค้าง-ยกมา) ไม่ใช่เอกสารขาย/ซื้อของปีเก่า และไม่สร้างปีบัญชีปิดมารองรับ
+   * ตรวจว่ามีแต่ยอดเงินหลังนำเข้าบรรทัด ใบสำคัญ ภาษีแล้ว (ขั้นบิลก่อนวันเริ่มใช้ข้างล่าง) — ใบที่มีรายการผูกอยู่ยังเป็นเอกสารเดิม (ผูกงวดตามวันที่)
+   */
+  const BEG1 = prd && T(prd.BEG1) ? (prd.BEG1 as string) : null;
+  const OPEN_CAND: Array<{ hid: string; dn: DbfValue; d: V; vatprd: V }> = [];
+  const PRE_START_OTHER = ['DR', 'CN', 'AI', 'CP', 'DN', 'AE'];
   async function trnRows(table: string, module: string, rmap: Record<string, string>, party: 'C' | 'S'): Promise<Row[]> {
     const out: Row[] = [];
     for (const r of dbf(table)) {
       const dn = st(r.DOCNUM);
       const p: Row = party === 'C' ? { customer_id: await cus(r.CUSCOD) } : { supplier_id: await sup(r.SUPCOD) };
       const fc = has(rmap, r.RECTYP) ? rmap[r.RECTYP as string]! : null;
-      const kw: Row = { express_rectype: r.RECTYP, ...p,
+      const preStart = !!BEG1 && T(r.DOCDAT) && (r.DOCDAT as string) < BEG1 && r.DOCSTAT !== 'C';
+      const cand = preStart && fc === (party === 'C' ? 'IV' : 'RR');
+      if (cand) OPEN_CAND.push({ hid: U('doc', module, dn), dn, d: r.DOCDAT, vatprd: r.VATPRD ?? null });
+      // ลดหนี้/เพิ่มหนี้/มัดจำยกมา — หน้าจอยอดยกมามีเฉพาะบิล (มัดจำรับยกมาคีย์แยก) → คงเป็นเอกสารเดิม แจ้งในรายงาน
+      else if (preStart && fc && PRE_START_OTHER.includes(fc)) Q('pre_start_docs_kept_as_documents', `${pyStr(dn)}:${fc}`);
+      const kw: Row = { express_rectype: r.RECTYP, ...p, ...(cand ? { period_id: null } : {}),
         salesperson_id: T(st(r.SLMCOD)) ? await slm(r.SLMCOD) : null, department_id: T(st(r.DEPCOD)) ? await dept(r.DEPCOD) : null,
         sales_area_code: st(r.AREACOD), ship_via_code: st(r.DLVBY), your_ref: r.YOUREF ?? null, ref_no: st(r.REFNUM),
         credit_days: T(r.PAYTRM) ? pyInt(r.PAYTRM) : null, due_date: r.DUEDAT ?? null,
@@ -663,7 +678,7 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
         interest_amount: money(or(r.INTRCV, r.INTPAY)), settled_amount: money(party === 'C' ? r.RCVAMT : r.PAYAMT),
         outstanding_amount: money(r.REMAMT), commission_amount: money(r.COMAMT),
         vat_basis: ['1', '2', '3'].includes(r.SRV_VATTYP as string) ? r.SRV_VATTYP : null, vat_date: r.VATDAT ?? null,
-        vat_period_id: T(r.VATPRD) ? await periodOf(r.VATPRD) : null, vat_late: r.VATLATE === 'Y',
+        vat_period_id: T(r.VATPRD) ? await periodOf(r.VATPRD, !cand) : null, vat_late: r.VATLATE === 'Y',
         doc_status: status(r.DOCSTAT), is_settled: r.CMPLAPP === 'Y', settled_date: r.CMPLDAT ?? null,
         gl_posted: r.POSTGL === 'Y' ? 'Y' : 'N', print_count: T(r.PRNCNT) ? pyInt(or(r.PRNCNT, 0)) : 0 };
       out.push(await hdrRow(dn, fc ?? 'IV', module, r.DOCDAT, fc, kw));
@@ -1160,6 +1175,23 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
       if (T(p) && !SUP.has(p) && !CUS.has(p)) Q('wht_party_missing', p);
     }
     done('tax_wht_entry', await insert('tax_wht_entry', rows), 'ISTAX');
+  }
+
+  /* ------------------------------------------------------------------ บิลก่อนวันเริ่มใช้ → ยอดยกมา (HANDOFF 223) */
+  if (OPEN_CAND.length) {
+    const ids = OPEN_CAND.map((c) => c.hid);
+    const ok = new Set((await sql<{ id: string }>`SELECT h.id FROM doc_header h WHERE h.company_id = ${COMPANY} AND h.id = ANY(${ids}::uuid[])
+        AND coalesce(h.customer_id, h.supplier_id) IS NOT NULL AND ${amountOnlySql('h')}`.execute(tx)).rows.map((r) => r.id));
+    const moved = OPEN_CAND.filter((c) => ok.has(c.hid));
+    if (moved.length) {
+      await sql`UPDATE doc_header SET is_opening = true, period_id = NULL, vat_period_id = NULL WHERE company_id = ${COMPANY} AND id = ANY(${moved.map((c) => c.hid)}::uuid[])`.execute(tx);
+      Q('pre_start_bills_to_opening', ...moved.map((c) => c.dn));
+    }
+    // มีบรรทัด/ใบสำคัญ/ภาษีผูกอยู่ = เอกสารของปีเก่าจริง → ผูกงวดตามวันที่ (สร้างปีเก่าให้เหมือนเดิม)
+    for (const c of OPEN_CAND.filter((x) => !ok.has(x.hid))) {
+      await sql`UPDATE doc_header SET period_id = ${await periodOf(c.d)}, vat_period_id = ${T(c.vatprd) ? await periodOf(c.vatprd) : null} WHERE company_id = ${COMPANY} AND id = ${c.hid}`.execute(tx);
+      Q('pre_start_bills_kept_as_documents', c.dn);
+    }
   }
 
   /* ------------------------------------------------------------------ fixed assets */

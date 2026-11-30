@@ -460,6 +460,8 @@ export const API_RULES: Record<string, Rule> = {
   ...Object.fromEntries([['ar-opening', 'FI.AR.OB'], ['ap-opening', 'FI.AP.OB'], ['ar-deposit-opening', 'FI.AR.DOB']].flatMap(([p, m]) => [
     [`GET /api/v1/${p}`, M(m!, 'read')], [`GET /api/v1/${p}/:id`, M(m!, 'read')], [`POST /api/v1/${p}`, M(m!, 'add')],
     [`PUT /api/v1/${p}/:id`, M(m!, 'edit')], [`POST /api/v1/${p}/:id/cancel`, M(m!, 'cancel')], [`POST /api/v1/${p}/posting-preview`, M(m!, 'read')],
+    // HANDOFF 223: ย้ายบิลก่อนวันเริ่มใช้เป็นยอดยกมา (ลูกหนี้/เจ้าหนี้เท่านั้น) — ดูรายการ = อ่าน · ย้าย = แก้ไข
+    ...(p === 'ar-deposit-opening' ? [] : [[`GET /api/v1/${p}/move-candidates`, M(m!, 'read')], [`POST /api/v1/${p}/move-to-opening`, M(m!, 'edit')]]),
   ])),
   // เงินสดย่อย (บทที่ 15)
   // ตัวอย่างการลงบัญชีก่อนบันทึก: ไม่บันทึกอะไร (ย้อนกลับทั้งหมด) → สิทธิ์อ่านของเมนูเอกสาร

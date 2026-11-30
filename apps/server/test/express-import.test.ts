@@ -241,6 +241,43 @@ describe('importExpress on PGlite', () => {
     expect((await database.db.selectFrom('doc_header').select('id').where('company_id', '<>', rep.company_id).where('party_name', 'is not', null).execute())).toHaveLength(0);
   });
 
+  it('HANDOFF 223: amount-only bills dated before the first Express period become opening AR/AP (no closed year created for them); bills with VAT/notes stay documents and are reported', async () => {
+    const f2: Record<string, Buffer> = { ...files };
+    f2.ARMAS = writeDbf([['CUSCOD', 'C', 10], ['CUSNAM', 'C', 40]], [{ v: ['C1', 'ลูกค้าหนึ่ง'] }]);
+    f2.APMAS = writeDbf([['SUPCOD', 'C', 10], ['SUPNAM', 'C', 40]], [{ v: ['S1', 'ผู้จำหน่ายหนึ่ง'] }]);
+    const trF: FieldSpec[] = [['DOCNUM', 'C', 12], ['RECTYP', 'C', 1], ['DOCDAT', 'D', 8], ['CUSCOD', 'C', 10], ['FLGVAT', 'C', 1], ['AMOUNT', 'N', 14], ['TOTAL', 'N', 14], ['VATRAT', 'N', 5], ['VATAMT', 'N', 14], ['NETAMT', 'N', 14], ['RCVAMT', 'N', 14], ['REMAMT', 'N', 14], ['VATPRD', 'D', 8], ['DOCSTAT', 'C', 1]];
+    f2.ARTRN = writeDbf(trF, [
+      { v: ['IV0911001', '3', '2009-11-30', 'C1', '2', '1000', '1000', '7', '70', '1070', '0', '1070', '2009-11-30', 'N'] },   // บิลยกมา → ยอดยกมา
+      { v: ['IV0812001', '3', '2008-12-01', 'C1', '2', '500', '500', '7', '35', '535', '0', '535', '2008-12-01', 'N'] },      // มีภาษีขาย → เอกสารเดิม
+      { v: ['CN0812001', '5', '2008-12-15', 'C1', '2', '100', '100', '7', '7', '107', '0', '107', null, 'N'] },               // ลดหนี้ยกมา → เอกสารเดิม (รายงาน)
+      { v: ['IV1002001', '3', '2010-02-01', 'C1', '2', '200', '200', '7', '14', '214', '0', '214', '2010-02-01', 'N'] },      // ในงวด Express → ปกติ
+    ]);
+    f2.APTRN = writeDbf(trF.map((f) => (f[0] === 'CUSCOD' ? ['SUPCOD', 'C', 10] : f[0] === 'RCVAMT' ? ['PAYAMT', 'N', 14] : f) as FieldSpec),
+      [{ v: ['RR0910001', '3', '2009-10-10', 'S1', '2', '300', '300', '7', '21', '321', '0', '321', null, 'N'] }]);
+    f2.ISVAT = writeDbf([['VATREC', 'C', 1], ['DOCNUM', 'C', 12], ['REFNUM', 'C', 15], ['VATDAT', 'D', 8], ['DOCDAT', 'D', 8], ['AMT01', 'N', 14], ['VAT01', 'N', 14], ['DESCRP', 'C', 40], ['DOCSTAT', 'C', 1]],
+      [{ v: ['S', 'IV0812001', 'IV0812001', '2008-12-01', '2008-12-01', '500', '35', 'ขายเชื่อ', 'N'] }]);
+    const rep = await importExpress(database.db, memSource(f2), { code: 'TESTCO4', tenantId: null, idNamespace: 'express-import/h223' });
+    const hs = (await sql<{ doc_no: string; is_opening: boolean; per: string | null; vper: string | null }>`SELECT h.doc_no, h.is_opening, p.start_date::text AS per, v.start_date::text AS vper
+        FROM doc_header h LEFT JOIN gl_period p ON p.id = h.period_id LEFT JOIN gl_period v ON v.id = h.vat_period_id
+       WHERE h.company_id = ${rep.company_id} AND h.module IN ('AR', 'AP') ORDER BY h.doc_no`.execute(database.db)).rows;
+    expect(hs).toEqual([
+      { doc_no: 'CN0812001', is_opening: false, per: '2008-12-01', vper: null },
+      { doc_no: 'IV0812001', is_opening: false, per: '2008-12-01', vper: '2008-12-01' },
+      { doc_no: 'IV0911001', is_opening: true, per: null, vper: null },
+      { doc_no: 'IV1002001', is_opening: false, per: '2010-02-01', vper: '2010-02-01' },
+      { doc_no: 'RR0910001', is_opening: true, per: null, vper: null },
+    ]);
+    // ปีเก่าที่สร้างเฉพาะปีที่มีรายการจริง (2008 = ใบสำคัญ JV000 + เอกสารมีภาษี) — ไม่มีปี 2009 สำหรับบิลยกมา
+    const ys = (await sql<{ code: string }>`SELECT code FROM gl_fiscal_year WHERE company_id = ${rep.company_id} ORDER BY start_date`.execute(database.db)).rows.map((r) => r.code);
+    expect(ys).toEqual(['2551', '2553']);
+    expect(rep.quality.pre_start_bills_to_opening).toEqual(['IV0911001', 'RR0910001']);
+    expect(rep.quality.pre_start_bills_kept_as_documents).toEqual(['IV0812001']);
+    expect(rep.quality.pre_start_docs_kept_as_documents).toEqual(['CN0812001:CN']);
+    // ลูกหนี้คงค้างไม่เปลี่ยน (บิลยกมายังเป็นลูกหนี้)
+    const out = (await sql<{ doc_no: string; outstanding: string }>`SELECT doc_no, outstanding::text FROM v_ar_outstanding WHERE company_id = ${rep.company_id} ORDER BY doc_no`.execute(database.db)).rows;
+    expect(out.map((o) => [o.doc_no, o.outstanding])).toEqual([['CN0812001', '-107.00'], ['IV0812001', '535.00'], ['IV0911001', '1070.00'], ['IV1002001', '214.00']]);
+  });
+
   it('HANDOFF 196: one-off OCIO fix — Express docs numbered letters+NN move to branch 000NN with their journal/VAT/WHT/cheque; receipts follow invoices on one branch, cheque slips follow their cheques; HO numbers, Buddy-keyed docs and other companies stay; missing branch = skip + log (no abort); totals unchanged; re-run = 0; migration file = same SQL; restore step only for OCIO', async () => {
     const { OCIO_BRANCH_FIX_FUNCTION, OCIO_BRANCH_FIX_MIGRATION } = await import('../src/data-fixes/ocio-express-branch.js');
     const OCIO_BRANCH_FIX_SQL = OCIO_BRANCH_FIX_FUNCTION;   // สร้างฟังก์ชัน · fx() = เรียก

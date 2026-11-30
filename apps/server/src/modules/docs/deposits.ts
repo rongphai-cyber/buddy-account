@@ -97,8 +97,8 @@ export async function writeDepositLinks(tx: Db, a: Ctx, headerId: string, rows: 
 
 /** มัดจำที่เอกสารนี้ใช้ (แสดงในหน้าจอ/พิมพ์) */
 export async function readDepositLinks(db: Db, companyId: string, headerId: string) {
-  return (await sql<{ header_id: string; doc_no: string; doc_date: string; amount: string; vat_amount: string | null; deposit_amount: string; deposit_vat: string; price_type: string; vat_rate: string | null; outstanding: string | null }>`
-    SELECT l.from_header_id AS header_id, f.doc_no, f.doc_date, l.amount, l.vat_amount, f.amount AS deposit_amount, f.vat_amount AS deposit_vat, f.price_type, f.vat_rate, o.outstanding
+  return (await sql<{ header_id: string; doc_no: string; doc_date: string; amount: string; vat_amount: string | null; deposit_amount: string; deposit_vat: string; price_type: string; vat_rate: string | null; outstanding: string | null; doc_class: string; party_name: string | null }>`
+    SELECT l.from_header_id AS header_id, f.doc_no, f.doc_date, f.doc_class, f.party_name, l.amount, l.vat_amount, f.amount AS deposit_amount, f.vat_amount AS deposit_vat, f.price_type, f.vat_rate, o.outstanding
       FROM doc_link l JOIN doc_header f ON f.id = l.from_header_id LEFT JOIN v_deposit_outstanding o ON o.header_id = f.id
      WHERE l.company_id = ${companyId} AND l.to_header_id = ${headerId} AND l.link_type = 'DEPOSIT' AND l.deleted_at IS NULL ORDER BY f.doc_date, f.doc_no`.execute(db)).rows;
 }

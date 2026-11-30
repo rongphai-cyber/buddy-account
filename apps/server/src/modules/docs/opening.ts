@@ -12,6 +12,7 @@ import { previewQuery, previewSave } from './preview.js';
 import { partyNameSql } from './party-name.js';
 import { sortedList, sortShape } from '../../list-sort.js';
 import { listLimit } from '../../list-export.js';
+import { MOVABLE, moveCandidates, moveToOpening, startDate } from './opening-move.js';
 
 /**
  * ลูกหนี้/เจ้าหนี้คงค้างยกมา (คู่มือ S-OB-03/04): บิลค้าง ณ วันเริ่มใช้ — เลขที่ป้อนเอง ลงวันที่ก่อนเริ่มใช้
@@ -87,12 +88,6 @@ async function guardKeyedOpening(tx: Db, companyId: string, journalId: string, o
   throw new AppError(409, 'OPENING_ALREADY_KEYED',
     `ลูกหนี้ยกมานี้ลงบัญชีไม่ได้ — บันทึกยอดยกมามียอดของบัญชีลูกหนี้ ${list} อยู่แล้ว ถ้าลงบัญชีอีกยอดลูกหนี้จะซ้ำ · วิธีแก้ (เลือกอย่างใดอย่างหนึ่ง): (1) ที่ Buddy เมนู บัญชี › บันทึกยอดยกมา ลบยอดของบัญชี ${nos} (ย้ายยอดนั้นไปบัญชีพักยอดยกมา) แล้วส่งลูกหนี้ยกมาใหม่ หรือ (2) ส่งลูกหนี้ยกมาแบบไม่ลงบัญชี (post_gl: false — เข้าทะเบียนลูกหนี้อย่างเดียว ยอดบัญชีใช้ยอดที่คีย์ไว้)`,
     rows.map((r) => ({ field: 'post_gl', message: `บัญชี ${r.account_no} มียอดยกมา ${d(r.opening).toFixed(2)}` })));
-}
-
-/** วันเริ่มใช้โปรแกรม = วันเริ่มปีบัญชีแรกที่ยังไม่ปิด */
-async function startDate(db: Db, companyId: string) {
-  const y = await db.selectFrom('gl_fiscal_year').select('start_date').where('company_id', '=', companyId).where('deleted_at', 'is', null).where('status', '<>', 'C').orderBy('start_date').executeTakeFirst();
-  return y ? String(y.start_date).slice(0, 10) : null;
 }
 
 async function save(db: Db, a: Ctx, K: Kind, id: string | null, b: z.infer<typeof body>) {
@@ -171,19 +166,49 @@ export function openingRoutes(app: FastifyInstance, db: Db) {
       const a = requireCompany(req);
       const q = parse(z.object({ q: z.string().optional(), status: z.enum(['N', 'C', 'all']).default('all'), ...sortShape, limit: listLimit(req, 2000, 500) }), req.query);
       const like = q.q?.trim() ? `%${q.q.trim()}%` : null;
-      const rows = (await sortedList(sql`SELECT h.id, (SELECT b.code FROM sys_branch b WHERE b.id = h.branch_id) AS branch_code, h.doc_no, h.doc_date, h.due_date, h.ref_no, ${partyNameSql('h', 'p')} AS party_name, p.code AS party_code, h.net_amount, h.vat_basis, h.doc_status,
-          (SELECT o.outstanding FROM ${sql.table(view)} o WHERE o.header_id = h.id) AS outstanding,
-          ${K.cls === 'AI' ? sql`(SELECT o.used::numeric(18,2) FROM v_deposit_outstanding o WHERE o.header_id = h.id)` : sql`NULL`} AS used,
-          h.source_system, h.source_ref, EXISTS (SELECT 1 FROM gl_journal j WHERE j.source_header_id = h.id AND j.doc_status <> 'C' AND j.deleted_at IS NULL) AS posted
-          FROM doc_header h LEFT JOIN ${sql.table(partyTbl)} p ON p.id = h.${sql.ref(partyCol)}
-         WHERE h.company_id = ${a.companyId} AND h.doc_class = ${K.cls} AND h.is_opening AND h.deleted_at IS NULL ${a.branchId ? sql`AND h.branch_id = ${a.branchId}` : sql``}
-           ${q.status !== 'all' ? sql`AND h.doc_status = ${q.status}` : sql``} ${like ? sql`AND (h.doc_no ILIKE ${like} OR ${partyNameSql('h', 'p')} ILIKE ${like} OR p.code ILIKE ${like} OR h.ref_no ILIKE ${like} OR h.source_ref ILIKE ${like})` : sql``}`, q, ['branch_code', 'doc_no', 'doc_date', 'due_date', 'ref_no', 'party_code', 'party_name', 'net_amount', 'outstanding', 'used', 'doc_status'], sql`p.code, h.doc_date, h.doc_no`, sql`LIMIT ${q.limit}`).execute(db)).rows as Array<{ outstanding: string | null; doc_status: string }>;
       const start = await startDate(db, a.companyId);
+      const branch = a.branchId ? sql`AND h.branch_id = ${a.branchId}` : sql``;
+      const search = like ? sql`AND (h.doc_no ILIKE ${like} OR ${partyNameSql('h', 'p')} ILIKE ${like} OR p.code ILIKE ${like} OR h.ref_no ILIKE ${like} OR h.source_ref ILIKE ${like})` : sql``;
+      const own = sql`SELECT h.id, (SELECT b.code FROM sys_branch b WHERE b.id = h.branch_id) AS branch_code, h.doc_no, h.doc_date, h.due_date, h.ref_no, ${partyNameSql('h', 'p')} AS party_name, p.code AS party_code, h.net_amount, h.vat_basis, h.doc_status,
+          (SELECT o.outstanding FROM ${sql.table(view)} o WHERE o.header_id = h.id) AS outstanding,
+          ${K.cls === 'AI' ? sql`(SELECT o.used::numeric(18,2) FROM v_deposit_outstanding o WHERE o.header_id = h.id)` : sql`NULL::numeric`} AS used,
+          h.source_system, h.source_ref, EXISTS (SELECT 1 FROM gl_journal j WHERE j.source_header_id = h.id AND j.doc_status <> 'C' AND j.deleted_at IS NULL) AS posted, false AS carried, h.doc_class
+          FROM doc_header h LEFT JOIN ${sql.table(partyTbl)} p ON p.id = h.${sql.ref(partyCol)}
+         WHERE h.company_id = ${a.companyId} AND h.doc_class = ${K.cls} AND h.is_opening AND h.deleted_at IS NULL ${branch}
+           ${q.status !== 'all' ? sql`AND h.doc_status = ${q.status}` : sql``} ${search}`;
+      /**
+       * HANDOFF 223: บิลของปีที่ปิดแล้ว (ลงวันที่ก่อนวันเริ่มใช้ = ปีแรกที่ยังไม่ปิด) ที่ยังค้าง = ยอดยกมาของปีนี้ — แสดงจากเอกสารเดิม (ไม่คัดลอก ยอดคำนวณสด กติกาข้อ 8)
+       * ดูอย่างเดียวที่หน้านี้ คลิกเปิดเอกสารเดิม · ชนิดเดียวกับรายงานลูกหนี้/เจ้าหนี้คงค้าง (บิล เพิ่มหนี้ ลดหนี้ — ลดหนี้ยอดติดลบ)
+       */
+      const M = K.cls === 'AI' ? null : MOVABLE[K.cls];
+      const carried = M && start && q.status !== 'C' ? sql`SELECT h.id, (SELECT b.code FROM sys_branch b WHERE b.id = h.branch_id) AS branch_code, h.doc_no, h.doc_date, h.due_date, h.ref_no, ${partyNameSql('h', 'p')} AS party_name, p.code AS party_code, h.net_amount, h.vat_basis, h.doc_status,
+          o.outstanding, NULL::numeric AS used, h.source_system, h.source_ref, EXISTS (SELECT 1 FROM gl_journal j WHERE j.source_header_id = h.id AND j.doc_status <> 'C' AND j.deleted_at IS NULL) AS posted, true AS carried, h.doc_class
+          FROM ${sql.table(M.view)} o JOIN doc_header h ON h.id = o.header_id LEFT JOIN ${sql.table(partyTbl)} p ON p.id = h.${sql.ref(partyCol)}
+         WHERE o.company_id = ${a.companyId} AND NOT h.is_opening AND h.doc_date < ${start}::date AND o.outstanding <> 0 ${branch} ${search}` : null;
+      const rows = (await sortedList(sql`SELECT * FROM (${own}${carried ? sql` UNION ALL ${carried}` : sql``}) u`, q, ['branch_code', 'doc_no', 'doc_date', 'due_date', 'ref_no', 'party_code', 'party_name', 'net_amount', 'outstanding', 'used', 'doc_status'],
+        sql`u.carried, u.party_code, u.doc_date, u.doc_no`, sql`LIMIT ${q.limit}`).execute(db)).rows as Array<{ outstanding: string | null; doc_status: string; carried: boolean }>;
       // บัญชีพักยอดยกมา (บทบาท OPENING_BALANCE) = บัญชีคู่ค่าเริ่มต้นของหน้าจอ
       const opening = K.party === 'customer' ? (await sql<{ id: string; account_no: string; name_th: string }>`SELECT g.id, g.account_no, g.name_th FROM gl_default_account x JOIN gl_account g ON g.id = x.account_id
           WHERE x.company_id = ${a.companyId} AND x.role = 'OPENING_BALANCE' AND x.deleted_at IS NULL AND g.deleted_at IS NULL LIMIT 1`.execute(db)).rows[0] ?? null : null;
-      return { rows, start_date: start, opening_account: opening, total: rows.filter((r) => r.doc_status !== 'C').reduce((s, r) => s.plus(d(r.outstanding ?? 0)), d(0)).toFixed(2) };
+      // บิลก่อนวันเริ่มใช้ที่ยังเป็นเอกสารขาย/ซื้อ และย้ายเป็นยอดยกมาได้ (ปุ่มย้ายที่หน้าจอ)
+      const movable = M ? (await moveCandidates(db, a.companyId, K.cls as 'IV' | 'RR', a.branchId ?? null)).rows.length : 0;
+      const sum = (xs: typeof rows) => xs.filter((r) => r.doc_status !== 'C').reduce((s, r) => s.plus(d(r.outstanding ?? 0)), d(0)).toFixed(2);
+      return { rows, start_date: start, opening_account: opening, total: sum(rows), carried_total: sum(rows.filter((r) => r.carried)), movable };
     });
+    if (K.cls !== 'AI') {
+      const cls = K.cls;
+      /** HANDOFF 223: บิลก่อนวันเริ่มใช้ที่ย้ายเป็นยอดยกมาได้ (หน้าต่างยืนยันแสดงรายการก่อนย้าย) */
+      app.get(`${base}/move-candidates`, async (req) => {
+        const a = requireCompany(req);
+        return moveCandidates(db, a.companyId, cls, a.branchId ?? null);
+      });
+      /** HANDOFF 223: ย้ายบิลที่ระบุ (ตรวจเงื่อนไขใหม่ทุกใบ) — สิทธิ์แก้ไขของหน้าจอคงค้าง-ยกมา */
+      app.post(`${base}/move-to-opening`, async (req) => {
+        const a = requireCompany(req);
+        const { ids } = parse(z.object({ ids: z.array(uuid).min(1, 'เลือกบิลที่จะย้ายอย่างน้อย 1 ใบ').max(2000) }), req.body);
+        return moveToOpening(db, a, cls, ids);
+      });
+    }
     app.get(`${base}/:id`, async (req) => {
       const a = requireCompany(req);
       const { id } = parse(z.object({ id: uuid }), req.params);
