@@ -543,7 +543,7 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
         address_1: r.ADDR01, address_2: r.ADDR02, address_3: r.ADDR03, zip_code: st(r.ZIPCOD), phone: r.TELNUM, contact: r.CONTACT,
         tax_id: String(or(st(r.TAXID), '')).slice(0, 13) || null, salesperson_id: SLM.get(st(r.SLMCOD)) || await ref(SLM, 'md_salesperson', r.SLMCOD, 'slm'),
         sales_area_code: st(r.AREACOD), ship_via_code: st(r.DLVBY), credit_days: T(r.PAYTRM) ? pyInt(r.PAYTRM) : null,
-        payment_terms: r.PAYCOND, price_level: r.TABPR, discount_text: st(r.DISC), credit_limit: nz(r.CRLINE),
+        payment_terms: r.PAYCOND, price_level: ['1', '2', '3', '4', '5'].includes(String(st(r.TABPR))) ? st(r.TABPR) : '1' /* ตารางราคา 0/ว่าง = ราคาขายที่ 1 (HANDOFF 227) */, discount_text: st(r.DISC), credit_limit: nz(r.CRLINE),
         ar_account_id: await acc(r.ACCNUM), wht_form: st(r.TAXTYP), wht_rate: r.TAXRAT, remark: r.REMARK,
         wht_category: st(r.TAXGRP), wht_condition: st(r.TAXCOND), default_ship_to: st(r.SHIPTO), track_sales: st(r.TRACKSAL),
         status: r.STATUS === 'I' ? 'I' : 'A', inactive_date: r.INACTDAT }));
@@ -817,7 +817,7 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
         row.doc_type_id = DT.get('OPEN-IC');
         rows.push(row);
       } else {
-        rows.push(await hdrRow(dn, cls, module, d, null, { warehouse_id: WH.get(loc) ?? null, is_opening: false, remark: '[สร้างจากบรรทัดรายการ — Express ไม่มีหัวเอกสาร]' }));
+        rows.push(await hdrRow(dn, cls, module, d, null, { warehouse_id: WH.get(loc) ?? null, is_opening: false, remark: '[สร้างจากบรรทัดรายการ — ระบบเดิมไม่มีหัวเอกสาร]' }));
       }
       Q('header_synthesized_from_lines', dn);
     }
@@ -1088,7 +1088,7 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
       const mdn = `MIG-ADJ-${module}`;
       const lastDay = lastDayOfData();
       const hrow = await hdrRow(mdn, module === 'AR' ? 'RE' : 'PS', module, lastDay, null, {
-        remark: '[ย้ายข้อมูล] ปรับยอดตัดชำระ/มัดจำคงเหลือให้ตรงกับ Express (ชำระนอกใบเสร็จ/ใบสำคัญจ่าย)', net_amount: money(pySum(adj.map((a) => a[1]))) });
+        remark: '[ย้ายข้อมูล] ปรับยอดตัดชำระ/มัดจำคงเหลือให้ตรงกับระบบเดิม (ชำระนอกใบเสร็จ/ใบสำคัญจ่าย)', net_amount: money(pySum(adj.map((a) => a[1]))) });
       await insert('doc_header', [hrow]); done('doc_header', 1, 'ปรับปรุงการย้ายข้อมูล');
       if (adj.length) {
         done('doc_settlement', await insert('doc_settlement', adj.map(([h, a, d]) => base({ id: U('setadj', module, d), payment_header_id: hrow.id, invoice_header_id: h, amount: a, vat_amount: 0 }))), `${table}.${amtf} (ปรับปรุง)`);
@@ -1263,7 +1263,7 @@ SELECT coalesce(b.item_id, live.item_id) i, coalesce(b.warehouse_id, live.wareho
   FROM b FULL JOIN live ON live.item_id = b.item_id AND live.warehouse_id = b.warehouse_id`.execute(tx);
     const stk = res.rows.map((x) => [x.i, x.w, Number(x.dq), Number(x.dv)] as const).filter(([, , dq, dv]) => Math.abs(dq) >= 0.0001 || Math.abs(dv) >= 0.005);
     if (stk.length) {
-      const hrow = await hdrRow('MIG-ADJ-IC', 'JU', 'IC', lastDayOfData(), 'JU', { remark: '[ย้ายข้อมูล] ปรับยอดสต๊อกให้ตรงยอดคงเหลือของ Express (STLOC)' });
+      const hrow = await hdrRow('MIG-ADJ-IC', 'JU', 'IC', lastDayOfData(), 'JU', { remark: '[ย้ายข้อมูล] ปรับยอดสต๊อกให้ตรงยอดคงเหลือของระบบเดิม' });
       await insert('doc_header', [hrow]); done('doc_header', 1, 'ปรับปรุงสต๊อกการย้ายข้อมูล');
       done('doc_line', await insert('doc_line', stk.map(([i, w, dq, dv], n) => base({ id: U('stkadj', i, w), header_id: hrow.id, line_no: n + 1, line_kind: 'I', item_id: i, warehouse_id: w,
         description: '[ย้ายข้อมูล] ปรับยอดตาม STLOC', qty: pyRound(dq, 4), factor: 1, base_qty: pyRound(Math.abs(dq), 4), stock_effect: dq >= 0 ? 1 : -1, movement_code: '8', cost_unit: 0, cost_amount: pyRound(dv, 2) }))), 'STLOC (ปรับปรุง)');
@@ -1449,7 +1449,7 @@ export async function validateExpress(db: Kysely<DB>, src: DbfSource, companyId:
     ISVAT: ['tax_vat_entry', () => cnt(sql`select count(*)::text n from tax_vat_entry where company_id = ${C}`)],
     STMAS: ['md_item', () => cnt(sql`select count(*)::text n from md_item where company_id = ${C} and name_th not like '[MISSING]%'`)],
     ARTRN: ['doc_header', () => cnt(sql`select count(*)::text n from doc_header where company_id = ${C} and module='AR' and doc_class<>'BS'`)],
-    APTRN: ['doc_header', () => cnt(sql`select count(*)::text n from doc_header where company_id = ${C} and module='AP' and doc_class<>'BR' and remark is distinct from '[สร้างจากบรรทัดรายการ — Express ไม่มีหัวเอกสาร]'`)],
+    APTRN: ['doc_header', () => cnt(sql`select count(*)::text n from doc_header where company_id = ${C} and module='AP' and doc_class<>'BR' and remark is distinct from '[สร้างจากบรรทัดรายการ — ระบบเดิมไม่มีหัวเอกสาร]'`)],
   };
   const rp: Record<string, [number, number]> = {};
   for (const [k, [, f]] of Object.entries(par)) { let n = 0; for (const _ of it(k)) n++; rp[k] = [n, await f()]; }

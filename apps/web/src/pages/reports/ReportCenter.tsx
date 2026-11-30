@@ -182,7 +182,7 @@ export function ReportCenterPage() {
   useHotkeys({ F5: run, 'Ctrl+F2': all, 'Ctrl+P': res ? print : undefined }, [def, vals, res]);
   return (
     <div className="page" data-tone="reports">
-      <div className="no-print"><PageHead eyebrow="รายงาน" title="พิมพ์รายงาน" lead="เลือกรายงานจากต้นไม้ (รหัสเดียวกับ Express เช่น 1.4.1 = 141) → กรอกขอบเขต (ว่าง = ทั้งหมด, Ctrl+F2 เลือกทั้งหมด) → F5 แสดงรายงาน → พิมพ์/บันทึก PDF หรือส่งออก Excel" /></div>
+      <div className="no-print"><PageHead eyebrow="รายงาน" title="พิมพ์รายงาน" lead="เลือกรายงานจากต้นไม้ (พิมพ์รหัสรายงานได้ เช่น 1.4.1 = 141) → กรอกขอบเขต (ว่าง = ทั้งหมด, Ctrl+F2 เลือกทั้งหมด) → F5 แสดงรายงาน → พิมพ์/บันทึก PDF หรือส่งออก Excel" /></div>
       <div className="rpt-layout">
         <aside className="rpt-side no-print">
           <ErrorBox error={avail.error} />

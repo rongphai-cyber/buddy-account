@@ -26,5 +26,7 @@ describe('สิทธิ์โมดูลระดับลูกค้า (do
     expect([userCanOpen(null, 'pos'), userCanOpen(['buddy'], 'pos'), userCanOpen(['buddy'], 'pos', true), userCanOpen([], 'buddy')]).toEqual([true, false, true, false]);
     expect([hubOnly(null), hubOnly(['pos']), hubOnly(['pos'], true), hubOnly(['buddy', 'pos'])]).toEqual([false, true, false, false]);
     expect([sourceSystemLabel('wts-sop'), sourceSystemLabel('WTS-SOP'), sourceSystemLabel('wts-pos'), sourceSystemLabel('wts-living')]).toEqual(['WTS-HR', 'WTS-HR', 'WTS-POS', 'WTS-LIVING']);
+    // HANDOFF 227: ไม่แสดงชื่อโปรแกรมอื่น — เอกสารที่ระบบต้นทางเป็น express แสดง "ระบบเดิม"
+    expect([sourceSystemLabel('express'), sourceSystemLabel('EXPRESS')]).toEqual(['ระบบเดิม', 'ระบบเดิม']);
   });
 });

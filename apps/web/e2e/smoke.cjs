@@ -500,6 +500,21 @@ require('fs').mkdirSync(OUT, { recursive: true });
       if (!/รายการรับชำระ/.test(await page.locator('#ob-settle').innerText())) throw new Error('opening bill: no settlement tab');
     }
   });
+  await step('HANDOFF 227: ไม่มีชื่อโปรแกรมอื่นบนหน้าจอ — ตารางราคาของลูกค้า 1–5 (0 ที่ย้ายมา = ราคาขายที่ 1) · ใบ MIG-ADJ (ดูอย่างเดียว)', async () => {
+    await page.goto(BASE + '/ar/customers'); await page.locator('table.grid tbody tr.row-open').first().click({ timeout: 15000 });
+    await page.getByRole('tab', { name: 'การขายและเครดิต' }).click({ timeout: 15000 });
+    const sel = page.locator('.modal label.field', { hasText: 'ตารางราคา' }).locator('select');
+    const opts = await sel.locator('option').evaluateAll((os) => os.map((o) => o.value + ':' + o.textContent).join('|'));
+    if (opts !== ':—|1:ราคาขายที่ 1|2:ราคาขายที่ 2|3:ราคาขายที่ 3|4:ราคาขายที่ 4|5:ราคาขายที่ 5') throw new Error('price level options ' + opts);
+    if (/Express/i.test(await page.locator('.modal').innerText())) throw new Error('customer form names another program');
+    await page.keyboard.press('Escape');
+    const mig = (await (await page.request.get(`${BASE}/api/v1/ar-receipts?q=MIG-ADJ`)).json()).rows.find((r) => r.doc_no === 'MIG-ADJ-AR');
+    if (mig) {
+      await page.goto(`${BASE}/fi/ar/receipts/${mig.id}`);
+      await page.waitForSelector('.notebox', { timeout: 15000 });
+      if (/Express/i.test(await page.locator('.notebox').first().innerText())) throw new Error('MIG-ADJ note names another program');
+    }
+  });
   await step('stock balances + stock card (T4.1, view only)', async () => {
     await page.goto(BASE + '/ic/stock');
     await page.locator('table.grid tbody tr.row-open').first().click({ timeout: 20000 });

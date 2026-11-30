@@ -222,7 +222,7 @@ export function CustomerForm({ id, onClose, onSaved, initial }: { id: string | n
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   if (id && cur.data && !f) {
-    setF({ ...toForm(cur.data, CUS_KEYS), on_hold: cur.data.on_hold }); setAcc({ ar: cur.data.ar_account_id, slm: cur.data.salesperson_id });
+    setF({ ...toForm(cur.data, CUS_KEYS), on_hold: cur.data.on_hold, ...(cur.data.price_level === '0' ? { price_level: '1' } : {}) }); // ตารางราคา 0 (ข้อมูลที่ย้ายมา) = ราคาขายที่ 1 (HANDOFF 227) setAcc({ ar: cur.data.ar_account_id, slm: cur.data.salesperson_id });
     setShips(cur.data.ship_tos); setBranches(cur.data.branches ?? []); setContacts(cur.data.contacts);
   }
   const set = (p: Form) => setF((x) => ({ ...x!, ...p }));
@@ -284,7 +284,7 @@ export function CustomerForm({ id, onClose, onSaved, initial }: { id: string | n
           <Field label="ประเภทราคา" hint="ค่าเริ่มต้นในเอกสารขาย — ว่าง = ตามประเภทเอกสาร"><select value={val(f, 'price_type')} onChange={(e) => set({ price_type: e.target.value })}><option value="">—</option><option value="0">0 ยกเว้นภาษี</option><option value="1">1 ราคารวมภาษีแล้ว</option><option value="2">2 ราคายังไม่รวมภาษี (แยก VAT)</option></select></Field>
           <Field label="ตารางราคา">
             <select value={val(f, 'price_level')} onChange={(e) => set({ price_level: e.target.value })}>
-              <option value="">—</option>{['1', '2', '3', '4', '5'].map((n) => <option key={n} value={n}>ราคาขายที่ {n}</option>)}{val(f, 'price_level') === '0' && <option value="0">0 (จาก Express)</option>}
+              <option value="">—</option>{['1', '2', '3', '4', '5'].map((n) => <option key={n} value={n}>ราคาขายที่ {n}</option>)}
             </select>
           </Field>
           <Field label="ส่วนลด" hint="เช่น 10%, 5+2%, 1500"><input {...t('discount_text', 20)} /></Field>

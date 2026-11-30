@@ -198,7 +198,7 @@ export function ChequeDetail({ id, onClose }: { id: string; onClose: () => void 
             {!x.docs.length && <tr><td colSpan={4} className="empty">ไม่มีเอกสารที่อ้างถึง (เช็คยกมา/ย้ายข้อมูล)</td></tr>}</tbody></table>
         <p className="hint" style={{ marginTop: 10 }}>ประวัติสถานะ</p>
         <table className="grid"><tbody>{x.events.map((e, i) => <tr key={i}><td style={{ width: 110 }}><DateText v={e.event_date} /></td><td style={{ width: 260 }}>{e.from_status ? `${e.from_status} → ` : ''}<StatusPill s={e.to_status} /></td><td>{e.reason}</td></tr>)}
-          {!x.events.length && <tr><td className="empty">ไม่มีประวัติ (ข้อมูลที่ย้ายจาก Express เก็บเฉพาะสถานะล่าสุด)</td></tr>}</tbody></table>
+          {!x.events.length && <tr><td className="empty">ไม่มีประวัติ (ข้อมูลที่ย้ายมาจากระบบเดิมเก็บเฉพาะสถานะล่าสุด)</td></tr>}</tbody></table>
       </>}
       {act === 'return' && <Confirm danger title="บันทึกประวัติเช็คใบนี้เป็นเช็คคืน" text="กรุณาเลือกตกลง เพื่อยืนยันให้บันทึกประวัติเป็นเช็คคืนไว้ (ถ้าผ่านแล้ว ใบสำคัญผ่านเช็คจะถูกยกเลิก)" okText="ตกลง" onClose={() => setAct(null)}
         onOk={() => run(() => api.post(`/api/v1/cheques/${id}/return`, { return_date: f.date, reason: f.reason }), 'บันทึกเช็คคืนแล้ว')}>

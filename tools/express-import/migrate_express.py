@@ -321,7 +321,7 @@ for r in dbf('ARMAS'):
                      address_1=r['ADDR01'], address_2=r['ADDR02'], address_3=r['ADDR03'], zip_code=st(r['ZIPCOD']), phone=r['TELNUM'], contact=r['CONTACT'],
                      tax_id=(st(r['TAXID']) or '')[:13] or None, salesperson_id=SLM.get(st(r['SLMCOD'])) or ref(SLM, 'md_salesperson', r['SLMCOD'], 'slm'),
                      sales_area_code=st(r['AREACOD']), ship_via_code=st(r['DLVBY']), credit_days=int(r['PAYTRM']) if r['PAYTRM'] else None,
-                     payment_terms=r['PAYCOND'], price_level=r['TABPR'], discount_text=st(r['DISC']), credit_limit=nz(r['CRLINE']),
+                     payment_terms=r['PAYCOND'], price_level=st(r['TABPR']) if st(r['TABPR']) in ('1', '2', '3', '4', '5') else '1', discount_text=st(r['DISC']), credit_limit=nz(r['CRLINE']),
                      ar_account_id=acc(r['ACCNUM']), wht_form=st(r['TAXTYP']), wht_rate=r['TAXRAT'], remark=r['REMARK'],
                      wht_category=st(r.get('TAXGRP')), wht_condition=st(r.get('TAXCOND')), default_ship_to=st(r.get('SHIPTO')), track_sales=st(r.get('TRACKSAL')),
                      status='I' if r['STATUS'] == 'I' else 'A', inactive_date=r['INACTDAT']))
@@ -525,7 +525,7 @@ for dn, (d, cls, loc) in SYN.items():
         row['doc_type_id'] = DT['OPEN-IC']
         rows.append(row)
     else:
-        rows.append(hdr_row(dn, cls, module, d, warehouse_id=WH.get(loc), is_opening=False, remark='[สร้างจากบรรทัดรายการ — Express ไม่มีหัวเอกสาร]'))
+        rows.append(hdr_row(dn, cls, module, d, warehouse_id=WH.get(loc), is_opening=False, remark='[สร้างจากบรรทัดรายการ — ระบบเดิมไม่มีหัวเอกสาร]'))
     QUALITY['header_synthesized_from_lines'].append(dn)
 done('doc_header', insert('doc_header', rows), 'สร้างจาก STCRD/GLPTTIT ที่ไม่มีหัวเอกสาร')
 
@@ -742,7 +742,7 @@ for module, table, amtf in (('AR', 'ARTRN', 'RCVAMT'), ('AP', 'APTRN', 'PAYAMT')
         mdn = f'MIG-ADJ-{module}'
         last_day = max(p[1] for p in PERIODS if p[0].year <= (prd['END12NY'].year if prd and prd.get('END12NY') else 9999))
         hrow = hdr_row(mdn, 'RE' if module == 'AR' else 'PS', module, last_day,
-                       remark='[ย้ายข้อมูล] ปรับยอดตัดชำระ/มัดจำคงเหลือให้ตรงกับ Express (ชำระนอกใบเสร็จ/ใบสำคัญจ่าย)', net_amount=money(sum(a[1] for a in adj)))
+                       remark='[ย้ายข้อมูล] ปรับยอดตัดชำระ/มัดจำคงเหลือให้ตรงกับระบบเดิม (ชำระนอกใบเสร็จ/ใบสำคัญจ่าย)', net_amount=money(sum(a[1] for a in adj)))
         insert('doc_header', [hrow]); done('doc_header', 1, 'ปรับปรุงการย้ายข้อมูล')
         if adj:
             done('doc_settlement', insert('doc_settlement', [base(id=U('setadj', module, d), payment_header_id=hrow['id'], invoice_header_id=h, amount=a, vat_amount=0)
@@ -863,7 +863,7 @@ SELECT coalesce(b.item_id, live.item_id), coalesce(b.warehouse_id, live.warehous
 stk = [(i, w, float(dq), float(dv)) for i, w, dq, dv in cur.fetchall() if abs(float(dq)) >= 0.0001 or abs(float(dv)) >= 0.005]
 if stk:
     last_day = max(p[1] for p in PERIODS if p[0].year <= (prd['END12NY'].year if prd and prd.get('END12NY') else 9999))
-    hrow = hdr_row('MIG-ADJ-IC', 'JU', 'IC', last_day, force_class='JU', remark='[ย้ายข้อมูล] ปรับยอดสต๊อกให้ตรงยอดคงเหลือของ Express (STLOC)')
+    hrow = hdr_row('MIG-ADJ-IC', 'JU', 'IC', last_day, force_class='JU', remark='[ย้ายข้อมูล] ปรับยอดสต๊อกให้ตรงยอดคงเหลือของระบบเดิม')
     insert('doc_header', [hrow]); done('doc_header', 1, 'ปรับปรุงสต๊อกการย้ายข้อมูล')
     done('doc_line', insert('doc_line', [base(id=U('stkadj', i, w), header_id=hrow['id'], line_no=n + 1, line_kind='I', item_id=i, warehouse_id=w, description='[ย้ายข้อมูล] ปรับยอดตาม STLOC',
          qty=round(dq, 4), factor=1, base_qty=round(abs(dq), 4), stock_effect=1 if dq >= 0 else -1, movement_code='8', cost_unit=0, cost_amount=round(dv, 2))

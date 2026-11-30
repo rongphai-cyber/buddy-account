@@ -41,7 +41,7 @@ export function AssetsPage() {
   const tot = (k: 'cost' | 'accumulated' | 'book_value') => rows.reduce((s, r) => s.plus(d(r[k])), d(0)).toFixed(2);
   return (
     <div className="page" data-tone="gl">
-      <PageHead eyebrow="บัญชี › ทรัพย์สินถาวร" title="รายการทรัพย์สิน" lead="ทะเบียนทรัพย์สินและค่าเสื่อมราคา — โปรแกรมคิดค่าเสื่อมรายวันตามวิธีของ Express (เส้นตรง/ลดยอด) การซื้อ/ขายทรัพย์สินลงสมุดรายวันเอง"
+      <PageHead eyebrow="บัญชี › ทรัพย์สินถาวร" title="รายการทรัพย์สิน" lead="ทะเบียนทรัพย์สินและค่าเสื่อมราคา — โปรแกรมคิดค่าเสื่อมรายวัน (เส้นตรง/ลดยอด) การซื้อ/ขายทรัพย์สินลงสมุดรายวันเอง"
         actions={<><ListExportButton api="/api/v1/fa/assets" title="รายการทรัพย์สิน" q={q} status={{ value: status, options: [['A', 'ใช้งานอยู่'], ['S', 'ขาย/ตัดจำหน่ายแล้ว'], ['all', 'ทั้งหมด']] }}
           cols={[{ key: 'code', label: 'รหัส' }, { key: 'name_th', label: 'ชื่อทรัพย์สิน' }, { key: 'category_code', label: 'หมวด', optional: true }, { key: 'group_code', label: 'กลุ่มบัญชี' }, { key: 'purchase_date', label: 'วันที่ซื้อ', type: 'date' },
             { key: 'method', label: 'วิธี' }, { key: 'rate', label: 'อัตรา %', type: 'qty', optional: true }, { key: 'cost', label: 'ราคาทุน', type: 'money' }, { key: 'accumulated', label: 'ค่าเสื่อมสะสม', type: 'money' }, { key: 'book_value', label: 'มูลค่าตามบัญชี', type: 'money' },

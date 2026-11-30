@@ -36,7 +36,7 @@ export function StatementsPage() {
       <div className="filters no-print">
         <select value={sel} onChange={(e) => { setSel(e.target.value); setSp({ [e.target.value.startsWith('chart:') ? 'kind' : 'layout']: e.target.value.replace('chart:', '') }, { replace: true }); }}>
           <optgroup label="งบตามผังบัญชี (ดุลกับงบทดลองเสมอ)"><option value="chart:BS">งบแสดงฐานะการเงิน</option><option value="chart:PL">งบกำไรขาดทุน</option></optgroup>
-          <optgroup label="แบบงบที่สร้างเอง (Express)">{layouts.data?.map((l) => <option key={l.id} value={l.id}>{l.code} · {l.name}</option>)}</optgroup>
+          <optgroup label="แบบงบที่สร้างเอง">{layouts.data?.map((l) => <option key={l.id} value={l.id}>{l.code} · {l.name}</option>)}</optgroup>
         </select>
         <PeriodRange value={range} onChange={onRange} single />
         {chart && <div className="seg" role="group" aria-label="จำนวนปีเปรียบเทียบ"><button className={cx(years === 2 && 'on')} onClick={() => setYears(2)}>เปรียบเทียบ 2 ปี</button><button className={cx(years === 3 && 'on')} onClick={() => setYears(3)}>3 ปี</button></div>}
