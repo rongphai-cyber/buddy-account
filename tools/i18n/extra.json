@@ -4533,5 +4533,16 @@
  "ใบจ่ายมัดจำ": "Deposit payment",
  "ไม่ตรงยอดรับชำระ ผลต่าง {0} — ตรวจวิธีชำระของเอกสารนี้ (เงินสด ชำระโดยอื่น ภาษีหัก ณ ที่จ่าย ส่วนลด)": "Does not equal the receipt total, difference {0} — check this document's payment methods (cash, other methods, withholding tax, discount)",
  "ไม่ตรงยอดจ่ายชำระ ผลต่าง {0} — ตรวจวิธีชำระของเอกสารนี้ (เงินสด ชำระโดยอื่น ภาษีหัก ณ ที่จ่าย ส่วนลด)": "Does not equal the payment total, difference {0} — check this document's payment methods (cash, other methods, withholding tax, discount)",
- "ระดับ": "Level"
+ "ระดับ": "Level",
+ "คงค้างหลังรับชำระ (ลูกค้า/บิล)": "Outstanding after receipt (customer/bill)",
+ "คงค้างหลังจ่ายชำระ (ผู้จำหน่าย/บิล)": "Outstanding after payment (supplier/bill)",
+ "ครบกำหนด {0}": "Due {0}",
+ "ตัดมัดจำ": "Deposit Used",
+ "บัตร": "Card",
+ "ยอดเต็มของบิล": "Bill Amount",
+ "วันที่รับเงิน": "Date Received",
+ "วันที่จ่ายเงิน": "Date Paid",
+ "หักเงินมัดจำ (คงค้าง = มัดจำคงเหลือ)": "Deduct Deposit (outstanding = remaining deposit)",
+ "หักเงินมัดจำจ่าย (คงค้าง = มัดจำคงเหลือ)": "Deduct Deposit Paid (outstanding = remaining deposit)",
+ "อื่นๆ": "Others"
 }

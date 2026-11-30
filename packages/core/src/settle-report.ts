@@ -88,6 +88,24 @@ export function summarizePaidBy(all: PaidByLine[][]): Array<PaidByLine & { n: nu
   return [...m.values()];
 }
 
+/**
+ * ช่องเงินของแถวใบเสร็จ/ใบจ่ายแบบ Express (HANDOFF 218 — เจ้าของ 30/11/2569 "รายการรับจ่ายชำระ ประมาณนี้ครับ แบบสรุป")
+ *  ตัดมัดจำ · เงินสด · เงินโอน/บัตร (โอน บัตร QR และวิธีอื่นที่ไม่ใช่เช็ค) · เช็ค · ส่วนลด · ภาษีหัก ณ ที่จ่าย
+ *  · อื่นๆ = รายการที่แพลตฟอร์มหัก − ดอกเบี้ย ∓ กำไรขาดทุนอัตราแลกเปลี่ยน (เครื่องหมายตามสมการของ paidByLines)
+ * รวมทุกช่อง = รวมบรรทัดรับ/จ่ายชำระโดย (= ยอดตามใบกำกับ เมื่อข้อมูลครบ)
+ */
+export interface PaidByBuckets { deposit: string; cash: string; transfer: string; cheque: string; discount: string; wht: string; other: string }
+export type PaidByBucket = keyof PaidByBuckets;
+export const PAID_BY_BUCKETS: PaidByBucket[] = ['deposit', 'cash', 'transfer', 'cheque', 'discount', 'wht', 'other'];
+const BUCKET: Record<string, PaidByBucket> = { CASH: 'cash', CHEQUE: 'cheque', WHT: 'wht', DISCOUNT: 'discount', DEPOSIT: 'deposit', CHARGE: 'other', INTEREST: 'other', FX: 'other' };
+/** ช่องของบรรทัดรับ/จ่ายชำระโดย (key จาก paidByLines) — โอนทุกบัญชี และวิธีอื่น (บัตร QR ฯลฯ) อยู่ช่องเงินโอน/บัตร */
+export const bucketOf = (key: string): PaidByBucket => BUCKET[key] ?? 'transfer';
+export function paidByBuckets(lines: PaidByLine[]): PaidByBuckets {
+  const t: Record<PaidByBucket, Decimal> = { deposit: d(0), cash: d(0), transfer: d(0), cheque: d(0), discount: d(0), wht: d(0), other: d(0) };
+  for (const l of lines) { const b = bucketOf(l.key); t[b] = t[b].plus(d(l.amount)); }
+  return Object.fromEntries(PAID_BY_BUCKETS.map((b) => [b, t[b].toFixed(2)])) as unknown as PaidByBuckets;
+}
+
 /* ------------------------------------------------------------------ ส่งออก Excel/CSV */
 export interface FlatCell { v: string | number; num?: boolean; /** จำนวนเต็ม (คอลัมน์ int) */ int?: boolean; /** ตัวเลขตามที่รายงานส่งมา (CSV/ข้อความ เช่น 30000.00) */ raw?: string }
 export interface FlatRow { level: number; bold?: boolean; cells: FlatCell[] }
@@ -102,7 +120,7 @@ export function flattenReport(r: Pick<ReportResult, 'columns' | 'rows'>, text: (
     const v = row.c[c.key];
     if (v === null || v === undefined || v === '') return { v: '' };
     if (NUMERIC.has(c.kind ?? '') && !Number.isNaN(Number(v))) return { v: Number(v), num: true, int: c.kind === 'int', raw: String(v) };
-    return { v: text(row.t === 'detail' && c.kind === 'date' ? 'text' : c.kind, v) };
+    return { v: text(c.kind, v) };
   });
   const rows: FlatRow[] = [];
   const bold = (t: ReportRow['t']) => t === 'group' || t === 'sub' || t === 'total';

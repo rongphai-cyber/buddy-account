@@ -1,21 +1,45 @@
 import { sql } from 'kysely';
-import { balancesAfter, chargeDeducted, d, paidByLines, summarizePaidBy, type Decimal, type PaidByLine, type ReportColumn, type ReportRow, type ReportSubTable } from '@buddy/core';
+import { balancesAfter, chargeDeducted, d, paidByBuckets, paidByLines, summarizePaidBy, type Decimal, type PaidByBuckets, type PaidByLine, type ReportColumn, type ReportRow, type ReportSubTable } from '@buddy/core';
 import type { Db } from '../../db.js';
 import type { Ctx, P } from './index.js';
 import { SETTLED_DATE, SETTLED_FROM, SETTLED_KEY, SETTLED_LIVE, settledBefore } from './settled.js';
 
 /**
- * รายละเอียดรายงานรับชำระหนี้ 1.9 / จ่ายชำระหนี้ 2.9 (HANDOFF 217 — เจ้าของ 30/11/2569)
- *  ตัดหนี้: บิลแต่ละใบ ยอดตามใบ ชำระก่อนหน้า (ใบที่ยกเลิกไม่นับ) ตัดชำระครั้งนี้ คงค้างหลังรับ/จ่ายชำระ · หักเงินมัดจำแยกบรรทัด
- *  รับ/จ่ายชำระโดย: เงินสด โอน (บัญชีเงินฝาก) เช็ค (เลขที่ ธนาคาร วันที่) ภาษีหัก ณ ที่จ่าย ส่วนลด รายการที่แพลตฟอร์มหัก ดอกเบี้ย — รวมไม่เท่ายอด = ตัวแดง
+ * รายงานรับชำระหนี้ 1.9 / จ่ายชำระหนี้ 2.9
+ *  HANDOFF 217 (เจ้าของ 30/11/2569): บิลที่ตัด ยอดตามใบ ชำระก่อนหน้า (ใบที่ยกเลิกไม่นับ) ตัดชำระครั้งนี้ คงค้างหลังรับ/จ่ายชำระ · วิธีชำระรวมไม่เท่ายอด = ตัวแดง
+ *  HANDOFF 218 (เจ้าของ 30/11/2569 ภาพรายงาน Express "รายงานการรับชำระหนี้ เรียงตามวันที่รับชำระ"): แถวละใบเสร็จ ช่องเงินแยกตามวิธีชำระ
+ *   (ตัดมัดจำ ยอดตามใบกำกับ เงินสด เงินโอน/บัตร เช็ค ส่วนลด ภาษีหัก ณ ที่จ่าย อื่นๆ) + รับชำระโดย (เลขที่เช็ค/อ้างอิงการโอน บรรทัดละรายการ) + ลงวันที่
+ *   พิมพ์รายละเอียด: ใต้ใบเสร็จบรรทัดละบิล (เลขที่ วันที่ ยอดตัดครั้งนี้อยู่ใต้ยอดตามใบกำกับ + ยอดเต็มของบิล ชำระก่อนหน้า คงค้างหลังรับชำระ) · หักมัดจำแยกบรรทัด
  *  คงค้างรวมหลังรับ/จ่ายชำระของคู่ค้า ณ วันที่เอกสาร: กติกาเดียวกับ 1.A/2.A (settled.ts) — วันเดียวกันนับใบที่เลขที่ไม่เกินใบนี้
  */
-export interface SettleHead { id: string; party_id: string | null; doc_no: string; doc_date: string; doc_status: string; net_amount: string }
+export interface SettleHead { id: string; party_id: string | null; doc_no: string; doc_date: string; payment_date?: string | null; doc_status: string; net_amount: string }
 type Side = { ar: boolean; col: ReturnType<typeof sql>; module: string; classes: string[]; minus: string };
 const sideOf = (ar: boolean): Side => (ar ? { ar, col: sql`h.customer_id`, module: 'AR', classes: ['IV', 'DR', 'CN'], minus: 'CN' } : { ar, col: sql`h.supplier_id`, module: 'AP', classes: ['RR', 'CP', 'DN'], minus: 'DN' });
 const KIND: Record<string, string> = { IV: 'ใบกำกับ', DR: 'ใบเพิ่มหนี้', CN: 'ใบลดหนี้', AI: 'ใบรับมัดจำ', RR: 'ใบรับสินค้า', CP: 'ใบเพิ่มหนี้', DN: 'ใบลดหนี้', AE: 'ใบจ่ายมัดจำ' };
 const by = <T extends { header_id: string }>(xs: T[]) => { const m = new Map<string, T[]>(); for (const x of xs) m.set(x.header_id, [...(m.get(x.header_id) ?? []), x]); return m; };
 const m2 = (x: Decimal) => x.toFixed(2);
+const day = (x: unknown) => (x ? String(x).slice(0, 10) : null);
+
+/** ช่องเงินของแถวใบเสร็จ/ใบจ่าย (ลำดับตามภาพ Express) → key ของคอลัมน์รายงาน */
+export const SETTLE_MONEY: Array<[keyof PaidByBuckets, string]> = [['deposit', 'dep'], ['cash', 'cash'], ['transfer', 'trf'], ['cheque', 'chq'], ['discount', 'disc'], ['wht', 'wht'], ['other', 'other']];
+/** คอลัมน์ที่รวมในยอดกลุ่ม/ยอดรวมทั้งสิ้น */
+export const SETTLE_SUM = ['dep', 'inv', 'cash', 'trf', 'chq', 'disc', 'wht', 'other'];
+
+/** คอลัมน์รายงาน 1.9.x / 2.9.x (HANDOFF 218) — detail = ติ๊กพิมพ์รายละเอียด (เพิ่มยอดเต็มของบิล + ชำระก่อนหน้า สำหรับบรรทัดบิล) */
+export function settleColumns(ar: boolean, detail: boolean): ReportColumn[] {
+  const money = (key: string, label: string, width: number, zero = false): ReportColumn => ({ key, label, kind: 'money', width, ...(zero ? { zero } : {}) });
+  return [
+    { key: 'no', label: 'เลขที่', kind: 'mono', width: 92 }, { key: 'date', label: 'วันที่', kind: 'date', width: 74 },
+    { key: 'pay_date', label: ar ? 'วันที่รับเงิน' : 'วันที่จ่ายเงิน', kind: 'date', width: 74 },
+    { key: 'party', label: ar ? 'ลูกค้า' : 'ผู้จำหน่าย' },
+    ar ? { key: 'slm', label: 'พนักงานขาย', width: 64 } : { key: 'ref', label: 'เลขที่บิล', kind: 'mono', width: 84 },
+    ...(detail ? [money('bill_total', 'ยอดเต็มของบิล', 84), money('bill_prior', 'ชำระก่อนหน้า', 84)] : []),
+    money('dep', 'ตัดมัดจำ', 76), money('inv', 'ยอดตามใบกำกับ', 90), money('cash', 'เงินสด', 84), money('trf', 'เงินโอน/บัตร', 84), money('chq', ar ? 'เช็ครับ' : 'เช็คจ่าย', 84),
+    money('disc', 'ส่วนลด', 70), money('wht', ar ? 'ภาษีถูกหัก ณ ที่จ่าย' : 'ภาษีหัก ณ ที่จ่าย', 76), money('other', 'อื่นๆ', 70),
+    { key: 'by', label: ar ? 'รับชำระโดย' : 'จ่ายชำระโดย', width: 116, nowrap: true }, { key: 'by_date', label: 'ลงวันที่', kind: 'date', width: 74 },
+    money('bal', detail ? (ar ? 'คงค้างหลังรับชำระ (ลูกค้า/บิล)' : 'คงค้างหลังจ่ายชำระ (ผู้จำหน่าย/บิล)') : ar ? 'คงค้างรวมหลังรับชำระ' : 'คงค้างรวมหลังจ่ายชำระ', 92, true),
+  ];
+}
 
 export async function settleDetail(db: Db, a: Ctx, p: P, ar: boolean, heads: SettleHead[], opts: { detail: boolean }) {
   const s = sideOf(ar);
@@ -46,7 +70,7 @@ export async function settleDetail(db: Db, a: Ctx, p: P, ar: boolean, heads: Set
     }
   }
 
-  // ---- วิธีรับ/จ่ายชำระ (ใช้ทั้งรายละเอียดและสรุปท้ายรายงาน)
+  // ---- วิธีรับ/จ่ายชำระ (ช่องเงินของแถว · รับชำระโดย · สรุปท้ายรายงาน)
   const hx = ids.length ? (await sql<{ header_id: string; cash_amount: string; deposit_amount: string; wht_amount: string; wht_cert_no: string | null; cash_discount_amount: string; interest_amount: string; fx_amount: string }>`
       SELECT h.id AS header_id, h.cash_amount, h.deposit_amount, h.wht_amount, h.wht_cert_no, h.cash_discount_amount, h.interest_amount, h.fx_amount FROM doc_header h WHERE h.id IN (${sql.join(ids)}) AND h.company_id = ${a.companyId}`.execute(db)).rows : [];
   const pays = ids.length ? (await sql<{ header_id: string; amount: string; reference_no: string | null; kind: string; method: string; creates_cheque: boolean; ba_code: string | null; ba_name: string | null;
@@ -69,25 +93,43 @@ export async function settleDetail(db: Db, a: Ctx, p: P, ar: boolean, heads: Set
        WHERE k.to_header_id IN (${sql.join(ids)}) AND k.company_id = ${a.companyId} AND k.link_type = 'DEPOSIT' AND k.deleted_at IS NULL ORDER BY f.doc_no`.execute(db)).rows : [];
   const Px = by(pays), Wx = by(whts), Cx = by(charges), Dx = by(deps), Hx = new Map(hx.map((x) => [x.header_id, x]));
   const paid = new Map<string, ReturnType<typeof paidByLines>>();
+  /** รับ/จ่ายชำระโดย: บรรทัดละรายการ (เช็ค = เลขที่ + ธนาคาร ลงวันที่หน้าเช็ค · โอน = บัญชีเงินฝาก + อ้างอิง ลงวันที่รับ/จ่ายเงิน) */
+  const refs = new Map<string, Array<{ text: string; date: string | null }>>();
   for (const h of heads) {
     const x = Hx.get(h.id);
     if (!x) continue;
+    const payDay = day(h.payment_date) ?? day(h.doc_date);
+    const rl: Array<{ text: string; date: string | null }> = [];
     paid.set(h.id, paidByLines({
       direction: ar ? 'R' : 'P', total: h.net_amount, cash: x.cash_amount, deposit: x.deposit_amount, wht: x.wht_amount, discount: x.cash_discount_amount, interest: x.interest_amount, fx: x.fx_amount,
       payments: (Px.get(h.id) ?? []).map((q) => {
         const ref = q.reference_no ?? '';
         const chq = q.kind === 'CHEQUE' || q.creates_cheque && q.kind !== 'TRANSFER' && q.kind !== 'CARD';
+        const acctCode = q.ba_code ?? q.cba_code ?? '';
         const acct = q.ba_code ? `${q.ba_code} ${q.ba_name ?? ''}`.trim() : q.cba_code ? `${q.cba_code} ${q.cba_name ?? ''}`.trim() : '';
+        const card = ref ? ref.replace(/\D/g, '').slice(-4) || ref : '';
         const detail = q.kind === 'TRANSFER' ? [acct && `บัญชี ${acct}`, ref && `อ้างอิง ${ref}`].filter(Boolean).join(' · ')
           : chq ? [`เช็คเลขที่ ${q.cheque_no ?? ref}`, q.bank_short ?? q.bank_name ?? '', q.cheque_date ? `ลงวันที่ ${p.fd(String(q.cheque_date).slice(0, 10))}` : '', !ar && acct ? `บัญชี ${acct}` : ''].filter(Boolean).join(' · ')
-            : q.kind === 'CARD' ? (ref ? `บัตรเลขท้าย ${ref.replace(/\D/g, '').slice(-4) || ref}` : '') : ref ? `อ้างอิง ${ref}` : '';
-        return { kind: q.kind, method: q.method, amount: q.amount, detail, bank: q.kind === 'TRANSFER' ? acct || null : null };
+            : q.kind === 'CARD' ? (card ? `บัตรเลขท้าย ${card}` : '') : ref ? `อ้างอิง ${ref}` : '';
+        const text = chq ? ['เช็ค', q.cheque_no ?? ref, q.bank_short ?? q.bank_name ?? '', !ar ? acctCode : ''] : q.kind === 'TRANSFER' ? ['โอน', acctCode, ref]
+          : q.kind === 'CARD' ? ['บัตร', card] : q.kind === 'CASH' || q.kind === 'WHT' || q.kind === 'DISCOUNT' || q.kind === 'DEPOSIT' || q.kind === 'FX' ? [] : [q.method, ref];
+        if (text.length) rl.push({ text: text.filter(Boolean).join(' '), date: chq ? day(q.cheque_date) ?? payDay : payDay });
+        return { kind: chq ? 'CHEQUE' : q.kind, method: q.method, amount: q.amount, detail, bank: q.kind === 'TRANSFER' ? acct || null : null };
       }),
       charges: (Cx.get(h.id) ?? []).map((c) => ({ label: [c.sup, c.description].filter(Boolean).join(' '), amount: chargeDeducted(c) })),
       depositRef: (Dx.get(h.id) ?? []).map((x) => x.doc_no).join(', ') || null,
       whtRef: ar ? x.wht_cert_no : (Wx.get(h.id) ?? []).map((w) => w.certificate_no).filter(Boolean).join(', ') || null,
     }));
+    refs.set(h.id, rl);
   }
+
+  /** ช่องเงินของแถวใบเสร็จ/ใบจ่าย + รับชำระโดยบรรทัดแรก (บรรทัดถัดไปเป็นแถวต่อ t: 'cont') */
+  const rowCells = (h: SettleHead): Record<string, string | null> => {
+    const b = paidByBuckets(paid.get(h.id)?.lines ?? []);
+    const r = refs.get(h.id) ?? [];
+    return { ...Object.fromEntries(SETTLE_MONEY.map(([k, col]) => [col, b[k]])), by: r[0]?.text ?? null, by_date: r[0]?.date ?? null };
+  };
+  const moreRefs = (h: SettleHead) => (refs.get(h.id) ?? []).slice(1);
 
   // ---- ตัดหนี้ (เฉพาะพิมพ์รายละเอียด)
   const cutRows = opts.detail && ids.length ? (await sql<{ header_id: string; doc_no: string; doc_date: string; due_date: string | null; doc_class: string; net_amount: string; amount: string; prior: string }>`
@@ -102,37 +144,34 @@ export async function settleDetail(db: Db, a: Ctx, p: P, ar: boolean, heads: Set
     if (x.doc_class === s.minus) t.minus = t.minus.minus(d(x.amount)); else t.plus = t.plus.plus(d(x.amount));
     cutSum.set(x.header_id, t);
   }
-  const cutCols: ReportColumn[] = [{ key: 'kind', label: 'ประเภท', width: 90 }, { key: 'no', label: 'เลขที่', kind: 'mono', width: 120 }, { key: 'date', label: 'วันที่', kind: 'date', width: 85 },
-    { key: 'due', label: 'ครบกำหนด', kind: 'date', width: 85 }, { key: 'total', label: 'ยอดตามใบ', kind: 'money', width: 110, zero: true }, { key: 'prior', label: 'ชำระก่อนหน้า', kind: 'money', width: 110, zero: true },
-    { key: 'this', label: 'ตัดชำระครั้งนี้', kind: 'money', width: 110, zero: true }, { key: 'after', label: ar ? 'คงค้างหลังรับชำระ' : 'คงค้างหลังจ่ายชำระ', kind: 'money', width: 120, zero: true }];
-  const cutTable = (h: SettleHead): ReportSubTable | null => {
-    const list = Sx.get(h.id) ?? [], dl = Dx.get(h.id) ?? [];
-    if (!list.length && !dl.length) return null;
-    const cancelled = h.doc_status === 'C';
-    const rows: ReportRow[] = [];
-    let sum = d(0);
-    for (const x of list) {
-      const sg = x.doc_class === s.minus ? -1 : 1;
-      const total = d(x.net_amount).times(sg), prior = d(x.prior).times(sg), now = d(x.amount).times(sg);
-      if (!cancelled) sum = sum.plus(now);
-      rows.push({ c: { kind: KIND[x.doc_class] ?? x.doc_class, no: x.doc_no, date: x.doc_date, due: x.due_date, total: m2(total), prior: m2(prior), this: m2(now), after: m2(total.minus(prior).minus(cancelled ? d(0) : now)) } });
-    }
-    if (list.length) rows.push({ t: 'sub', c: { no: 'รวมตัดหนี้', this: m2(cancelled ? d(0) : sum) } });
-    // มัดจำที่ใบนี้นำมาหัก (ยอดตามใบมัดจำ · ใช้ไปก่อนหน้า · หักครั้งนี้ · มัดจำคงเหลือ) — ไม่รวมในยอดตัดหนี้ (เป็นเงินที่ได้รับแล้ว อยู่ในรับชำระโดย)
-    for (const x of dl) rows.push({ c: { kind: 'หักเงินมัดจำ', no: x.doc_no, date: x.doc_date, total: x.total, prior: x.prior, this: x.amount, after: m2(d(x.total).minus(d(x.prior)).minus(cancelled ? d(0) : d(x.amount))) } });
-    return { title: 'ตัดหนี้', columns: cutCols, rows };
-  };
-  const payCols: ReportColumn[] = [{ key: 'method', label: 'วิธีชำระ', width: 200 }, { key: 'detail', label: 'รายละเอียด' }, { key: 'amount', label: 'จำนวนเงิน', kind: 'money', width: 120 }];
   const gapNote = (gap: string) => ar ? `ไม่ตรงยอดรับชำระ ผลต่าง ${d(gap).toFixed(2)} — ตรวจวิธีชำระของเอกสารนี้ (เงินสด ชำระโดยอื่น ภาษีหัก ณ ที่จ่าย ส่วนลด)`
     : `ไม่ตรงยอดจ่ายชำระ ผลต่าง ${d(gap).toFixed(2)} — ตรวจวิธีชำระของเอกสารนี้ (เงินสด ชำระโดยอื่น ภาษีหัก ณ ที่จ่าย ส่วนลด)`;
-  const paidTable = (h: SettleHead): ReportSubTable | null => {
-    const x = paid.get(h.id);
-    if (!x) return null;
-    const rows: ReportRow[] = x.lines.map((l) => ({ c: { method: l.label, detail: l.detail, amount: l.amount } }));
-    rows.push({ t: 'sub', c: { method: 'รวม', amount: x.sum } });
-    // ใบยกเลิก: รายการชำระอาจถูกล้างตอนยกเลิก — ไม่เตือนผลต่าง
-    if (!x.ok && h.doc_status !== 'C') rows.push({ t: 'note', bad: true, c: { method: 'ผลต่าง', detail: gapNote(x.gap), amount: x.gap } });
-    return { title: ar ? 'รับชำระโดย' : 'จ่ายชำระโดย', columns: payCols, rows };
+  /**
+   * บรรทัดรายละเอียดใต้ใบ (t: 'detail'): บิลละบรรทัด — ยอดตัดครั้งนี้อยู่ใต้ "ยอดตามใบกำกับ" (ใบลดหนี้ติดลบ) · ยอดเต็มของบิล · ชำระก่อนหน้า · คงค้างหลังรับชำระ (ของบิล)
+   *  หักเงินมัดจำ: ยอดอยู่ใต้ "ตัดมัดจำ" (ยอดใบมัดจำ ใช้ไปก่อนหน้า มัดจำคงเหลือ) · บรรทัดข้อมูลเพิ่ม (เลขที่หนังสือรับรอง รายการที่แพลตฟอร์มหัก ดอกเบี้ย อัตราแลกเปลี่ยน)
+   *  · วิธีชำระรวมไม่เท่ายอด = บรรทัดผลต่างตัวแดง
+   */
+  const detailRows = (h: SettleHead): ReportRow[] => {
+    const cancelled = h.doc_status === 'C';
+    const out: ReportRow[] = [];
+    for (const x of Sx.get(h.id) ?? []) {
+      const sg = x.doc_class === s.minus ? -1 : 1;
+      const total = d(x.net_amount).times(sg), prior = d(x.prior).times(sg), now = d(x.amount).times(sg);
+      out.push({ t: 'detail', muted: cancelled, c: { no: x.doc_no, date: day(x.doc_date), party: [KIND[x.doc_class] ?? x.doc_class, x.due_date ? `ครบกำหนด ${p.fd(String(x.due_date).slice(0, 10))}` : ''].filter(Boolean).join(' · '),
+        bill_total: m2(total), bill_prior: m2(prior), inv: m2(now), bal: m2(total.minus(prior).minus(cancelled ? d(0) : now)) } });
+    }
+    for (const x of Dx.get(h.id) ?? []) out.push({ t: 'detail', muted: cancelled, c: { no: x.doc_no, date: day(x.doc_date), party: ar ? 'หักเงินมัดจำ (คงค้าง = มัดจำคงเหลือ)' : 'หักเงินมัดจำจ่าย (คงค้าง = มัดจำคงเหลือ)',
+      bill_total: x.total, bill_prior: x.prior, dep: x.amount, bal: m2(d(x.total).minus(d(x.prior)).minus(cancelled ? d(0) : d(x.amount))) } });
+    const pb = paid.get(h.id);
+    if (pb) {
+      // ข้อมูลที่ช่องเงินไม่บอก: เลขที่หนังสือรับรอง · รายการที่แพลตฟอร์มหัก · ดอกเบี้ย · อัตราแลกเปลี่ยน (ช่อง "อื่นๆ")
+      const extra = pb.lines.filter((l) => (l.key === 'WHT' && l.detail) || l.key === 'CHARGE' || l.key === 'INTEREST' || l.key === 'FX')
+        .map((l) => [l.label, l.detail, l.key === 'WHT' ? '' : d(l.amount).toFixed(2)].filter(Boolean).join(' '));
+      if (extra.length) out.push({ t: 'detail', muted: cancelled, c: { party: extra.join(' · ') } });
+      // ใบยกเลิก: รายการชำระอาจถูกล้างตอนยกเลิก — ไม่เตือนผลต่าง
+      if (!pb.ok && !cancelled) out.push({ t: 'detail', bad: true, c: { no: 'ผลต่าง', party: gapNote(pb.gap) } });
+    }
+    return out;
   };
   const sumCols: ReportColumn[] = [{ key: 'method', label: 'รายการ', width: 200 }, { key: 'detail', label: 'รายละเอียด' }, { key: 'n', label: 'จำนวน', kind: 'int', width: 70 }, { key: 'amount', label: 'จำนวนเงิน', kind: 'money', width: 120 }];
   /** สรุปท้ายกลุ่ม/ท้ายรายงาน: ตามวิธีชำระ + ยอดตัดหนี้ (ใบที่ไม่ยกเลิก) */
@@ -153,5 +192,5 @@ export async function settleDetail(db: Db, a: Ctx, p: P, ar: boolean, heads: Set
     if (!gap.abs().lt('0.005')) rows.push({ t: 'note', bad: true, c: { method: 'ผลต่าง', detail: `วิธีชำระรวมไม่เท่ายอดตัดหนี้ ผลต่าง ${m2(gap)} — ดูใบที่มีบรรทัดผลต่างตัวแดง`, amount: m2(gap) } });
     return { title, columns: sumCols, rows };
   };
-  return { bal, cutTable, paidTable, summary, paidLines: (id: string): PaidByLine[] => paid.get(id)?.lines ?? [] };
+  return { bal, rowCells, moreRefs, detailRows, summary, paidLines: (id: string): PaidByLine[] => paid.get(id)?.lines ?? [] };
 }

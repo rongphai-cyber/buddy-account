@@ -621,12 +621,22 @@ table.rpt-inner th.r { text-align: right; }
 table.rpt-inner td { padding: 1px 8px; border-bottom: 1px dotted var(--line); }
 table.rpt-inner tr.rpt-sub td { font-weight: 600; border-top: 1px solid var(--line); border-bottom: 0; }
 table.report tr.rpt-bad td, table.rpt-inner tr.rpt-bad td { color: var(--bad); font-weight: 600; background: var(--bad-soft); }
+/* รายงานรับ/จ่ายชำระแบบ Express (HANDOFF 218): บรรทัดต่อของใบเดียวกัน (รับชำระโดยหลายรายการ) ไม่มีเส้นคั่น · บรรทัดบิลใต้ใบเยื้องเลขที่ */
+table.report tr:has(+ tr.rpt-cont) > td { border-bottom-color: transparent; }
+table.report tr.rpt-cont > td { padding-top: 0; }
+table.report td.rpt-nowrap { white-space: nowrap; }
+table.report tr.rpt-detail > td:first-child { padding-left: 18px; }
 @media print {
   .rpt-layout { display: block; }
   .rpt-out .table-wrap { max-height: none; overflow: visible; }
   table.report { font-size: 10px; }
   table.report th, table.report td { padding: 1px 4px; }
   table.report tr.rpt-subrow > td { padding: 0 4px 3px 18px; }
+  /* คอลัมน์มาก (เกิน 16 เช่น รับ/จ่ายชำระ 17–19 คอลัมน์) — ตัวเล็กลงให้พอดี A4 แนวนอน */
+  table.report.rpt-wide { font-size: 8.5px; }
+  table.report.rpt-wide th, table.report.rpt-wide td { padding: 1px 2px; }
+  table.report.rpt-wide tr.rpt-detail td { font-size: 8px; }
+  table.report.rpt-wide tr.rpt-detail > td:first-child { padding-left: 8px; }
   table.rpt-inner { font-size: 9px; min-width: 0; }
   table.rpt-inner th, table.rpt-inner td { padding: 0 4px; }
   table.report tr.rpt-subrow { break-inside: avoid; }

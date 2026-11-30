@@ -260,7 +260,7 @@
 },
 {
 "th": "ลูกค้า",
-"n": 95,
+"n": 96,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/ListExport.tsx",
@@ -307,6 +307,7 @@
 "apps/server/src/modules/reports/analysis.ts",
 "apps/server/src/modules/reports/parties.ts",
 "apps/server/src/modules/reports/register.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
 "packages/core/src/doc-calc.ts",
 "packages/core/src/doc-import.ts",
 "packages/core/src/master-import.ts",
@@ -318,7 +319,7 @@
 },
 {
 "th": "จำนวนเงิน",
-"n": 91,
+"n": 90,
 "files": [
 "apps/web/src/components/DiscountInput.tsx",
 "apps/web/src/components/SubstituteReceipt.tsx",
@@ -503,7 +504,7 @@
 },
 {
 "th": "ผู้จำหน่าย",
-"n": 65,
+"n": 66,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -540,6 +541,7 @@
 "apps/server/src/modules/reports/analysis.ts",
 "apps/server/src/modules/reports/parties.ts",
 "apps/server/src/modules/reports/register.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
 "packages/core/src/doc-calc.ts",
 "packages/core/src/doc-import.ts",
 "packages/core/src/master-import.ts",
@@ -923,7 +925,7 @@
 },
 {
 "th": "รายละเอียด",
-"n": 43,
+"n": 42,
 "files": [
 "apps/web/src/components/JournalPicker.tsx",
 "apps/web/src/pages/docs/BankDocs.tsx",
@@ -1331,6 +1333,32 @@
 ]
 },
 {
+"th": "ภาษีหัก ณ ที่จ่าย",
+"n": 32,
+"files": [
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/docs/settle.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/payroll.ts",
+"packages/core/src/posting-desc.ts",
+"packages/core/src/settle-report.ts",
+"packages/core/src/source-totals.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "ผู้ใช้",
 "n": 31,
 "files": [
@@ -1354,27 +1382,31 @@
 ]
 },
 {
-"th": "ภาษีหัก ณ ที่จ่าย",
+"th": "พนักงานขาย",
 "n": 31,
 "files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/components/AddWrap.tsx",
+"apps/web/src/components/CopyChoices.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/docs/settle.ts",
-"packages/core/src/doc-import.ts",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/modules/master-import.ts",
+"apps/server/src/modules/parties.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/register.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
 "packages/core/src/list-export.ts",
+"packages/core/src/master-import.ts",
 "packages/core/src/menu.ts",
-"packages/core/src/payroll.ts",
-"packages/core/src/posting-desc.ts",
-"packages/core/src/settle-report.ts",
-"packages/core/src/source-totals.ts",
+"packages/core/src/pdpa.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/reports.ts",
 "packages/core/src/trade-import.ts"
 ]
 },
@@ -1394,8 +1426,24 @@
 ]
 },
 {
-"th": "รวม",
+"th": "เงินเดือน",
 "n": 31,
+"files": [
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/server/src/modules/payroll/files.ts",
+"apps/server/src/modules/payroll/runs.ts",
+"packages/core/src/activity-actions.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/payroll-import.ts"
+]
+},
+{
+"th": "รวม",
+"n": 30,
 "files": [
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/components/DocTaxTabs.tsx",
@@ -1419,52 +1467,7 @@
 "apps/server/src/modules/gl/reports.ts",
 "apps/server/src/modules/reports/gl.ts",
 "apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/settle-detail.ts",
 "packages/core/src/import-mapping.ts"
-]
-},
-{
-"th": "เงินเดือน",
-"n": 31,
-"files": [
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/server/src/modules/payroll/files.ts",
-"apps/server/src/modules/payroll/runs.ts",
-"packages/core/src/activity-actions.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/payroll-import.ts"
-]
-},
-{
-"th": "พนักงานขาย",
-"n": 30,
-"files": [
-"apps/web/src/components/AddWrap.tsx",
-"apps/web/src/components/CopyChoices.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/server/src/owned.ts",
-"apps/server/src/modules/master-import.ts",
-"apps/server/src/modules/parties.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/reports/analysis.ts",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/register.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/pdpa.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/reports.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -1928,8 +1931,40 @@
 ]
 },
 {
-"th": "ประเภท",
+"th": "ลำดับ",
 "n": 20,
+"files": [
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/printforms.ts"
+]
+},
+{
+"th": "เงินสด",
+"n": 20,
+"files": [
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/import/express/migrate.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/settle-report.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "ประเภท",
+"n": 19,
 "files": [
 "apps/web/src/pages/finance/Banking.tsx",
 "apps/web/src/pages/gl/Accounts.tsx",
@@ -1940,20 +1975,7 @@
 "apps/web/src/pages/payroll/PaySetup.tsx",
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/web/src/pages/settings/Permissions.tsx",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/settle-detail.ts"
-]
-},
-{
-"th": "ลำดับ",
-"n": 20,
-"files": [
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/printforms.ts"
+"apps/server/src/modules/reports/parties.ts"
 ]
 },
 {
@@ -1976,25 +1998,6 @@
 "packages/core/src/payroll-files.ts",
 "packages/core/src/printforms.ts",
 "packages/core/src/taxid.ts"
-]
-},
-{
-"th": "เงินสด",
-"n": 19,
-"files": [
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/import/express/migrate.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/settle-report.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -2730,32 +2733,19 @@
 ]
 },
 {
-"th": "วิธีชำระ",
+"th": "ส่วนลด",
 "n": 13,
 "files": [
-"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/banking.ts",
-"apps/server/src/modules/trade-import.ts",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/modules/reports/register.ts",
 "apps/server/src/modules/reports/settle-detail.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "หักเงินมัดจำ",
-"n": 13,
-"files": [
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/reports/settle-detail.ts",
-"packages/core/src/etax.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/master-import.ts",
 "packages/core/src/printforms.ts",
-"packages/core/src/settle-report.ts"
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -2771,6 +2761,21 @@
 "packages/core/src/menu.ts",
 "packages/core/src/reports.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "เช็ค",
+"n": 13,
+"files": [
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/import/express/migrate.ts",
+"apps/server/src/modules/cheques.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/settle-report.ts"
 ]
 },
 {
@@ -2898,18 +2903,30 @@
 ]
 },
 {
-"th": "ส่วนลด",
+"th": "วิธีชำระ",
 "n": 12,
 "files": [
-"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/server/src/modules/reports/register.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/printforms.ts",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/banking.ts",
+"apps/server/src/modules/trade-import.ts",
+"packages/core/src/doc-import.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "หักเงินมัดจำ",
+"n": 12,
+"files": [
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/server/src/modules/print.ts",
+"packages/core/src/etax.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/settle-report.ts"
 ]
 },
 {
@@ -2927,20 +2944,6 @@
 "apps/server/src/modules/reports/parties.ts",
 "packages/core/src/gl-link.ts",
 "packages/core/src/menu.ts"
-]
-},
-{
-"th": "เช็ค",
-"n": 12,
-"files": [
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/server/src/owned.ts",
-"apps/server/src/import/express/migrate.ts",
-"apps/server/src/modules/cheques.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/settle-report.ts"
 ]
 },
 {
@@ -3079,6 +3082,19 @@
 ]
 },
 {
+"th": "ภาษีถูกหัก ณ ที่จ่าย",
+"n": 11,
+"files": [
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/posting-desc.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "ระงับ",
 "n": 11,
 "files": [
@@ -3131,6 +3147,20 @@
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/web/src/pages/fa/Assets.tsx",
 "apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "ลงวันที่",
+"n": 11,
+"files": [
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/docs/WhtCert.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/server/src/modules/reports/settle-detail.ts",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -3243,19 +3273,6 @@
 ]
 },
 {
-"th": "ครบกำหนด",
-"n": 10,
-"files": [
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/register.ts",
-"apps/server/src/modules/reports/settle-detail.ts",
-"packages/core/src/printforms.ts"
-]
-},
-{
 "th": "งบประมาณ",
 "n": 10,
 "files": [
@@ -3293,18 +3310,6 @@
 ]
 },
 {
-"th": "ภาษีถูกหัก ณ ที่จ่าย",
-"n": 10,
-"files": [
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"packages/core/src/doc-import.ts",
-"packages/core/src/posting-desc.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "รวม {0} รายการ",
 "n": 10,
 "files": [
@@ -3319,19 +3324,6 @@
 ]
 },
 {
-"th": "ลงวันที่",
-"n": 10,
-"files": [
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/docs/WhtCert.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "วันที่จ่าย",
 "n": 10,
 "files": [
@@ -3340,6 +3332,31 @@
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/web/src/pages/tax/Wht50.tsx",
 "apps/server/src/modules/reports/tax.ts"
+]
+},
+{
+"th": "เช็คจ่าย",
+"n": 10,
+"files": [
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/server/src/modules/cheques.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/posting-desc.ts"
+]
+},
+{
+"th": "เลขที่บิล",
+"n": 10,
+"files": [
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/server/src/modules/reports/register.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -3446,6 +3463,18 @@
 "packages/core/src/menu.ts",
 "packages/core/src/printforms.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "ครบกำหนด",
+"n": 9,
+"files": [
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/register.ts",
+"packages/core/src/printforms.ts"
 ]
 },
 {
@@ -3635,29 +3664,6 @@
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "apps/server/src/modules/reports/tax.ts",
 "packages/core/src/list-export.ts"
-]
-},
-{
-"th": "เช็คจ่าย",
-"n": 9,
-"files": [
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/server/src/modules/cheques.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/posting-desc.ts"
-]
-},
-{
-"th": "เลขที่บิล",
-"n": 9,
-"files": [
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/server/src/modules/reports/register.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -4021,6 +4027,18 @@
 "apps/web/src/pages/settings/DocTypes.tsx",
 "packages/core/src/settings.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "เช็ครับ",
+"n": 8,
+"files": [
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/posting-desc.ts",
+"packages/core/src/starter-data.ts"
 ]
 },
 {
@@ -4505,17 +4523,6 @@
 "files": [
 "apps/web/src/pages/settings/Pdpa.tsx",
 "apps/server/src/modules/pdpa.ts"
-]
-},
-{
-"th": "เช็ครับ",
-"n": 7,
-"files": [
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"packages/core/src/posting-desc.ts",
-"packages/core/src/starter-data.ts"
 ]
 },
 {
@@ -6112,6 +6119,17 @@
 ]
 },
 {
+"th": "โอน",
+"n": 5,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/import/express/migrate.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/doc-calc.ts",
+"packages/core/src/payroll-import.ts"
+]
+},
+{
 "th": "โอนย้ายระหว่างคลัง",
 "n": 5,
 "files": [
@@ -7570,16 +7588,6 @@
 "apps/web/src/pages/settings/Pdpa.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "packages/core/src/menu.ts"
-]
-},
-{
-"th": "โอน",
-"n": 4,
-"files": [
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/server/src/import/express/migrate.ts",
-"packages/core/src/doc-calc.ts",
-"packages/core/src/payroll-import.ts"
 ]
 },
 {
@@ -14222,6 +14230,14 @@
 ]
 },
 {
+"th": "ยอดตามใบกำกับ",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/server/src/modules/reports/settle-detail.ts"
+]
+},
+{
 "th": "ยอดตามใบแจ้งยอด",
 "n": 2,
 "files": [
@@ -14426,13 +14442,6 @@
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx",
 "apps/server/src/modules/gl/reports.ts"
-]
-},
-{
-"th": "รวมตัดหนี้",
-"n": 2,
-"files": [
-"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -16273,6 +16282,14 @@
 "files": [
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/server/src/modules/payroll/runs.ts"
+]
+},
+{
+"th": "เงินโอน/บัตร",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -27270,25 +27287,25 @@
 "th": "คงค้างรวมหลังจ่ายชำระ",
 "n": 1,
 "files": [
-"apps/server/src/modules/reports/register.ts"
+"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
 "th": "คงค้างรวมหลังรับชำระ",
 "n": 1,
 "files": [
-"apps/server/src/modules/reports/register.ts"
+"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
-"th": "คงค้างหลังจ่ายชำระ",
+"th": "คงค้างหลังจ่ายชำระ (ผู้จำหน่าย/บิล)",
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
-"th": "คงค้างหลังรับชำระ",
+"th": "คงค้างหลังรับชำระ (ลูกค้า/บิล)",
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/settle-detail.ts"
@@ -27362,6 +27379,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Usage.tsx"
+]
+},
+{
+"th": "ครบกำหนด {0}",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -33028,13 +33052,6 @@
 ]
 },
 {
-"th": "ตัดชำระครั้งนี้",
-"n": 1,
-"files": [
-"apps/server/src/modules/reports/settle-detail.ts"
-]
-},
-{
 "th": "ตัดชำระเกินยอดเอกสาร",
 "n": 1,
 "files": [
@@ -33056,6 +33073,13 @@
 ]
 },
 {
+"th": "ตัดมัดจำ",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/settle-detail.ts"
+]
+},
+{
 "th": "ตัดยอดคงเหลือในเช็ค {0} เป็นรายได้",
 "n": 1,
 "files": [
@@ -33074,13 +33098,6 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
-]
-},
-{
-"th": "ตัดหนี้",
-"n": 1,
-"files": [
-"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -38520,6 +38537,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/Ledger.tsx"
+]
+},
+{
+"th": "บัตร",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -46160,20 +46184,6 @@
 ]
 },
 {
-"th": "ยอดตามใบ",
-"n": 1,
-"files": [
-"apps/server/src/modules/reports/settle-detail.ts"
-]
-},
-{
-"th": "ยอดตามใบกำกับ",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/SettleDocs.tsx"
-]
-},
-{
 "th": "ยอดตามใบแจ้งยอดธนาคาร",
 "n": 1,
 "files": [
@@ -46675,6 +46685,13 @@
 "n": 1,
 "files": [
 "packages/core/src/journal.ts"
+]
+},
+{
+"th": "ยอดเต็มของบิล",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -48376,6 +48393,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/provider/ProviderActions.tsx"
+]
+},
+{
+"th": "รวมตัดหนี้",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -54378,6 +54402,13 @@
 ]
 },
 {
+"th": "วันที่จ่ายเงิน",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/settle-detail.ts"
+]
+},
+{
 "th": "วันที่ซื้อล่าสุด",
 "n": 1,
 "files": [
@@ -54508,6 +54539,13 @@
 "n": 1,
 "files": [
 "packages/core/src/printforms.ts"
+]
+},
+{
+"th": "วันที่รับเงิน",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -58438,10 +58476,24 @@
 ]
 },
 {
+"th": "หักเงินมัดจำ (คงค้าง = มัดจำคงเหลือ)",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/settle-detail.ts"
+]
+},
+{
 "th": "หักเงินมัดจำ (มี {0} ใบ)",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/SettleDocs.tsx"
+]
+},
+{
+"th": "หักเงินมัดจำจ่าย (คงค้าง = มัดจำคงเหลือ)",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -59471,6 +59523,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/ActivityLog.tsx"
+]
+},
+{
+"th": "อื่นๆ",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -60710,13 +60769,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Filing.tsx"
-]
-},
-{
-"th": "เงินโอน/บัตร",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/Cheques.tsx"
 ]
 },
 {

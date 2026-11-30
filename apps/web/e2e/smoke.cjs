@@ -655,21 +655,27 @@ require('fs').mkdirSync(OUT, { recursive: true });
     if (buf.length < 200 || buf.readUInt32LE(0) !== 0x04034b50) throw new Error('download is not an .xlsx (zip)');
     await page.waitForSelector('.modal', { state: 'detached', timeout: 5000 });
   });
-  await step('HANDOFF 217: รายงาน 1.9.2 การรับชำระหนี้ + พิมพ์รายละเอียด — blocks ตัดหนี้ / รับชำระโดย under a receipt, balance column, method summary', async () => {
+  await step('HANDOFF 217/218: รายงาน 1.9.2 การรับชำระหนี้ แบบ Express — ช่องเงินตามวิธีชำระ + รับชำระโดย/ลงวันที่ · พิมพ์รายละเอียด = บรรทัดบิลใต้ใบเสร็จ · สรุปตามวิธีรับชำระ', async () => {
     await page.goto(BASE + '/reports/center?g=1,1.9');
     await page.getByRole('button', { name: '1.9.2 เรียงตามวันที่' }).click();
     const chk = page.getByLabel('พิมพ์รายละเอียด');
     if (!(await chk.isChecked())) await chk.check();
     await page.getByRole('button', { name: /แสดงรายงาน/ }).click();
     await page.waitForSelector('table.report tbody tr.row-open', { timeout: 30000 });
+    const heads = await page.locator('table.report > thead th').allInnerTexts();
+    for (const h of ['ตัดมัดจำ', 'ยอดตามใบกำกับ', 'เงินสด', 'เงินโอน/บัตร', 'เช็ครับ', 'ส่วนลด', 'ภาษีถูกหัก ณ ที่จ่าย', 'อื่นๆ', 'รับชำระโดย', 'ลงวันที่', 'ยอดเต็มของบิล', 'ชำระก่อนหน้า'])
+      if (!heads.some((x) => x.replace(/\s+/g, ' ').trim() === h)) throw new Error(`column ${h} missing (${heads.join(' | ')})`);
+    if (!heads.some((x) => x.includes('คงค้างหลังรับชำระ'))) throw new Error('balance column missing');
+    if (!(await page.locator('table.report tbody tr.rpt-detail').count())) throw new Error('no settled bill lines under receipts');
     const titles = await page.locator('table.report .rpt-subtitle').allInnerTexts();
-    for (const t of ['ตัดหนี้', 'รับชำระโดย']) if (!titles.includes(t)) throw new Error(`block ${t} missing (${titles.slice(0, 4).join(', ')})`);
     if (!titles.some((t) => t.startsWith('สรุปตามวิธีรับชำระ'))) throw new Error('method summary missing');
-    if (!(await page.locator('table.report > thead th', { hasText: 'คงค้างรวมหลังรับชำระ' }).count())) throw new Error('balance column missing');
-    const cut = page.locator('.rpt-subblock', { has: page.locator('.rpt-subtitle', { hasText: /^ตัดหนี้$/ }) }).first();
-    for (const h of ['ชำระก่อนหน้า', 'ตัดชำระครั้งนี้', 'คงค้างหลังรับชำระ']) if (!(await cut.locator('th', { hasText: h }).count())) throw new Error(`column ${h} missing`);
-    if (!(await cut.locator('tbody tr').count())) throw new Error('no settled bill rows');
-    await shot('15za-217-receipts-detail');
+    if (titles.includes('รับชำระโดย') || titles.includes('ตัดหนี้')) throw new Error('old HANDOFF 217 sub-tables still shown');
+    await shot('15za-218-receipts-detail');
+    await chk.uncheck();
+    await page.getByRole('button', { name: /แสดงรายงาน/ }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll('table.report > thead th')].some((th) => th.textContent.includes('คงค้างรวมหลังรับชำระ')), null, { timeout: 30000 });
+    if (await page.locator('table.report tbody tr.rpt-detail').count()) throw new Error('summary layout shows bill lines');
+    await shot('15zb-218-receipts-summary');
   });
   await step('periods', async () => { await page.goto(BASE + '/settings/periods'); await page.waitForSelector('.period-cell'); await shot('16-periods'); });
   await step('company', async () => { await page.goto(BASE + '/settings/company'); await page.waitForSelector('.card .field input'); await shot('17-company'); });

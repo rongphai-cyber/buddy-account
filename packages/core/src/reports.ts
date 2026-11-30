@@ -12,8 +12,10 @@ export interface ReportDef { code: string; title: string; menu: string; filters:
 export interface ReportNode { code: string; title: string; children?: ReportNode[]; def?: ReportDef }
 
 /** ผลลัพธ์รายงาน (ทุกตัวใช้รูปแบบเดียว — แสดง พิมพ์ ส่งออก) */
-export interface ReportColumn { key: string; label: string; kind?: 'text' | 'mono' | 'money' | 'qty' | 'date' | 'int'; width?: number; /** แสดง 0.00 (ปกติช่องเงินที่เป็น 0 เว้นว่าง) เช่น คงค้างหลังรับชำระ = 0 */ zero?: boolean }
-export interface ReportRow { t?: 'row' | 'group' | 'sub' | 'detail' | 'total' | 'note'; c: Record<string, string | number | null>; link?: string | null; muted?: boolean;
+export interface ReportColumn { key: string; label: string; kind?: 'text' | 'mono' | 'money' | 'qty' | 'date' | 'int'; width?: number; /** แสดง 0.00 (ปกติช่องเงินที่เป็น 0 เว้นว่าง) เช่น คงค้างหลังรับชำระ = 0 */ zero?: boolean;
+  /** ไม่ตัดบรรทัด (เช่น รับชำระโดย — บรรทัดต่อต้องตรงกับลงวันที่) */ nowrap?: boolean }
+/** t: cont = บรรทัดต่อของแถวหลัก (เช่น รับชำระโดยหลายรายการ แบบ Express — HANDOFF 218) ส่งออก Excel = ระดับ 1 */
+export interface ReportRow { t?: 'row' | 'group' | 'sub' | 'detail' | 'total' | 'note' | 'cont'; c: Record<string, string | number | null>; link?: string | null; muted?: boolean;
   /** ตารางย่อยใต้แถว (กว้างเต็มแถว — คอลัมน์ของตัวเอง) เช่น ใบเสร็จ: ตัดหนี้ / รับชำระโดย (HANDOFF 217) · ส่งออก Excel = แถวแยก ระดับ 2 */
   sub?: ReportSubTable;
   /** แถวที่ต้องเตือน (ตัวแดง) เช่น วิธีชำระรวมไม่เท่ายอดรับชำระ */

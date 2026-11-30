@@ -99,7 +99,7 @@ function download(r: ReportResult, kind: 'xls' | 'csv' | 'txt', company: string,
 }
 
 const NUM = ['money', 'qty', 'int'];
-const rowCls = (row: ReportRow) => cx(row.t === 'group' && 'rpt-group', row.t === 'sub' && 'rpt-sub', row.t === 'total' && 'rpt-total', row.t === 'detail' && 'rpt-detail', row.muted && 'cancelled', row.bad && 'rpt-bad', row.link && 'row-open');
+const rowCls = (row: ReportRow) => cx(row.t === 'group' && 'rpt-group', row.t === 'sub' && 'rpt-sub', row.t === 'total' && 'rpt-total', row.t === 'detail' && 'rpt-detail', row.t === 'cont' && 'rpt-cont', row.muted && 'cancelled', row.bad && 'rpt-bad', row.link && 'row-open');
 /** ตารางย่อยใต้แถว (กว้างเต็มแถว) — ใบเสร็จ/ใบจ่าย: ตัดหนี้ · รับ/จ่ายชำระโดย · สรุปตามวิธีชำระ (HANDOFF 217) */
 function SubTable({ s, ys, muted }: { s: ReportSubTable; ys: YearSystem; muted?: boolean }) {
   return (
@@ -214,7 +214,7 @@ export function ReportCenterPage() {
             <div className="rpt-head"><b>{me?.company?.name_th}</b><h3>{view.code}. {view.title}</h3>{view.subtitle && <p>{view.subtitle}</p>}<p className="small muted">พิมพ์วันที่ {formatDate(todayIso(), ys)}</p></div>
             {view.truncated && <p className="bad small no-print">ข้อมูลมาก แสดงบางส่วน — จำกัดขอบเขตให้แคบลง (รายละเอียดแสดงเมื่อไม่เกิน 5,000 เอกสาร)</p>}
             <div className="table-wrap">
-              <table className="grid report">
+              <table className={cx('grid report', view.columns.length > 16 && 'rpt-wide')}>
                 <thead><tr>{view.columns.map((c) => <th key={c.key} className={cx(['money', 'qty', 'int'].includes(c.kind ?? '') && 'r', !c.width && 'rpt-flex')} style={c.width ? { width: c.width } : undefined}>{c.label}</th>)}</tr></thead>
                 <tbody>
                   {view.rows.map((row, i) => row.sub ? (
@@ -222,7 +222,7 @@ export function ReportCenterPage() {
                   ) : (
                     <tr key={i} className={rowCls(row)}
                       onClick={() => row.link && nav(row.link)}>
-                      {view.columns.map((c) => <td key={c.key} className={cx(['money', 'qty', 'int'].includes(c.kind ?? '') && 'r num', c.kind === 'mono' && 'mono')}>{cell(row.t === 'detail' && c.kind === 'date' ? 'text' : c.kind, row.c[c.key], ys, c.zero)}</td>)}
+                      {view.columns.map((c) => <td key={c.key} className={cx(['money', 'qty', 'int'].includes(c.kind ?? '') && 'r num', c.kind === 'mono' && 'mono', c.nowrap && 'rpt-nowrap')}>{cell(c.kind, row.c[c.key], ys, c.zero)}</td>)}
                     </tr>
                   ))}
                   {!view.rows.length && <tr><td colSpan={view.columns.length} className="empty">ไม่มีข้อมูลตามขอบเขตนี้</td></tr>}

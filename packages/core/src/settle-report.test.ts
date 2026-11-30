@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { balancesAfter, flattenReport, paidByLines, summarizePaidBy } from './settle-report.js';
+import { balancesAfter, bucketOf, flattenReport, PAID_BY_BUCKETS, paidByBuckets, paidByLines, summarizePaidBy } from './settle-report.js';
+import { d } from './money.js';
 
 describe('HANDOFF 217: receipt/payment report detail', () => {
   it('party balance after each receipt follows 1.A as-of-date; same day counts receipts up to this number only', () => {
@@ -46,6 +47,27 @@ describe('HANDOFF 217: receipt/payment report detail', () => {
     const t = (bank: string, amount: string) => ({ key: `TRANSFER:${bank}`, label: 'เงินโอน', detail: '', amount });
     const s = summarizePaidBy([[{ key: 'CASH', label: 'เงินสด', detail: '', amount: '100' }, t('S1', '50')], [t('S1', '25'), t('C2', '10'), { key: 'CHEQUE', label: 'เช็ครับ', detail: 'x', amount: '5' }], [{ key: 'CASH', label: 'เงินสด', detail: '', amount: '1' }]]);
     expect(s.map((x) => `${x.label}|${x.detail}|${x.n}|${x.amount}`)).toEqual(['เงินสด||2|101.00', 'เงินโอน|S1|2|75.00', 'เงินโอน|C2|1|10.00', 'เช็ค||1|5.00']);
+  });
+
+  it('HANDOFF 218: money columns of the Express layout add up to the receipt total (card/QR/other methods go with transfers)', () => {
+    const x = paidByLines({ direction: 'R', total: '10000', cash: '1000', deposit: '500', wht: '30', discount: '20', interest: '50', fx: '10', charges: [{ label: 'ค่า GP', amount: '40' }],
+      payments: [{ kind: 'TRANSFER', method: 'โอน', amount: '3000', bank: 'S1' }, { kind: 'TRANSFER', method: 'โอน', amount: '1000', bank: 'C2' }, { kind: 'CARD', method: 'บัตรเครดิต', amount: '2000' },
+        { kind: 'OTHER', method: 'QR พร้อมเพย์', amount: '470' }, { kind: 'CHEQUE', method: 'เช็ครับ', amount: '2000' }] });
+    expect(x.ok).toBe(true);
+    const b = paidByBuckets(x.lines);
+    // อื่นๆ = ค่า GP 40 − ดอกเบี้ยรับ 50 − กำไรอัตราแลกเปลี่ยน 10 = −20
+    expect(b).toEqual({ deposit: '500.00', cash: '1000.00', transfer: '6470.00', cheque: '2000.00', discount: '20.00', wht: '30.00', other: '-20.00' });
+    expect(PAID_BY_BUCKETS.reduce((t, k) => t.plus(d(b[k])), d(0)).toFixed(2)).toBe('10000.00');
+    expect([bucketOf('TRANSFER:S1'), bucketOf('M:บัตรเครดิต'), bucketOf('CHARGE'), bucketOf('CASH')]).toEqual(['transfer', 'transfer', 'other', 'cash']);
+  });
+
+  it('flattens continuation rows as level 1 and formats dates on bill lines', () => {
+    const f = flattenReport({ columns: [{ key: 'no', label: 'เลขที่' }, { key: 'date', label: 'วันที่', kind: 'date' }, { key: 'by', label: 'รับชำระโดย' }, { key: 'inv', label: 'ยอดตามใบกำกับ', kind: 'money' }], rows: [
+      { c: { no: 'RE-01', date: '2027-03-05', by: 'โอน S1 A', inv: '1000.00' } },
+      { t: 'cont', c: { by: 'โอน S1 B' } },
+      { t: 'detail', c: { no: 'IV-01', date: '2027-03-01', inv: '1000.00' } },
+    ] }, (k, v) => (k === 'date' ? `D${v}` : String(v)));
+    expect(f.rows.map((r) => [r.level, ...r.cells.map((c) => c.v)])).toEqual([[1, 'RE-01', 'D2027-03-05', 'โอน S1 A', 1000], [1, '', '', 'โอน S1 B', ''], [2, 'IV-01', 'D2027-03-01', '', 1000]]);
   });
 
   it('flattens sub-tables into level-2 rows with numbers kept as numbers', () => {
