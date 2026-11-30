@@ -98,9 +98,11 @@ import { InventoryAccountPage } from './pages/gl/InventoryAccount';
 import { StockDocFormPage, StockDocListPage } from './pages/docs/StockDocs';
 import { BANK_KINDS, BILL_KINDS, CASH_KINDS, DEPOSIT_REFUND, SETTLE_KINDS, STOCK_KINDS, TRADE_KINDS } from '@buddy/core';
 import { APP_VERSION } from './version';
+import { Presence } from './presence';
+import { ProviderOnlinePage } from './pages/provider/OnlineUsers';
 
 /** หน้าในศูนย์ผู้ให้บริการที่มีเมนูของตัวเอง — ลิงก์ "ลูกค้าทั้งหมด" (/provider) ไม่ติดสถานะเลือก */
-const ownProviderPage = (p: string) => p.startsWith('/provider/actions') || p.startsWith('/provider/staff');
+const ownProviderPage = (p: string) => p.startsWith('/provider/actions') || p.startsWith('/provider/staff') || p.startsWith('/provider/online');
 
 export const TONE: Record<string, string> = { PU: 'purchase', SA: 'sales', FI: 'finance', 'FI.BK': 'bank', TX: 'tax', IC: 'inventory', GL: 'gl', RP: 'reports', SET: 'setup', OT: 'home' };
 /** ไอคอนเมนูหลัก (แทนตัวเลขปุ่มลัดเดิม — เห็นได้แม้ย่อแถบเมนู) */
@@ -120,18 +122,19 @@ export function App() {
   if (!me) return <>{loc.pathname === '/signup' ? <SignupPage onBack={() => nav('/')} /> : <LoginPage />}<Toasts /></>;
   if (me.user.mfa_setup_required) return <><MfaRequiredPage /><Toasts /></>;
   // ผู้ใช้ที่ผู้ดูแลให้เปิดได้เฉพาะโปรแกรมอื่น (ไม่มีสิทธิ์ Buddy · 09/11/2569): หน้าเปิดโปรแกรมเต็มจอ ไม่มีเมนูบัญชี
-  if (me.user.hub_only) return <><HubOnly /><Toasts /></>;
+  // HANDOFF 214: ทุกหน้าหลังเข้าระบบแจ้งเมนูที่เปิดอยู่ (ศูนย์ผู้ให้บริการ › ผู้ใช้ที่ออนไลน์อยู่) — วางก่อนหน้าจอ ให้แจ้งก่อนหน้านั้นเรียก API
+  if (me.user.hub_only) return <><Presence /><HubOnly /><Toasts /></>;
   // หน้าเลือกโปรแกรมเต็มจอ ไม่มีเมนู/แถบบนของ Buddy (เจ้าของ 10/11/2569 — แบบหน้ารวมระบบ WTS-App) · กดการ์ด Buddy Account = เข้าโปรแกรมบัญชี
   // เข้าระบบ/เปิดครั้งแรกของแท็บที่หน้าแรก "/" → หน้าเลือกโปรแกรมก่อนเสมอ (ลิงก์ตรงไปหน้าอื่นของ Buddy เปิดหน้านั้นเลย)
   if (me.company && loc.pathname === '/' && !enteredBuddy()) return <Navigate to="/hub" replace />;
-  if (loc.pathname === '/hub' && me.company) return <><HubPage /><Toasts /></>;
+  if (loc.pathname === '/hub' && me.company) return <><Presence /><HubPage /><Toasts /></>;
   // หน้าพิมพ์แยก (เปิดจากปุ่ม "เปิดหน้าพิมพ์ในแท็บใหม่"): เอกสารอย่างเดียว ไม่มีเมนู
   const pm = /^\/print\/(doc|journal)\/([0-9a-f-]{36})$/.exec(loc.pathname);
   if (pm) {
     const sp = new URLSearchParams(loc.search), lg = sp.get('lang');
-    return <><PrintPage kind={pm[1] as 'doc' | 'journal'} id={pm[2]!} slot={Number(sp.get('slot')) || 1} lang={lg === 'th' || lg === 'en' ? lg : null} /><Toasts /></>;
+    return <><Presence /><PrintPage kind={pm[1] as 'doc' | 'journal'} id={pm[2]!} slot={Number(sp.get('slot')) || 1} lang={lg === 'th' || lg === 'en' ? lg : null} /><Toasts /></>;
   }
-  return <><Shell /><AuxTools /><Toasts /><UnsavedHost /><ConflictHost /></>;
+  return <><Presence /><Shell /><AuxTools /><Toasts /><UnsavedHost /><ConflictHost /></>;
 }
 
 /** ผู้ใช้เฉพาะหน้าเปิดโปรแกรม: การ์ดโปรแกรมที่ได้รับสิทธิ์ + รหัสผ่าน/ยืนยันตัวตน (ที่อยู่อื่นทั้งหมด = หน้าเปิดโปรแกรม) */
@@ -359,6 +362,7 @@ function Shell() {
           <Route path="/provider/customers/:id" element={<ProviderCustomerPage />} />
           <Route path="/provider/actions" element={<ProviderActionsPage />} />
           <Route path="/provider/staff" element={<ProviderStaffPage />} />
+          <Route path="/provider/online" element={<ProviderOnlinePage />} />
           <Route path="/admin/packages" element={<PackagesPage />} />
           <Route path="/settings/usage" element={<UsagePage />} />
           <Route path="/reports/trial-balance" element={<TrialBalancePage />} />
@@ -504,7 +508,7 @@ function ProviderShell() {
   const { me, logout } = useSession();
   const nav = useNavigate();
   const loc = useLocation();
-  const items: Array<[string, string]> = [['/provider', 'ลูกค้าทั้งหมด (ภาพรวม)'], ['/admin/tenants', 'ใบสมัคร / เพิ่ม-แก้ไขลูกค้า'], ['/admin/packages', 'แพ็กเกจและการใช้งานลูกค้า'], ['/provider/actions', 'สิ่งที่เจ้าหน้าที่ทำกับบัญชีลูกค้า'], ['/provider/staff', 'เจ้าหน้าที่ผู้ให้บริการ']];
+  const items: Array<[string, string]> = [['/provider', 'ลูกค้าทั้งหมด (ภาพรวม)'], ['/admin/tenants', 'ใบสมัคร / เพิ่ม-แก้ไขลูกค้า'], ['/admin/packages', 'แพ็กเกจและการใช้งานลูกค้า'], ['/provider/actions', 'สิ่งที่เจ้าหน้าที่ทำกับบัญชีลูกค้า'], ['/provider/staff', 'เจ้าหน้าที่ผู้ให้บริการ'], ['/provider/online', 'ผู้ใช้ที่ออนไลน์อยู่']];
   return (
     <div className="provider-shell">
       <header className="topbar provider-top">
@@ -524,6 +528,7 @@ function ProviderShell() {
           <Route path="/provider/customers/:id" element={<ProviderCustomerPage />} />
           <Route path="/provider/actions" element={<ProviderActionsPage />} />
           <Route path="/provider/staff" element={<ProviderStaffPage />} />
+          <Route path="/provider/online" element={<ProviderOnlinePage />} />
           <Route path="/admin/tenants" element={<TenantsPage />} />
           <Route path="/admin/packages" element={<PackagesPage />} />
           <Route path="/settings/usage" element={<UsagePage />} />

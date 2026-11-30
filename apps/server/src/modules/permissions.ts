@@ -289,6 +289,8 @@ const LOOKUP: Rule = { kind: 'lookup' }, SELF: Rule = { kind: 'self' }, OPEN: Ru
  */
 export const VIEWER_OWN_ACCOUNT_ROUTES = [
   'POST /api/v1/setup', 'POST /api/v1/auth/login', 'POST /api/v1/auth/login/totp', 'POST /api/v1/auth/logout', 'POST /api/v1/auth/password', 'POST /api/v1/auth/select',
+  // HANDOFF 214: หน้าจอแจ้งเมนูที่เปิดอยู่ — เขียนเฉพาะ session ของตัวเอง ไม่ใช่ข้อมูลของบริษัท
+  'POST /api/v1/auth/presence',
   'POST /api/v1/auth/2fa/setup', 'POST /api/v1/auth/2fa/enable', 'POST /api/v1/auth/2fa/recovery', 'POST /api/v1/auth/2fa/disable',
   'POST /api/v1/signup', 'POST /api/v1/invite/:token/accept',
   // เครื่องสาขา (ยืนยันด้วยรหัสเครื่อง ไม่ใช่ผู้ใช้) · ตั้งเครื่องสาขาได้เฉพาะเครื่องที่ยังไม่มีข้อมูล · ซิงก์ทันที = ส่ง/ดึงคิวเดิม ไม่สร้างข้อมูลใหม่
@@ -335,6 +337,8 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/provider/customers': SELF, 'GET /api/v1/provider/customers/:id': SELF, 'PUT /api/v1/provider/customers/:id/demo': SELF, 'POST /api/v1/provider/users/:id/email-invite': SELF, 'POST /api/v1/provider/users/:id/unlock': SELF, 'POST /api/v1/provider/users/:id/reset-2fa': SELF,
   // HANDOFF 207: สิ่งที่เจ้าหน้าที่ทำกับบัญชีลูกค้า — ตรวจในตัวจัดการ (ผู้ให้บริการ / ผู้ดูแลของกิจการ)
   'GET /api/v1/provider/actions': SELF, 'GET /api/v1/provider-actions/mine': SELF,
+  // HANDOFF 214: ผู้ใช้ที่ออนไลน์อยู่ — รายการ = เจ้าหน้าที่ผู้ให้บริการ (ตรวจในตัว API) · แจ้งเมนู = session ของตัวเอง
+  'GET /api/v1/provider/online': SELF, 'POST /api/v1/auth/presence': SELF,
   // HANDOFF 204 C2/C3: คำขอย้ายบริษัท (ผู้ดูแลของลูกค้าเดิมยืนยัน) · อีเมลผู้ติดต่อ (ผู้ดูแลของลูกค้า)
   'GET /api/v1/company-move-requests': SELF, 'POST /api/v1/company-move-requests/:id/confirm': SELF, 'POST /api/v1/company-move-requests/:id/reject': SELF, 'POST /api/v1/company-move-requests/:id/cancel': SELF, 'GET /api/v1/tenants/:id/move-requests': SELF,
   'GET /api/v1/tenant/contact': SELF, 'PUT /api/v1/tenant/contact': SELF,
