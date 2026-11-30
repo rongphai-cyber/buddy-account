@@ -607,13 +607,32 @@ table.report tr.rpt-group td { font-weight: 600; background: var(--tone-soft, #f
 table.report tr.rpt-sub td { font-weight: 600; border-top: 1px solid var(--line); }
 table.report tr.rpt-total td { font-weight: 700; border-top: 2px solid var(--tone); }
 table.report tr.rpt-detail td { color: var(--muted); font-size: 12px; padding-top: 1px; padding-bottom: 1px; }
+/* ตารางย่อยใต้แถว (HANDOFF 217 ใบเสร็จ/ใบจ่าย: ตัดหนี้ · รับ/จ่ายชำระโดย · สรุปตามวิธีชำระ) — กว้างเต็มแถว เยื้องซ้าย */
+/* หัวคอลัมน์รายงานตัดบรรทัดได้ · คอลัมน์ที่ไม่กำหนดกว้าง (ชื่อลูกค้า/รายละเอียด) ไม่ถูกบีบจนอ่านไม่ได้ */
+table.report > thead th { white-space: normal; }
+table.report > thead th.rpt-flex { min-width: 9em; }
+table.report tr.rpt-subrow > td { padding: 2px 4px 6px 28px; border-top: 0; background: transparent; }
+.rpt-subblock { display: inline-block; max-width: 100%; vertical-align: top; }
+.rpt-subblock.cancelled { opacity: .6; }
+.rpt-subtitle { font-size: 12px; font-weight: 600; color: var(--tone, #556); margin: 2px 0 1px; }
+table.rpt-inner { border-collapse: collapse; font-size: 12px; min-width: 420px; }
+table.rpt-inner th { font-weight: 600; color: var(--muted); background: var(--tone-soft, #f3f3fb); border-bottom: 1px solid var(--line); padding: 1px 8px; text-align: left; white-space: nowrap; }
+table.rpt-inner th.r { text-align: right; }
+table.rpt-inner td { padding: 1px 8px; border-bottom: 1px dotted var(--line); }
+table.rpt-inner tr.rpt-sub td { font-weight: 600; border-top: 1px solid var(--line); border-bottom: 0; }
+table.report tr.rpt-bad td, table.rpt-inner tr.rpt-bad td { color: var(--bad); font-weight: 600; background: var(--bad-soft); }
 @media print {
   .rpt-layout { display: block; }
   .rpt-out .table-wrap { max-height: none; overflow: visible; }
   table.report { font-size: 10px; }
   table.report th, table.report td { padding: 1px 4px; }
+  table.report tr.rpt-subrow > td { padding: 0 4px 3px 18px; }
+  table.rpt-inner { font-size: 9px; min-width: 0; }
+  table.rpt-inner th, table.rpt-inner td { padding: 0 4px; }
+  table.report tr.rpt-subrow { break-inside: avoid; }
+  table.report tr.rpt-bad td, table.rpt-inner tr.rpt-bad td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
-@media (max-width: 900px) { .rpt-layout { grid-template-columns: 1fr; } .rpt-side { position: static; max-height: 40vh; } }
+@media (max-width: 900px) { .rpt-layout { grid-template-columns: minmax(0, 1fr); } .rpt-side { position: static; max-height: 40vh; } }
 /* ---------------------------------------------------------------- พิมพ์เอกสาร (S-RD-01 · S-UI-08/10) */
 .split-btn { position: relative; display: inline-flex; }
 .split-btn > button:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }

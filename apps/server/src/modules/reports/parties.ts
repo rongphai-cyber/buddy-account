@@ -3,6 +3,7 @@ import { d, type Decimal, type ReportColumn, type ReportRow, TRADE_KINDS, SETTLE
 import type { Db } from '../../db.js';
 import { badRequest } from '../../http.js';
 import { defineReport, type Ctx, type P } from './index.js';
+import { SETTLED_DATE, SETTLED_FROM, SETTLED_LIVE, settledAsOf } from './settled.js';
 
 /**
  * รายงานลูกหนี้/เจ้าหนี้ (กลุ่ม 1.A–1.H, 1.4.A · 2.A–2.G, 2.4.6) — ยอดคงค้าง ณ วันที่ คำนวณสดจากเอกสาร + รายการตัดหนี้ที่ลงวันที่ไม่เกินวันนั้น
@@ -24,8 +25,7 @@ function partyWhere(p: P, s: Side) {
 async function docsAsOf(db: Db, a: Ctx, p: P, s: Side, asOf: string) {
   return (await sql<Doc>`SELECT h.id, m.id AS party_id, m.code, m.name, h.doc_no, h.doc_date, h.due_date, h.doc_class,
         CASE WHEN h.doc_class = ${s.minus} THEN -h.net_amount ELSE h.net_amount END AS amount,
-        CASE WHEN h.doc_class = ${s.minus} THEN -1 ELSE 1 END * coalesce((SELECT sum(x.amount) FROM doc_settlement x LEFT JOIN doc_header pay ON pay.id = x.payment_header_id LEFT JOIN gl_journal j ON j.id = x.payment_journal_id
-          WHERE x.invoice_header_id = h.id AND x.deleted_at IS NULL AND coalesce(pay.doc_status, 'N') <> 'C' AND coalesce(j.doc_status, 'N') <> 'C' AND coalesce(pay.doc_date, j.voucher_date) <= ${asOf}), 0) AS settled,
+        CASE WHEN h.doc_class = ${s.minus} THEN -1 ELSE 1 END * ${settledAsOf(sql`h.id`, asOf)} AS settled,
         m.credit_limit, ${s.type} AS type, ${s.ar ? sql`(SELECT sp.code FROM md_salesperson sp WHERE sp.id = m.salesperson_id)` : sql`NULL`} AS slm, ${s.ar ? sql`m.sales_area_code` : sql`NULL`} AS area
       FROM doc_header h JOIN ${sql.table(s.table)} m ON m.id = ${s.col} LEFT JOIN md_department dp ON dp.id = h.department_id
      WHERE h.company_id = ${a.companyId} AND h.module = ${s.module} AND h.doc_class IN (${sql.join(s.classes)}) AND h.doc_status <> 'C' AND h.deleted_at IS NULL AND h.doc_date <= ${asOf}
@@ -110,9 +110,9 @@ function status(s: Side) {
         coalesce(sum(h.net_amount) FILTER (WHERE h.doc_class = ${s.classes[0]!} AND h.doc_date BETWEEN ${start} AND ${end}), 0) AS sales,
         coalesce(sum(h.net_amount) FILTER (WHERE h.doc_class = ${s.classes[1]!} AND h.doc_date BETWEEN ${start} AND ${end}), 0) AS plus,
         coalesce(sum(h.net_amount) FILTER (WHERE h.doc_class = ${s.minus} AND h.doc_date BETWEEN ${start} AND ${end}), 0) AS minus,
-        coalesce((SELECT sum(CASE WHEN i.doc_class = ${s.minus} THEN -x.amount ELSE x.amount END) FROM doc_settlement x JOIN doc_header i ON i.id = x.invoice_header_id LEFT JOIN doc_header pay ON pay.id = x.payment_header_id LEFT JOIN gl_journal j ON j.id = x.payment_journal_id
-          WHERE ${s.ar ? sql`i.customer_id` : sql`i.supplier_id`} = m.id AND i.module = ${s.module} AND i.doc_status <> 'C' AND x.deleted_at IS NULL AND coalesce(pay.doc_status, 'N') <> 'C' AND coalesce(j.doc_status, 'N') <> 'C'
-            AND coalesce(pay.doc_date, j.voucher_date) BETWEEN ${start} AND ${end} ${p.branch(sql`i.branch_id`)}), 0) AS paid
+        coalesce((SELECT sum(CASE WHEN i.doc_class = ${s.minus} THEN -x.amount ELSE x.amount END) FROM ${SETTLED_FROM} JOIN doc_header i ON i.id = x.invoice_header_id
+          WHERE ${s.ar ? sql`i.customer_id` : sql`i.supplier_id`} = m.id AND i.module = ${s.module} AND i.doc_status <> 'C' AND ${SETTLED_LIVE}
+            AND ${SETTLED_DATE} BETWEEN ${start} AND ${end} ${p.branch(sql`i.branch_id`)}), 0) AS paid
       FROM ${sql.table(s.table)} m LEFT JOIN doc_header h ON ${s.col} = m.id AND h.module = ${s.module} AND h.doc_status <> 'C' AND h.deleted_at IS NULL AND h.doc_class IN (${sql.join(s.classes)}) ${p.branch(sql`h.branch_id`)}
      WHERE m.company_id = ${a.companyId} AND m.deleted_at IS NULL ${partyWhere(p, s)} GROUP BY m.id ORDER BY ${s.type} NULLS FIRST, m.code`.execute(db)).rows;
     const rows: ReportRow[] = [];

@@ -47,6 +47,10 @@ describe('xlsx export (เจ้าของ 17/11/2569 — ทุกราย�
     const sheet = z.get('xl/worksheets/sheet1.xml')!;
     expect(sheet).toContain('<c r="C2" s="2"><v>65</v></c>');   // ตัวเลขจริง
     expect(sheet).toContain('<mergeCell ref="A3:B3"/>');
+    // จำนวนเต็ม (ระดับ/จำนวนใบ — HANDOFF 217) ใช้รูปแบบ #,##0
+    const ints = unzip(buildXlsxBytes([{ name: 'x', rows: [[{ v: 2, int: true }, { v: 3, int: true, bold: true }]] }]));
+    expect(ints.get('xl/worksheets/sheet1.xml')).toContain('<c r="A1" s="6"><v>2</v></c><c r="B1" s="7"><v>3</v></c>');
+    expect(ints.get('xl/styles.xml')).toContain('<cellXfs count="8">');
     expect(sheet).toContain('<pane ySplit="1"');
     expect(xlsxSheetRows(sheet, [])).toEqual([['เลขที่บัญชี', 'คำอธิบาย', 'เดบิต'], ['5430-04', 'ค่าไปรษณีย์ส่งเอกสาร & อื่น <ๆ>', '65'], ['รวม', '', '1115.5']]);
   });

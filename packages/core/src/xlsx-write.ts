@@ -6,7 +6,8 @@
 export type XlsxValue = string | number | null | undefined;
 export interface XlsxCellObj { v: XlsxValue; bold?: boolean; /** จำนวนคอลัมน์ที่รวมเซลล์ (colspan) */ span?: number;
   /** ตัวเลขทศนิยมแบบข้อความ (เงินจาก API เช่น "1234.50") — เขียนลงแฟ้มเป็นตัวเลขตรงตัว ไม่ผ่าน number ของ JS (HANDOFF 215) */ dec?: string;
-  /** รูปแบบของ dec: money = #,##0.00 (ค่าเริ่มต้น) · qty = ตัวเลขทั่วไป */ fmt?: 'money' | 'qty' }
+  /** รูปแบบของ dec: money = #,##0.00 (ค่าเริ่มต้น) · qty = ตัวเลขทั่วไป */ fmt?: 'money' | 'qty';
+  /** จำนวนเต็ม (#,##0) เช่น จำนวนใบ ระดับ — ปกติ #,##0.00 (HANDOFF 217) */ int?: boolean }
 export type XlsxCell = XlsxValue | XlsxCellObj;
 export interface XlsxOutSheet { name: string; rows: XlsxCell[][]; widths?: number[]; /** ตรึงแถวบนสุดกี่แถว (หัวตาราง) */ freeze?: number }
 
@@ -42,7 +43,7 @@ function sheetXml(s: XlsxOutSheet) {
       if (o.dec !== undefined && /^-?\d+(\.\d+)?$/.test(o.dec)) return `<c r="${ref}" s="${o.fmt === 'qty' ? (o.bold ? 5 : 4) : o.bold ? 3 : 2}"><v>${o.dec}</v></c>`;
       const v = o.v;
       if (v === null || v === undefined || v === '') return o.bold ? `<c r="${ref}" s="1"/>` : '';
-      if (typeof v === 'number' && Number.isFinite(v)) return `<c r="${ref}" s="${o.bold ? 3 : 2}"><v>${v}</v></c>`;
+      if (typeof v === 'number' && Number.isFinite(v)) return `<c r="${ref}" s="${o.int ? (o.bold ? 7 : 6) : o.bold ? 3 : 2}"><v>${v}</v></c>`;
       return `<c r="${ref}" t="inlineStr"${o.bold ? ' s="1"' : ''}><is><t xml:space="preserve">${esc(String(v))}</t></is></c>`;
     }).join('');
     ncol = Math.max(ncol, ci);
@@ -59,10 +60,12 @@ const STYLES = `${XML}<styleSheet xmlns="http://schemas.openxmlformats.org/sprea
   + '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
   + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
   + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-  + '<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+  + '<cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
   + '<xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'
   // 4/5 = จำนวน (ตัวเลขทั่วไป) ธรรมดา/ตัวหนา (HANDOFF 215)
-  + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs>'
+  + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'
+  // 6/7 = จำนวนเต็ม #,##0 ธรรมดา/ตัวหนา (HANDOFF 217)
+  + '<xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs>'
   + '</styleSheet>';
 
 /** สมุดงาน .xlsx (หลายแผ่นงาน) → ไบต์ของแฟ้ม */
