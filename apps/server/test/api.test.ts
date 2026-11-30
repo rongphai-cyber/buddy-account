@@ -699,6 +699,11 @@ describe('Buddy Account API (PGlite)', () => {
     expect((await call('POST', '/api/v1/data-tables/21/rows', { code: 'WPOS', name_th: 'คลังซ้ำ' })).status).toBe(409);
     expect((await call('POST', '/api/v1/data-tables/70/rows', { name_th: 'ผิดตาราง', branch_id: hq })).status).toBe(400);
     expect((await call('POST', '/api/v1/data-tables/21/rows', { code: 'WX', name_th: 'สาขาปลอม', branch_id: '00000000-0000-4000-8000-000000000000' })).status).toBe(400);
+    // ธนาคาร (ตาราง 01 — md_bank ไม่มีสาขา) เพิ่มจากช่องเลือกธนาคารได้ (HANDOFF 219: เดิม 500)
+    const bank = await call('POST', '/api/v1/data-tables/01/rows', { code: 'TBK', short_th: 'ธ.ทดสอบ', name_th: 'ธนาคารทดสอบเพิ่มจากช่อง' });
+    expect(bank.status, JSON.stringify(bank.body)).toBe(201);
+    expect(bank.body).toMatchObject({ code: 'TBK', name: 'ธนาคารทดสอบเพิ่มจากช่อง' });
+    expect((await call('POST', '/api/v1/data-tables/01/rows', { code: 'TBX', name_th: 'ธนาคารมีสาขา', branch_id: hq })).status).toBe(400);
     expect((await call('POST', '/api/v1/data-tables/99/rows', { name_th: 'x' })).status).toBe(404);
     expect((await call('POST', '/api/v1/data-tables/20/rows', { code: 'PK', name_th: 'แพ็ก', rate: 0 })).status).toBe(400);
     const unit = await call('POST', '/api/v1/data-tables/20/rows', { code: 'PK6', name_th: 'แพ็ก 6', rate: '6' });

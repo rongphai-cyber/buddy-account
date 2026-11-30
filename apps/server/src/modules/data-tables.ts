@@ -94,7 +94,7 @@ export function dataTableRoutes(app: FastifyInstance, db: Db) {
     if (cur.some((r) => r.code === code)) throw new AppError(409, 'DUPLICATE_CODE', `รหัส ${code} มีอยู่แล้ว — ใช้รหัสอื่น`);
     if (t.table === 'md_unit' && (b.rate === null || Number.isNaN(Number(b.rate)) || d(b.rate).lte(0))) throw badRequest('หน่วยนับต้องมีอัตรา (ตัวคูณเป็นหน่วยย่อย) มากกว่า 0 เช่น ชิ้น = 1 โหล = 12', [{ field: 'rate', message: 'มากกว่า 0' }]);
     const cols = { code, short_th: b.short_th, short_en: b.short_en, name_th: t.table === 'md_unit' ? name.slice(0, 60) : name, name_en: t.table === 'md_unit' ? b.name_en?.slice(0, 60) ?? null : b.name_en, status: b.status,
-      ...(t.table === 'md_lookup' ? { type_code: t.code, rate: b.rate } : t.table === 'md_unit' ? { rate: b.rate } : { branch_id: b.branch_id ?? null }) };
+      ...(t.table === 'md_lookup' ? { type_code: t.code, rate: b.rate } : t.table === 'md_unit' ? { rate: b.rate } : t.table === 'md_warehouse' ? { branch_id: b.branch_id ?? null } : {}) };   // md_bank ไม่มีสาขา — เดิมใส่ branch_id ทุกตาราง ทำให้เพิ่มธนาคาร 500
     const ins = { ...cols, company_id: a.companyId, created_by: a.userId };
     const id = await db.transaction().execute(async (tx) => {
       const r = await sql<{ id: string }>`INSERT INTO ${sql.table(t.table)} (${sql.join(Object.keys(ins).map((k) => sql.ref(k)))}) VALUES (${sql.join(Object.values(ins))}) RETURNING id`.execute(tx);
