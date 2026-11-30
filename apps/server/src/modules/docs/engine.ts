@@ -2,7 +2,7 @@ import { sql } from 'kysely';
 import { z } from 'zod';
 import { buildPosting, d, formatDocNo, openingPosting, postedLineDesc, postingBalanced, renderJournalDesc, round2, type PostingLine } from '@buddy/core';
 import type { Db } from '../../db.js';
-import { badRequest, notFound } from '../../http.js';
+import { AppError, badRequest, notFound } from '../../http.js';
 import { logActivity } from '../../audit.js';
 import { companySettings } from '../../company-template.js';
 import { periodFor } from '../gl/journals.js';
@@ -211,6 +211,30 @@ export async function activeSettlement(db: Db, companyId: string, invoiceId: str
        AND coalesce(p.doc_status, 'N') <> 'C' AND coalesce(j.doc_status, 'N') <> 'C' LIMIT 1`.execute(db)).rows[0];
 }
 
+/**
+ * ตรวจงวดก่อนยกเลิก/ลบ: ยอดยกมา = ไม่ตรวจ · เอกสารทั่วไปในงวดที่ปิดแล้ว = ไม่ได้ (Message# 1021)
+ * ยกเว้น (HANDOFF 222 — เจ้าของ 30/11/2569 ใบขายเงินเชื่อปี 2564 ที่ย้ายมาจาก Express ไม่มีอยู่จริงแล้ว ขอลบ):
+ *   เอกสารที่ไม่มีอะไรในงวดที่ปิดให้กระทบ — ไม่มีใบสำคัญ (ที่ยังไม่ยกเลิก) ไม่มีรายการภาษีซื้อ/ขาย/หัก ณ ที่จ่าย ไม่มีบรรทัดสินค้า
+ *   (เอกสารยอดเงินจาก Express ที่ลงวันที่ในปีเก่าที่การย้ายสร้างให้) — ยกเลิก/ลบได้ เพราะงบ ภาษีที่ยื่น และสต๊อกของงวดนั้นไม่เปลี่ยน
+ */
+async function periodGuard(tx: Db, companyId: string, headerId: string, h: { is_opening: boolean | null; doc_date: unknown; doc_no: string }) {
+  const allow = () => sql`SELECT set_config('app.allow_locked_period', 'on', true)`.execute(tx);
+  if (h.is_opening) { await allow(); return; }
+  try {
+    await periodFor(tx, companyId, String(h.doc_date).slice(0, 10));
+  } catch (e) {
+    if (!(e instanceof AppError) || e.code !== 'PERIOD_LOCKED') throw e;
+    const touches = (await sql<{ x: number }>`
+        SELECT 1 AS x FROM gl_journal j WHERE j.company_id = ${companyId} AND j.source_header_id = ${headerId} AND j.deleted_at IS NULL AND j.doc_status <> 'C'
+        UNION ALL SELECT 1 FROM tax_vat_entry v WHERE v.company_id = ${companyId} AND v.header_id = ${headerId} AND v.deleted_at IS NULL
+        UNION ALL SELECT 1 FROM tax_wht_entry w WHERE w.company_id = ${companyId} AND w.header_id = ${headerId} AND w.deleted_at IS NULL
+        UNION ALL SELECT 1 FROM doc_line l WHERE l.header_id = ${headerId} AND l.deleted_at IS NULL
+        LIMIT 1`.execute(tx)).rows[0];
+    if (touches) throw e;
+    await allow();
+  }
+}
+
 /** before: งานเพิ่มเติมของเอกสารแต่ละชนิดในทรานแซกชันเดียวกัน (เช่น ใบเสร็จ: ยกเลิกเช็ค/ภาษีหัก ณ ที่จ่าย) */
 export async function cancelDocument(db: Db, ctx: Ctx, headerId: string, reason: string, before?: (tx: Db) => Promise<void>) {
   return db.transaction().execute(async (tx) => {
@@ -220,9 +244,8 @@ export async function cancelDocument(db: Db, ctx: Ctx, headerId: string, reason:
     if (h.doc_status === 'C') throw badRequest('เอกสารนี้ถูกยกเลิกแล้ว');
     const paid = await activeSettlement(tx, ctx.companyId, headerId);
     if (paid) throw badRequest(`เอกสาร ${h.doc_no} มีการรับ/จ่ายชำระแล้ว (${paid.doc_no}) — แก้ไขหรือยกเลิกใบเสร็จ/ใบสำคัญจ่าย ${paid.doc_no} ที่ตัดเอกสารนี้ก่อน`);
-    // ยอดยกมาลงวันที่ก่อนเริ่มใช้ ไม่ลงบัญชี — ไม่ตรวจงวด (ปีก่อนที่ปิดงวดแล้วก็ยกเลิกได้)
-    if (!h.is_opening) await periodFor(tx, ctx.companyId, String(h.doc_date).slice(0, 10));
-    else await sql`SELECT set_config('app.allow_locked_period', 'on', true)`.execute(tx);
+    // ยอดยกมาลงวันที่ก่อนเริ่มใช้ ไม่ลงบัญชี — ไม่ตรวจงวด (ปีก่อนที่ปิดงวดแล้วก็ยกเลิกได้) · เอกสารเก่าที่ไม่กระทบงวดที่ปิด (HANDOFF 222) ก็เช่นกัน
+    await periodGuard(tx, ctx.companyId, headerId, h);
     if (before) await before(tx);
     // กฎเหล็ก: เอกสารอื่นที่ยังใช้งานอ้างถึงอยู่ → ยกเลิกไม่ได้ (ตรวจหลังข้อความเฉพาะของแต่ละหน้าจอ)
     const used = await usedBy(tx, ctx.companyId, headerId);
@@ -247,8 +270,7 @@ export async function deleteDocument(db: Db, ctx: Ctx, headerId: string, reason:
     const h = await tx.selectFrom('doc_header').select(['doc_no', 'doc_class', 'doc_status', 'doc_date', 'is_opening', 'net_amount', 'cancel_reason']).where('id', '=', headerId).where('company_id', '=', ctx.companyId).where('deleted_at', 'is', null).forUpdate().executeTakeFirst();
     if (!h) throw notFound('เอกสาร');
     if (h.doc_status !== 'C') throw badRequest(`ยกเลิกเอกสาร ${h.doc_no} ก่อนจึงลบได้`);
-    if (!h.is_opening) await periodFor(tx, ctx.companyId, String(h.doc_date).slice(0, 10));
-    else await sql`SELECT set_config('app.allow_locked_period', 'on', true)`.execute(tx);
+    await periodGuard(tx, ctx.companyId, headerId, h);
     // เอกสารอื่นที่ยังใช้งานอ้างถึงเอกสารนี้ → ลบไม่ได้ (กฎเดียวกับการยกเลิก)
     const used = await usedBy(tx, ctx.companyId, headerId)
       ?? (await sql<{ doc_no: string }>`SELECT f.cheque_no AS doc_no FROM fin_cheque f WHERE f.deposit_header_id = ${headerId} AND f.deleted_at IS NULL LIMIT 1`.execute(tx)).rows.map((x) => ({ doc_no: x.doc_no, what: CHEQUE_IN_SLIP }))[0];

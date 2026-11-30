@@ -5525,6 +5525,7 @@
 "ย้ายบริษัทเรียบร้อย": "Companies moved",
 "ย้ายบริษัทไปลูกค้ารายอื่น": "Move companies to another tenant",
 "ย้ายบริษัทไปลูกค้ารายอื่น…": "Move companies to another tenant…",
+"ย้ายมาจาก Express — แก้ไขไม่ได้": "Migrated from Express — cannot be edited",
 "ย้ายวันที่แล้วซ้ำกับข้อมูลที่มีอยู่ ({0}) — ยกเลิกการแก้ทั้งหมด ตรวจรายการที่ซ้ำก่อน แล้วตรวจใหม่": "Moving the dates would duplicate existing data ({0}) — the whole fix was cancelled; check the duplicate entries first, then check again",
 "ย้ายสินค้าจากคลังหนึ่งไปอีกคลัง จำนวนและต้นทุนเท่ากันทั้งสองฝั่ง ไม่ลงบัญชี": "Move items from one warehouse to another; quantity and cost are the same on both sides; not posted to the ledger",
 "ย้ายเป็นภาษีขอคืนไม่ได้": "Cannot move to refundable tax",
