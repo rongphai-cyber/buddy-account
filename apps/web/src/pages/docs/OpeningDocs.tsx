@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { computeDoc, d, dueDate, fmt, docHeadCols } from '@buddy/core';
+import { computeDoc, d, docPath, dueDate, fmt, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { useCan } from '../../session';
 import { SearchPick } from '../../components/LkSelect';
-import { Confirm, cx, DateInput, DateText, ErrorBox, Field, KeyHints, Money, MoneyInput, navKey, PageHead, Pill, toast, useHotkeys } from '../../ui';
+import { Confirm, cx, DateInput, DateText, ErrorBox, Field, KeyHints, Modal, Money, MoneyInput, navKey, PageHead, Pill, toast, useHotkeys } from '../../ui';
 import { BranchScope, useShowBranchCol } from '../../components/BranchCol';
 import { DocBranch, useDocBranch } from '../../components/DocBranch';
 import { DiscountInput } from '../../components/DiscountInput';
@@ -27,9 +27,49 @@ const KINDS = {
 } as const;
 type Kind = keyof typeof KINDS;
 
-interface Row { id: string; doc_no: string; doc_date: string; due_date: string | null; ref_no: string | null; party_name: string; party_code: string | null; net_amount: string; vat_basis: string | null; doc_status: string; outstanding: string | null }
+/** carried = บิลของปีที่ปิดแล้วที่ยังค้าง (เอกสารขาย/ซื้อเดิม — HANDOFF 223) แสดงเป็นยอดยกมา ดูอย่างเดียว คลิกเปิดเอกสารเดิม */
+interface Row { id: string; doc_no: string; doc_date: string; due_date: string | null; ref_no: string | null; party_name: string; party_code: string | null; net_amount: string; vat_basis: string | null; doc_status: string; outstanding: string | null; carried?: boolean; doc_class?: string }
 /** ข้อความสถานะที่แสดง — ใช้เรียงคอลัมน์สถานะ (HANDOFF 195) */
-function statusText(r: Row) { return r.doc_status === 'C' ? 'ยกเลิก' : r.vat_basis === '2' ? 'ภาษีเกณฑ์เงินสด' : 'ปกติ'; }
+function statusText(r: Row) { return r.carried ? 'ยกมาจากปีที่ปิดแล้ว' : r.doc_status === 'C' ? 'ยกเลิก' : r.vat_basis === '2' ? 'ภาษีเกณฑ์เงินสด' : 'ปกติ'; }
+interface MoveRow { id: string; doc_no: string; doc_date: string; party_code: string | null; party_name: string | null; net_amount: string; outstanding: string }
+
+/**
+ * HANDOFF 223: บิลก่อนวันเริ่มใช้ที่ยังเป็นเอกสารขาย/ซื้อ (เช่น ย้ายมาจาก Express ในปีที่ปิดแล้ว) → ย้ายมาเป็นยอดยกมา
+ * แสดงรายการที่จะย้ายก่อนยืนยัน · ย้ายเฉพาะบิลที่มีแต่ยอดเงิน (ไม่มีใบสำคัญ ภาษี บรรทัดสินค้า) · การรับ/จ่ายชำระเดิมติดไปกับบิล
+ */
+function MoveDialog({ kind, onClose, onDone }: { kind: Kind; onClose: () => void; onDone: (n: number) => void }) {
+  const K = KINDS[kind];
+  const c = useQuery({ queryKey: [K.api, 'move-candidates'], queryFn: () => api.get<{ start_date: string | null; rows: MoveRow[] }>(`/api/v1/${K.api}/move-candidates`), staleTime: 0 });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<unknown>(null);
+  const rows = c.data?.rows ?? [];
+  const sum = (k: 'net_amount' | 'outstanding') => rows.reduce((t, r) => t.plus(d(r[k])), d(0)).toFixed(2);
+  const go = async () => {
+    if (busy || !rows.length) return;
+    setBusy(true); setErr(null);
+    try { const r = await api.post<{ moved: number }>(`/api/v1/${K.api}/move-to-opening`, { ids: rows.map((x) => x.id) }); onDone(r.moved); }
+    catch (e) { setErr(e); setBusy(false); }
+  };
+  return (
+    <Modal title="ย้ายบิลก่อนวันเริ่มใช้มาเป็นยอดยกมา" size="wide" onClose={onClose}
+      footer={<><span className="muted" style={{ marginRight: 'auto' }}>{rows.length} ใบ · ค้างชำระ <b>{fmt(sum('outstanding'))}</b></span><button onClick={onClose}>ไม่ใช่ <kbd>Esc</kbd></button><button className="primary" disabled={busy || !rows.length} onClick={go} autoFocus>ย้าย {rows.length} ใบ</button></>}>
+      <p>วันเริ่มใช้โปรแกรม <DateText v={c.data?.start_date ?? null} /></p>
+      <p>บิลเหล่านี้ลงวันที่ก่อนวันเริ่มใช้โปรแกรม แต่ยังเป็นเอกสารของปีเก่า — ย้ายมาเป็นยอดยกมาของหน้านี้ (ไม่ลงบัญชี ไม่เข้าแฟ้มภาษี เหมือนบิลที่คีย์ที่หน้านี้) · รายการรับ/จ่ายชำระที่ตัดบิลไว้ยังอยู่ ยอดค้างไม่เปลี่ยน · ย้ายแล้วปีเก่าที่ไม่มีรายการอื่นลบได้ที่ รอบบัญชี</p>
+      <p className="hint">ย้ายเฉพาะบิลที่มีแต่ยอดเงิน — บิลที่มีใบสำคัญ รายการภาษี หรือบรรทัดสินค้า ไม่อยู่ในรายการนี้ (ยังแสดงเป็น "ยกมาจากปีที่ปิดแล้ว")</p>
+      <ErrorBox error={err ?? c.error} />
+      <div className="table-wrap lines">
+        <table className="grid">
+          <thead><tr><th style={{ width: 130 }}>เลขที่</th><th style={{ width: 110 }}>วันที่</th><th style={{ width: 100 }}>รหัส</th><th>{K.party}</th><th className="r" style={{ width: 130 }}>จำนวนเงินรวม</th><th className="r" style={{ width: 130 }}>ค้างชำระ</th></tr></thead>
+          <tbody>
+            {rows.map((r) => <tr key={r.id}><td className="mono">{r.doc_no}</td><td><DateText v={r.doc_date} /></td><td className="mono">{r.party_code}</td><td>{r.party_name}</td><td className="r"><Money v={r.net_amount} /></td><td className="r"><Money v={r.outstanding} /></td></tr>)}
+            {c.data && !rows.length && <tr><td colSpan={6} className="empty">ไม่มีบิลที่ต้องย้าย</td></tr>}
+          </tbody>
+          {rows.length > 1 && <tfoot><tr><td colSpan={4} className="r">รวม</td><td className="r"><b><Money v={sum('net_amount')} /></b></td><td className="r"><b><Money v={sum('outstanding')} /></b></td></tr></tfoot>}
+        </table>
+      </div>
+    </Modal>
+  );
+}
 export function OpeningListPage({ kind }: { kind: Kind }) {
   const K = KINDS[kind];
   const nav = useNavigate();
@@ -40,8 +80,12 @@ export function OpeningListPage({ kind }: { kind: Kind }) {
     { key: 'net_amount', type: 'money' }, { key: 'outstanding', type: 'money' },
     { key: 'doc_status', type: 'label', get: statusText },
   ] satisfies SortCol<Row>[]);
-  const list = useQuery({ queryKey: [K.api, q, st.params], queryFn: () => api.get<{ rows: Row[]; total: string; start_date: string | null }>(`/api/v1/${K.api}`, { q, ...st.params }), placeholderData: (p) => p });
+  const list = useQuery({ queryKey: [K.api, q, st.params], queryFn: () => api.get<{ rows: Row[]; total: string; carried_total: string; movable: number; start_date: string | null }>(`/api/v1/${K.api}`, { q, ...st.params }), placeholderData: (p) => p });
   const rows = st.sorted(list.data?.rows);
+  const qc = useQueryClient();
+  const [askMove, setAskMove] = useState(false);
+  /** แถวยอดยกมา = หน้าจอนี้ · แถวยกมาจากปีที่ปิดแล้ว = เอกสารขาย/ซื้อเดิม */
+  const open = (r: Row) => nav(r.carried ? docPath(r.doc_class, r.id) ?? K.route : `${K.route}/${r.id}`);
   useHotkeys({ Insert: can('add') ? () => nav(`${K.route}/new`) : undefined }, []);
   const showBr = useShowBranchCol();
   return (
@@ -50,25 +94,30 @@ export function OpeningListPage({ kind }: { kind: Kind }) {
         lead={<>บิลที่ค้าง ณ วันเริ่มใช้โปรแกรม{list.data?.start_date ? <> (<DateText v={list.data.start_date} />)</> : ''} ลงวันที่ก่อนวันเริ่มใช้ · ป้อนรายใบ หรือยอดรวมของรายนั้นเป็นใบเดียว · ไม่ลงบัญชี — ยอดบัญชีป้อนที่ บันทึกยอดยกมา · รับ/จ่ายชำระได้ตามปกติ</>}
         actions={<><ListExportButton api={`/api/v1/${K.api}`} title={`บันทึกรายการ${K.label}`} q={q} status={docStatus('all')} params={st.params}
           cols={docHeadCols(kind === 'ar' ? 'ลูกค้า' : 'ผู้จำหน่าย', [{ key: 'outstanding', label: 'ค้างชำระ', type: 'money' }])} />
+          {can('edit') && !!list.data?.movable && <button onClick={() => setAskMove(true)} title="บิลที่ลงวันที่ก่อนวันเริ่มใช้แต่ยังเป็นเอกสารของปีเก่า (มีแต่ยอดเงิน)">ย้ายบิลก่อนวันเริ่มใช้มาเป็นยอดยกมา ({list.data.movable})</button>}
           {can('add') && <button className="primary" onClick={() => nav(`${K.route}/new`)}>+ เพิ่มรายการ <kbd>Ins</kbd></button>}</>} />
       <div className="toolbar"><input type="search" autoFocus placeholder={`ค้นหาเลขที่ หรือ${K.party}`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหา" /></div>
       <ErrorBox error={list.error} />
+      {!d(list.data?.carried_total ?? 0).isZero() && <p className="hint">บิลของปีที่ปิดแล้วที่ยังค้าง แสดงเป็นยกมาจากปีที่ปิดแล้ว — เป็นเอกสารขาย/ซื้อเดิม ดูอย่างเดียว คลิกเพื่อเปิดเอกสารนั้น</p>}
       <BranchScope /><div className="table-wrap">
         <table className="grid">
           <thead><tr>{showBr && st.th('branch_code', 'สาขา', { style: { width: 70 } })}{st.th('party_code', 'รหัส', { style: { width: 100 } })}{st.th('party_name', K.party)}{st.th('doc_no', 'เลขที่', { style: { width: 130 } })}{st.th('doc_date', 'วันที่', { style: { width: 110 } })}{st.th('due_date', 'ครบกำหนด', { style: { width: 110 } })}{kind === 'ap' && st.th('ref_no', 'เลขที่บิล', { style: { width: 120 } })}{st.th('net_amount', 'จำนวนเงินรวม', { className: 'r', style: { width: 140 } })}{st.th('outstanding', 'ค้างชำระ', { className: 'r', style: { width: 140 } })}{st.th('doc_status', 'สถานะ', { style: { width: 90 } })}</tr></thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className={cx('row-open', r.doc_status === 'C' && 'cancelled')} tabIndex={0} onClick={() => nav(`${K.route}/${r.id}`)} onKeyDown={(e) => e.key === 'Enter' && nav(`${K.route}/${r.id}`)}>
+              <tr key={r.id} className={cx('row-open', r.doc_status === 'C' && 'cancelled')} tabIndex={0} title={r.carried ? 'เอกสารของปีที่ปิดแล้วที่ยังค้าง — คลิกเปิดเอกสารเดิม' : undefined} onClick={() => open(r)} onKeyDown={(e) => e.key === 'Enter' && open(r)}>
                 {showBr && <td className="mono small">{(r as { branch_code?: string | null }).branch_code}</td>}<td className="mono">{r.party_code}</td><td>{r.party_name}</td><td className="mono">{r.doc_no}</td><td><DateText v={r.doc_date} /></td><td><DateText v={r.due_date} /></td>{kind === 'ap' && <td className="mono">{r.ref_no}</td>}
-                <td className="r"><Money v={r.net_amount} /></td><td className="r"><Money v={r.outstanding} blankZero /></td><td>{r.doc_status === 'C' ? <Pill tone="x">ยกเลิก</Pill> : r.vat_basis === '2' ? <Pill tone="c">ภาษีเกณฑ์เงินสด</Pill> : <Pill tone="n">ปกติ</Pill>}</td>
+                <td className="r"><Money v={r.net_amount} /></td><td className="r"><Money v={r.outstanding} blankZero /></td><td>{r.carried ? <Pill tone="c">ยกมาจากปีที่ปิดแล้ว</Pill> : r.doc_status === 'C' ? <Pill tone="x">ยกเลิก</Pill> : r.vat_basis === '2' ? <Pill tone="c">ภาษีเกณฑ์เงินสด</Pill> : <Pill tone="n">ปกติ</Pill>}</td>
               </tr>
             ))}
             {list.data && !list.data.rows.length && <tr><td colSpan={(9) + (showBr ? 1 : 0)} className="empty">ยังไม่มีรายการยกมา — กด Ins เพื่อเพิ่ม</td></tr>}
           </tbody>
-          {!!list.data?.rows.length && <tfoot><tr><td colSpan={(kind === 'ap' ? 7 : 6) + (showBr ? 1 : 0)} className="r">ค้างชำระรวม (ไม่รวมที่ยกเลิก)</td><td className="r"><b><Money v={list.data.total} /></b></td><td /></tr></tfoot>}
+          {!!list.data?.rows.length && <tfoot>
+            {!d(list.data.carried_total ?? 0).isZero() && <tr><td colSpan={(kind === 'ap' ? 7 : 6) + (showBr ? 1 : 0)} className="r muted">ในนี้ ยกมาจากปีที่ปิดแล้ว</td><td className="r"><Money v={list.data.carried_total} /></td><td /></tr>}
+            <tr><td colSpan={(kind === 'ap' ? 7 : 6) + (showBr ? 1 : 0)} className="r">ค้างชำระรวม (ไม่รวมที่ยกเลิก)</td><td className="r"><b><Money v={list.data.total} /></b></td><td /></tr></tfoot>}
         </table>
       </div>
       <KeyHints keys={[['Ins', 'เพิ่มรายการ'], ['คลิก/Enter', 'เปิดรายการ']]} />
+      {askMove && <MoveDialog kind={kind} onClose={() => setAskMove(false)} onDone={(n) => { setAskMove(false); toast(n ? `ย้ายมาเป็น${K.label}แล้ว ${n} ใบ` : 'ไม่มีบิลที่ย้ายได้ (อาจย้ายไปแล้ว)', n ? undefined : 'warn'); void qc.invalidateQueries({ queryKey: [K.api] }); }} />}
     </div>
   );
 }

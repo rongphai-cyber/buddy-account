@@ -108,13 +108,16 @@ export function SettleListPage({ path }: { path: string }) {
 interface Open { header_id: string; doc_class: string; doc_no: string; doc_date: string; due_date: string | null; amount: string; outstanding: string; own: string; vat_basis: string | null; net_amount: string; vat_amount: string; ref_no: string | null; bill_no: string | null; bill_id: string | null; is_opening: boolean }
 interface Head { doc_type_id: string; doc_date: string; payment_date: string; party: { id: string; code: string; name?: string | null } | null; department_id: string; salesperson_id: string; your_ref: string; remark: string;
   interest: string; discount: string; wht: string; fx: string; cash: string; whtForm: 'S03' | 'S53'; whtRate: string }
-interface Detail extends Record<string, unknown> { doc_no: string; doc_status: string; editable: boolean; settlements: Array<{ invoice_header_id: string; amount: string; line_note?: string | null; line_note_print?: boolean }>;
+interface Detail extends Record<string, unknown> { doc_no: string; doc_status: string; editable: boolean;
+  settlements: Array<{ invoice_header_id: string; amount: string; line_note?: string | null; line_note_print?: boolean; doc_class?: string; doc_no?: string; doc_date?: string; invoice_amount?: string; outstanding?: string; is_opening?: boolean; party_code?: string | null; party_name?: string | null }>;
+  /** ใบปรับปรุงการย้ายข้อมูลจาก Express (MIG-ADJ — ไม่มีคู่ค้าที่หัว ตัดบิลหลายราย · HANDOFF 223) */
+  migration?: boolean;
   payments: Array<{ payment_method_id: string; amount: string; reference_no: string | null; cheque_date: string | null; bank_id: string | null; bank_branch: string | null }>;
   wht: Array<{ id: string; form_type: 'S03' | 'S53'; income_type: string; rate: string; paid_amount: string; tax_amount: string; certificate_no: string | null; certificate_date: string; doc_status: string }>;
   /** ใบเสร็จ: รายการที่แพลตฟอร์มหัก + ภาษีหัก ณ ที่จ่ายที่เราหักจากรายการนั้น */
   charges?: ChargeRow[]; charge_wht?: Array<{ id: string; tax_amount: string; doc_status: string }>;
   /** ใบเสร็จ: มัดจำรับที่หักแทนเงินรับ (05/11/2569) */
-  deposits?: Array<{ header_id: string; doc_no: string; amount: string }> }
+  deposits?: Array<{ header_id: string; doc_no: string; amount: string; doc_date?: string; doc_class?: string; party_name?: string | null }> }
 const num = (v: unknown) => (v === null || v === undefined || v === '' ? '' : d(v as string).toString());
 
 export function SettleFormPage({ path }: { path: string }) {
@@ -161,7 +164,8 @@ export function SettleFormPage({ path }: { path: string }) {
   if (!h && !id && defs.data) setH({ doc_type_id: initialType(defs.data.types)?.id ?? '', doc_date: date0, payment_date: date0, party: null, department_id: '', salesperson_id: '', your_ref: '', remark: '', interest: '', discount: '', wht: '', fx: '', cash: '', whtForm: 'S53', whtRate: '3' });
   if (!h && id && cur.data) {
     const c = cur.data as Record<string, string | null>;
-    setH({ doc_type_id: c.doc_type_id!, doc_date: String(c.doc_date).slice(0, 10), payment_date: String(c.payment_date ?? c.doc_date).slice(0, 10), party: { id: (c.customer_id ?? c.supplier_id)!, code: c.party_code ?? '', name: c.party_name },
+    const pid = c.customer_id ?? c.supplier_id;
+    setH({ doc_type_id: c.doc_type_id!, doc_date: String(c.doc_date).slice(0, 10), payment_date: String(c.payment_date ?? c.doc_date).slice(0, 10), party: pid ? { id: pid, code: c.party_code ?? '', name: c.party_name } : null,
       department_id: c.department_id ?? '', salesperson_id: c.salesperson_id ?? '', your_ref: c.your_ref ?? '', remark: c.remark ?? '', interest: num(c.interest_amount), discount: num(c.cash_discount_amount), wht: num(c.wht_amount), fx: num(c.fx_amount), cash: num(c.cash_amount), whtForm: 'S53', whtRate: '3' });
     setPick(Object.fromEntries(cur.data.settlements.map((s) => [s.invoice_header_id, num(s.amount)])));
     setNotes(Object.fromEntries(cur.data.settlements.filter((s) => s.line_note).map((s) => [s.invoice_header_id, { line_note: s.line_note ?? '', line_note_print: !!s.line_note_print }])));
@@ -304,6 +308,7 @@ export function SettleFormPage({ path }: { path: string }) {
   const cancelled = cur.data?.doc_status === 'C';
   const docNo = id ? cur.data?.doc_no : dn.value ?? (dtCode ? `${dtCode.code}**NEW**` : '');
   const ro = readOnly;
+  if (id && cur.data?.migration) return <MigrationAdjust K={K} data={cur.data} onBack={() => ed.back(K.route)} />;
   return (
     <div className={cx('page', 'doc-fit', tColor && 'book-colored', cancelled && 'doc-cancelled')} data-tone="finance" style={bookStyle(tColor)}>
       <div className="doc-sticky">
@@ -419,6 +424,52 @@ export function SettleFormPage({ path }: { path: string }) {
       {askCancel && <Confirm danger title="ยกเลิกเอกสาร" text={<>ยกเลิก <b>{cur.data?.doc_no}</b>? เอกสารและใบสำคัญจะเป็นสถานะยกเลิก (ไม่ลบ) · บิลที่ตัดกลับเป็นค้างชำระ · เช็คออกจากทะเบียน{K.cls === 'PS' ? ' · ภาษีหัก ณ ที่จ่ายยกเลิก' : ''}</>} okText="ยกเลิกเอกสาร" onClose={() => setAskCancel(false)} onOk={cancelDoc}>
         <Field label="เหตุผลที่ยกเลิก" req><ReasonInput value={reason} onChange={setReason} /></Field>
       </Confirm>}
+    </div>
+  );
+}
+
+/**
+ * ใบปรับปรุงการย้ายข้อมูลจาก Express (MIG-ADJ-AR / MIG-ADJ-AP — HANDOFF 223): ตัวย้ายข้อมูลสร้าง 1 ใบต่อระบบ ให้ยอดรับ/จ่ายชำระของแต่ละบิลเท่ากับใน Express
+ * (Express ตั้งยอดชำระไว้แต่ไม่มีรายการตัดชำระ) — ตัดบิลหลายลูกค้า/ผู้จำหน่ายในใบเดียว จึงไม่มีคู่ค้าที่หัว → แสดงแบบดูอย่างเดียว ทุกบิลที่ตัดพร้อมคู่ค้า
+ */
+function MigrationAdjust({ K, data, onBack }: { K: SettleKind; data: Detail; onBack: () => void }) {
+  const rows = data.settlements;
+  const deps = data.deposits ?? [];
+  const total = rows.reduce((t, s) => t.plus(d(s.amount).times(s.doc_class === K.neg ? -1 : 1)), d(0)).toFixed(2);
+  const cancelled = data.doc_status === 'C';
+  return (
+    <div className={cx('page', cancelled && 'doc-cancelled')} data-tone="finance">
+      <div className="doc-title"><p className="eyebrow">การเงิน › {K.label}</p><h1>{data.doc_no}</h1>
+        <span className="doc-state">{cancelled ? <Pill tone="x">ยกเลิก</Pill> : <Pill tone="n">ปรับปรุงการย้ายข้อมูล — ดูอย่างเดียว</Pill>}</span></div>
+      <div className="toolbar"><button onClick={onBack}>รายการ <kbd>Esc</kbd></button></div>
+      <p className="notebox" role="note">ใบนี้ระบบสร้างให้อัตโนมัติตอนย้ายข้อมูลจาก Express — ใน Express บิลเหล่านี้มียอดชำระแล้วแต่ไม่มีเอกสารตัดชำระ (เช่น ชำระนอกระบบ หรือปรับยอดในระบบเดิม) ใบนี้จึงตัดชำระให้ยอดค้างของแต่ละบิลเท่ากับใน Express ณ วันย้ายระบบ · ไม่มีใบสำคัญ ไม่มีรายการภาษี · แก้ไขไม่ได้ (คลิกเลขที่บิลเพื่อเปิดบิล)</p>
+      {!!data.remark && <p className="muted small">{String(data.remark)}</p>}
+      <div className="table-wrap lines">
+        <table className="grid">
+          <thead><tr><th style={{ width: 100 }}>รหัส</th><th>{partyWord(K)}</th><th style={{ width: 150 }}>เลขที่บิล</th><th style={{ width: 110 }}>วันที่</th><th className="r" style={{ width: 130 }}>จำนวนเงินบิล</th><th className="r" style={{ width: 130 }}>ยอดที่ตัด</th><th className="r" style={{ width: 130 }}>คงค้างตอนนี้</th></tr></thead>
+          <tbody>
+            {rows.map((s) => {
+              const sign = (v: string | undefined) => (s.doc_class === K.neg ? d(v ?? 0).neg().toFixed(2) : v);
+              return (
+                <tr key={s.invoice_header_id}><td className="mono">{s.party_code}</td><td>{s.party_name}</td>
+                  <td><DocLink id={s.invoice_header_id} no={s.doc_no} cls={s.doc_class} opening={s.is_opening} />{s.is_opening && <span className="muted small"> ยอดยกมา</span>}{s.doc_class === K.neg && <span className="muted small"> {CLASS_TH[s.doc_class]}</span>}</td>
+                  <td><DateText v={s.doc_date} /></td><td className="r"><Money v={sign(s.invoice_amount)} /></td><td className="r"><Money v={sign(s.amount)} /></td><td className="r"><Money v={sign(s.outstanding)} blankZero /></td></tr>
+              );
+            })}
+            {!rows.length && <tr><td colSpan={7} className="empty">ไม่มีบิลที่ตัดชำระ</td></tr>}
+          </tbody>
+          <tfoot><tr><td colSpan={5} className="r">รวม {rows.length} ใบ</td><td className="r"><b><Money v={total} /></b></td><td /></tr></tfoot>
+        </table>
+      </div>
+      {deps.length > 0 && <>
+        <h3 className="section-title">ปรับยอดเงินมัดจำคงเหลือ</h3>
+        <div className="table-wrap lines">
+          <table className="grid">
+            <thead><tr><th>{partyWord(K)}</th><th style={{ width: 150 }}>เลขที่ใบมัดจำ</th><th style={{ width: 110 }}>วันที่</th><th className="r" style={{ width: 130 }}>ยอดที่ปรับ</th></tr></thead>
+            <tbody>{deps.map((x) => <tr key={x.header_id}><td>{x.party_name}</td><td><DocLink id={x.header_id} no={x.doc_no} cls={x.doc_class} /></td><td><DateText v={x.doc_date} /></td><td className="r"><Money v={x.amount} /></td></tr>)}</tbody>
+          </table>
+        </div>
+      </>}
     </div>
   );
 }

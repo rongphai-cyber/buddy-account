@@ -450,6 +450,34 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.goto(BASE + '/fi/ar/opening/new');
     await page.waitForSelector('.trade-head', { timeout: 15000 });
   });
+  await step('HANDOFF 223: ลูกหนี้/เจ้าหนี้คงค้าง-ยกมา บอกจำนวนบิลก่อนวันเริ่มใช้ที่ย้ายได้ · แถวยกมาจากปีที่ปิดแล้วเปิดเอกสารเดิม · ใบ MIG-ADJ ไม่ขึ้น Required (ไม่ย้ายจริง)', async () => {
+    for (const api of ['ar-opening', 'ap-opening']) {
+      const l = await (await page.request.get(`${BASE}/api/v1/${api}`)).json();
+      if (typeof l.movable !== 'number' || typeof l.carried_total !== 'string') throw new Error(`${api}: missing movable/carried_total`);
+      const c = await (await page.request.get(`${BASE}/api/v1/${api}/move-candidates`)).json();
+      if (c.rows.length !== l.movable) throw new Error(`${api}: movable ${l.movable} ≠ candidates ${c.rows.length}`);
+    }
+    await page.goto(BASE + '/fi/ar/opening');
+    await page.waitForSelector('table.grid tbody tr', { timeout: 15000 });
+    const move = page.getByRole('button', { name: /ย้ายบิลก่อนวันเริ่มใช้มาเป็นยอดยกมา/ });
+    if (await move.count()) {
+      await move.click();
+      await page.waitForSelector('.modal table.grid tbody tr', { timeout: 15000 });
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.modal', { state: 'detached', timeout: 5000 });
+    }
+    const carried = page.locator('table.grid tbody tr', { hasText: 'ยกมาจากปีที่ปิดแล้ว' });
+    if (await carried.count()) {
+      await carried.first().click();
+      await page.waitForFunction(() => !location.pathname.startsWith('/fi/ar/opening'), null, { timeout: 15000 });
+    }
+    const mig = (await (await page.request.get(`${BASE}/api/v1/ar-receipts?q=MIG-ADJ`)).json()).rows.find((r) => r.doc_no === 'MIG-ADJ-AR');
+    if (mig) {
+      await page.goto(`${BASE}/fi/ar/receipts/${mig.id}`);
+      await page.waitForSelector('.notebox', { timeout: 15000 });
+      if (/Required/.test(await page.locator('.page').innerText())) throw new Error('MIG-ADJ-AR shows Required');
+    }
+  });
   await step('stock balances + stock card (T4.1, view only)', async () => {
     await page.goto(BASE + '/ic/stock');
     await page.locator('table.grid tbody tr.row-open').first().click({ timeout: 20000 });

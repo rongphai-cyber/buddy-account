@@ -8,6 +8,8 @@ import { logActivity } from '../../audit.js';
  * HANDOFF 221: ปีบัญชีมีอะไรอยู่บ้าง และลบปีที่ว่างจริงได้
  * นับทุกแถวที่ชี้ปีบัญชีหรืองวดของปีนั้นผ่าน foreign key (หาเองจาก pg_constraint เหมือน data-tables usage()) ไม่นับแถวที่ลบแล้ว
  * + ใบสำคัญ/เอกสารที่ลงวันที่อยู่ในปีนั้น (แม้ไม่ได้ผูกงวด) — ลบปีแล้วรายการเหล่านี้จะไม่มีงวดรองรับ
+ * ไม่นับเอกสารยอดยกมา (is_opening — HANDOFF 223): บิลค้าง/สินค้ายกมา ณ วันเริ่มใช้ไม่ใช่รายการของปีที่ลงวันที่ ลบปีนั้นได้
+ * (ยอดยกมาที่ลงบัญชีมีใบสำคัญ → นับที่ใบสำคัญ)
  */
 export type YearUsageItem = { key: string; label: string; count: number; first: string | null };
 
@@ -48,7 +50,7 @@ export async function yearUsage(db: Db, companyId: string, yearId?: string): Pro
   for (const tbl of tables) {
     const cols = fks.filter((f) => f.tbl === tbl);
     const soft = cols[0]?.soft ?? true;
-    const live = soft ? sql`AND t.deleted_at IS NULL` : sql``;
+    const live = sql`${soft ? sql`AND t.deleted_at IS NULL` : sql``} ${tbl === 'doc_header' ? sql`AND NOT t.is_opening` : sql``}`;
     const key = tbl === 'tax_vat_entry' ? sql`CASE WHEN t.vat_kind = 'S' THEN 'vat_s' ELSE 'vat_p' END` : sql`${tbl}::text`;
     const parts = cols.map((f) => f.target === 'gl_period'
       ? sql`SELECT t.id, y.id AS fy, ${key} AS k, p.start_date AS d FROM ${sql.table(tbl)} t JOIN gl_period p ON p.id = t.${sql.ref(f.col)} JOIN gl_fiscal_year y ON y.id = p.fiscal_year_id
@@ -57,7 +59,7 @@ export async function yearUsage(db: Db, companyId: string, yearId?: string): Pro
              WHERE y.company_id = ${companyId} AND y.deleted_at IS NULL ${yearFilter} ${live}`);
     const dc = DATE_COL[tbl];
     if (dc) parts.push(sql`SELECT t.id, y.id AS fy, ${key} AS k, t.${sql.ref(dc)} AS d FROM ${sql.table(tbl)} t JOIN gl_fiscal_year y ON y.company_id = t.company_id AND t.${sql.ref(dc)} BETWEEN y.start_date AND y.end_date
-             WHERE t.company_id = ${companyId} AND y.deleted_at IS NULL ${yearFilter} AND t.deleted_at IS NULL`);
+             WHERE t.company_id = ${companyId} AND y.deleted_at IS NULL ${yearFilter} ${live}`);
     if (!parts.length) continue;
     const rows = (await sql<{ fy: string; k: string; n: string; first: string | null }>`SELECT fy, k, count(DISTINCT id)::text AS n, min(d)::text AS first
         FROM (${sql.join(parts, sql` UNION ALL `)}) x GROUP BY fy, k`.execute(db)).rows;
@@ -114,7 +116,7 @@ export async function yearDocuments(db: Db, companyId: string, id: string) {
   if (!y) throw notFound('ปีบัญชี');
   const rows = (await sql<{ id: string; doc_no: string; doc_date: string; doc_class: string; doc_status: string; is_opening: boolean }>`
     SELECT h.id, h.doc_no, h.doc_date::text AS doc_date, h.doc_class, h.doc_status, h.is_opening FROM doc_header h
-     WHERE h.company_id = ${companyId} AND h.deleted_at IS NULL
+     WHERE h.company_id = ${companyId} AND h.deleted_at IS NULL AND NOT h.is_opening
        AND (h.doc_date BETWEEN ${y.start_date}::date AND ${y.end_date}::date
             OR h.period_id IN (SELECT p.id FROM gl_period p WHERE p.fiscal_year_id = ${id}) OR h.vat_period_id IN (SELECT p.id FROM gl_period p WHERE p.fiscal_year_id = ${id}))
      ORDER BY h.doc_date, h.doc_no LIMIT 201`.execute(db)).rows;

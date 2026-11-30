@@ -41,7 +41,7 @@ export const ACTION_LABEL: Readonly<Record<string, string>> = {
   // เอกสารและข้อมูลหลัก
   ADD: 'เพิ่ม', EDIT: 'แก้ไข', CANCEL: 'ยกเลิก', CANCEL_LINE: 'ยกเลิกบรรทัด', DELETE: 'ลบ', PRINT: 'พิมพ์', REPRINT: 'พิมพ์ซ้ำ', APPROVE: 'รับรอง', UNAPPROVE: 'ยกเลิกรับรอง',
   POST: 'ลงบัญชี', REPOST: 'ลงบัญชีใหม่', RENUMBER: 'เรียงเลขที่ใหม่', RECODE: 'เปลี่ยนรหัส', EDIT_CODE: 'แก้รหัส', EDIT_STATUS: 'เปลี่ยนสถานะ', EDIT_NOTES: 'แก้หมายเหตุ',
-  EDIT_PRICE: 'แก้ราคา', EDIT_REORDER: 'แก้จุดสั่งซื้อ', HOLD_OVERRIDE: 'ยกเว้นการระงับขาย', OPENING: 'ยอดยกมา', PRIOR_YEAR: 'ยอดปีก่อน', BUDGET: 'งบประมาณ', YTD: 'ยอดสะสมต้นปี',
+  EDIT_PRICE: 'แก้ราคา', EDIT_REORDER: 'แก้จุดสั่งซื้อ', HOLD_OVERRIDE: 'ยกเว้นการระงับขาย', OPENING: 'ยอดยกมา', TO_OPENING: 'ย้ายบิลก่อนวันเริ่มใช้เป็นยอดยกมา', PRIOR_YEAR: 'ยอดปีก่อน', BUDGET: 'งบประมาณ', YTD: 'ยอดสะสมต้นปี',
   YTD_DEL: 'ลบยอดสะสมต้นปี', RECURRING: 'รายการประจำ', RECURRING_DEL: 'ลบรายการประจำ', IMPORT: 'นำเข้าข้อมูล', IMPORT_MAP_SAVE: 'บันทึกการจับคู่คอลัมน์นำเข้า', EXPORT: 'ส่งออกข้อมูล',
   EXPORT_EXCEL: 'ส่งออก Excel จากหน้ารายการ', ETAX_EXPORT: 'ส่งออก e-Tax', FILE: 'แนบแฟ้ม', ADD_IMAGE: 'เพิ่มรูป', DELETE_IMAGE: 'ลบรูป', MAIN_IMAGE: 'ตั้งรูปหลัก', ADD_SIGN: 'เพิ่มลายเซ็น', SAVE_REPORT: 'บันทึกรูปแบบรายงาน',
   LOCK: 'ปิดงวด', UNLOCK: 'เปิดงวด', REOPEN: 'เปิดงวดกลับ', YEAR_END: 'ประมวลผลสิ้นปี', YEAR_REOPEN: 'เปิดปีกลับ', DEPRECIATE: 'คิดค่าเสื่อม', SOLD: 'ขาย/ตัดจำหน่ายทรัพย์สิน',
