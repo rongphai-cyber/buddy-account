@@ -218,7 +218,7 @@ export async function activeSettlement(db: Db, companyId: string, invoiceId: str
  */
 export function settledMessage(docNo: string, paid: { doc_no: string; doc_class: string; migration: boolean }) {
   const screen = paid.doc_class === 'PS' ? 'เจ้าหนี้ › จ่ายชำระหนี้' : 'ลูกหนี้ › รับชำระหนี้';
-  if (paid.migration) return `เอกสาร ${docNo} มีการรับ/จ่ายชำระแล้ว (${paid.doc_no} — ใบปรับปรุงการย้ายข้อมูลจาก Express) — ยกเลิก ${paid.doc_no} ก่อน: การเงิน › ${screen} › เปิด ${paid.doc_no} › ยกเลิกเอกสาร (Alt+C) · ยอดที่ใบนั้นตัดบิลอื่นจะกลับเป็นค้างชำระด้วย`;
+  if (paid.migration) return `เอกสาร ${docNo} มีการรับ/จ่ายชำระแล้ว (${paid.doc_no} — ใบปรับปรุงการย้ายข้อมูล) — ยกเลิก ${paid.doc_no} ก่อน: การเงิน › ${screen} › เปิด ${paid.doc_no} › ยกเลิกเอกสาร (Alt+C) · ยอดที่ใบนั้นตัดบิลอื่นจะกลับเป็นค้างชำระด้วย`;
   if (paid.doc_class === 'GL') return `เอกสาร ${docNo} มีการรับ/จ่ายชำระแล้ว (ใบสำคัญ ${paid.doc_no}) — ยกเลิกใบสำคัญ ${paid.doc_no} ที่ตัดเอกสารนี้ก่อน (บัญชี › ลงประจำวัน)`;
   return `เอกสาร ${docNo} มีการรับ/จ่ายชำระแล้ว (${paid.doc_no}) — แก้ไขหรือยกเลิกใบเสร็จ/ใบสำคัญจ่าย ${paid.doc_no} ที่ตัดเอกสารนี้ก่อน (การเงิน › ${screen})`;
 }

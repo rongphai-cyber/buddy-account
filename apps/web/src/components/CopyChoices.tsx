@@ -20,7 +20,7 @@ export function CopyGroupsPicker({ value, onChange, disabled }: { value: CopyGro
   const drop = (k: CopyGroup, on: boolean) => onChange(on ? value.filter((x) => x !== k) : [...value, k]);
   return (
     <fieldset className="copy-groups" disabled={disabled}>
-      <legend>ข้อมูลที่ไม่เอาไปบริษัทใหม่ (ติ๊ก = ไม่เอา · แบบ "เปิดแฟ้มข้อมูลใหม่" ของ Express)</legend>
+      <legend>ข้อมูลที่ไม่เอาไปบริษัทใหม่ (ติ๊ก = ไม่เอา)</legend>
       <label className="check"><input type="checkbox" checked disabled /> ยอดยกมาของทุกระบบ</label>
       <label className="check"><input type="checkbox" checked disabled /> รายการรายวันของทุกระบบ (เอกสาร ใบสำคัญ)</label>
       {COPY_GROUP_LABELS.map((g) => <label key={g.key} className="check" title={g.hint}><input type="checkbox" checked={!value.includes(g.key)} onChange={(e) => drop(g.key, e.target.checked)} /> {g.label}{g.hint && <span className="muted small"> — {g.hint}</span>}</label>)}

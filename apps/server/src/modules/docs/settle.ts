@@ -199,7 +199,7 @@ export async function saveSettle(db: Db, a: Ctx, K: SettleKind, id: string | nul
       if (!cur || cur.doc_class !== K.cls) throw notFound(K.label);
       if (cur.doc_status === 'C') throw badRequest('เอกสารนี้ถูกยกเลิกแล้ว แก้ไขไม่ได้');
       // ใบปรับปรุงการย้ายข้อมูล (MIG-ADJ — ไม่มีคู่ค้าที่หัว) แก้ไขไม่ได้ ยกเลิก/ลบทั้งใบได้ (HANDOFF 224)
-      if (!cur.customer_id && !cur.supplier_id) throw badRequest(`${cur.doc_no} เป็นใบปรับปรุงการย้ายข้อมูลจาก Express แก้ไขไม่ได้ — ถ้ายอดที่ตัดไม่ถูกต้อง ให้ยกเลิกเอกสาร (Alt+C) หรือลบ (Alt+D) ทั้งใบ แล้วบิลที่ตัดจะกลับเป็นค้างชำระ`);
+      if (!cur.customer_id && !cur.supplier_id) throw badRequest(`${cur.doc_no} เป็นใบปรับปรุงการย้ายข้อมูล แก้ไขไม่ได้ — ถ้ายอดที่ตัดไม่ถูกต้อง ให้ยกเลิกเอกสาร (Alt+C) หรือลบ (Alt+D) ทั้งใบ แล้วบิลที่ตัดจะกลับเป็นค้างชำระ`);
       await periodFor(tx, a.companyId, String(cur.doc_date).slice(0, 10));
       await releaseCheques(tx, a, id, cur.doc_no);
       docNo = cur.doc_no;

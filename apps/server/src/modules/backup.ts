@@ -217,7 +217,7 @@ export const COMPANY_STEPS: Step[] = [
   // 0080 ใบสำคัญที่ย้ายมาจาก Express (HANDOFF 193): กติกาเดียวกับ migration — รหัส UUID รุ่น 5 (ตัวย้ายข้อมูลเท่านั้นที่สร้าง)
   // และ created_at ตรงกับเวลาสร้างบริษัท หรือบริษัทมีหลักฐานว่าย้ายจาก Express
   // เป็นเครื่องหมายอย่างเดียว ไม่ใช่การแก้ใบสำคัญ → ทำได้แม้งวดปิดแล้ว (คืนค่าเดิมหลังทำ)
-  { n: 80, name: 'ทำเครื่องหมายใบสำคัญที่ย้ายมาจาก Express', run: async (tx, id) => {
+  { n: 80, name: 'ทำเครื่องหมายใบสำคัญที่ย้ายมาจากระบบเดิม', run: async (tx, id) => {
     const prev = (await sql<{ v: string | null }>`SELECT current_setting('app.allow_locked_period', true) AS v`.execute(tx)).rows[0]?.v ?? '';
     await sql`SELECT set_config('app.allow_locked_period', 'on', true)`.execute(tx);
     await sql`UPDATE gl_journal j SET from_express = true
@@ -228,7 +228,7 @@ export const COMPANY_STEPS: Step[] = [
     await sql`SELECT set_config('app.allow_locked_period', ${prev}, true)`.execute(tx);
   } },
   // แก้ข้อมูลครั้งเดียวของ OCIO (HANDOFF 196) — นำแฟ้มสำรองของ OCIO ที่ทำก่อนรุ่นนี้กลับ ต้องได้สาขาที่แก้แล้วเหมือนกัน · บริษัทอื่นไม่ทำอะไร
-  { n: 81, name: 'สาขาของเอกสาร OCIO ที่ย้ายมาจาก Express ตามเลขชุด', run: async (tx, id) => {
+  { n: 81, name: 'สาขาของเอกสาร OCIO ที่ย้ายมาจากระบบเดิมตามเลขชุด', run: async (tx, id) => {
     const code = (await sql<{ code: string }>`SELECT code FROM sys_company WHERE id = ${id}`.execute(tx)).rows[0]?.code;
     if (code !== OCIO_COMPANY_CODE) return;
     await sql.raw(OCIO_BRANCH_FIX_FUNCTION).execute(tx);

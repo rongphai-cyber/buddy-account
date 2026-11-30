@@ -56,7 +56,7 @@ function SettledTab({ kind, rows, net, outstanding, cancelled }: { kind: Kind; r
             {rows.map((r) => (
               <tr key={`${r.id}-${r.amount}`} className={cx(r.doc_status === 'C' && 'cancelled')}>
                 <td><DocLink id={r.id} no={r.doc_no} cls={r.doc_class} /></td>
-                <td>{r.migration ? 'ปรับปรุงการย้ายข้อมูล (Express)' : SETTLED_TYPE[r.doc_class] ?? r.doc_class}</td>
+                <td>{r.migration ? 'ใบปรับปรุงการย้ายข้อมูล' : SETTLED_TYPE[r.doc_class] ?? r.doc_class}</td>
                 <td><DateText v={r.doc_date} /></td><td><DateText v={r.payment_date ?? r.doc_date} /></td>
                 <td className="r"><Money v={r.amount} /></td>
                 <td>{r.doc_status === 'C' ? <Pill tone="x">ยกเลิก</Pill> : <Pill tone="n">ปกติ</Pill>}</td>

@@ -49,7 +49,7 @@ const isMigAdj = (docNo: string) => docNo.startsWith('MIG-');
 /** ใบปรับปรุงที่สร้างจากการตรวจนับ — แก้ที่หน้ารายการตรวจนับ (ยกเลิกแล้วผลนับกลับเป็น "บันทึกยอดนับแล้ว") */
 export const countLinked = async (db: Db, headerId: string) => !!(await sql`SELECT 1 FROM inv_stock_count c JOIN doc_line l ON l.id = c.adjust_line_id WHERE l.header_id = ${headerId} AND c.deleted_at IS NULL LIMIT 1`.execute(db)).rows.length;
 const COUNT_MSG = 'เอกสารนี้สร้างจากการตรวจนับ แก้ไขไม่ได้ — ยกเลิกเอกสาร (ผลนับกลับเป็น "บันทึกยอดนับแล้ว") แล้วแก้ยอดนับและปรับปรุงใหม่ที่หน้ารายการตรวจนับ';
-const MIG_MSG = 'เอกสารนี้สร้างตอนย้ายข้อมูลจาก Express แก้ไขไม่ได้ — ถ้ายอดไม่ถูกต้อง ให้ยกเลิกเอกสาร (Alt+C) หรือลบ (Alt+D) ทั้งใบ แล้วตรวจนับและคีย์ปรับปรุงเองที่ สินค้า › รายการตรวจนับสินค้า';
+const MIG_MSG = 'เอกสารนี้สร้างตอนย้ายข้อมูลจากระบบเดิม แก้ไขไม่ได้ — ถ้ายอดไม่ถูกต้อง ให้ยกเลิกเอกสาร (Alt+C) หรือลบ (Alt+D) ทั้งใบ แล้วตรวจนับและคีย์ปรับปรุงเองที่ สินค้า › รายการตรวจนับสินค้า';
 
 /** บันทึกเอกสารคลัง (ใน transaction ของผู้เรียก) — allowZero: ใบปรับปรุงจากการตรวจนับสร้างบรรทัดแม้ผลต่างเป็น 0 */
 export async function writeStockDoc(db: Db, a: Ctx, K: StockKind, id: string | null, b: Body, opt: { allowZero?: boolean; fromCount?: boolean } = {}) {

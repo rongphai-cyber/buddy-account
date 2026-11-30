@@ -21,7 +21,7 @@ export function FsLayoutsPage() {
   const [copy, setCopy] = useState<Layout | null>(null);
   return (
     <div className="page" data-tone="gl">
-      <PageHead eyebrow="บัญชี › สร้างงบการเงิน" title="แบบงบการเงิน" lead="แบบงบใช้ภาษาเดียวกับ Express: A/C ยอดบัญชี · BEG ยอดต้นงวด · INV สินค้าปลายงวด · VAR ตัวแปร A–E · TXT ข้อความ · --- === เส้น"
+      <PageHead eyebrow="บัญชี › สร้างงบการเงิน" title="แบบงบการเงิน" lead="คำสั่งในแบบงบ: A/C ยอดบัญชี · BEG ยอดต้นงวด · INV สินค้าปลายงวด · VAR ตัวแปร A–E · TXT ข้อความ · --- === เส้น"
         actions={<button className="primary" onClick={() => setEdit('new')}>+ สร้างแบบงบ</button>} />
       <ErrorBox error={list.error} />
       <div className="table-wrap">

@@ -47,7 +47,7 @@ export function tenantModuleStatus(rows: TenantModuleRow[], today: string) {
 }
 
 /** ชื่อระบบต้นทางที่แสดงบนหน้าจอ/ข้อความ (รหัสในฐานข้อมูล/กุญแจ API คงเดิม) — wts-sop แสดงเป็น WTS-HR (เจ้าของ 10/11/2569: "เป็นระบบ HR ทั้งระบบ") */
-const SOURCE_NAMES: Record<string, string> = { 'wts-sop': 'WTS-HR' };
+const SOURCE_NAMES: Record<string, string> = { 'wts-sop': 'WTS-HR', express: 'ระบบเดิม' }; // ห้ามแสดงชื่อโปรแกรมอื่น (เจ้าของ 30/11/2569 · HANDOFF 227)
 export const sourceSystemLabel = (code: string) => SOURCE_NAMES[code.toLowerCase()] ?? code.toUpperCase();
 
 /**

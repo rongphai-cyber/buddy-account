@@ -85,7 +85,7 @@ export function TrialBalancePage() {
           {t && <tfoot><tr><td colSpan={2}>รวม {q.data!.rows.length} บัญชี</td><td className="r">{fmt(t.opening_debit!)}</td><td className="r">{fmt(t.opening_credit!)}</td><td className="r">{fmt(t.debit!)}</td><td className="r">{fmt(t.credit!)}</td><td className="r">{fmt(t.closing_debit!)}</td><td className="r">{fmt(t.closing_credit!)}</td></tr></tfoot>}
         </table>
       </div>
-      <p className="hint no-print">ยอดคำนวณสดจากใบสำคัญทุกใบ · กำไร (ขาดทุน) ของปีก่อนปิดเข้าบัญชีกำไรสะสมให้อัตโนมัติ — ไม่ต้อง "คำนวณยอดใหม่" แบบ Express</p>
+      <p className="hint no-print">ยอดคำนวณสดจากใบสำคัญทุกใบ · กำไร (ขาดทุน) ของปีก่อนปิดเข้าบัญชีกำไรสะสมให้อัตโนมัติ — ไม่ต้อง "คำนวณยอดใหม่"</p>
       <KeyHints keys={[['F5', 'แสดงรายงาน'], ['F4', 'ค้นหาเลขที่บัญชี'], ['คลิกบัญชี', 'ดูบัญชีแยกประเภท']]} />
     </div>
   );

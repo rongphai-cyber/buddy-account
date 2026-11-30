@@ -194,7 +194,7 @@ export function ItemForm({ kind, id, onClose, onSaved, initial }: { kind: ItemKi
         {tab === 'main' && <div className="form-grid party-grid">
           {kind === 'kit' && <Field label="ประเภทชุด" hint="ชุดพิเศษ = เลือกขายบางรายการได้ตอนเปิดบิล"><select value={f.item_type ?? '1'} onChange={(e) => set({ item_type: e.target.value })}><option value="1">1 ชุดธรรมดา</option><option value="2">2 ชุดพิเศษ</option></select></Field>}
           <Field label="หมวด"><LkSelect table="22" rows={lk.data?.['22']} value={f.category_code} onChange={(v) => set({ category_code: v })} /></Field>
-          {kind === 'stock' && <Field label="กลุ่มบัญชีสินค้า" hint="กำหนดบัญชีและวิธีคิดต้นทุน (เริ่มระบบ › กลุ่มบัญชีสินค้า)"><LkSelect byId rows={lk.data?.IAG} value={f.account_group_id} onChange={(v) => set({ account_group_id: v })} missing="กลุ่มเฉพาะของสินค้านี้ (จาก Express)" /></Field>}
+          {kind === 'stock' && <Field label="กลุ่มบัญชีสินค้า" hint="กำหนดบัญชีและวิธีคิดต้นทุน (เริ่มระบบ › กลุ่มบัญชีสินค้า)"><LkSelect byId rows={lk.data?.IAG} value={f.account_group_id} onChange={(v) => set({ account_group_id: v })} missing="กลุ่มเฉพาะของสินค้านี้ (จากข้อมูลที่ย้ายมา)" /></Field>}
           {kind === 'kit' && <Field label="ระดับสินค้า" hint="ชุดซ้อนชุดต้องใช้ระดับต่างกัน"><LkSelect table="23" rows={lk.data?.['23']} value={f.item_level} onChange={(v) => set({ item_level: v })} /></Field>}
           <Field label={kind === 'stock' ? 'หน่วยนับย่อย' : 'หน่วยนับ'} req={kind === 'stock' || kind === 'kit'} hint={kind === 'stock' ? 'หน่วยเล็กที่สุด สต๊อกเก็บเป็นหน่วยนี้' : undefined}><LkSelect byId table="20" rows={lk.data?.UNIT} value={f.base_unit_id} onChange={(v) => set({ base_unit_id: v })} /></Field>
           {kind === 'stock' && <>

@@ -15,7 +15,7 @@ interface ChartTemplate {
 }
 
 /** แม่แบบผังบัญชี: express = ผังมาตรฐาน Express · th_en = ผังตัวอย่างไทย–อังกฤษของเจ้าของ (tools/chart/xlsx_chart.py) */
-export const CHART_TEMPLATES = { express: 'ผังบัญชีมาตรฐาน (Express)', th_en: 'ผังบัญชีตัวอย่าง ไทย–อังกฤษ' } as const;
+export const CHART_TEMPLATES = { express: 'ผังบัญชีมาตรฐาน (292 บัญชี)', th_en: 'ผังบัญชีตัวอย่าง ไทย–อังกฤษ' } as const;
 export type ChartTemplateKey = keyof typeof CHART_TEMPLATES;
 export async function loadChartTemplate(key: ChartTemplateKey = 'express'): Promise<ChartTemplate> {
   return JSON.parse(await readFile(resolve(REPO_ROOT, `db/seed/chart_template_${key}.json`), 'utf8'));

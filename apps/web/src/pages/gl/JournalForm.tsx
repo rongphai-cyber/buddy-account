@@ -428,7 +428,7 @@ export function JournalFormPage() {
       {!fromDoc && (isNew || doc.data) && tab === 'wht' && <WhtTab field="journal_id" link={linkInfo} lineTax={sums.wht.toFixed(2)} editable={tabEditable} drafts={drafts.wht} onDrafts={(w) => { setDrafts((x) => ({ ...x, wht: w })); setDirty(true); if (taxFlow) setResume({ andNew: taxFlow.andNew, skip: false }); }}
         autoOpen={taxFlow ? autoOpen : 0} onSkip={taxFlow ? () => setResume({ andNew: taxFlow.andNew, skip: true }) : undefined} onCancel={() => setTaxFlow(null)} />}
       {!fromDoc && (isNew || doc.data) && (tab === 'chqP' || tab === 'chqR') && <JvChequeTab key={tab} direction={tab === 'chqP' ? 'P' : 'R'} journal={{ id: linkInfo.id, voucher_no: linkInfo.no, date: linkInfo.date }} lineAmount={sums[tab].toFixed(2)} editable={tabEditable} />}
-      {j && <p className="hint">สร้างโดย {j.created_by_name ?? 'นำเข้าจาก Express'} · <DateText v={j.created_at.slice(0, 10)} /> · แก้ไขล่าสุด <DateText v={j.updated_at.slice(0, 10)} /></p>}
+      {j && <p className="hint">สร้างโดย {j.created_by_name ?? 'นำเข้าจากระบบเดิม'} · <DateText v={j.created_at.slice(0, 10)} /> · แก้ไขล่าสุด <DateText v={j.updated_at.slice(0, 10)} /></p>}
       {vatAsk && <VatClosingModal workDate={h.voucher_date} onClose={() => setVatAsk(false)} onOk={fillVatClosing} />}
       <KeyHints keys={[['Enter', 'ช่องถัดไป (ช่องสุดท้าย = ถามบันทึก)'], ['Alt+E', 'แก้ไขเอกสารที่บันทึกแล้ว'], ['F4', 'ค้นหาบัญชี / ต้นแบบ (ที่ช่องเลขที่)'], ['Ctrl+F6', 'คัดลอกจากใบสำคัญอื่น'],['F9', 'บันทึก'], ['Ctrl+Enter', 'บันทึก+ใหม่'], ['Ctrl+Ins', 'เพิ่มบรรทัด'], ['Alt+C', 'ยกเลิกเอกสาร'], ['Alt+P', 'พิมพ์'], ['Esc', 'กลับรายการ']]} />
       {cancelAsk && <CancelDialog onClose={() => setCancelAsk(false)} onOk={(reason) => api.post(`/api/v1/gl/journals/${id}/cancel`, { reason }).then(() => { toast('ยกเลิกใบสำคัญแล้ว'); setCancelAsk(false); qc.invalidateQueries({ queryKey: ['journal', id] }); qc.invalidateQueries({ queryKey: ['journals'] }); }).catch(toastError)} />}
@@ -464,7 +464,7 @@ export function History({ table, rowId }: { table: string; rowId: string }) {
         <thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>การทำงาน</th><th>รายละเอียด</th></tr></thead>
         <tbody>
           {q.data?.map((r) => <tr key={r.seq}><td className="mono">{new Date(r.occurred_at).toLocaleString('th-TH')}</td><td>{r.display_name ?? r.username}</td><td>{ACT[r.action] ?? r.action}</td><td className="small muted">{r.detail ? JSON.stringify(r.detail).slice(0, 160) : ''}</td></tr>)}
-          {!q.data?.length && <tr><td colSpan={4} className="empty">ยังไม่มีประวัติ (รายการที่นำเข้าจาก Express ไม่มีประวัติก่อนนำเข้า)</td></tr>}
+          {!q.data?.length && <tr><td colSpan={4} className="empty">ยังไม่มีประวัติ (รายการที่นำเข้าจากระบบเดิมไม่มีประวัติก่อนนำเข้า)</td></tr>}
         </tbody>
       </table>
     </div>

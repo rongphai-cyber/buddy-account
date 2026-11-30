@@ -54,7 +54,7 @@ export function YearEndPage() {
         <h3 className="small">ตรวจความพร้อมก่อนปิดปี</h3>
         <table className="grid" style={{ maxWidth: 900 }}><tbody>
           {x.checks.map((c) => <tr key={c.key}><td style={{ width: 36 }} className="c">{c.ok ? '✅' : c.block ? '⛔' : '⚠️'}</td><td>{c.label}{!c.ok && !c.block && <span className="muted small"> (ปิดได้ แต่ควรตรวจ)</span>}</td><td className="small muted">{c.detail}</td></tr>)}
-          <tr><td className="c">💾</td><td>สำรองข้อมูลก่อนปิดปี</td><td className="small muted">ปิดปีแล้วเปิดกลับได้ (ไม่มีข้อมูลถูกลบ) แต่ควรสำรองข้อมูลเก็บไว้ตามแนวทาง Express</td></tr>
+          <tr><td className="c">💾</td><td>สำรองข้อมูลก่อนปิดปี</td><td className="small muted">ปิดปีแล้วเปิดกลับได้ (ไม่มีข้อมูลถูกลบ) แต่ควรสำรองข้อมูลเก็บไว้ก่อน</td></tr>
         </tbody></table>
         {x.periodic && <>
           <h3 className="small">ปิดบัญชีสินค้าคงเหลือ (Periodic) — S-YE-01</h3>

@@ -200,7 +200,7 @@ function Shell() {
     return (
       <div className="page narrow">
         <h1>ยังไม่มีบริษัท</h1>
-        <p className="lead">เริ่มจากสร้างบริษัทใหม่ หรือนำข้อมูลจากโปรแกรม Express เข้ามา</p>
+        <p className="lead">เริ่มจากสร้างบริษัทใหม่ หรือนำข้อมูลจากโปรแกรมบัญชีเดิมเข้ามา</p>
         <div className="actions"><button className="primary" onClick={() => nav('/companies/new')}>กำหนดบริษัทใหม่</button>
           {me?.user.is_platform && <button onClick={() => nav('/admin/tenants')}>ลูกค้าผู้ใช้บริการ / รับลูกค้าที่ย้ายมา</button>}
           <button onClick={() => logout()}>ออกจากระบบ</button></div>
@@ -444,7 +444,7 @@ function PlannedPage() {
       <p className="eyebrow">{group?.label}</p>
       <h1>{it.label}</h1>
       <div className="notebox">เมนูนี้อยู่ในแผนพัฒนา <b>เฟส {it.phase} — {PHASE_TH[it.phase]}</b> ยังไม่เปิดใช้งานในรุ่นนี้</div>
-      {it.screens?.length ? <p className="muted">หน้าจอในคู่มือ Express ที่เมนูนี้ต้องทำให้ครบ: {it.screens.join(', ')} (ดูรายละเอียดใน docs/04_ความครอบคลุมหน้าจอ.md)</p> : null}
+      {it.screens?.length ? <p className="muted">หน้าจอที่เมนูนี้ต้องทำให้ครบ: {it.screens.join(', ')} (ดูรายละเอียดใน docs/04_ความครอบคลุมหน้าจอ.md)</p> : null}
     </div>
   );
 }
@@ -482,7 +482,7 @@ function WorkDateDialog({ onClose }: { onClose: () => void }) {
             onClick={() => setV(workDateForYear(y, todayIso()))}>ปีบัญชี {fiscalYearLabel(y, ys)}{y.status === 'C' ? ' 🔒' : ''}</button>)}
         </div>
       </>}
-      <p className="muted">วันทำการ (วันที่เริ่มต้นของเอกสารใหม่ — เหมือน Express ป้อนตอนเข้าโปรแกรม)</p>
+      <p className="muted">วันทำการ (วันที่เริ่มต้นของเอกสารใหม่ — ป้อนตอนเข้าโปรแกรม)</p>
       <DateInput value={v} onChange={setV} autoFocus />
       {cur && <p className="small">ทำงานปี <b>{fiscalYearLabel(cur, ys)}</b> ({formatDate(cur.start_date, ys)} – {formatDate(cur.end_date, ys)})</p>}
     </Modal>

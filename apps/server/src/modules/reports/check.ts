@@ -27,14 +27,14 @@ export function checkReports() {
       if (q.lt(0)) issues.push('จำนวนติดลบ');
       if (v.lt(0)) issues.push('มูลค่าติดลบ');
       if (q.isZero() && !v.abs().lt('0.01')) issues.push('จำนวนเป็น 0 แต่มีมูลค่า');
-      if (withSnap && r.snap_qty !== null && (!q.minus(r.snap_qty).abs().lt('0.0005') || !v.minus(r.snap_value ?? 0).abs().lt('0.005'))) issues.push('ต่างจากยอดที่ย้ายมาจาก Express');
+      if (withSnap && r.snap_qty !== null && (!q.minus(r.snap_qty).abs().lt('0.0005') || !v.minus(r.snap_value ?? 0).abs().lt('0.005'))) issues.push('ต่างจากยอดที่ย้ายมาจากระบบเดิม');
       if (!issues.length) continue;
       for (const x of issues) count[x] = (count[x] ?? 0) + 1;
       out.push({ c: { code: r.code, name: r.name, wh: r.wh, qty: q.toString(), value: v.toFixed(2), snap_qty: r.snap_qty === null ? '' : d(r.snap_qty).toString(), snap_value: r.snap_value === null ? '' : d(r.snap_value).toFixed(2), issue: issues.join(' · ') } });
     }
     out.push({ t: 'total', c: { name: out.length ? `พบ ${out.length.toLocaleString()} รายการ — ${Object.entries(count).map(([k, n]) => `${k} ${n}`).join(' · ')}` : 'ไม่พบรายการผิดปกติ' } });
-    return { subtitle: `ณ วันที่ ${p.fd(asOf)}${withSnap ? ' · เทียบยอดที่ย้ายมาจาก Express' : ''}`, rows: out, columns: [{ key: 'code', label: 'รหัสสินค้า', kind: 'mono', width: 130 }, { key: 'name', label: 'ชื่อสินค้า' },
-      { key: 'wh', label: 'คลัง', width: 60 }, { key: 'qty', label: 'จำนวน', kind: 'qty' }, { key: 'value', label: 'มูลค่า', kind: 'money' }, { key: 'snap_qty', label: 'จำนวน (Express)', kind: 'qty' },
-      { key: 'snap_value', label: 'มูลค่า (Express)', kind: 'money' }, { key: 'issue', label: 'ปัญหา' }] };
+    return { subtitle: `ณ วันที่ ${p.fd(asOf)}${withSnap ? ' · เทียบยอดที่ย้ายมาจากระบบเดิม' : ''}`, rows: out, columns: [{ key: 'code', label: 'รหัสสินค้า', kind: 'mono', width: 130 }, { key: 'name', label: 'ชื่อสินค้า' },
+      { key: 'wh', label: 'คลัง', width: 60 }, { key: 'qty', label: 'จำนวน', kind: 'qty' }, { key: 'value', label: 'มูลค่า', kind: 'money' }, { key: 'snap_qty', label: 'จำนวน (ยอดที่ย้ายมา)', kind: 'qty' },
+      { key: 'snap_value', label: 'มูลค่า (ยอดที่ย้ายมา)', kind: 'money' }, { key: 'issue', label: 'ปัญหา' }] };
   });
 }

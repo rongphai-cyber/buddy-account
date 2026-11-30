@@ -32,7 +32,7 @@ function TableExcel({ table, name, cond }: { table: React.RefObject<HTMLTableEle
 
 /** ชื่อประเภทเอกสาร: ประเภทเอกสารของบริษัท → ชื่อหมวด · ใบสำคัญ GL · ใบปรับปรุงการย้ายข้อมูล · ยอดยกมา */
 function typeLabel(r: { doc_class: string; type_name: string | null; is_opening: boolean; migration?: boolean }) {
-  if (r.migration) return 'ปรับปรุงการย้ายข้อมูล (Express)';
+  if (r.migration) return 'ใบปรับปรุงการย้ายข้อมูล';
   if (r.doc_class === 'GL') return 'ใบสำคัญ (บัญชี)';
   const base = r.type_name ?? DOC_CLASSES[r.doc_class]?.label ?? r.doc_class;
   return r.is_opening ? `${base} (ยอดยกมา)` : base;

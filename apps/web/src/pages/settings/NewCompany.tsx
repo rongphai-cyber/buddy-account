@@ -30,13 +30,13 @@ export function NewCompanyPage() {
       <PageHead eyebrow="เริ่มระบบ › กำหนดบริษัทใหม่" title="กำหนดบริษัทใหม่" lead="ระบบจะสร้างสำนักงานใหญ่ รอบบัญชี 12 งวด สมุดรายวัน 00–04 และกฎการลงบัญชีอัตโนมัติให้" />
       <ErrorBox error={err} />
       <div className="card form-grid" onKeyDown={navKey}>
-        <Field label="รหัสบริษัท" req hint="ตัวอักษรอังกฤษ/ตัวเลข ห้ามซ้ำ (เดิม Express ใช้ชื่อโฟลเดอร์ข้อมูล)"><input autoFocus value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} /></Field>
+        <Field label="รหัสบริษัท" req hint="ตัวอักษรอังกฤษ/ตัวเลข ห้ามซ้ำ"><input autoFocus value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} /></Field>
         <Field label="เลขประจำตัวผู้เสียภาษี"><input value={f.tax_id} onChange={(e) => setF({ ...f, tax_id: e.target.value })} /></Field>
         <Field label="ชื่อบริษัท" req wide><input value={f.name_th} onChange={(e) => setF({ ...f, name_th: e.target.value })} /></Field>
         <Field label="วันที่เริ่มรอบบัญชี" req><DateInput value={f.fiscal_start} onChange={(v) => setF({ ...f, fiscal_start: v })} /></Field>
         <Field label="ผังบัญชีเริ่มต้น" req>
           <select value={f.chart} onChange={(e) => setF({ ...f, chart: e.target.value })}>
-            <option value="express">ผังบัญชีมาตรฐาน (แบบ Express 292 บัญชี)</option>
+            <option value="express">ผังบัญชีมาตรฐาน (292 บัญชี)</option>
             <option value="th_en">ผังบัญชีตัวอย่าง ไทย–อังกฤษ (287 บัญชี)</option>
             <option value="copy">คัดลอกจากบริษัทที่มีอยู่</option>
             <option value="none">ไม่มี (สร้างเอง)</option>
