@@ -85,6 +85,7 @@ import { tenantModuleRoutes } from './modules/tenant-modules.js';
 import { companyMoveRoutes } from './modules/company-move.js';
 import { providerActionRoutes } from './modules/provider-actions.js';
 import { onlineRoutes } from './modules/online.js';
+import { listExportRoutes } from './modules/list-export.js';
 import { hubRoutes } from './modules/hub.js';
 import { inventoryAccountRoutes } from './modules/gl/inventory.js';
 import { payrollMasterRoutes } from './modules/payroll/master.js';
@@ -229,6 +230,8 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   hubRoutes(app, db, cfg);
   inventoryAccountRoutes(app, db);
   reportRoutes(app, db);
+  // HANDOFF 215: ส่งออก Excel จากหน้ารายการ (เรียก API รายการเดิมซ้ำด้วย session เดิม)
+  listExportRoutes(app, database, rls);
 
   if (existsSync(cfg.webDist)) {
     await app.register(fastifyStatic, { root: cfg.webDist }); // wildcard: ไฟล์ที่ build ใหม่ใช้ได้ทันทีไม่ต้องเปิด server ใหม่

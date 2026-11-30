@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, sourceSystemLabel } from '@buddy/core';
+import { d, sourceSystemLabel, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { useCan } from '../../session';
 import { SearchPick } from '../../components/LkSelect';
@@ -18,6 +18,7 @@ import { AddWrap } from '../../components/AddWrap';
 import { PostingTab } from './PostingTab';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
+import { docStatus, ListExportButton } from '../../components/ListExport';
 
 /**
  * เงินมัดจำยกมา (HANDOFF ข้อ 86 91 — Express ไม่มีหน้าจอนี้): ใบรับเงินมัดจำ AI ที่ is_opening
@@ -56,7 +57,9 @@ export function DepositOpeningListPage() {
     <div className="page" data-tone="finance">
       <PageHead eyebrow="การเงิน › ลูกหนี้" title={`บันทึก${K.label}`}
         lead={<><span>เงินมัดจำ/เงินประกันของลูกค้าที่ค้างอยู่ ณ วันเริ่มใช้</span>{list.data?.start_date && <> <DateText v={list.data.start_date} /></>} <span>— ที่ WTS-Living ส่งมา หรือคีย์ที่นี่สำหรับลูกค้าอื่น · ลงบัญชี Dr บัญชีพักยอดยกมา / Cr เงินมัดจำรับ ไม่มี VAT · ใบเสร็จหักมัดจำ / ใบคืนเงินมัดจำ ใช้ได้ตามปกติ</span></>}
-        actions={can('add') && <button className="primary" onClick={() => nav(`${K.route}/new`)}>+ เพิ่ม{K.label} <kbd>Ins</kbd></button>} />
+        actions={<><ListExportButton api={`/api/v1/${K.api}`} title={`บันทึก${K.label}`} q={q} status={docStatus(status)} params={st.params}
+          cols={docHeadCols('ลูกค้า', [{ key: 'used', label: 'ใช้แล้ว', type: 'money', optional: true }, { key: 'outstanding', label: 'คงเหลือ', type: 'money' }, { key: 'source_system', label: 'ที่มา', optional: true }])} />
+          {can('add') && <button className="primary" onClick={() => nav(`${K.route}/new`)}>+ เพิ่ม{K.label} <kbd>Ins</kbd></button>}</>} />
       <div className="toolbar">
         <input type="search" autoFocus placeholder="ค้นหาเลขที่ ลูกค้า หรือเลขอ้างอิง" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหา" />
         <button type="button" title="ค้นหา" aria-label="ค้นหา" onClick={() => void list.refetch()}>🔍</button>

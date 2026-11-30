@@ -9,6 +9,7 @@ import { registerMasterSaver } from './master-registry.js';
 import { companySettings } from '../company-template.js';
 import { fiscalYearOf } from './gl/balances.js';
 import { addrShape, ADDR_COLS } from '../address.js';
+import { listLimit } from '../list-export.js';
 
 const uuid = z.string().uuid();
 const str = (max: number) => z.string().trim().max(max).nullable().optional().transform((v) => (v ? v : null));
@@ -142,7 +143,7 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
   app.get('/api/v1/customers', async (req) => {
     const a = requireCompany(req);
     // open=1: เฉพาะรายที่มีบิลค้างชำระ (หน้าจอรับชำระหนี้/ใบวางบิล — ข้อกำหนดเจ้าของ 31/10/2569) + จำนวนบิลค้าง
-    const q = parse(z.object({ q: z.string().optional(), open: z.enum(['1']).optional(), status: z.enum(['A', 'I', 'all']).default('A'), limit: z.coerce.number().int().min(1).max(1000).default(200), offset: z.coerce.number().int().min(0).default(0) }), req.query);
+    const q = parse(z.object({ q: z.string().optional(), open: z.enum(['1']).optional(), status: z.enum(['A', 'I', 'all']).default('A'), limit: listLimit(req, 1000, 200), offset: z.coerce.number().int().min(0).default(0) }), req.query);
     let s = db.selectFrom('md_customer as c').leftJoin('md_salesperson as sp', 'sp.id', 'c.salesperson_id')
       .select(['c.id', 'c.code', 'c.title', 'c.name', 'c.tax_id', 'c.tax_branch_no', 'c.phone', 'c.contact', 'c.credit_days', 'c.credit_limit', 'c.status', 'c.on_hold', 'c.on_hold_reason', 'sp.code as salesperson_code',
         sql<string>`(SELECT coalesce(sum(o.outstanding), 0) FROM v_ar_outstanding o WHERE o.customer_id = c.id)`.as('balance'),
@@ -298,7 +299,7 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
 
   app.get('/api/v1/suppliers', async (req) => {
     const a = requireCompany(req);
-    const q = parse(z.object({ q: z.string().optional(), open: z.enum(['1']).optional(), status: z.enum(['A', 'I', 'all']).default('A'), limit: z.coerce.number().int().min(1).max(1000).default(200), offset: z.coerce.number().int().min(0).default(0) }), req.query);
+    const q = parse(z.object({ q: z.string().optional(), open: z.enum(['1']).optional(), status: z.enum(['A', 'I', 'all']).default('A'), limit: listLimit(req, 1000, 200), offset: z.coerce.number().int().min(0).default(0) }), req.query);
     let s = db.selectFrom('md_supplier as s')
       .select(['s.id', 's.code', 's.title', 's.name', 's.tax_id', 's.tax_branch_no', 's.phone', 's.contact', 's.credit_days', 's.credit_limit', 's.status', 's.on_hold', 's.on_hold_reason', 's.wht_form',
         sql<string>`(SELECT coalesce(sum(o.outstanding), 0) FROM v_ap_outstanding o WHERE o.supplier_id = s.id)`.as('balance'),

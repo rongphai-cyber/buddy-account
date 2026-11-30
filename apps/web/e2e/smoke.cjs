@@ -634,6 +634,27 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.keyboard.press('Escape');
     await page.waitForSelector('.modal', { state: 'detached', timeout: 5000 });
   });
+  await step('HANDOFF 215: ขายเงินเชื่อ › ⬇ ส่งออก Excel — button before + เพิ่ม · dialog · เดือนนี้ · F9 downloads a .xlsx', async () => {
+    await page.goto(BASE + '/sa/invoices');
+    await page.waitForSelector('.page-head .export-btn', { timeout: 15000 });
+    const first = (await page.locator('.page-head .actions > button').first().innerText()).trim();
+    if (!/ส่งออก Excel/.test(first)) throw new Error('export button is not first in the header: ' + first);
+    await page.click('.page-head .export-btn');
+    await page.waitForSelector('.modal[aria-label="ส่งออก Excel"]', { timeout: 5000 });
+    const counted = () => page.waitForFunction(() => /พบ [\d,]+ ใบ/.test(document.querySelector('.modal .export-count')?.textContent ?? ''), null, { timeout: 15000 });
+    await page.selectOption('.modal select[aria-label="ช่วงเวลา"]', 'this_month');
+    await counted();
+    await shot('15za-215-export');
+    // ฐานทดลองที่ไม่มีขายเงินเชื่อเดือนนี้ → ทุกวันที่
+    if (/พบ 0 ใบ/.test(await page.locator('.modal .export-count').innerText())) { await page.selectOption('.modal select[aria-label="ช่วงเวลา"]', 'all'); await counted(); }
+    if (/พบ 0 ใบ/.test(await page.locator('.modal .export-count').innerText())) throw new Error('no credit sales to export');
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.keyboard.press('F9')]);
+    const name = dl.suggestedFilename();
+    if (!/_ขายเงินเชื่อ_.+\.xlsx$/.test(name)) throw new Error('file name ' + name);
+    const buf = require('fs').readFileSync(await dl.path());
+    if (buf.length < 200 || buf.readUInt32LE(0) !== 0x04034b50) throw new Error('download is not an .xlsx (zip)');
+    await page.waitForSelector('.modal', { state: 'detached', timeout: 5000 });
+  });
   await step('periods', async () => { await page.goto(BASE + '/settings/periods'); await page.waitForSelector('.period-cell'); await shot('16-periods'); });
   await step('company', async () => { await page.goto(BASE + '/settings/company'); await page.waitForSelector('.card .field input'); await shot('17-company'); });
   await step('planned menu', async () => { await page.goto(BASE + '/planned/SA.IV'); await page.waitForSelector('.notebox'); await shot('18-planned'); });

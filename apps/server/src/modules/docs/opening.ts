@@ -11,6 +11,7 @@ import { saveBranch } from './payments.js';
 import { previewQuery, previewSave } from './preview.js';
 import { partyNameSql } from './party-name.js';
 import { sortedList, sortShape } from '../../list-sort.js';
+import { listLimit } from '../../list-export.js';
 
 /**
  * ลูกหนี้/เจ้าหนี้คงค้างยกมา (คู่มือ S-OB-03/04): บิลค้าง ณ วันเริ่มใช้ — เลขที่ป้อนเอง ลงวันที่ก่อนเริ่มใช้
@@ -168,7 +169,7 @@ export function openingRoutes(app: FastifyInstance, db: Db) {
     const view = K.cls === 'AI' ? 'v_deposit_outstanding' : K.module === 'AR' ? 'v_ar_outstanding' : 'v_ap_outstanding';
     app.get(base, async (req) => {
       const a = requireCompany(req);
-      const q = parse(z.object({ q: z.string().optional(), status: z.enum(['N', 'C', 'all']).default('all'), ...sortShape, limit: z.coerce.number().int().min(1).max(2000).default(500) }), req.query);
+      const q = parse(z.object({ q: z.string().optional(), status: z.enum(['N', 'C', 'all']).default('all'), ...sortShape, limit: listLimit(req, 2000, 500) }), req.query);
       const like = q.q?.trim() ? `%${q.q.trim()}%` : null;
       const rows = (await sortedList(sql`SELECT h.id, (SELECT b.code FROM sys_branch b WHERE b.id = h.branch_id) AS branch_code, h.doc_no, h.doc_date, h.due_date, h.ref_no, ${partyNameSql('h', 'p')} AS party_name, p.code AS party_code, h.net_amount, h.vat_basis, h.doc_status,
           (SELECT o.outstanding FROM ${sql.table(view)} o WHERE o.header_id = h.id) AS outstanding,

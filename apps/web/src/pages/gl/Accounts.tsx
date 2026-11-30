@@ -5,6 +5,7 @@ import { api, type Account } from '../../api';
 import { useSession } from '../../session';
 import { ChartTemplateDialog } from './ChartTemplate';
 import { Confirm, cx, downloadCsv, ErrorBox, Field, GROUP_TH, Modal, Money, PageHead, Pill, toast, toastError, useHotkeys, KeyHints, revealSelectedRow } from '../../ui';
+import { ListExportButton } from '../../components/ListExport';
 
 /** ผังบัญชี — คู่มือบทที่ 7 หน้า 96 (S-GL-01) + เปลี่ยนเลขที่บัญชี (S-GL-02) */
 export function AccountsPage() {
@@ -34,6 +35,11 @@ export function AccountsPage() {
     <div className="page" data-tone="gl">
       <PageHead eyebrow="บัญชี › ผังบัญชี" title="ผังบัญชี" lead="บัญชีคุมใช้รวมยอด บัญชีย่อยใช้ลงรายการ · ยอดคงเหลือ ณ วันทำการ (ตามด้านเดบิต)"
         actions={<>
+          <ListExportButton api="/api/v1/gl/accounts" title="ผังบัญชี" params={{ with_balance: 1, as_of: asOf }} word="บัญชี"
+            cols={[{ key: 'account_no', label: 'เลขที่บัญชี' }, { key: 'name_th', label: 'ชื่อบัญชี' }, { key: 'name_en', label: 'ชื่อภาษาอังกฤษ', optional: true }, { key: 'parent_no', label: 'บัญชีคุม', optional: true }, { key: 'level', label: 'ระดับ', type: 'int' },
+              { key: 'account_group', label: 'หมวด', get: (r) => `${r.account_group} ${GROUP_TH[String(r.account_group)] ?? ''}`.trim() }, { key: 'is_control', label: 'ประเภท', get: (r) => (r.is_control ? 'บัญชีคุม' : 'บัญชีย่อย') },
+              { key: 'use_department', label: 'แยกแผนก', get: (r) => (r.use_department ? 'ใช่' : '') }, { key: 'balance', label: 'ยอดคงเหลือ', type: 'money', optional: true }, { key: 'line_count', label: 'รายการ', type: 'int', optional: true },
+              { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'A' ? 'ใช้งาน' : 'เลิกใช้') }]} />
           <button className="primary" onClick={() => setEdit('new')}>+ เพิ่มบัญชี <kbd>Ins</kbd></button>
           <button disabled={!cur} onClick={() => cur && setRenum(cur)}>เปลี่ยนเลขที่บัญชี <kbd>Ctrl+G</kbd></button>
           <button onClick={() => setTpl(true)} title="เพิ่มบัญชี/ชื่อภาษาอังกฤษจากผังบัญชีตัวอย่าง">ผังบัญชีตัวอย่าง</button>

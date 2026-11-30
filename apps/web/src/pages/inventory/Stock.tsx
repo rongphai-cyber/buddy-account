@@ -8,6 +8,7 @@ import { useSession } from '../../session';
 import { LkSelect, useLookups } from '../../components/LkSelect';
 import { useWorkRangeState } from '../../workRange';
 import { cx, DateInput, DateText, ErrorBox, KeyHints, Modal, Money, PageHead } from '../../ui';
+import { ExcelButton } from '../../components/ExcelExport';
 
 /** เอกสารต้นทางที่เปิดได้จากสต๊อกการ์ด */
 interface Bal { item_id: string; item_code: string; item_name: string; unit_code: string | null; warehouse_id: string; warehouse_code: string; warehouse_name: string; qty: string; value: string; avg_cost: string | null; last_move_date: string | null }
@@ -22,7 +23,7 @@ export function StockPage() {
   const list = useQuery({ queryKey: ['stock', q, wh, zero], queryFn: () => api.get<{ rows: Bal[]; total_qty: string; total_value: string }>('/api/v1/stock/balances', { q, ...(wh ? { warehouse_id: wh } : {}), zero: zero ? 'Y' : 'N', limit: 2000 }), placeholderData: (p) => p });
   return (
     <div className="page" data-tone="inventory">
-      <PageHead eyebrow="สินค้า" title="ยอดคงเหลือ / สต๊อกการ์ด"
+      <PageHead eyebrow="สินค้า" title="ยอดคงเหลือ / สต๊อกการ์ด" actions={<ExcelButton name="ยอดคงเหลือสินค้า" />}
         lead="ยอดคงเหลือและมูลค่าต้นทุนรายคลัง คำนวณสดจากเอกสารทุกครั้ง (ไม่ต้องสั่งคำนวณใหม่) · คลิกแถวเพื่อดูสต๊อกการ์ด" />
       <div className="toolbar">
         <input type="search" autoFocus placeholder="ค้นหารหัส ชื่อสินค้า หรือบาร์โค้ด" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาสินค้า" />

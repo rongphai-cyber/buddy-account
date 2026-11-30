@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { computeDoc, d, dueDate, fmt } from '@buddy/core';
+import { computeDoc, d, dueDate, fmt, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { useCan } from '../../session';
 import { SearchPick } from '../../components/LkSelect';
@@ -18,6 +18,7 @@ import { ReasonInput } from '../../components/ReasonInput';
 import { AddWrap } from '../../components/AddWrap';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
+import { docStatus, ListExportButton } from '../../components/ListExport';
 
 /** ลูกหนี้/เจ้าหนี้คงค้างยกมา (คู่มือ S-OB-03/04) — บิลค้าง ณ วันเริ่มใช้ ไม่ลงบัญชี (ยอดบัญชีป้อนที่ บันทึกยอดยกมา) */
 const KINDS = {
@@ -47,7 +48,9 @@ export function OpeningListPage({ kind }: { kind: Kind }) {
     <div className="page" data-tone="finance">
       <PageHead eyebrow={`การเงิน › ${kind === 'ar' ? 'ลูกหนี้' : 'เจ้าหนี้'}`} title={`บันทึกรายการ${K.label}`}
         lead={<>บิลที่ค้าง ณ วันเริ่มใช้โปรแกรม{list.data?.start_date ? <> (<DateText v={list.data.start_date} />)</> : ''} ลงวันที่ก่อนวันเริ่มใช้ · ป้อนรายใบ หรือยอดรวมของรายนั้นเป็นใบเดียว · ไม่ลงบัญชี — ยอดบัญชีป้อนที่ บันทึกยอดยกมา · รับ/จ่ายชำระได้ตามปกติ</>}
-        actions={can('add') && <button className="primary" onClick={() => nav(`${K.route}/new`)}>+ เพิ่มรายการ <kbd>Ins</kbd></button>} />
+        actions={<><ListExportButton api={`/api/v1/${K.api}`} title={`บันทึกรายการ${K.label}`} q={q} status={docStatus('all')} params={st.params}
+          cols={docHeadCols(kind === 'ar' ? 'ลูกค้า' : 'ผู้จำหน่าย', [{ key: 'outstanding', label: 'ค้างชำระ', type: 'money' }])} />
+          {can('add') && <button className="primary" onClick={() => nav(`${K.route}/new`)}>+ เพิ่มรายการ <kbd>Ins</kbd></button>}</>} />
       <div className="toolbar"><input type="search" autoFocus placeholder={`ค้นหาเลขที่ หรือ${K.party}`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหา" /></div>
       <ErrorBox error={list.error} />
       <BranchScope /><div className="table-wrap">

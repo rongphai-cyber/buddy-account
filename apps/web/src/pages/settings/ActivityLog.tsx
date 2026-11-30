@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { formatDate } from '@buddy/core';
 import { api } from '../../api';
 import { DateInput, ErrorBox, Field, KeyHints, PageHead, cx, useHotkeys, useYearSystem } from '../../ui';
+import { ExcelButton } from '../../components/ExcelExport';
 
 type Row = { seq: string; occurred_at: string; module: string | null; action: string; doc_no: string | null; table_name: string | null; detail: unknown; username: string | null; display_name: string | null; auth_username: string | null; company_code: string | null };
 type Kind = 'all' | 'audit' | 'password' | 'restore';
@@ -35,7 +36,7 @@ export function ActivityLogPage() {
   const rows = list.data?.rows ?? [];
   return (
     <div className="page" data-tone="setup">
-      <div className="no-print"><PageHead eyebrow="อื่น ๆ › ระบบความปลอดภัย" title="แฟ้มบันทึกเหตุการณ์ทำงาน" lead="บันทึกอัตโนมัติ: เข้า/ออกระบบ ป้อนรหัสผ่านผิด เปลี่ยนรหัสผ่าน เพิ่ม/แก้ไข/ยกเลิกเอกสาร พิมพ์ รับรอง สำรอง/นำข้อมูลกลับ — แฟ้มนี้ลบหรือแก้ไขไม่ได้" /></div>
+      <div className="no-print"><PageHead eyebrow="อื่น ๆ › ระบบความปลอดภัย" title="แฟ้มบันทึกเหตุการณ์ทำงาน" actions={<ExcelButton name="แฟ้มบันทึกเหตุการณ์ทำงาน" />} lead="บันทึกอัตโนมัติ: เข้า/ออกระบบ ป้อนรหัสผ่านผิด เปลี่ยนรหัสผ่าน เพิ่ม/แก้ไข/ยกเลิกเอกสาร พิมพ์ รับรอง สำรอง/นำข้อมูลกลับ — แฟ้มนี้ลบหรือแก้ไขไม่ได้" /></div>
       <div className="toolbar no-print">{KINDS.map(([k, label]) => <button key={k} className={cx(kind === k && 'primary')} onClick={() => pick(k)}>{label}</button>)}</div>
       <fieldset className="box no-print"><legend>เรียกดูข้อมูลโดยป้อนเงื่อนไข</legend>
         <div className="form-grid">

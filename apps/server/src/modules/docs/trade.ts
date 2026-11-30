@@ -18,6 +18,7 @@ import { apTaxRules, payerOf } from './substitute.js';
 import { vatStatusOn, vatView } from '../company-vat.js';
 import { partyNameSql } from './party-name.js';
 import { sortedList, sortShape } from '../../list-sort.js';
+import { listLimit } from '../../list-export.js';
 
 type Ctx = AuthContext & { companyId: string };
 const uuid = z.string().uuid();
@@ -372,7 +373,7 @@ export function tradeRoutes(app: FastifyInstance, db: Db) {
     app.get(base, async (req) => {
       const a = requireCompany(req);
       const q = parse(z.object({ q: z.string().optional(), from: isoDate.optional(), to: isoDate.optional(), party_id: uuid.optional(), status: z.enum(['N', 'C', 'all']).default('all'), type_id: uuid.optional(),
-        ...sortShape, limit: z.coerce.number().int().min(1).max(1000).default(200), offset: z.coerce.number().int().min(0).default(0) }), req.query);
+        ...sortShape, limit: listLimit(req, 1000, 200), offset: z.coerce.number().int().min(0).default(0) }), req.query);
       const view = K.module === 'AR' ? 'v_ar_outstanding' : 'v_ap_outstanding';
       const party = K.party === 'customer' ? 'md_customer' : 'md_supplier';
       const like = q.q?.trim() ? `%${q.q.trim()}%` : null;

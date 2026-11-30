@@ -42,7 +42,7 @@ export async function loadBranchState(database: Database) {
 
 /** เครื่องสาขาบันทึก/แก้ได้เฉพาะงานที่ทำตอนออฟไลน์ได้ + เข้าระบบ/เลือกบริษัท/พิมพ์/เรียกรายงาน/ซิงก์ */
 const BRANCH_WRITE_OK = new Set(['POST /api/v1/auth/login', 'POST /api/v1/auth/login/totp', 'POST /api/v1/auth/logout', 'POST /api/v1/auth/select',
-  'POST /api/v1/print/:kind/:id/printed', 'POST /api/v1/rpt/:code/run']);
+  'POST /api/v1/print/:kind/:id/printed', 'POST /api/v1/rpt/:code/run', 'POST /api/v1/list-export']);
 export function checkBranchWrite(database: Database, method: string, url: string) {
   const state = states.get(database);
   if (!state || method === 'GET' || method === 'HEAD') return;

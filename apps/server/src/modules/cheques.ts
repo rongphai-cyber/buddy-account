@@ -10,6 +10,7 @@ import { createJournal, periodFor } from './gl/journals.js';
 import { docNoFor, docNoInput } from './docs/engine.js';
 import { branchOf } from './docs/payments.js';
 import { sortedList, sortShape } from '../list-sort.js';
+import { listLimit } from '../list-export.js';
 
 /**
  * เช็ครับ/เช็คจ่าย (คู่มือบทที่ 13 S-BK-04..13) — fin_cheque + ประวัติสถานะ fin_cheque_event
@@ -128,7 +129,7 @@ export function chequeRoutes(app: FastifyInstance, db: Db) {
   app.get('/api/v1/cheques', async (req) => {
     const a = requireCompany(req);
     const q = parse(z.object({ direction: z.enum(['R', 'P']), status: z.string().regex(/^[0-9]{2}(,[0-9]{2})*$/).optional(), q: z.string().optional(), bank_account_id: uuid.optional(),
-      instrument: z.enum(['CHEQUE', 'TRANSFER', 'all']).default('CHEQUE'), journal_id: uuid.optional(), header_id: uuid.optional(), from: isoDate.optional(), to: isoDate.optional(), loose: z.enum(['Y', 'N']).default('N'), remaining: z.enum(['Y', 'N']).default('N'), party_id: uuid.optional(), ...sortShape, limit: z.coerce.number().int().min(1).max(5000).default(1000) }), req.query);
+      instrument: z.enum(['CHEQUE', 'TRANSFER', 'all']).default('CHEQUE'), journal_id: uuid.optional(), header_id: uuid.optional(), from: isoDate.optional(), to: isoDate.optional(), loose: z.enum(['Y', 'N']).default('N'), remaining: z.enum(['Y', 'N']).default('N'), party_id: uuid.optional(), ...sortShape, limit: listLimit(req, 5000, 1000) }), req.query);
     const like = q.q?.trim() ? `%${q.q.trim()}%` : null;
     const st = q.status?.split(',');
     const rows = (await sortedList(sql`SELECT f.id, f.direction, f.instrument, f.cheque_no, f.cheque_date, f.received_date, f.deposit_date, f.pass_date, f.amount, f.charge, f.net_amount, f.remaining_amount, f.written_off_amount, f.status,
@@ -402,7 +403,7 @@ export function chequeRoutes(app: FastifyInstance, db: Db) {
   };
   app.get('/api/v1/cheque-deposits', async (req) => {
     const a = requireCompany(req);
-    const q = parse(z.object({ q: z.string().optional(), ...sortShape, limit: z.coerce.number().int().min(1).max(2000).default(300) }), req.query);
+    const q = parse(z.object({ q: z.string().optional(), ...sortShape, limit: listLimit(req, 2000, 300) }), req.query);
     const like = q.q?.trim() ? `%${q.q.trim()}%` : null;
     const rows = (await sortedList(sql`SELECT h.id, h.doc_no, h.doc_date, h.remark, h.amount, h.net_amount, h.doc_status, h.express_rectype = 'S' AS discount, ba.code AS account_code, ba.name AS account_name, j.voucher_no,
           (SELECT count(*) FROM fin_cheque f WHERE f.deposit_header_id = h.id AND f.deleted_at IS NULL)::int AS cheques, (SELECT max(f.pass_date) FROM fin_cheque f WHERE f.deposit_header_id = h.id AND f.deleted_at IS NULL) AS pass_date

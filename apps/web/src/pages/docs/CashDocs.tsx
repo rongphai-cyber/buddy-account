@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { billAsExpense, billWhtRow, CASH_KINDS, type CashKind, computeDoc, d, descriptionAfterPick, DEPOSIT_REFUND, DOC_CLASSES, dueDate, fillRowCount, fmt, isBlankTextLine, isCompleteTextLine, settlementTotals, textLineIssues, todayIso, wht50FormOf } from '@buddy/core';
+import { billAsExpense, billWhtRow, CASH_KINDS, type CashKind, computeDoc, d, descriptionAfterPick, DEPOSIT_REFUND, DOC_CLASSES, dueDate, fillRowCount, fmt, isBlankTextLine, isCompleteTextLine, settlementTotals, textLineIssues, todayIso, wht50FormOf, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { HoldNote, holdTag } from './HoldNote';
 import { WhtCert } from './WhtCert';
@@ -35,6 +35,7 @@ import { JobSelect, followHeadJob, showJob, useJobs } from '../../components/Job
 import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
+import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 
 const kindOf = (path: string) => CASH_KINDS.find((k) => k.path === path)!;
 const partyEndpoint = (K: CashKind) => (K.party === 'customer' ? '/api/v1/customers' : '/api/v1/suppliers');
@@ -72,7 +73,9 @@ export function CashListPage({ path }: { path: string }) {
       <PageHead eyebrow={`${K.module === 'AR' ? 'ขาย' : 'ซื้อ'} › ${K.label}`} title={K.label}
         lead={K.deposit ? `${rp(K)}เงินมัดจำล่วงหน้า แล้วนำไปหักในบิล${K.module === 'AR' ? 'ขาย' : 'ซื้อ'} (ประเภทราคาต้องเหมือนกัน) · บันทึกแล้วลงบัญชีทันที · ใบที่หักในบิลแล้วยกเลิกไม่ได้`
           : `${K.module === 'AR' ? 'รายได้' : 'ค่าใช้จ่าย'}ที่ไม่ใช่การ${K.module === 'AR' ? 'ขาย' : 'ซื้อ'}สินค้า ${rp(K)}เงินทันที ไม่ตั้ง${K.module === 'AR' ? 'ลูกหนี้' : 'เจ้าหนี้'} · ไม่ระบุ${partyWord(K)}ได้ · บันทึกแล้วลงบัญชีทันที`}
-        actions={can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ {K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>} />
+        actions={<><ListExportButton api={`/api/v1/${K.path}`} title={K.label} q={q} range={{ from, to }} party={K.party} status={docStatus(status)} types={typeOpts(tt)} params={st.params}
+          cols={docHeadCols(partyWord(K), K.deposit ? [{ key: 'remaining', label: 'มัดจำคงเหลือ', type: 'money' }] : [])} />
+          {can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ {K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>}</>} />
       {tt.tabs()}
       <div className="toolbar">
         <input type="search" autoFocus placeholder={`ค้นหาเลขที่ ${partyWord(K)} หรืออ้างอิง`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาเอกสาร" />

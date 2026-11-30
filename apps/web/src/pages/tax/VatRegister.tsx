@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, docPath, fmt, formatDate, todayIso } from '@buddy/core';
+import { d, docPath, endOfMonth, fmt, formatDate, todayIso } from '@buddy/core';
+import { ListExportButton } from '../../components/ListExport';
 import { DocLink } from '../../components/DocLink';
 import { api } from '../../api';
 import { useCan, useSession } from '../../session';
@@ -43,7 +44,17 @@ export function VatRegisterPage({ kind }: { kind: 'P' | 'S' }) {
     <div className="page" data-tone="tax">
       <PageHead eyebrow="ภาษี › ภาษีมูลค่าเพิ่ม" title={title}
         lead={`รายการเกิดจากเอกสารอัตโนมัติ (ภาษีเกณฑ์เงินสดเกิดตอน${kind === 'P' ? 'จ่าย' : 'รับ'}ชำระ) — ตรวจ แก้เลขที่/วันที่ใบกำกับ งวดที่ยื่น ยื่นเพิ่มเติม${kind === 'P' ? ' ย้ายเป็นภาษีขอคืนไม่ได้' : ''} · ใบลดหนี้แสดงเป็นยอดลบ`}
-        actions={<>{can('add') && <button onClick={() => setEdit('new')}>+ เพิ่มรายการ <kbd>Ins</kbd></button>}<button className="primary" onClick={print}>🖨 พิมพ์รายงาน{kind === 'P' ? 'ภาษีซื้อ' : 'ภาษีขาย'} <kbd>Ctrl+P</kbd></button></>} />
+        actions={<><ListExportButton api={`/api/v1/vat/${kind}`} title={title} q={q} range={{ from: `${ym}-01`, to: endOfMonth(`${ym}-01`) }} dateLabel="งวดภาษี (ยื่นรวมในงวด)"
+          status={{ value: status, options: [['N', 'ปกติ (ไม่รวมที่ยกเลิก)'], ['all', 'รวมที่ยกเลิก'], ['C', 'เฉพาะที่ยกเลิก']] }}
+          selects={[{ param: 'late', label: 'ยื่นเพิ่มเติม', value: late, options: [['all', 'ทั้งหมด'], ['N', 'ยื่นปกติ'], ['Y', 'ยื่นเพิ่มเติม']] }]} word="รายการ"
+          cols={[{ key: 'month', label: 'งวด', get: (r) => { const m = String(r.month ?? ''); return m ? `${m.slice(5)}/${ys === 'B' ? Number(m.slice(0, 4)) + 543 : m.slice(0, 4)}` : ''; } },
+            { key: 'tax_invoice_date', label: 'วันที่ใบกำกับ', type: 'date' }, { key: 'tax_invoice_no', label: 'เลขที่ใบกำกับ' }, { key: 'doc_no', label: 'เอกสารภายใน', optional: true },
+            { key: 'party_name', label: kind === 'P' ? 'ชื่อผู้ขาย' : 'ชื่อผู้ซื้อ', get: (r) => r.description ?? r.party_name }, { key: 'party_tax_id', label: 'เลขผู้เสียภาษี', optional: true }, { key: 'party_tax_branch_no', label: 'สาขา', optional: true },
+            { key: 'base_amount', label: 'มูลค่า', type: 'money', get: (r) => d(r.base_amount as string).times(Number(r.sign)).toFixed(2) }, { key: 'vat_amount', label: 'ภาษี', type: 'money', get: (r) => d(r.vat_amount as string).times(Number(r.sign)).toFixed(2) },
+            ...(kind === 'P' ? [{ key: 'nonclaim_vat', label: 'ขอคืนไม่ได้', type: 'money' as const, optional: true, get: (r: Record<string, unknown>) => d(r.nonclaim_vat as string).times(Number(r.sign)).toFixed(2) }] : []),
+            { key: 'zero_rate_amount', label: 'มูลค่า 0%', type: 'money', optional: true, get: (r) => d(r.zero_rate_amount as string).times(Number(r.sign)).toFixed(2) }, { key: 'exempt_amount', label: 'มูลค่ายกเว้น', type: 'money', optional: true, get: (r) => d(r.exempt_amount as string).times(Number(r.sign)).toFixed(2) },
+            { key: 'doc_status', label: 'สถานะ', get: (r) => (r.doc_status === 'C' ? 'ยกเลิก' : r.is_late ? 'ยื่นเพิ่มเติม' : r.is_manual ? 'เพิ่มเอง' : r.is_modified ? 'แก้ไขแล้ว' : 'ปกติ') }]} />
+          {can('add') && <button onClick={() => setEdit('new')}>+ เพิ่มรายการ <kbd>Ins</kbd></button>}<button className="primary" onClick={print}>🖨 พิมพ์รายงาน{kind === 'P' ? 'ภาษีซื้อ' : 'ภาษีขาย'} <kbd>Ctrl+P</kbd></button></>} />
       <div className="toolbar">
         <label>ยื่นรวมในงวด <select value={month} onChange={(e) => setMonth(Number(e.target.value))} aria-label="เดือน">{MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select></label>
         <select value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="ปี">{years.map((y) => <option key={y} value={y}>{ys === 'B' ? y + 543 : y}</option>)}</select>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BANK_KINDS, d, docPath, todayIso, type BankKind } from '@buddy/core';
+import { BANK_KINDS, d, docPath, todayIso, type BankKind, docHeadCols } from '@buddy/core';
 import { DocLink } from '../../components/DocLink';
 import { api } from '../../api';
 import { WhtCert } from './WhtCert';
@@ -24,6 +24,8 @@ import { AiBillButton, type AiBillResult } from '../../components/AiBill';
 import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
+import { ListExportButton, typeOpts } from '../../components/ListExport';
+import { ExcelButton } from '../../components/ExcelExport';
 
 /** การเคลื่อนไหวบัญชีเงินฝาก (คู่มือบทที่ 13 S-BK-02/03 + รายได้/ค่าใช้จ่ายธนาคาร) — ลงบัญชีทันทีเมื่อบันทึก */
 const MENU = 'FI.BK.TX';
@@ -52,6 +54,7 @@ export function BankDocListPage({ cls }: { cls: BankKind['cls'] }) {
   const can = useCan(MENU);
   const [q, setQ] = useState('');
   const [bank, setBank] = useState('');
+  const bankList = useBanks();
   const tt = useTypeTabs(cls);
   const st = useListSort<Row>(`list:${K.path}`, [
     { key: 'branch_code', type: 'text' }, { key: 'doc_no', type: 'docno' }, { key: 'doc_date', type: 'date' }, { key: 'bank_code', type: 'docno' }, { key: 'remark', type: 'text' }, { key: 'amount', type: 'money' }, { key: 'voucher_no', type: 'docno' },
@@ -63,7 +66,10 @@ export function BankDocListPage({ cls }: { cls: BankKind['cls'] }) {
   const showBr = useShowBranchCol();
   return (
     <div className="page" data-tone="finance">
-      <PageHead eyebrow="ธนาคาร" title={K.label} lead={LEAD[cls]} actions={can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ เพิ่มรายการ {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>} />
+      <PageHead eyebrow="ธนาคาร" title={K.label} lead={LEAD[cls]} actions={<><ListExportButton api={`/api/v1/${K.path}`} title={K.label} q={q} range={{}} types={typeOpts(tt)} params={st.params}
+          selects={[{ param: 'bank_account_id', label: 'บัญชีเงินฝาก', value: bank, options: [['', 'ทุกบัญชี'], ...(bankList.data ?? []).map((b): [string, string] => [b.id, `${b.code} ${b.name}`])] }]}
+          cols={docHeadCols(null, [{ key: 'bank_code', label: 'บัญชีเงินฝาก', optional: true }, { key: 'to_bank_code', label: 'โอนเข้าบัญชี', optional: true }, { key: 'amount', label: 'จำนวนเงิน', type: 'money' }, { key: 'voucher_no', label: 'ใบสำคัญ', optional: true }])} />
+          {can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ เพิ่มรายการ {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>}</>} />
       <Tabs active={cls} onChange={(c) => nav(kindOf(c).route)} tabs={BANK_KINDS.map((k) => ({ key: k.cls, label: k.label.replace(/ \(.*\)$/, '') }))} />
       {tt.tabs()}
       <div className="toolbar">
@@ -241,7 +247,7 @@ export function BankBookPage() {
   const open = (r: NonNullable<typeof b>['rows'][number]) => { const to2 = r.source_header_id ? docPath(r.source_doc_class, r.source_header_id) : null; nav(to2 ?? `/gl/journals/${r.journal_id}`); };
   return (
     <div className="page" data-tone="finance">
-      <PageHead eyebrow="ธนาคาร" title="สมุดเงินฝาก" lead="ความเคลื่อนไหวของบัญชีเงินฝาก คำนวณสดจากใบสำคัญของเลขที่บัญชีที่ผูกไว้ (ตรงกับงบทดลองเสมอ) · คลิกรายการเพื่อเปิดเอกสาร" />
+      <PageHead eyebrow="ธนาคาร" title="สมุดเงินฝาก" actions={<ExcelButton name="สมุดเงินฝาก" />} lead="ความเคลื่อนไหวของบัญชีเงินฝาก คำนวณสดจากใบสำคัญของเลขที่บัญชีที่ผูกไว้ (ตรงกับงบทดลองเสมอ) · คลิกรายการเพื่อเปิดเอกสาร" />
       <div className="toolbar">
         <label>บัญชีเงินฝาก <BankSelect value={cur} onChange={setBank} label="บัญชีเงินฝาก" /></label>
         <label>ตั้งแต่ <DateInput value={from} onChange={setFrom} /></label>

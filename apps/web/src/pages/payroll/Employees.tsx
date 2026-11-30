@@ -12,6 +12,7 @@ import { RecNav, usePayItems, type PayItem } from './common';
 import { ImportModal } from './Filing';
 import { AddWrap } from '../../components/AddWrap';
 import { confirmLeave, useUnsaved } from '../../unsaved';
+import { ListExportButton, masterStatus } from '../../components/ListExport';
 
 interface Row { id: string; code: string; name: string; nickname: string | null; position: string | null; employee_type: string | null; hire_date: string; end_date: string | null; wage_type: string; status: string;
   tax_id_masked: string | null; department_code: string | null; branch_code: string | null; rate: string | null }
@@ -37,7 +38,12 @@ export function EmployeesPage() {
   const rows = list.data ?? [];
   return (
     <div className="page" data-tone="setup">
-      <PageHead eyebrow="เงินเดือน" title="ทะเบียนพนักงาน" lead="ข้อมูลพนักงาน อัตราค่าจ้าง ภาษี ประกันสังคม กองทุนสำรองเลี้ยงชีพ ค่าลดหย่อน — เลขประจำตัวประชาชนแสดงเฉพาะ 4 ตัวท้าย (ดูเลขเต็มบันทึกในแฟ้มบันทึกเหตุการณ์)" />
+      <PageHead eyebrow="เงินเดือน" title="ทะเบียนพนักงาน"
+        actions={<ListExportButton api="/api/v1/pay/employees" title="ทะเบียนพนักงาน" q={q} status={masterStatus(status)} word="คน"
+          cols={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ-นามสกุล' }, { key: 'nickname', label: 'ชื่อเล่น', optional: true }, { key: 'position', label: 'ตำแหน่ง', optional: true }, { key: 'department_code', label: 'แผนก', optional: true },
+            { key: 'branch_code', label: 'สาขา', optional: true }, { key: 'hire_date', label: 'เริ่มงาน', type: 'date' }, { key: 'end_date', label: 'วันที่ลาออก', type: 'date', optional: true }, { key: 'wage_type', label: 'ค่าจ้าง', get: (r) => (WAGE_TYPE_TH as Record<string, string>)[String(r.wage_type)] ?? r.wage_type },
+            { key: 'rate', label: 'อัตรา', type: 'money', optional: true }, { key: 'tax_id_masked', label: 'เลขประชาชน (ปิดบางส่วน)', optional: true }, { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'A' ? 'ใช้งาน' : 'เลิกใช้') }]} />}
+        lead="ข้อมูลพนักงาน อัตราค่าจ้าง ภาษี ประกันสังคม กองทุนสำรองเลี้ยงชีพ ค่าลดหย่อน — เลขประจำตัวประชาชนแสดงเฉพาะ 4 ตัวท้าย (ดูเลขเต็มบันทึกในแฟ้มบันทึกเหตุการณ์)" />
       <MasterBar rs={rs} word="พนักงาน" label={(r) => `${r.code} ${r.name}`} onAdd={() => nav('/pay/employees/new')} onEdit={(r) => nav(`/pay/employees/${r.id}`)} canAdd={can('add')} canEdit={can('edit')}
         onDelete={(r) => api.del(`/api/v1/pay/employees/${r.id}`).then(reload)} canDelete={can('delete')}
         deleteText={(r) => `ลบพนักงาน ${r.code} ${r.name}? ลบได้เฉพาะพนักงานที่ยังไม่มีรอบเงินเดือน — ถ้ามีแล้วให้ใส่วันที่ออก`} />

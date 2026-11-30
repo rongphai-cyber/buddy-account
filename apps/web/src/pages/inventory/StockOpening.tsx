@@ -14,6 +14,7 @@ import { DocBranch, useDocBranch } from '../../components/DocBranch';
 import { useDocEdit } from '../../components/DocEdit';
 import { ReasonInput } from '../../components/ReasonInput';
 import { confirmLeave } from '../../unsaved';
+import { ListExportButton } from '../../components/ListExport';
 
 /** ยอดยกมาสินค้า (คู่มือ S-OB-01 ล็อตยกมา FIFO / S-OB-02 ยอดยกมารายคลัง Average) — 1 ใบ = 1 ล็อต ไม่ลงบัญชี */
 const ROUTE = '/ic/opening';
@@ -31,7 +32,10 @@ export function StockOpeningListPage() {
       <PageHead eyebrow="สินค้า" title="ยอดยกมาสินค้า"
         lead={<>สินค้าที่มี ณ วันเริ่มใช้โปรแกรม{list.data?.start_date ? <> (<DateText v={list.data.start_date} />)</> : ''} — 1 ใบต่อ 1 ล็อต (FIFO: ใช้เลขที่และวันที่ของเอกสารรับเข้าเดิม · ไม่ทราบล็อต/ถัวเฉลี่ย: เลขที่ “ยอดยกมา” ใบเดียว) ·
           ไม่ลงบัญชี — ยอดบัญชีป้อนที่ บันทึกยอดยกมา (Periodic: ป้อนบัญชีสินค้าคงเหลือด้วย)</>}
-        actions={can('add') && <button className="primary" onClick={() => nav(`${ROUTE}/new`)}>+ เพิ่มล็อต <kbd>Ins</kbd></button>} />
+        actions={<><ListExportButton api="/api/v1/stock-opening" title="ยอดยกมาสินค้า" q={q} word="ล็อต"
+          cols={[{ key: 'branch_code', label: 'สาขา', optional: true }, { key: 'doc_no', label: 'เลขที่ล็อต' }, { key: 'doc_date', label: 'วันที่', type: 'date' }, { key: 'remark', label: 'หมายเหตุ', optional: true }, { key: 'lines', label: 'จำนวนรายการ', type: 'int' },
+            { key: 'qty', label: 'จำนวน', type: 'qty' }, { key: 'net_amount', label: 'มูลค่า', type: 'money' }, { key: 'doc_status', label: 'สถานะ', get: (r) => (r.doc_status === 'C' ? 'ยกเลิก' : 'ปกติ') }]} />
+          {can('add') && <button className="primary" onClick={() => nav(`${ROUTE}/new`)}>+ เพิ่มล็อต <kbd>Ins</kbd></button>}</>} />
       <div className="toolbar"><input type="search" autoFocus placeholder="ค้นหาเลขที่ล็อต หมายเหตุ หรือรหัส/ชื่อสินค้า" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหา" /></div>
       <ErrorBox error={list.error} />
       <BranchScope /><div className="table-wrap">

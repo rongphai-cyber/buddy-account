@@ -12,6 +12,7 @@ import { DocLink } from '../../components/DocLink';
 import { AddWrap } from '../../components/AddWrap';
 import { ImportExcelButton } from '../../components/ImportExcelButton';
 import { confirmLeave, useUnsaved } from '../../unsaved';
+import { ListExportButton } from '../../components/ListExport';
 
 interface Group { id: string; code: string; name_th: string; name_en: string | null; asset_account_id: string | null; depr_expense_account_id: string | null; accum_depr_account_id: string | null; asset_count: number }
 interface Row { id: string; code: string; name_th: string; category_code: string | null; group_code: string; purchase_date: string; cost: string; method: string; rate: string | null; status: string; sold_date: string | null; is_depreciable: boolean; accumulated: string; book_value: string }
@@ -41,7 +42,11 @@ export function AssetsPage() {
   return (
     <div className="page" data-tone="gl">
       <PageHead eyebrow="บัญชี › ทรัพย์สินถาวร" title="รายการทรัพย์สิน" lead="ทะเบียนทรัพย์สินและค่าเสื่อมราคา — โปรแกรมคิดค่าเสื่อมรายวันตามวิธีของ Express (เส้นตรง/ลดยอด) การซื้อ/ขายทรัพย์สินลงสมุดรายวันเอง"
-        actions={<>{can('add') && <button className="primary" onClick={() => nav('/fa/assets/new')}>+ เพิ่มทรัพย์สิน <kbd>Ins</kbd></button>}<ImportExcelButton master="fa-assets" menu="FA.ASSET" label="ทรัพย์สิน" /></>} />
+        actions={<><ListExportButton api="/api/v1/fa/assets" title="รายการทรัพย์สิน" q={q} status={{ value: status, options: [['A', 'ใช้งานอยู่'], ['S', 'ขาย/ตัดจำหน่ายแล้ว'], ['all', 'ทั้งหมด']] }}
+          cols={[{ key: 'code', label: 'รหัส' }, { key: 'name_th', label: 'ชื่อทรัพย์สิน' }, { key: 'category_code', label: 'หมวด', optional: true }, { key: 'group_code', label: 'กลุ่มบัญชี' }, { key: 'purchase_date', label: 'วันที่ซื้อ', type: 'date' },
+            { key: 'method', label: 'วิธี' }, { key: 'rate', label: 'อัตรา %', type: 'qty', optional: true }, { key: 'cost', label: 'ราคาทุน', type: 'money' }, { key: 'accumulated', label: 'ค่าเสื่อมสะสม', type: 'money' }, { key: 'book_value', label: 'มูลค่าตามบัญชี', type: 'money' },
+            { key: 'sold_date', label: 'วันที่ขาย/ตัดจำหน่าย', type: 'date', optional: true }, { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'S' ? 'ขาย/ตัดจำหน่ายแล้ว' : 'ใช้งานอยู่') }]} />
+          {can('add') && <button className="primary" onClick={() => nav('/fa/assets/new')}>+ เพิ่มทรัพย์สิน <kbd>Ins</kbd></button>}<ImportExcelButton master="fa-assets" menu="FA.ASSET" label="ทรัพย์สิน" /></>} />
       <div className="toolbar">
         <input type="search" autoFocus placeholder="ค้นหารหัส ชื่อ หรือเลขทะเบียน" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหา" />
         <select value={status} onChange={(e) => setStatus(e.target.value as 'A')} aria-label="สถานะ"><option value="A">ใช้งานอยู่</option><option value="S">ขาย/ตัดจำหน่ายแล้ว</option><option value="all">ทั้งหมด</option></select>

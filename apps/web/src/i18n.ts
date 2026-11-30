@@ -72,6 +72,9 @@ function walk(root: Node) {
   }
 }
 
+/** แปลข้อความหนึ่งข้อความตามภาษาหน้าจอ (ภาษาไทย = คืนค่าเดิม) — ใช้กับข้อความที่ไม่ได้อยู่บนหน้าจอ เช่น หัวคอลัมน์ของแฟ้ม Excel ที่ส่งออก (HANDOFF 215) */
+export function trUi(s: string): string { return (tr && TH.test(s) ? tr.tr(s) : null) ?? s; }
+
 /** เริ่มแปลหน้าจอ (เรียกครั้งเดียวตอนเปิดโปรแกรม) — ภาษาไทยไม่ต้องทำอะไร */
 export async function startI18n() {
   const lang = getLang();

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, docPath, todayIso, WHT_INCOME_TYPES } from '@buddy/core';
+import { d, docPath, endOfMonth, todayIso, WHT_INCOME_TYPES } from '@buddy/core';
+import { ListExportButton } from '../../components/ListExport';
 import { api } from '../../api';
 import { useCan, useSession } from '../../session';
 import { SearchPick } from '../../components/LkSelect';
@@ -51,7 +52,14 @@ export function WhtRegisterPage() {
     <div className="page" data-tone="finance">
       <PageHead eyebrow="ภาษี › ภาษีหัก ณ ที่จ่าย" title="แฟ้มภาษีหัก ณ ที่จ่าย"
         lead="รายการเกิดจากใบสำคัญจ่ายชำระหนี้อัตโนมัติ (ยอดเงินแก้ที่เอกสารต้นทาง) หรือเพิ่มเองในแฟ้ม · คลิกรายการเพื่อแก้เลขที่หนังสือรับรอง หรือพิมพ์ 50 ทวิ"
-        actions={<>{can('add') && <button className="primary" onClick={() => setEdit(blank())}>+ เพิ่มรายการ <kbd>Ins</kbd></button>}<button onClick={() => nav('/tax/wht50')}>🖨 พิมพ์ 50 ทวิ (ป้อนเอง)</button>
+        actions={<><ListExportButton api="/api/v1/wht" title="แฟ้มภาษีหัก ณ ที่จ่าย" q={q} range={{ from: `${ym}-01`, to: endOfMonth(`${ym}-01`) }} dateLabel="งวดภาษี (ยื่นรวมในงวด)" word="รายการ"
+          status={{ value: status, options: [['N', 'ปกติ (ไม่รวมที่ยกเลิก)'], ['all', 'รวมที่ยกเลิก'], ['C', 'เฉพาะที่ยกเลิก']] }}
+          selects={[{ param: 'form', label: 'แบบ', value: form, options: [['S53', 'ภ.ง.ด.53'], ['S03', 'ภ.ง.ด.3'], ['all', 'ทุกแบบ']] }]}
+          cols={[{ key: 'form_type', label: 'แบบ', get: (r) => FORM_TH[String(r.form_type)] ?? r.form_type }, { key: 'certificate_date', label: 'วันที่', type: 'date' }, { key: 'certificate_no', label: 'เลขที่หนังสือรับรอง', optional: true },
+            { key: 'payee_name', label: 'ผู้ถูกหักภาษี' }, { key: 'payee_tax_id', label: 'เลขผู้เสียภาษี', optional: true }, { key: 'income_type', label: 'ประเภทเงินได้', optional: true }, { key: 'rate', label: 'อัตรา %', type: 'qty' },
+            { key: 'paid_amount', label: 'ยอดจ่าย', type: 'money' }, { key: 'tax_amount', label: 'หักไว้', type: 'money' }, { key: 'condition', label: 'เงื่อนไข', optional: true, get: (r) => COND_TH[String(r.condition ?? '')] ?? r.condition },
+            { key: 'doc_no', label: 'เอกสาร', optional: true }, { key: 'doc_status', label: 'สถานะ', get: (r) => (r.doc_status === 'C' ? 'ยกเลิก' : r.is_late ? 'ยื่นเพิ่มเติม' : 'ปกติ') }]} />
+          {can('add') && <button className="primary" onClick={() => setEdit(blank())}>+ เพิ่มรายการ <kbd>Ins</kbd></button>}<button onClick={() => nav('/tax/wht50')}>🖨 พิมพ์ 50 ทวิ (ป้อนเอง)</button>
           {form !== 'all' && <button title="ข้อความคั่นด้วย | สำหรับนำเข้าโปรแกรมยื่นแบบของกรมสรรพากร (ตรวจกับโปรแกรมก่อนยื่นจริง)" onClick={async () => {
             try {
               const res = await fetch(`/api/v1/wht/efile?form=${form}&month=${ym}`, { credentials: 'include' });

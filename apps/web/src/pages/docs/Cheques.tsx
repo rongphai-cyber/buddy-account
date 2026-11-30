@@ -13,6 +13,7 @@ import { ReasonInput } from '../../components/ReasonInput';
 import { useUnsaved } from '../../unsaved';
 import { PrintJob } from '../../printFrame';
 import { useListSort, type SortCol } from '../../components/SortHeader';
+import { ListExportButton } from '../../components/ListExport';
 
 /** เช็ครับ/เช็คจ่าย (คู่มือบทที่ 13 S-BK-04..13) — ยอดเงินฝากเพิ่มเมื่อผ่านเช็คเท่านั้น */
 type Dir = 'R' | 'P';
@@ -73,7 +74,14 @@ export function ChequeRegisterPage({ direction }: { direction: Dir }) {
   return (
     <div className="page" data-tone="finance">
       <PageHead eyebrow="ธนาคาร" title={title} lead={direction === 'R' ? 'เช็คที่รับชำระ: ในมือ → นำฝาก (รอเรียกเก็บ) → ผ่าน (เงินฝากเพิ่ม) · คลิกเพื่อดูรายละเอียด บันทึกเช็คคืน ตัดยอดคงเหลือเป็นรายได้' : 'เช็คที่สั่งจ่าย: เช็คจ่าย → ผ่าน (เงินฝากลด) · คลิกเพื่อดูรายละเอียดและพิมพ์เช็ค'}
-        actions={can('add') && <button onClick={() => setAdd(true)}>+ เพิ่มเช็ค (ยกมา) <kbd>Ins</kbd></button>} />
+        actions={<><ListExportButton api="/api/v1/cheques" title={title} q={q} range={{}} dateLabel="ช่วงเวลา (วันที่เช็ค)" party={direction === 'R' ? 'customer' : 'supplier'} params={{ direction, instrument: inst, ...st.params }}
+          selects={[{ param: 'status', label: 'สถานะเช็ค', value: status, options: [['', 'ทุกสถานะ'], ...(list.data?.by_status ?? []).map((s): [string, string] => [s.status, `${s.status} ${s.label}`])] }]}
+          cols={[{ key: 'cheque_date', label: 'วันที่เช็ค', type: 'date' }, { key: 'cheque_no', label: 'เลขที่เช็ค' }, { key: 'bank_code', label: 'ธนาคาร', optional: true }, { key: 'bank_branch', label: 'สาขาธนาคาร', optional: true },
+            { key: 'party_code', label: direction === 'R' ? 'รหัสลูกค้า' : 'รหัสผู้จำหน่าย', optional: true }, { key: 'party_name', label: direction === 'R' ? 'ลูกค้า' : 'ผู้รับเงิน' }, { key: 'amount', label: 'จำนวนเงิน', type: 'money' },
+            { key: 'account_code', label: 'บัญชีเงินฝาก', optional: true }, { key: 'source_doc_no', label: 'เอกสาร', optional: true }, { key: 'received_date', label: direction === 'R' ? 'วันที่รับ' : 'วันที่จ่าย', type: 'date', optional: true },
+            { key: 'deposit_date', label: 'วันที่นำฝาก', type: 'date', optional: true }, { key: 'deposit_doc_no', label: 'ใบนำฝาก', optional: true }, { key: 'pass_date', label: 'วันที่ผ่าน', type: 'date', optional: true },
+            { key: 'status', label: 'สถานะ', get: (r) => `${r.status} ${ST[String(r.status)]?.[0] ?? ''}`.trim() }]} />
+          {can('add') && <button onClick={() => setAdd(true)}>+ เพิ่มเช็ค (ยกมา) <kbd>Ins</kbd></button>}</>} />
       <Tabs active={inst} onChange={(k) => setInst(k as 'CHEQUE' | 'TRANSFER')} tabs={[{ key: 'CHEQUE', label: 'เช็ค' }, { key: 'TRANSFER', label: 'เงินโอน/บัตร' }]} />
       <div className="toolbar">
         <input type="search" autoFocus placeholder="ค้นหาเลขที่เช็ค ชื่อ/รหัสลูกค้าหรือผู้จำหน่าย เลขที่เอกสาร" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหา" />
@@ -280,7 +288,11 @@ export function ChequeSlipListPage() {
   return (
     <div className="page" data-tone="finance">
       <PageHead eyebrow="ธนาคาร" title="ใบนำฝากเช็ค" lead="นำฝากเช็คหลายใบพร้อมกัน ป้อนธนาคารและวันที่ครั้งเดียว พิมพ์ใบนำฝากได้ · ผ่านเช็คทั้งใบเมื่อธนาคารเรียกเก็บได้ (ลงบัญชี)"
-        actions={<><button onClick={() => nav('/fi/cheques/deposit')}>นำฝากเป็นใบๆ</button>{can('add') && <button className="primary" onClick={() => nav('/fi/cheques/slips/new')}>+ ใบนำฝากใหม่ <kbd>Ins</kbd></button>}</>} />
+        actions={<><ListExportButton api="/api/v1/cheque-deposits" title="ใบนำฝากเช็ค" q={q} params={st.params}
+          cols={[{ key: 'doc_no', label: 'เลขที่' }, { key: 'doc_date', label: 'วันที่', type: 'date' }, { key: 'account_code', label: 'บัญชีเงินฝาก' }, { key: 'account_name', label: 'ชื่อบัญชี', optional: true }, { key: 'remark', label: 'หมายเหตุ', optional: true },
+            { key: 'cheques', label: 'จำนวนเช็ค', type: 'int' }, { key: 'amount', label: 'จำนวนเงิน', type: 'money' }, { key: 'voucher_no', label: 'ใบสำคัญผ่านเช็ค', optional: true },
+            { key: 'pass_date', label: 'วันที่ผ่าน', type: 'date', optional: true, get: (r) => (r.voucher_no ? r.pass_date : null) }, { key: 'doc_status', label: 'สถานะ', get: (r) => (r.doc_status === 'C' ? 'ยกเลิก' : r.voucher_no ? 'เช็คผ่าน' : 'รอเรียกเก็บ') }]} />
+          <button onClick={() => nav('/fi/cheques/deposit')}>นำฝากเป็นใบๆ</button>{can('add') && <button className="primary" onClick={() => nav('/fi/cheques/slips/new')}>+ ใบนำฝากใหม่ <kbd>Ins</kbd></button>}</>} />
       <div className="toolbar"><input type="search" autoFocus placeholder="ค้นหาเลขที่ หรือหมายเหตุ" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหา" /></div>
       <ErrorBox error={list.error} />
       <div className="table-wrap"><table className="grid">

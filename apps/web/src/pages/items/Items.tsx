@@ -10,6 +10,7 @@ import { ItemImagesTab, ItemThumb } from '../../components/ItemImages';
 import { NumInput, Confirm, DateInput, DateText, ErrorBox, Field, KeyHints, Modal, Money, navKey, PageHead, Pill, Tabs, toast, toastError, useHotkeys, cx } from '../../ui';
 import { ImportExcelButton } from '../../components/ImportExcelButton';
 import { MasterBar, useRowSelect } from '../../components/MasterBar';
+import { ListExportButton, masterStatus } from '../../components/ListExport';
 
 type F = Record<string, string | null>;
 interface Row { id: string; image_id: string | null; code: string; item_type: string; name_th: string; name_en: string | null; barcode: string | null; category_code: string | null; std_cost: string | null; price_1: string | null; status: string; unit_code: string | null; group_code: string | null; qty: string; value: string }
@@ -64,7 +65,12 @@ function ItemsPage({ kind }: { kind: ItemKind }) {
   return (
     <div className="page" data-tone={TONE[kind]}>
       <PageHead eyebrow={`${EYEBROW[kind]} › ${title}`} title={title} lead={LEADS[kind]}
-        actions={kind === 'stock' || kind === 'service' ? <ImportExcelButton master={kind === 'stock' ? 'items' : 'services'} menu={K.menu} label={K.label} /> : undefined} />
+        actions={<><ListExportButton api={`/api/v1/${K.path}`} title={title} q={q} status={masterStatus(status)} params={{ category: cat || undefined }}
+          cols={[{ key: 'code', label: 'รหัส' }, { key: 'name_th', label: 'ชื่อ' }, { key: 'name_en', label: 'ชื่อภาษาอังกฤษ', optional: true }, { key: 'item_type', label: 'ประเภท', optional: kind !== 'kit', get: (r) => (kind === 'kit' ? ITEM_TYPE_TH[String(r.item_type)] ?? r.item_type : null) },
+            { key: 'barcode', label: 'บาร์โค้ด', optional: true }, { key: 'category_code', label: 'หมวด', optional: true }, { key: 'unit_code', label: 'หน่วย', optional: true }, { key: 'group_code', label: 'กลุ่มบัญชี', optional: true },
+            { key: 'price_1', label: kind === 'income' || kind === 'expense' ? 'จำนวนเงิน' : 'ราคาขาย 1', type: 'money', optional: true }, { key: 'std_cost', label: 'ราคาทุนมาตรฐาน', type: 'money', optional: true },
+            ...(kind === 'stock' || kind === 'kit' ? [{ key: 'qty', label: 'คงเหลือ', type: 'qty' as const }, { key: 'value', label: 'มูลค่า', type: 'money' as const, optional: true }] : []), { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'A' ? 'ใช้งาน' : 'เลิกใช้') }]} />
+          {(kind === 'stock' || kind === 'service') && <ImportExcelButton master={kind === 'stock' ? 'items' : 'services'} menu={K.menu} label={K.label} />}</>} />
       <div className="toolbar">
         <input type="search" autoFocus placeholder="ค้นหารหัส ชื่อ หรือบาร์โค้ด" value={q} onChange={(e) => { setQ(e.target.value); setLimit(200); }} style={{ minWidth: 300 }} aria-label={`ค้นหา${K.label}`} />
         <LkSelect table="22" rows={lk.data?.['22']} value={cat} onChange={(v) => { setCat(v); setLimit(200); }} blank="ทุกหมวด" aria-label="หมวดสินค้า" />

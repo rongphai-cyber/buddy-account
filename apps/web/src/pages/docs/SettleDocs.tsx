@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, Decimal, fmt, formatDate, SETTLE_KINDS, settlementTotals, todayIso, wht50FormOf, type SettleKind } from '@buddy/core';
+import { d, Decimal, fmt, formatDate, SETTLE_KINDS, settlementTotals, todayIso, wht50FormOf, type SettleKind, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { HoldNote, holdTag } from './HoldNote';
 import { WhtCert } from './WhtCert';
@@ -31,6 +31,7 @@ import { DepositPickTable, depositsBody, depositsFrom, depositTotal, usableDepos
 import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
+import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 
 const kindOf = (path: string) => SETTLE_KINDS.find((k) => k.path === path)!;
 const partyEndpoint = (K: SettleKind) => (K.party === 'customer' ? '/api/v1/customers' : '/api/v1/suppliers');
@@ -69,7 +70,9 @@ export function SettleListPage({ path }: { path: string }) {
     <div className="page" data-tone="finance">
       <PageHead eyebrow={`การเงิน › ${K.module === 'AR' ? 'ลูกหนี้' : 'เจ้าหนี้'}`} title={K.label}
         lead={`ตัดบิลค้างได้หลายใบในใบเดียว (ใบลดหนี้นำมาหักได้) · ${rp(K)}เป็นเงินสด เช็ค เงินโอน ผสมกันได้ · บันทึกแล้วลงบัญชีทันที · ยกเลิกแล้วบิลกลับเป็นค้าง`}
-        actions={can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ {K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>} />
+        actions={<><ListExportButton api={`/api/v1/${K.path}`} title={K.label} q={q} range={{ from, to }} party={K.party} status={docStatus(status)} types={typeOpts(tt)} params={st.params}
+          cols={docHeadCols(partyWord(K), [{ key: 'payment_date', label: `วันที่${K.direction === 'R' ? 'รับ' : 'จ่าย'}เงิน`, type: 'date', optional: true }, { key: 'bills', label: 'จำนวนบิล', type: 'int', optional: true }, { key: 'cash_amount', label: 'เงินสด', type: 'money', optional: true }, { key: 'cheque_amount', label: 'เช็ค/อื่น ๆ', type: 'money', optional: true }])} />
+          {can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ {K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>}</>} />
       {tt.tabs()}
       <div className="toolbar">
         <input type="search" autoFocus placeholder={`ค้นหาเลขที่ ${partyWord(K)} หรืออ้างอิง`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาเอกสาร" />

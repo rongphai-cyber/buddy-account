@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { addMonths, todayIso } from '@buddy/core';
+import { addMonths, todayIso, type ExportCol } from '@buddy/core';
 import { api, type Book } from '../../api';
 import { bookColor, bookStyle } from '../../bookColor';
 import { useSession } from '../../session';
@@ -10,6 +10,14 @@ import { cx, DateInput, DateText, ErrorBox, KeyHints, Money, PageHead, Pill, rev
 import { useWorkYear } from '../../workRange';
 import { BranchScope, useShowBranchCol } from '../../components/BranchCol';
 import { useListSort, type SortCol } from '../../components/SortHeader';
+import { docStatus, ListExportButton } from '../../components/ListExport';
+
+/** ส่งออก Excel (HANDOFF 215): 1 แถวต่อใบสำคัญ */
+const JOURNAL_HEAD_COLS: ExportCol[] = [
+  { key: 'branch_code', label: 'สาขา', optional: true }, { key: 'voucher_date', label: 'วันที่', type: 'date' }, { key: 'voucher_no', label: 'เลขที่ใบสำคัญ' }, { key: 'book_code', label: 'สมุด' },
+  { key: 'description', label: 'คำอธิบาย' }, { key: 'reference', label: 'อ้างอิง', optional: true }, { key: 'source_doc_no', label: 'เอกสารต้นทาง', optional: true, get: (r) => (r.source_doc_no ? `${r.source_doc_class ?? ''} ${r.source_doc_no}`.trim() : null) },
+  { key: 'total_debit', label: 'จำนวนเงิน', type: 'money' }, { key: 'doc_status', label: 'สถานะ', get: (r) => (r.doc_status === 'C' ? 'ยกเลิก' : r.source_header_id ? 'จากระบบอื่น' : 'ปกติ') },
+];
 
 interface Row { id: string; voucher_no: string; voucher_date: string; description: string | null; reference: string | null; total_debit: string; doc_status: string; source_module: string | null; source_header_id: string | null; book_code: string; source_doc_no: string | null; source_doc_class: string | null }
 
@@ -48,7 +56,11 @@ export function JournalsPage() {
   return (
     <div className="page" data-tone="gl">
       <PageHead eyebrow="บัญชี › ลงประจำวัน" title="สมุดรายวัน" lead="ใบสำคัญที่บันทึกเองและที่ลงบัญชีอัตโนมัติจากระบบอื่น — คลิกแถวเพื่อเปิด"
-        actions={<><button onClick={() => nav('/gl/journals/import')} title="นำเข้าใบสำคัญจากแฟ้ม Excel (สมุดรายวันทุกเล่ม)">⬆ นำเข้า Excel</button><button className={cx('primary', curBook && 'book-btn')} style={bookStyle(bookColor(curBook))} onClick={() => nav(newUrl)} title={curBook ? `บันทึกใบสำคัญใน${curBook.name_th}` : 'บันทึกใบสำคัญ — เลือกสมุดรายวันในหน้าถัดไป'}>+ บันทึกใบสำคัญ{curBook ? ` ${curBook.prefix}` : ''} <kbd>Ins</kbd></button></>} />
+        actions={<><ListExportButton api="/api/v1/gl/journals" title="สมุดรายวัน" q={f.q} range={{ from: f.from, to: f.to }} status={docStatus(f.status)} params={st.params}
+          selects={[{ param: 'book_id', label: 'สมุดรายวัน', value: f.book_id, options: [['', 'ทุกสมุดรายวัน'], ...(books.data ?? []).map((b): [string, string] => [b.id, `${b.prefix} ${b.name_th}`])] },
+            { param: 'source', label: 'แหล่งที่มา', value: f.source, options: [['all', 'ทุกแหล่ง'], ['gl', 'บันทึกเองใน GL'], ['other', 'จากระบบอื่น']] }]}
+          cols={JOURNAL_HEAD_COLS} />
+          <button onClick={() => nav('/gl/journals/import')} title="นำเข้าใบสำคัญจากแฟ้ม Excel (สมุดรายวันทุกเล่ม)">⬆ นำเข้า Excel</button><button className={cx('primary', curBook && 'book-btn')} style={bookStyle(bookColor(curBook))} onClick={() => nav(newUrl)} title={curBook ? `บันทึกใบสำคัญใน${curBook.name_th}` : 'บันทึกใบสำคัญ — เลือกสมุดรายวันในหน้าถัดไป'}>+ บันทึกใบสำคัญ{curBook ? ` ${curBook.prefix}` : ''} <kbd>Ins</kbd></button></>} />
       {/* สมุดรายวันเป็นแถบ: เลือกสมุดก่อน แล้ว "บันทึกใบสำคัญ" ลงสมุดนั้น */}
       <Tabs active={f.book_id} onChange={(k) => set({ book_id: k })} tabs={[{ key: '', label: 'ทุกสมุดรายวัน' }, ...(books.data ?? []).map((b) => ({ key: b.id, label: `${b.prefix} ${b.name_th}`, color: bookColor(b) }))]} />
       <div className="filters">

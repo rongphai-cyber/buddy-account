@@ -9,6 +9,7 @@ import { registerMasterSaver } from './master-registry.js';
 import { companySettings } from '../company-template.js';
 import { checkAccount } from './parties.js';
 import { mainImageId } from './item-images.js';
+import { listLimit } from '../list-export.js';
 
 type Ctx = AuthContext & { companyId: string };
 const uuid = z.string().uuid();
@@ -204,7 +205,7 @@ function kindRoutes(app: FastifyInstance, db: Db, K: ItemKindDef) {
 
   app.get(base, async (req) => {
     const a = requireCompany(req);
-    const q = parse(z.object({ q: z.string().optional(), status: z.enum(['A', 'I', 'all']).default('A'), category: z.string().optional(), limit: z.coerce.number().int().min(1).max(1000).default(200), offset: z.coerce.number().int().min(0).default(0) }), req.query);
+    const q = parse(z.object({ q: z.string().optional(), status: z.enum(['A', 'I', 'all']).default('A'), category: z.string().optional(), limit: listLimit(req, 1000, 200), offset: z.coerce.number().int().min(0).default(0) }), req.query);
     let s = db.selectFrom('md_item as i').leftJoin('md_unit as u', 'u.id', 'i.base_unit_id').leftJoin('md_item_account_group as g', 'g.id', 'i.account_group_id')
       .select(['i.id', 'i.code', 'i.item_type', 'i.name_th', 'i.name_en', 'i.barcode', 'i.category_code', 'i.std_cost', 'i.price_1', 'i.status', 'u.code as unit_code', 'u.name_th as unit_name',
         sql<string | null>`CASE WHEN g.item_specific THEN NULL ELSE g.code END`.as('group_code'), mainImageId.as('image_id'),

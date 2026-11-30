@@ -6,6 +6,7 @@ import { useCan, useSession } from '../../session';
 import { LkSelect, SearchPick, useLookups } from '../../components/LkSelect';
 import { Confirm, DateInput, DateText, ErrorBox, Field, KeyHints, Modal, PageHead, toast, useHotkeys } from '../../ui';
 import { PrintJob } from '../../printFrame';
+import { ListExportButton } from '../../components/ListExport';
 
 /** ทะเบียนหมายเลขสินค้า (คู่มือ S-IC-12) + บัตรรับประกัน (S-IC-13) + รายงานประวัติการให้บริการ (S-IC-14) */
 interface Svc { service_date: string; service_by: string | null; detail: string | null }
@@ -26,7 +27,11 @@ export function SerialsPage() {
   return (
     <div className="page" data-tone="inventory">
       <PageHead eyebrow="สินค้า" title="ทะเบียนหมายเลขสินค้า" lead="หมายเลขเครื่อง (Serial No.) ที่ขายไป วันหมดประกัน และประวัติการซ่อม/บำรุง/เปลี่ยนอะไหล่ · พิมพ์บัตรรับประกันได้จากหน้ารายละเอียด · ไม่กระทบสต๊อกและบัญชี"
-        actions={<>{can('add') && <button className="primary" onClick={() => setOpen('new')}>+ เพิ่มหมายเลข <kbd>Ins</kbd></button>}<button onClick={printReport} disabled={!list.data?.rows.length}>🖨 รายงานประวัติการให้บริการ <kbd>Ctrl+P</kbd></button></>} />
+        actions={<><ListExportButton api="/api/v1/serials" title="ทะเบียนหมายเลขสินค้า" q={q} word="หมายเลข"
+          cols={[{ key: 'serial_no', label: 'หมายเลขสินค้า' }, { key: 'machine_no', label: 'หมายเลขเครื่อง', optional: true }, { key: 'ref_code', label: 'รหัสอ้างอิง', optional: true }, { key: 'item_code', label: 'รหัสสินค้า', optional: true }, { key: 'item_name', label: 'ชื่อสินค้า', optional: true },
+            { key: 'description', label: 'รายละเอียด', optional: true }, { key: 'sale_date', label: 'วันที่ขาย', type: 'date', optional: true }, { key: 'warranty_end', label: 'หมดประกัน', type: 'date', optional: true }, { key: 'customer_code', label: 'รหัสลูกค้า', optional: true },
+            { key: 'customer_name', label: 'ลูกค้า', optional: true }, { key: 'salesperson_code', label: 'พนักงานขาย', optional: true }]} />
+          {can('add') && <button className="primary" onClick={() => setOpen('new')}>+ เพิ่มหมายเลข <kbd>Ins</kbd></button>}<button onClick={printReport} disabled={!list.data?.rows.length}>🖨 รายงานประวัติการให้บริการ <kbd>Ctrl+P</kbd></button></>} />
       <div className="toolbar"><input type="search" autoFocus placeholder="ค้นหาหมายเลขสินค้า หมายเลขเครื่อง รหัสอ้างอิง รายละเอียด หรือลูกค้า" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหา" /></div>
       <ErrorBox error={list.error} />
       <div className="table-wrap">

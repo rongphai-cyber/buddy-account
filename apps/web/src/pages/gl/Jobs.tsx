@@ -8,6 +8,7 @@ import { cx, DateInput, DateText, ErrorBox, Field, Modal, Money, MoneyInput, Pag
 import { MasterBar, useRowSelect } from '../../components/MasterBar';
 import { SearchPick } from '../../components/LkSelect';
 import { AccountCell, useAccounts } from '../../components/AccountCell';
+import { ListExportButton } from '../../components/ListExport';
 
 interface Job { id: string; code: string; name_th: string; name_en: string | null; customer_id: string | null; customer_code: string | null; customer_name: string | null; ref_no: string | null; manager: string | null;
   start_date: string | null; end_date: string | null; status: string; contract_amount: string | null; note: string | null; budget_total?: string }
@@ -34,7 +35,11 @@ export function JobsPage() {
   return (
     <div className="page" data-tone="gl">
       <PageHead eyebrow="บัญชี › Job / โครงการ" title="Job / โครงการ" lead="ใส่ Job ในบรรทัดเอกสารซื้อ ขาย ค่าใช้จ่าย เบิกใช้ และสมุดรายวัน เพื่อดูต้นทุน/กำไรของแต่ละงาน (รายงาน › ต้นทุน/กำไรตาม Job) · ไม่บังคับใส่"
-        actions={<button onClick={() => nav('/reports/jobs')}>📊 รายงานต้นทุน/กำไรตาม Job</button>} />
+        actions={<><ListExportButton api="/api/v1/projects" title="Job / โครงการ"
+          cols={[{ key: 'code', label: 'รหัส Job' }, { key: 'name_th', label: 'ชื่อ Job' }, { key: 'customer_code', label: 'รหัสลูกค้า', optional: true }, { key: 'customer_name', label: 'ลูกค้า', optional: true }, { key: 'ref_no', label: 'อ้างอิง/สัญญา', optional: true },
+            { key: 'manager', label: 'ผู้รับผิดชอบ', optional: true }, { key: 'start_date', label: 'วันเริ่ม', type: 'date', optional: true }, { key: 'end_date', label: 'วันสิ้นสุด', type: 'date', optional: true },
+            { key: 'contract_amount', label: 'มูลค่าสัญญา', type: 'money', optional: true }, { key: 'budget_total', label: 'งบประมาณ', type: 'money', optional: true }, { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'A' ? 'ใช้งาน' : 'ปิดแล้ว') }]} />
+          <button onClick={() => nav('/reports/jobs')}>📊 รายงานต้นทุน/กำไรตาม Job</button></>} />
       <MasterBar rs={rs} word="Job" label={(x) => `${x.code} ${x.name_th}`} onAdd={() => setEdit('new')} onEdit={(x) => setEdit(x)} canAdd={can('add')} canEdit={can('edit')} canDelete={can('delete')}
         isActive={(x) => x.status === 'A'} onToggle={toggle}
         onDelete={(x) => api.del(`/api/v1/projects/${x.id}`).then(reload)} deleteText={(x) => `ลบ Job ${x.code}? ลบได้เฉพาะ Job ที่ยังไม่มีเอกสาร — ถ้ามีแล้วให้กด "เลิกใช้" (ปิด Job)`} />

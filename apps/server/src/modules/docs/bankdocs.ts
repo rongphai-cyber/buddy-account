@@ -12,6 +12,7 @@ import { ledgerOf } from '../gl/reports.js';
 import { cancelDocument, postDocument, docNoFor, docNoInput } from './engine.js';
 import { saveBranch } from './payments.js';
 import { sortedList, sortShape } from '../../list-sort.js';
+import { listLimit } from '../../list-export.js';
 
 /**
  * การเคลื่อนไหวบัญชีเงินฝาก (คู่มือบทที่ 13 S-BK-02/03 + รายได้/ค่าใช้จ่ายธนาคาร) — module BK
@@ -94,7 +95,7 @@ export function bankDocRoutes(app: FastifyInstance, db: Db) {
     const base = `/api/v1/${K.path}`;
     app.get(base, async (req) => {
       const a = requireCompany(req);
-      const q = parse(z.object({ q: z.string().optional(), from: isoDate.optional(), to: isoDate.optional(), bank_account_id: uuid.optional(), type_id: uuid.optional(), ...sortShape, limit: z.coerce.number().int().min(1).max(2000).default(300) }), req.query);
+      const q = parse(z.object({ q: z.string().optional(), from: isoDate.optional(), to: isoDate.optional(), bank_account_id: uuid.optional(), type_id: uuid.optional(), ...sortShape, limit: listLimit(req, 2000, 300) }), req.query);
       const like = q.q?.trim() ? `%${q.q.trim()}%` : null;
       const rows = (await sortedList(sql`SELECT h.id, (SELECT b.code FROM sys_branch b WHERE b.id = h.branch_id) AS branch_code, h.doc_no, h.doc_date, h.remark, h.amount, h.wht_amount, h.net_amount, h.doc_status, b.code AS bank_code, b.name AS bank_name, tb.code AS to_bank_code, tb.name AS to_bank_name, j.voucher_no, j.id AS journal_id
           FROM doc_header h LEFT JOIN md_bank_account b ON b.id = h.bank_account_id LEFT JOIN md_bank_account tb ON tb.id = h.to_bank_account_id

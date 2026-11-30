@@ -25,6 +25,7 @@ import { checkReceivedDeposits, clearDepositLinks, depositsSchema, readDepositLi
 import { clearMoneyParts, loadMethods, num, paymentsSchema, readMoneyParts, releaseCheques, saveBranch, writePayments } from './payments.js';
 import { partyNameSql } from './party-name.js';
 import { sortedList, sortShape } from '../../list-sort.js';
+import { listLimit } from '../../list-export.js';
 
 type Ctx = AuthContext & { companyId: string };
 const uuid = z.string().uuid();
@@ -114,7 +115,7 @@ export function depositRefundRoutes(app: FastifyInstance, db: Db) {
   app.get(base, async (req) => {
     const a = requireCompany(req);
     const q = parse(z.object({ q: z.string().optional(), from: isoDate.optional(), to: isoDate.optional(), party_id: uuid.optional(), status: z.enum(['N', 'C', 'all']).default('all'), type_id: uuid.optional(),
-      ...sortShape, limit: z.coerce.number().int().min(1).max(1000).default(200), offset: z.coerce.number().int().min(0).default(0) }), req.query);
+      ...sortShape, limit: listLimit(req, 1000, 200), offset: z.coerce.number().int().min(0).default(0) }), req.query);
     const like = q.q?.trim() ? `%${q.q.trim()}%` : null;
     const where = sql.join([
       sql`h.company_id = ${a.companyId}`, sql`h.doc_class = ${K.cls}`, sql`h.deleted_at IS NULL`, ...(a.branchId ? [sql`h.branch_id = ${a.branchId}`] : []),

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { billAsExpense, billWhtRow, computeDoc, d, descriptionAfterPick, dueDate, fillRowCount, fmt, isStockItemType, lineUnitMissing, requiredLineIssues, TRADE_KINDS, todayIso, UNIT_ENTER_HINT, wht50FormOf, type TradeKind } from '@buddy/core';
+import { billAsExpense, billWhtRow, computeDoc, d, descriptionAfterPick, docHeadCols, dueDate, fillRowCount, fmt, isStockItemType, lineUnitMissing, requiredLineIssues, TRADE_KINDS, todayIso, UNIT_ENTER_HINT, wht50FormOf, type TradeKind } from '@buddy/core';
 import { PartyAddress, savedPartyOf, usePartyDetail } from '../../components/PartyAddress';
 import { api } from '../../api';
 import { HoldNote, holdTag } from './HoldNote';
@@ -35,6 +35,7 @@ import { ReasonInput } from '../../components/ReasonInput';
 import { AddWrap } from '../../components/AddWrap';
 import { JobSelect, followHeadJob, showJob, useJobs } from '../../components/JobSelect';
 import { useWorkRangeState } from '../../workRange';
+import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 import { confirmLeave } from '../../unsaved';
 
 const kindOf = (path: string) => TRADE_KINDS.find((k) => k.path === path)!;
@@ -75,7 +76,9 @@ export function TradeListPage({ path }: { path: string }) {
     <div className="page" data-tone={TONE(K)}>
       <PageHead eyebrow={`${K.module === 'AR' ? 'ขาย' : 'ซื้อ'} › ${K.label}`} title={K.label}
         lead={`บันทึกแล้วลงบัญชีทันที (ดูใบสำคัญได้ที่เอกสาร) · ยกเลิก = เปลี่ยนสถานะ ไม่ลบ · เอกสารที่${K.module === 'AR' ? 'รับ' : 'จ่าย'}ชำระแล้วแก้ไข/ยกเลิกไม่ได้`}
-        actions={can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ เพิ่ม{K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>} />
+        actions={<><ListExportButton api={`/api/v1/${K.path}`} title={K.label} q={q} range={{ from, to }} party={K.party} status={docStatus(status)} types={typeOpts(tt)} params={st.params}
+          cols={docHeadCols(partyWord(K), K.order ? [{ key: dueKey, label: K.cls === 'QT' ? 'ยืนราคาถึง' : 'กำหนดส่ง', type: 'date' }] : K.payments ? [] : [{ key: 'outstanding', label: 'ค้างชำระ', type: 'money' }])} />
+          {can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ เพิ่ม{K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>}</>} />
       {TRADE_KINDS.filter((k) => k.menu === K.menu).length > 1 && <div className="seg kind-switch">{TRADE_KINDS.filter((k) => k.menu === K.menu).map((k) => <button key={k.path} className={cx(k.path === K.path && 'on')} onClick={() => nav(k.route)}>{k.label}</button>)}</div>}
       {tt.tabs()}
       <div className="toolbar">

@@ -10,6 +10,7 @@ import { cancelDocument, docNoFor, docNoInput } from './engine.js';
 import { saveBranch } from './payments.js';
 import { partyNameSql } from './party-name.js';
 import { sortedList, sortShape } from '../../list-sort.js';
+import { listLimit } from '../../list-export.js';
 
 type Ctx = AuthContext & { companyId: string };
 const uuid = z.string().uuid();
@@ -90,12 +91,14 @@ export function billRoutes(app: FastifyInstance, db: Db) {
     const partyTbl = K.party === 'customer' ? 'md_customer' : 'md_supplier';
     app.get(base, async (req) => {
       const a = requireCompany(req);
-      const q = parse(z.object({ q: z.string().optional(), from: isoDate.optional(), to: isoDate.optional(), status: z.enum(['N', 'C', 'all']).default('all'), type_id: uuid.optional(), order: z.enum(['date', 'appointment']).default('date'),
-        ...sortShape, limit: z.coerce.number().int().min(1).max(1000).default(200) }), req.query);
+      const q = parse(z.object({ q: z.string().optional(), from: isoDate.optional(), to: isoDate.optional(), party_id: uuid.optional(), status: z.enum(['N', 'C', 'all']).default('all'), type_id: uuid.optional(), order: z.enum(['date', 'appointment']).default('date'),
+        ...sortShape, limit: listLimit(req, 1000, 200) }), req.query);
       const like = q.q?.trim() ? `%${q.q.trim()}%` : null;
       const where = sql.join([
         sql`h.company_id = ${a.companyId}`, sql`h.doc_class = ${K.cls}`, sql`h.deleted_at IS NULL`, ...(a.branchId ? [sql`h.branch_id = ${a.branchId}`] : []),
         ...(q.from ? [sql`h.doc_date >= ${q.from}`] : []), ...(q.to ? [sql`h.doc_date <= ${q.to}`] : []), ...(q.status !== 'all' ? [sql`h.doc_status = ${q.status}`] : []), ...(q.type_id ? [sql`h.doc_type_id = ${q.type_id}`] : []),
+        // HANDOFF 215: ส่งออก Excel เลือกลูกค้า/ผู้จำหน่ายได้
+        ...(q.party_id ? [sql`h.${sql.ref(partyCol)} = ${q.party_id}`] : []),
         ...(like ? [sql`(h.doc_no ILIKE ${like} OR ${partyNameSql('h', 'p')} ILIKE ${like} OR p.code ILIKE ${like})`] : []),
       ], sql` AND `);
       const from = sql`FROM doc_header h LEFT JOIN ${sql.table(partyTbl)} p ON p.id = h.${sql.ref(partyCol)} WHERE ${where}`;

@@ -45,6 +45,8 @@ export function useTypeTabs(cls: string) {
   const cur = types.data?.types.find((t) => t.id === tab);
   return {
     tab, cur, color: typeColorIn(types.data?.types, tab),
+    /** ประเภทเอกสารของหน้าจอ (หน้าต่างส่งออก Excel เลือกประเภทได้ — HANDOFF 215) */
+    types: types.data?.types,
     setTab: (k: string) => setSp((p) => { const n = new URLSearchParams(p); if (k) n.set('type', k); else n.delete('type'); return n; }, { replace: true }),
     newUrl: (base: string) => (tab ? `${base}?type=${tab}` : base),
     tabs: (onChange?: (k: string) => void) => <DocTypeTabs all types={types.data?.types} value={tab} onChange={(k) => { setSp((p) => { const n = new URLSearchParams(p); if (k) n.set('type', k); else n.delete('type'); return n; }, { replace: true }); onChange?.(k); }} />,

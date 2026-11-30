@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, descriptionAfterPick, fillRowCount, fmt, requiredLineIssues, STOCK_KINDS, todayIso, type StockKind } from '@buddy/core';
+import { d, descriptionAfterPick, fillRowCount, fmt, requiredLineIssues, STOCK_KINDS, todayIso, type StockKind, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { useCan, useSession } from '../../session';
 import { focusAfterTable, LkSelect, SearchPick, useLookups } from '../../components/LkSelect';
@@ -27,6 +27,7 @@ import { JobSelect, followHeadJob, showJob, useJobs } from '../../components/Job
 import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
+import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 
 /** รายการประจำวันสินค้า (คู่มือบทที่ 14 S-IC-06/08/10 + เพิ่ม/ลดต้นทุน) — สต๊อกคำนวณสดจากเอกสาร */
 const MENU = 'IC.TRN';
@@ -58,7 +59,9 @@ export function StockDocListPage({ cls }: { cls: StockKind['cls'] }) {
   return (
     <div className="page" data-tone="inventory">
       <PageHead eyebrow="สินค้า › รายการประจำวันสินค้า" title={K.label} lead={LEAD[cls]}
-        actions={can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ เพิ่มเอกสาร {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>} />
+        actions={<><ListExportButton api={`/api/v1/${K.path}`} title={K.label} q={q} range={{}} status={docStatus('all')} types={typeOpts(tt)} params={st.params}
+          cols={docHeadCols(null, [{ key: 'warehouse_code', label: 'คลัง', optional: true }, { key: 'to_warehouse_code', label: 'ไปคลัง', optional: true }, { key: 'lines', label: 'จำนวนรายการ', type: 'int', optional: true }])} />
+          {can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ เพิ่มเอกสาร {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>}</>} />
       <Tabs active={cls} onChange={(c) => nav(kindOf(c).route)} tabs={STOCK_KINDS.map((k) => ({ key: k.cls, label: k.label }))} />
       {tt.tabs()}
       <div className="toolbar"><input type="search" autoFocus placeholder="ค้นหาเลขที่ หรือหมายเหตุ" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหา" /></div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, fillRowCount, fmt, settlementTotals, todayIso } from '@buddy/core';
+import { d, fillRowCount, fmt, settlementTotals, todayIso, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { useCan, useSession } from '../../session';
 import { AccountCell, useAccounts } from '../../components/AccountCell';
@@ -29,6 +29,7 @@ import { JobSelect, showJob, useJobs } from '../../components/JobSelect';
 import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
+import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 
 /**
  * เงินสดย่อย (คู่มือบทที่ 15 S-GL-11/12/13): DP บันทึกการจ่าย (ยังไม่ลงบัญชี) → VR เบิกชดเชย (รวม DP แล้วลงบัญชี)
@@ -67,7 +68,9 @@ export function PettyListPage({ kind }: { kind: Kind }) {
     <div className="page" data-tone="gl">
       <PageHead eyebrow="การเงิน › เงินสดย่อย" title={K.label}
         lead={kind === 'dp' ? 'บันทึกค่าใช้จ่ายที่จ่ายจากเงินสดย่อย (ยังไม่ลงบัญชี) · ตั้งวงเงิน = บรรทัดเป็นบัญชีเงินสดย่อย · ลงบัญชีเมื่อเบิกชดเชย' : 'รวมใบจ่ายที่ยังไม่เบิก แล้วจ่ายชดเชยด้วยเงินสด/เช็ค/โอน — ลงบัญชีทันที (Dr ค่าใช้จ่าย / Cr เงินสด-ธนาคาร)'}
-        actions={can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${BASE}/${kind}/new`))}>+ {K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>} />
+        actions={<><ListExportButton api={`/api/v1/${K.api}`} title={K.label} q={q} range={{ from, to }} status={docStatus('all')} types={typeOpts(tt)} params={{ ...st.params, ...(open ? { open: 'true' } : {}) }}
+          cols={docHeadCols(null, [{ key: 'lines', label: 'จำนวนรายการ', type: 'int', optional: true }, { key: 'vr_no', label: 'เบิกชดเชยใน', optional: true }, { key: 'dps', label: 'ใบจ่าย', optional: true }, { key: 'cash_amount', label: 'เงินสด', type: 'money', optional: true }, { key: 'cheque_amount', label: 'เช็ค/โอน', type: 'money', optional: true }])} />
+          {can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${BASE}/${kind}/new`))}>+ {K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>}</>} />
       <div className="seg kind-switch">{(Object.keys(KINDS) as Kind[]).map((k) => <button key={k} className={cx(k === kind && 'on')} onClick={() => nav(k === 'dp' ? BASE : `${BASE}/vr`)}>{KINDS[k].short}</button>)}</div>
       {tt.tabs()}
       <div className="toolbar">

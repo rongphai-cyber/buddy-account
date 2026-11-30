@@ -13,6 +13,7 @@ import { saveBranch } from './payments.js';
 import { checkJobs, jobsOfDoc } from '../projects.js';
 import { checkNegative, issueCost, recostAfter, stockSettings } from './stockcost.js';
 import { sortedList, sortShape } from '../../list-sort.js';
+import { listLimit } from '../../list-export.js';
 
 /**
  * รายการประจำวันสินค้า (คู่มือบทที่ 14) — ยอดสต๊อกคำนวณสดจากบรรทัด (v_stock_move)
@@ -161,7 +162,7 @@ export function stockDocRoutes(app: FastifyInstance, db: Db) {
     const base = `/api/v1/${K.path}`;
     app.get(base, async (req) => {
       const a = requireCompany(req);
-      const q = parse(z.object({ q: z.string().optional(), from: isoDate.optional(), to: isoDate.optional(), status: z.enum(['N', 'C', 'all']).default('all'), type_id: uuid.optional(), ...sortShape, limit: z.coerce.number().int().min(1).max(1000).default(300) }), req.query);
+      const q = parse(z.object({ q: z.string().optional(), from: isoDate.optional(), to: isoDate.optional(), status: z.enum(['N', 'C', 'all']).default('all'), type_id: uuid.optional(), ...sortShape, limit: listLimit(req, 1000, 300) }), req.query);
       const like = q.q?.trim() ? `%${q.q.trim()}%` : null;
       const rows = (await sortedList(sql`SELECT h.id, (SELECT b.code FROM sys_branch b WHERE b.id = h.branch_id) AS branch_code, h.doc_no, h.doc_date, h.remark, h.net_amount, h.doc_status, w.code AS warehouse_code, tw.code AS to_warehouse_code, (SELECT t.code FROM md_doc_type t WHERE t.id = h.doc_type_id) AS type_code,
           (SELECT count(*) FROM doc_line l WHERE l.header_id = h.id AND l.deleted_at IS NULL AND (h.doc_class <> 'RL' OR l.stock_effect = -1))::int AS lines

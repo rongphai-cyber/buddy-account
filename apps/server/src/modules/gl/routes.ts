@@ -13,6 +13,7 @@ import { closingOf, fiscalYearOf, leafTotals, loadChart, rollUp } from './balanc
 import { addManualVat, vatEntryBody } from '../vat.js';
 import { saveWht, whtEntryBody } from '../wht.js';
 import { cancelJournal, createJournal, getJournal, nextVoucherNo, updateJournal } from './journals.js';
+import { listLimit } from '../../list-export.js';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'รูปแบบวันที่ไม่ถูกต้อง');
 const uuid = z.string().uuid();
@@ -229,7 +230,7 @@ export function glRoutes(app: FastifyInstance, db: Db) {
       source: z.enum(['all', 'gl', 'other']).default('all'), status: z.enum(['all', 'N', 'C']).default('all'),
       // คลิกหัวคอลัมน์เรียง (ข้อกำหนดเจ้าของ 01/11/2569) — ค่าเริ่มต้น วันที่ล่าสุดก่อน
       sort: z.enum(['date', 'no', 'book', 'desc', 'ref', 'amount', 'branch', 'status']).default('date'), dir: z.enum(['asc', 'desc']).default('desc'),
-      limit: z.coerce.number().int().min(1).max(1000).default(200), offset: z.coerce.number().int().min(0).default(0),
+      limit: listLimit(req, 1000, 200), offset: z.coerce.number().int().min(0).default(0),
     }), req.query);
     let s = db.selectFrom('gl_journal as j').innerJoin('gl_journal_book as b', 'b.id', 'j.journal_book_id').leftJoin('doc_header as h', 'h.id', 'j.source_header_id').leftJoin('sys_branch as br', 'br.id', 'j.branch_id')
       .select(['j.id', 'j.voucher_no', 'j.voucher_date', 'j.description', 'j.reference', 'j.total_debit', 'j.doc_status', 'j.source_module', 'j.source_header_id',

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Db } from '../db.js';
 import { badRequest, notFound, parse, requireCompany } from '../http.js';
 import { logActivity } from '../audit.js';
+import { listLimit } from '../list-export.js';
 
 /**
  * ทะเบียนหมายเลขสินค้า (คู่มือบทที่ 14 S-IC-12 ทะเบียน · S-IC-13 บัตรรับประกัน · S-IC-14 รายงานประวัติบริการ)
@@ -28,7 +29,7 @@ export function serialRoutes(app: FastifyInstance, db: Db) {
 
   app.get('/api/v1/serials', async (req) => {
     const a = requireCompany(req);
-    const q = parse(z.object({ q: z.string().optional(), limit: z.coerce.number().int().min(1).max(5000).default(500), with_services: z.enum(['Y', 'N']).default('N') }), req.query);
+    const q = parse(z.object({ q: z.string().optional(), limit: listLimit(req, 5000, 500), with_services: z.enum(['Y', 'N']).default('N') }), req.query);
     const like = q.q?.trim() ? `%${q.q.trim()}%` : null;
     const rows = await select(a.companyId)
       .$if(!!like, (qb) => qb.where((e) => e.or([e('s.serial_no', 'ilike', like!), e('s.machine_no', 'ilike', like!), e('s.ref_code', 'ilike', like!), e('s.description', 'ilike', like!), e('c.name', 'ilike', like!), e('s.customer_name', 'ilike', like!)])))

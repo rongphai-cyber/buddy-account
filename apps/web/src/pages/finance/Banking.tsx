@@ -8,6 +8,7 @@ import { LkSelect, useLookups } from '../../components/LkSelect';
 import { Confirm, DateInput, ErrorBox, Field, KeyHints, Modal, MoneyInput, navKey, PageHead, Pill, Tabs, toast, toastError, useHotkeys, cx } from '../../ui';
 import { GridBar, MasterBar, useRowSelect } from '../../components/MasterBar';
 import { confirmLeave, useUnsaved } from '../../unsaved';
+import { ListExportButton } from '../../components/ListExport';
 
 /* ---------------------------------------------------------------- บัญชีเงินฝาก S-CQ-01 / S-BK-01 */
 interface BankAccount { id: string; code: string; name: string; branch: string | null; account_number: string | null; short_name: string | null; account_kind: string | null; bank_id: string | null; bank_code: string | null; bank_name: string | null; gl_account_id: string | null; account_no: string | null; account_name: string | null; currency: string; opening_balance: string | null; opening_date: string | null; status: string; cheque_count: number; method_count: number }
@@ -25,6 +26,10 @@ export function BankAccountsPage() {
   return (
     <div className="page" data-tone="finance">
       <PageHead eyebrow="ธนาคาร › รายละเอียดบัญชีเงินฝาก" title="รายละเอียดบัญชีเงินฝาก"
+        actions={<ListExportButton api="/api/v1/bank-accounts" title="รายละเอียดบัญชีเงินฝาก" word="บัญชี"
+          cols={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อบัญชีเงินฝาก' }, { key: 'account_kind', label: 'ประเภท', optional: true }, { key: 'bank_code', label: 'ธนาคาร', optional: true }, { key: 'bank_name', label: 'ชื่อธนาคาร', optional: true },
+            { key: 'branch', label: 'สาขา', optional: true }, { key: 'account_number', label: 'เลขที่บัญชีธนาคาร', optional: true }, { key: 'short_name', label: 'ชื่อย่อ', optional: true }, { key: 'account_no', label: 'เลขที่บัญชี (ผังบัญชี)', optional: true },
+            { key: 'account_name', label: 'ชื่อบัญชี (ผังบัญชี)', optional: true }, { key: 'opening_balance', label: 'ยอดยกมา', type: 'money', optional: true }, { key: 'opening_date', label: 'วันที่ยอดยกมา', type: 'date', optional: true }, { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'A' ? 'ใช้งาน' : 'เลิกใช้') }]} />}
         lead="บัญชีเงินฝากของกิจการ ใช้กับรายการฝาก-ถอน รับ-จ่ายเช็ค โอนเงินระหว่างบัญชี และโอนชำระหนี้ — เลขที่บัญชีในผังบัญชีคือบัญชีที่ลงสมุดรายวันเมื่อมีรายการผ่านบัญชีนี้ · รับเงินสดแทนเช็คคืนใช้บัญชีเงินฝากหลอกที่ผูกกับบัญชีเงินสด" />
       <ErrorBox error={list.error} />
       <MasterBar rs={rs} word="บัญชีเงินฝาก" label={(b) => `${b.code} ${b.name}`} onAdd={() => setEdit('new')} onEdit={(b) => setEdit(b)} canAdd={can('add')} onDelete={(b) => api.del(`/api/v1/bank-accounts/${b.id}`).then(reload)} canDelete={can('delete')} />

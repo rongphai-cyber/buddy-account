@@ -8,6 +8,7 @@ import { logActivity } from '../../audit.js';
 import { cancelDocument } from './engine.js';
 import { saveBranch } from './payments.js';
 import { recostAfter } from './stockcost.js';
+import { listLimit } from '../../list-export.js';
 
 /**
  * ยอดยกมาสินค้า (คู่มือบทที่ 8 S-OB-01 ล็อตยกมา FIFO / S-OB-02 ยอดยกมารายคลัง Average)
@@ -88,7 +89,7 @@ async function save(db: Db, a: Ctx, id: string | null, b: z.infer<typeof body>) 
 export function stockOpeningRoutes(app: FastifyInstance, db: Db) {
   app.get('/api/v1/stock-opening', async (req) => {
     const a = requireCompany(req);
-    const q = parse(z.object({ q: z.string().optional(), limit: z.coerce.number().int().min(1).max(2000).default(500) }), req.query);
+    const q = parse(z.object({ q: z.string().optional(), limit: listLimit(req, 2000, 500) }), req.query);
     const like = q.q?.trim() ? `%${q.q.trim()}%` : null;
     // ค้นด้วยรหัส/ชื่อสินค้าได้ด้วย (ใบยกมาจากการย้ายข้อมูลมีหลายพันบรรทัด)
     const rows = (await sql`SELECT h.id, (SELECT b.code FROM sys_branch b WHERE b.id = h.branch_id) AS branch_code, h.doc_no, h.doc_date, h.remark, h.net_amount, h.doc_status,

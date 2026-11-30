@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BILL_KINDS, d, todayIso, type BillKind } from '@buddy/core';
+import { BILL_KINDS, d, todayIso, type BillKind, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { useCan, useSession } from '../../session';
 import { SearchPick } from '../../components/LkSelect';
@@ -22,6 +22,7 @@ import { ReasonInput } from '../../components/ReasonInput';
 import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
+import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 
 const kindOf = (path: string) => BILL_KINDS.find((k) => k.path === path)!;
 const partyEndpoint = (K: BillKind) => (K.party === 'customer' ? '/api/v1/customers' : '/api/v1/suppliers');
@@ -63,7 +64,10 @@ export function BillListPage({ path, appointments }: { path: string; appointment
     <div className="page" data-tone="finance">
       <PageHead eyebrow={`การเงิน › ${K.module === 'AR' ? 'ลูกหนี้' : 'เจ้าหนี้'}`} title={appointments ? `บันทึกวันนัด${rp(K)}ชำระเงิน` : K.label}
         lead={appointments ? `ใบวางบิลเรียงตามวันนัด${rp(K)}เงิน — แก้วันนัดในแถวได้ทันที (ไม่ทราบให้เว้นว่าง)` : `รวมบิลค้างของ${partyWord(K)}เพื่อนัด${rp(K)}เงิน · ไม่ลงบัญชี · บิลหนึ่งใบอยู่ได้ในใบวางบิลเดียว (ยกเลิกแล้ววางใหม่ได้)`}
-        actions={can('add') && !appointments && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ {K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>} />
+        actions={<><ListExportButton api={`/api/v1/${K.path}`} title={appointments ? `บันทึกวันนัด${rp(K)}ชำระเงิน` : K.label} q={q} range={{ from, to }} party={K.party} status={appointments ? undefined : docStatus('all')} types={typeOpts(tt)}
+          params={{ ...st.params, order: appointments ? 'appointment' : 'date', ...(appointments ? { status: 'N' } : {}) }}
+          cols={docHeadCols(partyWord(K), [{ key: 'visit_date', label: 'วันที่ไปวางบิล', type: 'date', optional: true }, { key: 'appointment_date', label: `วันนัด${rp(K)}เงิน`, type: 'date', optional: true }, { key: 'bills', label: 'จำนวนบิล', type: 'int' }])} />
+          {can('add') && !appointments && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ {K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>}</>} />
       {tt.tabs()}
       <div className="toolbar">
         <input type="search" autoFocus placeholder={`ค้นหาเลขที่ หรือ${partyWord(K)}`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาเอกสาร" />

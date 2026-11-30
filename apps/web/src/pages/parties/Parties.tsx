@@ -13,6 +13,7 @@ import { MasterBar, useRowSelect } from '../../components/MasterBar';
 import { AddWrap } from '../../components/AddWrap';
 import { ImportExcelButton } from '../../components/ImportExcelButton';
 import { PrintJob } from '../../printFrame';
+import { ListExportButton, masterStatus } from '../../components/ListExport';
 
 /* ---------------------------------------------------------------- ส่วนร่วม */
 type Form = Record<string, string | boolean | null>;
@@ -42,7 +43,12 @@ function PartyList({ kind, eyebrow, title, lead, menu, Form: FormC }: { kind: 'c
   return (
     <div className="page" data-tone={kind === 'customers' ? 'sales' : 'purchase'}>
       <PageHead eyebrow={eyebrow} title={title} lead={lead}
-        actions={<>{can('print') && <button onClick={() => setLabels(true)} title="พิมพ์จ่าหน้าซอง/สติ๊กเกอร์ ตามรายการที่ค้นหา">🖨 จ่าหน้าซอง/สติ๊กเกอร์</button>}<ImportExcelButton master={kind} menu={menu} label={kind === 'customers' ? 'ลูกค้า' : 'ผู้จำหน่าย'} /></>} />
+        actions={<><ListExportButton api={`/api/v1/${kind}`} title={title} q={q} status={masterStatus(status)} word="ราย"
+          cols={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: `ชื่อ${who}`, get: (r) => `${r.title ? `${r.title} ` : ''}${r.name ?? ''}` }, { key: 'tax_id', label: 'เลขผู้เสียภาษี', optional: true }, { key: 'tax_branch_no', label: 'สาขา', optional: true },
+            { key: 'phone', label: 'โทรศัพท์', optional: true }, { key: 'contact', label: 'ผู้ติดต่อ', optional: true }, kind === 'customers' ? { key: 'salesperson_code', label: 'พนักงานขาย', optional: true } : { key: 'wht_form', label: 'ภ.ง.ด.', optional: true },
+            { key: 'credit_days', label: 'เครดิต (วัน)', type: 'int', optional: true }, { key: 'credit_limit', label: 'วงเงิน', type: 'money', optional: true }, { key: 'balance', label: 'ยอดคงค้าง', type: 'money' },
+            { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'A' ? 'ใช้งาน' : 'เลิกใช้') }, { key: 'on_hold', label: kind === 'customers' ? 'ระงับการขาย' : 'ระงับจ่าย', optional: true, get: (r) => (r.on_hold ? 'ระงับ' : null) }]} />
+          {can('print') && <button onClick={() => setLabels(true)} title="พิมพ์จ่าหน้าซอง/สติ๊กเกอร์ ตามรายการที่ค้นหา">🖨 จ่าหน้าซอง/สติ๊กเกอร์</button>}<ImportExcelButton master={kind} menu={menu} label={kind === 'customers' ? 'ลูกค้า' : 'ผู้จำหน่าย'} /></>} />
       {labels && <LabelPrint kind={kind} q={q} status={status} onClose={() => setLabels(false)} />}
       <div className="toolbar">
         <input type="search" autoFocus placeholder={`ค้นหารหัส ชื่อ เลขผู้เสียภาษี โทรศัพท์ ผู้ติดต่อ`} value={q} onChange={(e) => { setQ(e.target.value); setLimit(200); }} style={{ minWidth: 320 }} aria-label={`ค้นหา${who}`} />
@@ -502,7 +508,10 @@ export function SalespersonsPage() {
   return (
     <div className="page" data-tone="sales">
       <PageHead eyebrow="ขาย › รายละเอียดพนักงานขาย" title="รายละเอียดพนักงานขาย"
-        lead="พนักงานขาย อัตราค่าคอมมิชชั่น และเป้าการขาย 24 งวด — ใช้สรุปยอดขายรายพนักงานและเปรียบเทียบกับเป้า" />
+        lead="พนักงานขาย อัตราค่าคอมมิชชั่น และเป้าการขาย 24 งวด — ใช้สรุปยอดขายรายพนักงานและเปรียบเทียบกับเป้า"
+        actions={<ListExportButton api="/api/v1/salespersons" title="รายละเอียดพนักงานขาย" word="ราย"
+          cols={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อพนักงานขาย' }, { key: 'position', label: 'ตำแหน่ง', optional: true }, { key: 'salesperson_type', label: 'ประเภท', optional: true }, { key: 'sales_area_code', label: 'เขตการขาย', optional: true },
+            { key: 'commission_rate', label: 'ค่าคอมฯ %', type: 'qty', optional: true }, { key: 'phone', label: 'โทร.', optional: true }, { key: 'customer_count', label: 'ลูกค้า', type: 'int' }, { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'A' ? 'ใช้งาน' : 'เลิกใช้') }]} />} />
       <ErrorBox error={list.error} />
       <MasterBar rs={rs} word="พนักงานขาย" label={(r) => `${r.code} ${r.name}`} onAdd={() => setEdit('new')} onEdit={(r) => setEdit(r.id)} canAdd={can('add')} onDelete={(r) => api.del(`/api/v1/salespersons/${r.id}`).then(reload)} canDelete={can('delete')} />
       <div className="table-wrap">

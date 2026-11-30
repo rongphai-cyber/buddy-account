@@ -1320,3 +1320,9 @@ td.row-actions button { margin-right: 4px; }
 .online-menu-group { display: block; }
 .online-grid tr.idle td, .online-grid tr.idle td b { color: var(--muted); }
 .online-grid tr.online-group td { white-space: normal; background: var(--surface-2); font-weight: 600; }
+/* HANDOFF 215: ส่งออก Excel จากหน้ารายการ — ปุ่มเดียวกันทุกหน้า (หัวหน้า ก่อน + เพิ่ม…) · มือถือเหลือรูป ⬇ */
+.export-btn { white-space: nowrap; }
+@media (max-width: 640px) { .export-btn .lbl { display: none; } .export-btn { min-width: 44px; padding-inline: 10px; } }
+.export-form .wide-row { grid-column: 1 / -1; margin: -4px 0 0; }
+.export-form select, .export-form input { width: 100%; }
+.export-count { margin: 10px 0 0; min-height: 1.4em; }

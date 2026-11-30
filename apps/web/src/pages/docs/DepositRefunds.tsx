@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, DEPOSIT_REFUND as K, ETAX_CREDIT_PURPOSES, ETAX_DEPOSIT_REFUND_PURPOSE, fmt, settlementTotals, todayIso } from '@buddy/core';
+import { d, DEPOSIT_REFUND as K, ETAX_CREDIT_PURPOSES, ETAX_DEPOSIT_REFUND_PURPOSE, fmt, settlementTotals, todayIso, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { useCan, useSession } from '../../session';
 import { SearchPick } from '../../components/LkSelect';
@@ -23,6 +23,7 @@ import { DepositPickTable, depositsBody, depositsFrom, refundTotals, savedRefund
 import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
+import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 
 /**
  * คืนเงินมัดจำ (RD — Buddy เพิ่ม 05/11/2569 · Express ไม่มีเอกสารนี้): คืนยอดคงเหลือของใบรับเงินมัดจำให้ลูกค้า
@@ -60,7 +61,9 @@ export function DepositRefundListPage() {
     <div className="page" data-tone="sales">
       <PageHead eyebrow={`ขาย › ${K.label}`} title={K.label}
         lead="คืนยอดคงเหลือของใบรับเงินมัดจำให้ลูกค้า (เช่น เงินประกันตอนย้ายออก) จ่ายเงินสด/โอน/เช็ค · มัดจำที่มี VAT ออกเป็นใบลดหนี้ · ยอดมัดจำคงเหลือลดลงทันที · ยกเลิกแล้วยอดมัดจำกลับคืน · บันทึกแล้วลงบัญชีทันที"
-        actions={can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ {K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>} />
+        actions={<><ListExportButton api={`/api/v1/${K.path}`} title={K.label} q={q} range={{ from, to }} party="customer" status={docStatus(status)} types={typeOpts(tt)} params={st.params}
+          cols={docHeadCols('ลูกค้า', [{ key: 'deposit_nos', label: 'ใบมัดจำ', optional: true }])} />
+          {can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${K.route}/new`))}>+ {K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>}</>} />
       {tt.tabs()}
       <div className="toolbar">
         <input type="search" autoFocus placeholder="ค้นหาเลขที่ ลูกค้า อ้างอิง หรือเลขที่ใบมัดจำ" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาเอกสาร" />
