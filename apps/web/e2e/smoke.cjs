@@ -478,6 +478,28 @@ require('fs').mkdirSync(OUT, { recursive: true });
       if (/Required/.test(await page.locator('.page').innerText())) throw new Error('MIG-ADJ-AR shows Required');
     }
   });
+  await step('HANDOFF 224: ใบ MIG-ADJ มีปุ่มยกเลิกเอกสาร/ลบ · บิลยกมามีแท็บรายการรับชำระ (ดูอย่างเดียว เปิด/ปิดหน้าต่างไม่ลบจริง)', async () => {
+    const mig = (await (await page.request.get(`${BASE}/api/v1/ar-receipts?q=MIG-ADJ`)).json()).rows.find((r) => r.doc_no === 'MIG-ADJ-AR' && r.doc_status !== 'C');
+    if (mig) {
+      await page.goto(`${BASE}/fi/ar/receipts/${mig.id}`);
+      await page.waitForSelector('.notebox', { timeout: 15000 });
+      if (!(await page.getByRole('button', { name: /ยกเลิกเอกสาร/ }).count())) throw new Error('MIG-ADJ-AR: no cancel button');
+      const del = page.getByRole('button', { name: /🗑 ลบ/ }).first();
+      if (await del.isEnabled()) {
+        await del.click();
+        await page.waitForSelector('.modal', { timeout: 5000 });
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('.modal', { state: 'detached', timeout: 5000 });
+      }
+    }
+    const l = await (await page.request.get(`${BASE}/api/v1/ar-opening`)).json();
+    const ob = l.rows.find((r) => !r.carried && r.doc_status !== 'C');
+    if (ob) {
+      await page.goto(`${BASE}/fi/ar/opening/${ob.id}`);
+      await page.waitForSelector('#ob-settle table.grid', { timeout: 15000 });
+      if (!/รายการรับชำระ/.test(await page.locator('#ob-settle').innerText())) throw new Error('opening bill: no settlement tab');
+    }
+  });
   await step('stock balances + stock card (T4.1, view only)', async () => {
     await page.goto(BASE + '/ic/stock');
     await page.locator('table.grid tbody tr.row-open').first().click({ timeout: 20000 });

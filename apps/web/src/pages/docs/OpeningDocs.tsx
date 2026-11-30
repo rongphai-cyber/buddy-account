@@ -6,7 +6,7 @@ import { computeDoc, d, docPath, dueDate, fmt, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { useCan } from '../../session';
 import { SearchPick } from '../../components/LkSelect';
-import { Confirm, cx, DateInput, DateText, ErrorBox, Field, KeyHints, Modal, Money, MoneyInput, navKey, PageHead, Pill, toast, useHotkeys } from '../../ui';
+import { Confirm, cx, DateInput, DateText, ErrorBox, Field, KeyHints, Modal, Money, MoneyInput, navKey, PageHead, Pill, Tabs, toast, useHotkeys } from '../../ui';
 import { BranchScope, useShowBranchCol } from '../../components/BranchCol';
 import { DocBranch, useDocBranch } from '../../components/DocBranch';
 import { DiscountInput } from '../../components/DiscountInput';
@@ -32,6 +32,50 @@ interface Row { id: string; doc_no: string; doc_date: string; due_date: string |
 /** ข้อความสถานะที่แสดง — ใช้เรียงคอลัมน์สถานะ (HANDOFF 195) */
 function statusText(r: Row) { return r.carried ? 'ยกมาจากปีที่ปิดแล้ว' : r.doc_status === 'C' ? 'ยกเลิก' : r.vat_basis === '2' ? 'ภาษีเกณฑ์เงินสด' : 'ปกติ'; }
 interface MoveRow { id: string; doc_no: string; doc_date: string; party_code: string | null; party_name: string | null; net_amount: string; outstanding: string }
+/** ใบที่ตัดบิลนี้ (ใบเสร็จ/ใบสำคัญจ่าย · ใบสำคัญ GL · ใบปรับปรุงการย้ายข้อมูล MIG-ADJ = migration) รวมที่ยกเลิก */
+interface SettledRow { id: string; doc_class: string; doc_no: string; doc_date: string; payment_date: string | null; amount: string; doc_status: string; migration?: boolean }
+const SETTLED_TYPE: Record<string, string> = { RE: 'ใบเสร็จรับเงิน', PS: 'ใบสำคัญจ่าย', GL: 'ใบสำคัญ (บัญชี)' };
+
+/**
+ * แท็บ รายการรับชำระ / รายการจ่ายชำระ ของบิลยกมา (Express S-OB-04 / S-OB-03 <F7> · HANDOFF 224): ใบที่ตัดบิลนี้ในปีต่อ ๆ มา
+ * คลิกเลขที่เปิดใบนั้น (รวม MIG-ADJ และใบสำคัญ) · ใบที่ยกเลิกแล้วขีดฆ่า ไม่นับยอด · ท้ายตาราง: ยอดบิล ยอดชำระ ยอดคงค้าง ชำระเรียบร้อย
+ */
+function SettledTab({ kind, rows, net, outstanding, cancelled }: { kind: Kind; rows: SettledRow[]; net: string | null; outstanding: string | null; cancelled: boolean }) {
+  const rp = kind === 'ar' ? 'รับ' : 'จ่าย';
+  const live = rows.filter((r) => r.doc_status !== 'C');
+  const paid = live.reduce((t, r) => t.plus(d(r.amount)), d(0)).toFixed(2);
+  const last = live.map((r) => String(r.payment_date ?? r.doc_date).slice(0, 10)).sort().pop() ?? null;
+  const done = !cancelled && !!live.length && outstanding !== null && d(outstanding).isZero();
+  return (
+    <section id="ob-settle" className="ob-settle">
+      <Tabs active="settle" onChange={() => undefined} tabs={[{ key: 'settle', label: `รายการ${rp}ชำระ`, badge: rows.length || undefined, title: 'F7' }]} />
+      <div className="table-wrap lines">
+        <table className="grid">
+          <thead><tr><th style={{ width: 150 }}>เลขที่</th><th>ชนิด</th><th style={{ width: 110 }}>วันที่</th><th style={{ width: 120 }}>วันที่{rp}เงิน</th><th className="r" style={{ width: 140 }}>ยอด{rp}ชำระ</th><th style={{ width: 90 }}>สถานะ</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={`${r.id}-${r.amount}`} className={cx(r.doc_status === 'C' && 'cancelled')}>
+                <td><DocLink id={r.id} no={r.doc_no} cls={r.doc_class} /></td>
+                <td>{r.migration ? 'ปรับปรุงการย้ายข้อมูล (Express)' : SETTLED_TYPE[r.doc_class] ?? r.doc_class}</td>
+                <td><DateText v={r.doc_date} /></td><td><DateText v={r.payment_date ?? r.doc_date} /></td>
+                <td className="r"><Money v={r.amount} /></td>
+                <td>{r.doc_status === 'C' ? <Pill tone="x">ยกเลิก</Pill> : <Pill tone="n">ปกติ</Pill>}</td>
+              </tr>
+            ))}
+            {!rows.length && <tr><td colSpan={6} className="empty">ยังไม่มีการ{rp}ชำระบิลนี้</td></tr>}
+          </tbody>
+          <tfoot>
+            <tr><td colSpan={4} className="r">จำนวนเงินรวมทั้งสิ้น</td><td className="r"><Money v={net} /></td><td /></tr>
+            <tr><td colSpan={4} className="r">ยอด{rp}ชำระ (ไม่รวมที่ยกเลิก)</td><td className="r"><Money v={paid} /></td><td /></tr>
+            <tr><td colSpan={4} className="r">ยอดคงค้าง</td><td className="r"><b><Money v={cancelled ? '0' : outstanding} /></b></td><td>{done && <Pill tone="n">ชำระเรียบร้อย</Pill>}</td></tr>
+            {done && last && <tr><td colSpan={4} className="r muted">วันที่เรียบร้อย</td><td className="r"><DateText v={last} /></td><td /></tr>}
+          </tfoot>
+        </table>
+      </div>
+      <p className="hint">คลิกเลขที่เพื่อเปิดใบนั้น · ใบที่ยกเลิกแล้วแสดงขีดฆ่า ไม่นับยอด · บิลที่ยังมีใบ{rp}ชำระ (ที่ไม่ยกเลิก) ตัดอยู่ ยกเลิก/ลบไม่ได้ — ยกเลิกใบนั้นก่อน</p>
+    </section>
+  );
+}
 
 /**
  * HANDOFF 223: บิลก่อนวันเริ่มใช้ที่ยังเป็นเอกสารขาย/ซื้อ (เช่น ย้ายมาจาก Express ในปีที่ปิดแล้ว) → ย้ายมาเป็นยอดยกมา
@@ -130,7 +174,7 @@ export function OpeningFormPage({ kind }: { kind: Kind }) {
   const qc = useQueryClient();
   const can = useCan(K.menu);
   const denyWhy = useDenyText(K.menu);
-  const cur = useQuery({ enabled: !!id, queryKey: [K.api, 'one', id], queryFn: () => api.get<Record<string, string | null> & { editable: boolean; settlements: Array<{ id: string; doc_class: string; doc_no: string; doc_date: string; amount: string; doc_status: string }> }>(`/api/v1/${K.api}/${id}`), staleTime: 0 });
+  const cur = useQuery({ enabled: !!id, queryKey: [K.api, 'one', id], queryFn: () => api.get<Record<string, string | null> & { editable: boolean; settlements: SettledRow[] }>(`/api/v1/${K.api}/${id}`), staleTime: 0 });
   const br = useDocBranch(id, cur.data?.branch_id);
   // พนักงานขาย (ลูกหนี้ยกมา — รายงานลูกหนี้แยกพนักงานขาย/ค่าคอมมิชชั่นเหมือนบิลขาย) · แผนก (ทั้งสองฝั่ง)
   const slms = useQuery({ enabled: kind === 'ar', queryKey: ['salespersons'], queryFn: () => api.get<Array<{ id: string; code: string; name: string; status: string }>>('/api/v1/salespersons') });
@@ -189,12 +233,13 @@ export function OpeningFormPage({ kind }: { kind: Kind }) {
     catch (e) { setAskCancel(false); setErr(e); }
   };
   useHotkeys({ F9: () => save(), 'Ctrl+S': () => save(), 'Ctrl+Enter': () => save(true), 'Alt+C': id && can('cancel') && cur.data?.doc_status !== 'C' ? () => setAskCancel(true) : undefined,
+    F7: id ? () => document.getElementById('ob-settle')?.scrollIntoView({ block: 'start', behavior: 'smooth' }) : undefined,
     Escape: () => ed.back(K.route) }, [], { inFields: ['Escape'] });
   const cancelled = cur.data?.doc_status === 'C';
   return (
     <div className={cx('page', cancelled && 'doc-cancelled')} data-tone={K.tone}>
       <div className="doc-title"><p className="eyebrow">การเงิน › {K.label}</p><h1>{id ? cur.data?.doc_no : 'รายการใหม่'}</h1><CancelStamp show={cancelled} reason={(cur.data as { cancel_reason?: string | null } | undefined)?.cancel_reason} /><SourceStamp doc={cur.data as Parameters<typeof SourceStamp>[0]['doc']} />
-        <span className="doc-state"><DocBranch value={br.value} onChange={(v) => { br.set(v); setDirty(true); }} disabled={ro} /> {cancelled ? <Pill tone="x">ยกเลิก</Pill> : id ? <Pill tone="n">ยอดยกมา (ไม่ลงบัญชี)</Pill> : <Pill tone="m">ใหม่ — ยังไม่บันทึก</Pill>}{dirty && <Pill tone="c">มีการแก้ไขที่ยังไม่บันทึก</Pill>}{ed.locked && !roBase && !cancelled && <Pill tone="n">ดูอย่างเดียว — กด แก้ไข (Alt+E)</Pill>}{roBase && !cancelled && id && cur.data && <Pill tone="d">ชำระแล้ว — แก้ไขไม่ได้</Pill>}</span></div>
+        <span className="doc-state"><DocBranch value={br.value} onChange={(v) => { br.set(v); setDirty(true); }} disabled={ro} /> {cancelled ? <Pill tone="x">ยกเลิก</Pill> : id ? <Pill tone="n">ยอดยกมา (ไม่ลงบัญชี)</Pill> : <Pill tone="m">ใหม่ — ยังไม่บันทึก</Pill>}{dirty && <Pill tone="c">มีการแก้ไขที่ยังไม่บันทึก</Pill>}{ed.locked && !roBase && !cancelled && <Pill tone="n">ดูอย่างเดียว — กด แก้ไข (Alt+E)</Pill>}{roBase && !cancelled && id && cur.data && (cur.data.settlements.some((s) => s.doc_status !== 'C') ? <Pill tone="d">ชำระแล้ว — แก้ไขไม่ได้</Pill> : cur.data.source_system ? <Pill tone="d">มาจากระบบอื่น — แก้ไขไม่ได้</Pill> : null)}</span></div>
       <div className="toolbar">
         {/* + ใหม่: หน้าจอว่างเริ่มคีย์ใหม่ทุกครั้ง (ข้อกำหนดเจ้าของ 01/11/2569 — แถบเครื่องมือมาตรฐาน) */}
         <button onClick={() => { void confirmLeave().then((ok) => { if (ok) { clearForm(); nav(`${K.route}/new`); } }) }}>+ ใหม่</button>
@@ -229,7 +274,6 @@ export function OpeningFormPage({ kind }: { kind: Kind }) {
               <label className="check"><input type="checkbox" checked={h.vat_known} disabled={ro} onChange={(e) => set({ vat_known: e.target.checked })} /> เกณฑ์สิทธิ</label>
               {h.vat_known && <DateInput value={h.vat_date || h.doc_date} disabled={ro} onChange={(v) => set({ vat_date: v })} />}
             </Field>
-            {id && !!cur.data?.settlements.length && <><p className="hint">รายการ{kind === 'ar' ? 'รับ' : 'จ่าย'}ชำระ</p><table className="grid"><tbody>{cur.data.settlements.map((s, i) => <tr key={i} className={cx(s.doc_status === 'C' && 'cancelled')}><td><DocLink id={s.id} no={s.doc_no} cls={s.doc_class} /></td><td><DateText v={s.doc_date} /></td><td className="r"><Money v={s.amount} /></td></tr>)}</tbody></table></>}
           </div>
           {calc && <table className="totals-table"><tbody>
             <tr><td>จำนวนเงิน</td><td><MoneyInput value={h.amount} disabled={ro} onChange={(v) => set({ amount: v })} aria-label="จำนวนเงิน" /></td></tr>
@@ -240,8 +284,9 @@ export function OpeningFormPage({ kind }: { kind: Kind }) {
             {calc.errors.length > 0 && <tr><td colSpan={2} className="bad small">{calc.errors[0]}</td></tr>}
           </tbody></table>}
         </div>
+        {id && cur.data && <SettledTab kind={kind} rows={cur.data.settlements} net={cur.data.net_amount ?? null} outstanding={cur.data.outstanding ?? null} cancelled={cancelled} />}
       </div>}
-      <KeyHints keys={[['Enter', 'ช่องถัดไป (ช่องสุดท้าย = ถามบันทึก)'], ['Alt+E', 'แก้ไขเอกสารที่บันทึกแล้ว'], ['F4', 'ค้นหารหัส'], ['F9', 'บันทึก'], ['Ctrl+Enter', 'บันทึก+ใหม่'], ['Alt+C', 'ยกเลิก'], ['Esc', 'กลับรายการ']]} />
+      <KeyHints keys={[['Enter', 'ช่องถัดไป (ช่องสุดท้าย = ถามบันทึก)'], ['Alt+E', 'แก้ไขเอกสารที่บันทึกแล้ว'], ['F4', 'ค้นหารหัส'], ['F9', 'บันทึก'], ['Ctrl+Enter', 'บันทึก+ใหม่'], ...(id ? [['F7', `รายการ${kind === 'ar' ? 'รับ' : 'จ่าย'}ชำระ`] as [string, string]] : []), ['Alt+C', 'ยกเลิก'], ['Alt+D', 'ลบ'], ['Esc', 'กลับรายการ']]} />
       {askCancel && <Confirm danger title="ยกเลิกรายการ" text={<>ยกเลิก <b>{cur.data?.doc_no}</b>? (เปลี่ยนสถานะ ไม่ลบ)</>} okText="ยกเลิกรายการ" onClose={() => setAskCancel(false)} onOk={cancelDoc}>
         <Field label="เหตุผลที่ยกเลิก" req><ReasonInput value={reason} onChange={setReason} /></Field>
       </Confirm>}

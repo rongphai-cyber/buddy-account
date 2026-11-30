@@ -205,10 +205,22 @@ export async function repostDocument(db: Db, ctx: Ctx, headerId: string) {
 /** ยกเลิกเอกสาร: สถานะ C (ไม่ลบ) + ยกเลิกใบสำคัญที่เกิดจากเอกสาร (กติกาข้อ 6) */
 /** ใบเสร็จ/ใบสำคัญจ่ายที่ยังไม่ยกเลิกซึ่งตัดเอกสารนี้ (ใบแรก) — ใช้กันแก้/ยกเลิกบิลที่รับ/จ่ายชำระแล้ว */
 export async function activeSettlement(db: Db, companyId: string, invoiceId: string) {
-  return (await sql<{ doc_no: string }>`SELECT coalesce(p.doc_no, j.voucher_no) AS doc_no FROM doc_settlement s
+  return (await sql<{ doc_no: string; doc_class: string; migration: boolean }>`SELECT coalesce(p.doc_no, j.voucher_no) AS doc_no, coalesce(p.doc_class, 'GL') AS doc_class,
+         (p.id IS NOT NULL AND p.customer_id IS NULL AND p.supplier_id IS NULL) AS migration FROM doc_settlement s
       LEFT JOIN doc_header p ON p.id = s.payment_header_id LEFT JOIN gl_journal j ON j.id = s.payment_journal_id
      WHERE s.company_id = ${companyId} AND s.invoice_header_id = ${invoiceId} AND s.deleted_at IS NULL
-       AND coalesce(p.doc_status, 'N') <> 'C' AND coalesce(j.doc_status, 'N') <> 'C' LIMIT 1`.execute(db)).rows[0];
+       AND coalesce(p.doc_status, 'N') <> 'C' AND coalesce(j.doc_status, 'N') <> 'C' AND p.deleted_at IS NULL AND j.deleted_at IS NULL LIMIT 1`.execute(db)).rows[0];
+}
+
+/**
+ * ข้อความเมื่อยกเลิก/ลบบิลที่ยังมีการรับ/จ่ายชำระ (ใบที่ยังไม่ยกเลิก): บอกเลขที่ใบที่ตัดบิลนี้ + ที่ที่ไปยกเลิก
+ * ใบปรับปรุงการย้ายข้อมูล (MIG-ADJ — ไม่มีคู่ค้าที่หัว · HANDOFF 224) แก้ไขไม่ได้ ต้องยกเลิกทั้งใบ (ยอดที่ตัดบิลอื่นกลับเป็นค้างด้วย)
+ */
+export function settledMessage(docNo: string, paid: { doc_no: string; doc_class: string; migration: boolean }) {
+  const screen = paid.doc_class === 'PS' ? 'เจ้าหนี้ › จ่ายชำระหนี้' : 'ลูกหนี้ › รับชำระหนี้';
+  if (paid.migration) return `เอกสาร ${docNo} มีการรับ/จ่ายชำระแล้ว (${paid.doc_no} — ใบปรับปรุงการย้ายข้อมูลจาก Express) — ยกเลิก ${paid.doc_no} ก่อน: การเงิน › ${screen} › เปิด ${paid.doc_no} › ยกเลิกเอกสาร (Alt+C) · ยอดที่ใบนั้นตัดบิลอื่นจะกลับเป็นค้างชำระด้วย`;
+  if (paid.doc_class === 'GL') return `เอกสาร ${docNo} มีการรับ/จ่ายชำระแล้ว (ใบสำคัญ ${paid.doc_no}) — ยกเลิกใบสำคัญ ${paid.doc_no} ที่ตัดเอกสารนี้ก่อน (บัญชี › ลงประจำวัน)`;
+  return `เอกสาร ${docNo} มีการรับ/จ่ายชำระแล้ว (${paid.doc_no}) — แก้ไขหรือยกเลิกใบเสร็จ/ใบสำคัญจ่าย ${paid.doc_no} ที่ตัดเอกสารนี้ก่อน (การเงิน › ${screen})`;
 }
 
 /**
@@ -243,7 +255,7 @@ export async function cancelDocument(db: Db, ctx: Ctx, headerId: string, reason:
     if (!h) throw notFound('เอกสาร');
     if (h.doc_status === 'C') throw badRequest('เอกสารนี้ถูกยกเลิกแล้ว');
     const paid = await activeSettlement(tx, ctx.companyId, headerId);
-    if (paid) throw badRequest(`เอกสาร ${h.doc_no} มีการรับ/จ่ายชำระแล้ว (${paid.doc_no}) — แก้ไขหรือยกเลิกใบเสร็จ/ใบสำคัญจ่าย ${paid.doc_no} ที่ตัดเอกสารนี้ก่อน`);
+    if (paid) throw badRequest(settledMessage(h.doc_no, paid));
     // ยอดยกมาลงวันที่ก่อนเริ่มใช้ ไม่ลงบัญชี — ไม่ตรวจงวด (ปีก่อนที่ปิดงวดแล้วก็ยกเลิกได้) · เอกสารเก่าที่ไม่กระทบงวดที่ปิด (HANDOFF 222) ก็เช่นกัน
     await periodGuard(tx, ctx.companyId, headerId, h);
     if (before) await before(tx);
@@ -269,6 +281,9 @@ export async function deleteDocument(db: Db, ctx: Ctx, headerId: string, reason:
   return db.transaction().execute(async (tx) => {
     const h = await tx.selectFrom('doc_header').select(['doc_no', 'doc_class', 'doc_status', 'doc_date', 'is_opening', 'net_amount', 'cancel_reason']).where('id', '=', headerId).where('company_id', '=', ctx.companyId).where('deleted_at', 'is', null).forUpdate().executeTakeFirst();
     if (!h) throw notFound('เอกสาร');
+    // บิลที่ยังมีใบเสร็จ/ใบสำคัญจ่าย (รวม MIG-ADJ) ตัดอยู่ — บอกใบที่ต้องยกเลิกก่อน (HANDOFF 224)
+    const paid = await activeSettlement(tx, ctx.companyId, headerId);
+    if (paid) throw badRequest(settledMessage(h.doc_no, paid));
     if (h.doc_status !== 'C') throw badRequest(`ยกเลิกเอกสาร ${h.doc_no} ก่อนจึงลบได้`);
     await periodGuard(tx, ctx.companyId, headerId, h);
     // เอกสารอื่นที่ยังใช้งานอ้างถึงเอกสารนี้ → ลบไม่ได้ (กฎเดียวกับการยกเลิก)

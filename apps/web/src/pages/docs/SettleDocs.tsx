@@ -308,7 +308,8 @@ export function SettleFormPage({ path }: { path: string }) {
   const cancelled = cur.data?.doc_status === 'C';
   const docNo = id ? cur.data?.doc_no : dn.value ?? (dtCode ? `${dtCode.code}**NEW**` : '');
   const ro = readOnly;
-  if (id && cur.data?.migration) return <MigrationAdjust K={K} data={cur.data} onBack={() => ed.back(K.route)} />;
+  if (id && cur.data?.migration) return <MigrationAdjust K={K} id={id} data={cur.data} onBack={() => ed.back(K.route)} err={err}
+    cancel={{ allowed: can('cancel'), why: denyWhy('cancel'), ask: askCancel, setAsk: setAskCancel, reason, setReason, run: cancelDoc }} />;
   return (
     <div className={cx('page', 'doc-fit', tColor && 'book-colored', cancelled && 'doc-cancelled')} data-tone="finance" style={bookStyle(tColor)}>
       <div className="doc-sticky">
@@ -432,17 +433,29 @@ export function SettleFormPage({ path }: { path: string }) {
  * ใบปรับปรุงการย้ายข้อมูลจาก Express (MIG-ADJ-AR / MIG-ADJ-AP — HANDOFF 223): ตัวย้ายข้อมูลสร้าง 1 ใบต่อระบบ ให้ยอดรับ/จ่ายชำระของแต่ละบิลเท่ากับใน Express
  * (Express ตั้งยอดชำระไว้แต่ไม่มีรายการตัดชำระ) — ตัดบิลหลายลูกค้า/ผู้จำหน่ายในใบเดียว จึงไม่มีคู่ค้าที่หัว → แสดงแบบดูอย่างเดียว ทุกบิลที่ตัดพร้อมคู่ค้า
  */
-function MigrationAdjust({ K, data, onBack }: { K: SettleKind; data: Detail; onBack: () => void }) {
+function MigrationAdjust({ K, id, data, onBack, err, cancel }: { K: SettleKind; id: string; data: Detail; onBack: () => void; err: unknown;
+  /** ยกเลิกเอกสาร (Alt+C — ตัวจัดการของหน้าเอกสาร) · ลบ (Alt+D) ผ่าน DocActions (HANDOFF 224) */
+  cancel: { allowed: boolean; why?: string; ask: boolean; setAsk: (v: boolean) => void; reason: string; setReason: (v: string) => void; run: () => Promise<void> } }) {
   const rows = data.settlements;
   const deps = data.deposits ?? [];
   const total = rows.reduce((t, s) => t.plus(d(s.amount).times(s.doc_class === K.neg ? -1 : 1)), d(0)).toFixed(2);
   const cancelled = data.doc_status === 'C';
   return (
     <div className={cx('page', cancelled && 'doc-cancelled')} data-tone="finance">
-      <div className="doc-title"><p className="eyebrow">การเงิน › {K.label}</p><h1>{data.doc_no}</h1>
+      <div className="doc-title"><p className="eyebrow">การเงิน › {K.label}</p><h1>{data.doc_no}</h1><CancelStamp show={cancelled} reason={(data as { cancel_reason?: string | null }).cancel_reason} />
         <span className="doc-state">{cancelled ? <Pill tone="x">ยกเลิก</Pill> : <Pill tone="n">ปรับปรุงการย้ายข้อมูล — ดูอย่างเดียว</Pill>}</span></div>
-      <div className="toolbar"><button onClick={onBack}>รายการ <kbd>Esc</kbd></button></div>
+      <div className="toolbar">
+        <button disabled={cancelled || !cancel.allowed} title={cancel.why ?? 'ยกเลิกใบนี้ — ยอดที่ตัดกลับเป็นค้างชำระของบิลเหล่านั้น (Alt+C)'} onClick={() => cancel.setAsk(true)}>ยกเลิกเอกสาร <kbd>Alt+C</kbd></button>
+        <DocActions kind="doc" id={id} menu={K.menu} del={{ cancelled, cancelUrl: `/api/v1/${K.path}/${id}/cancel`, listPath: K.route, docNo: data.doc_no }} />
+        <button onClick={onBack}>รายการ <kbd>Esc</kbd></button>
+      </div>
+      <ErrorBox error={err} />
       <p className="notebox" role="note">ใบนี้ระบบสร้างให้อัตโนมัติตอนย้ายข้อมูลจาก Express — ใน Express บิลเหล่านี้มียอดชำระแล้วแต่ไม่มีเอกสารตัดชำระ (เช่น ชำระนอกระบบ หรือปรับยอดในระบบเดิม) ใบนี้จึงตัดชำระให้ยอดค้างของแต่ละบิลเท่ากับใน Express ณ วันย้ายระบบ · ไม่มีใบสำคัญ ไม่มีรายการภาษี · แก้ไขไม่ได้ (คลิกเลขที่บิลเพื่อเปิดบิล)</p>
+      {!cancelled && <p className="hint">ถ้ายอดในใบนี้ไม่ถูกต้อง (เช่น บิลไม่มีอยู่จริง) — ยกเลิกเอกสาร (Alt+C) หรือลบ (Alt+D) ได้ทั้งใบ: ยอดที่ใบนี้ตัดจะกลับเป็นยอดค้างชำระของบิลเหล่านั้น{deps.length ? ' และยอดเงินมัดจำคงเหลือกลับเป็นยอดก่อนปรับ' : ''} · หลังยกเลิกแล้วจึงยกเลิก/ลบบิลที่ไม่มีอยู่จริงได้</p>}
+      {cancel.ask && <Confirm danger title="ยกเลิกเอกสาร" okText="ยกเลิกเอกสาร" onClose={() => cancel.setAsk(false)} onOk={cancel.run}
+        text={<>ยกเลิก <b>{data.doc_no}</b>? (เปลี่ยนสถานะ ไม่ลบ) · ยอดที่ใบนี้ตัด {rows.length} บิล รวม <b>{fmt(total)}</b> กลับเป็นยอดค้างชำระของบิลเหล่านั้น{deps.length ? ` · ยอดเงินมัดจำคงเหลือ ${deps.length} ใบกลับเป็นยอดก่อนปรับ` : ''}</>}>
+        <Field label="เหตุผลที่ยกเลิก" req><ReasonInput value={cancel.reason} onChange={cancel.setReason} /></Field>
+      </Confirm>}
       {!!data.remark && <p className="muted small">{String(data.remark)}</p>}
       <div className="table-wrap lines">
         <table className="grid">
@@ -470,6 +483,7 @@ function MigrationAdjust({ K, data, onBack }: { K: SettleKind; data: Detail; onB
           </table>
         </div>
       </>}
+      <KeyHints keys={[['คลิกเลขที่บิล', 'เปิดบิล'], ['Alt+C', 'ยกเลิกเอกสาร'], ['Alt+D', 'ลบ'], ['Esc', 'กลับรายการ']]} />
     </div>
   );
 }
