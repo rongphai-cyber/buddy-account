@@ -13,6 +13,7 @@ import { MasterBar, useRowSelect } from '../../components/MasterBar';
 import { AddWrap } from '../../components/AddWrap';
 import { ImportExcelButton } from '../../components/ImportExcelButton';
 import { PrintJob } from '../../printFrame';
+import { PartyMovementsTab } from '../../components/Movements';
 import { ListExportButton, masterStatus } from '../../components/ListExport';
 
 /* ---------------------------------------------------------------- ส่วนร่วม */
@@ -253,7 +254,7 @@ export function CustomerForm({ id, onClose, onSaved, initial }: { id: string | n
           <Field label="ชื่อลูกค้า" req><input {...t('name', 120)} /></Field>
           <Field label="สถานะ"><select value={val(f, 'status')} onChange={(e) => set({ status: e.target.value })}><option value="A">ใช้งาน (Active)</option><option value="I">เลิกใช้ (Inactive)</option></select></Field>
         </div>
-        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'main', label: 'ที่อยู่/ติดต่อ' }, { key: 'sale', label: 'การขายและเครดิต' }, { key: 'tax', label: 'ภาษีและบัญชี' }, { key: 'contacts', label: 'ผู้ติดต่อ', badge: contacts.length || undefined }, { key: 'branches', label: 'สาขา (Bill to)', badge: branches.length || undefined }, { key: 'ship', label: 'สถานที่ส่งสินค้า', badge: ships.length || undefined }, { key: 'bills', label: 'บิลที่ค้างชำระ', badge: cur.data?.outstanding_bills.length || undefined }, ...(id ? [{ key: 'periods', label: 'ยอดรายงวด' }, { key: 'cheques', label: 'เช็คที่ยังไม่ผ่านบัญชี' }] : [])]} />
+        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'main', label: 'ที่อยู่/ติดต่อ' }, { key: 'sale', label: 'การขายและเครดิต' }, { key: 'tax', label: 'ภาษีและบัญชี' }, { key: 'contacts', label: 'ผู้ติดต่อ', badge: contacts.length || undefined }, { key: 'branches', label: 'สาขา (Bill to)', badge: branches.length || undefined }, { key: 'ship', label: 'สถานที่ส่งสินค้า', badge: ships.length || undefined }, { key: 'bills', label: 'บิลที่ค้างชำระ', badge: cur.data?.outstanding_bills.length || undefined }, ...(id ? [{ key: 'moves', label: 'รายการเคลื่อนไหว' }, { key: 'periods', label: 'ยอดรายงวด' }, { key: 'cheques', label: 'เช็คที่ยังไม่ผ่านบัญชี' }] : [])]} />
         {tab === 'main' && <div className="form-grid party-grid tab-flow">
           <AddressFields value={f} onChange={set} target={{ kind: 'lines3' }} />
           <Field label="โทรศัพท์"><input {...t('phone', 60)} placeholder="รวมแฟกซ์ได้" /></Field>
@@ -304,6 +305,7 @@ export function CustomerForm({ id, onClose, onSaved, initial }: { id: string | n
         {tab === 'contacts' && <ContactsGrid rows={contacts} onChange={setContacts} />}
         {shipAddr !== null && ships[shipAddr] && <ShipAddrDialog row={ships[shipAddr]!} onClose={() => setShipAddr(null)} onOk={(r) => { setShip(shipAddr, r); setShipAddr(null); }} />}
         {tab === 'bills' && (id ? <BillsGrid rows={cur.data?.outstanding_bills ?? []} /> : <p className="muted">บันทึกลูกค้าก่อน</p>)}
+        {tab === 'moves' && id && <PartyMovementsTab mod="AR" id={id} code={String(cur.data?.code ?? '')} />}
         {(tab === 'periods' || tab === 'cheques') && id && <PartyActivity mod="AR" id={id} view={tab} />}
         {tab === 'branches' && <div className="table-wrap lines">
           <p className="hint">สาขาของลูกค้ารายนี้ (บริษัทเดียวกัน) — เอกสารขายเลือก "Bill to" เป็นสาขาได้ ใบกำกับภาษีและรายงานภาษีขายใช้ชื่อลูกค้า + ที่อยู่และเลขที่สาขานั้น · ลูกหนี้ยังอยู่ที่รหัสลูกค้านี้ · สาขา {masterBr} = ที่อยู่ในแท็บที่อยู่/ติดต่อ</p>
@@ -425,7 +427,7 @@ export function SupplierForm({ id, onClose, onSaved, initial, startTab }: { id: 
           <Field label="ชื่อผู้จำหน่าย" req><input {...t('name', 120)} /></Field>
           <Field label="สถานะ"><select value={val(f, 'status')} onChange={(e) => set({ status: e.target.value })}><option value="A">ใช้งาน (Active)</option><option value="I">เลิกใช้ (Inactive)</option></select></Field>
         </div>
-        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'main', label: 'ที่อยู่/ติดต่อ' }, { key: 'buy', label: 'การซื้อและเครดิต' }, { key: 'tax', label: 'ภาษีและบัญชี' }, { key: 'contacts', label: 'ผู้ติดต่อ', badge: contacts.length || undefined }, { key: 'banks', label: 'บัญชีธนาคาร', badge: banks.length || undefined }, { key: 'branches', label: 'สาขา', badge: branches.length || undefined }, { key: 'bills', label: 'บิลที่ค้างชำระ', badge: cur.data?.outstanding_bills.length || undefined }, ...(id ? [{ key: 'periods', label: 'ยอดรายงวด' }, { key: 'cheques', label: 'เช็คจ่ายที่ยังไม่ผ่านบัญชี' }] : [])]} />
+        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'main', label: 'ที่อยู่/ติดต่อ' }, { key: 'buy', label: 'การซื้อและเครดิต' }, { key: 'tax', label: 'ภาษีและบัญชี' }, { key: 'contacts', label: 'ผู้ติดต่อ', badge: contacts.length || undefined }, { key: 'banks', label: 'บัญชีธนาคาร', badge: banks.length || undefined }, { key: 'branches', label: 'สาขา', badge: branches.length || undefined }, { key: 'bills', label: 'บิลที่ค้างชำระ', badge: cur.data?.outstanding_bills.length || undefined }, ...(id ? [{ key: 'moves', label: 'รายการเคลื่อนไหว' }, { key: 'periods', label: 'ยอดรายงวด' }, { key: 'cheques', label: 'เช็คจ่ายที่ยังไม่ผ่านบัญชี' }] : [])]} />
         {tab === 'main' && <div className="form-grid party-grid tab-flow">
           <AddressFields value={f} onChange={set} target={{ kind: 'lines3' }} />
           <Field label="โทรศัพท์"><input {...t('phone', 60)} /></Field>
@@ -486,6 +488,7 @@ export function SupplierForm({ id, onClose, onSaved, initial, startTab }: { id: 
           <BranchesGrid branches={branches} setBranches={setBranches} masterBr={val(f ?? {}, 'tax_branch_no') || '00000'} word="ผู้จำหน่าย" />
         </div>}
         {tab === 'bills' && (id ? <BillsGrid rows={cur.data?.outstanding_bills ?? []} /> : <p className="muted">บันทึกผู้จำหน่ายก่อน</p>)}
+        {tab === 'moves' && id && <PartyMovementsTab mod="AP" id={id} code={String(cur.data?.code ?? '')} />}
         {(tab === 'periods' || tab === 'cheques') && id && <PartyActivity mod="AP" id={id} view={tab} />}
         <datalist id="wht-income"><option value="ค่าจ้างทำของ" /><option value="ค่าบริการ" /><option value="ค่าโฆษณา" /><option value="ค่าขนส่ง" /><option value="ค่าเช่า" /><option value="ค่านายหน้า" /><option value="ค่าวิชาชีพอิสระ" /></datalist>
       </>}

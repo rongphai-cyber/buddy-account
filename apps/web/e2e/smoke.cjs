@@ -507,6 +507,40 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await shot('16a-stock-card');
     await page.keyboard.press('Escape');
   });
+  await step('HANDOFF 226: แท็บการเคลื่อนไหวของสินค้า · รายการเคลื่อนไหวของลูกค้า/ผู้จำหน่าย — ยอดสะสมจบที่ยอดคงเหลือ/ยอดค้าง (ดูอย่างเดียว)', async () => {
+    const get = async (u) => (await page.request.get(BASE + u)).json();
+    const all = 'from=2000-01-01&to=2099-12-31';
+    const bal = (await get('/api/v1/stock/balances?limit=1')).rows[0];
+    if (bal) {
+      const it = await get(`/api/v1/items/${bal.item_id}`);
+      const mv = await get(`/api/v1/items/${bal.item_id}/movements?${all}`);
+      if (Number(mv.closing.qty) !== Number(it.totals.qty)) throw new Error(`item ${bal.item_code}: movements end ${mv.closing.qty} ≠ on-hand ${it.totals.qty}`);
+      await page.goto(BASE + '/ic/items');
+      await page.locator('input[type=search]').fill(bal.item_code);
+      await page.locator('table.grid tbody tr.row-open', { hasText: bal.item_code }).first().click({ timeout: 15000 });
+      await page.getByRole('tab', { name: 'การเคลื่อนไหว', exact: true }).click();
+      await page.waitForSelector('.modal .move-tab tbody tr.opening', { timeout: 15000 });
+      await shot('16b-item-movements');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.modal', { state: 'detached', timeout: 5000 });
+    }
+    for (const [list, url, kind] of [['/api/v1/customers?open=1&limit=5', '/ar/customers', 'customers'], ['/api/v1/suppliers?open=1&limit=5', '/ap/suppliers', 'suppliers']]) {
+      const p = (await get(list)).rows[0];
+      if (!p) continue;
+      const one = await get(`/api/v1/${kind}/${p.id}`);
+      const mv = await get(`/api/v1/${kind}/${p.id}/movements?${all}`);
+      if (mv.closing !== one.balance) throw new Error(`${kind} ${p.code}: movements end ${mv.closing} ≠ outstanding ${one.balance}`);
+      await page.goto(BASE + url);
+      await page.locator('input[type=search]').fill(p.code);
+      await page.locator('table.grid tbody tr.row-open', { hasText: p.code }).first().click({ timeout: 15000 });
+      await page.waitForSelector('.modal .party-head input', { timeout: 15000 });
+      await page.getByRole('tab', { name: 'รายการเคลื่อนไหว', exact: true }).click();
+      await page.waitForSelector('.modal .move-tab tbody tr.opening', { timeout: 15000 });
+      await shot('16c-' + kind + '-movements');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.modal', { state: 'detached', timeout: 5000 });
+    }
+  });
   await step('WHT certificate 50 ทวิ (ภ.ง.ด.3/53)', async () => {
     // ดูอย่างเดียว ไม่บันทึก: ภาพแบบฟอร์มโหลดได้ ป้อนชื่อ/จำนวนเงิน แล้วข้อความลงช่องถูกต้อง
     await page.goto(BASE + '/tax/wht50');

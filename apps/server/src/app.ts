@@ -43,6 +43,7 @@ import { openingRoutes } from './modules/docs/opening.js';
 import { whtRoutes } from './modules/wht.js';
 import { vatRoutes } from './modules/vat.js';
 import { stockRoutes } from './modules/stock.js';
+import { partyMovementRoutes } from './modules/party-movements.js';
 import { stockDocRoutes } from './modules/docs/stockdocs.js';
 import { stockCountRoutes } from './modules/docs/stockcount.js';
 import { stockOpeningRoutes } from './modules/docs/stockopening.js';
@@ -163,6 +164,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   settingsRoutes(app, db);
   lookupRoutes(app, db);
   partyRoutes(app, db);
+  partyMovementRoutes(app, db);
   itemAccountGroupRoutes(app, db);
   itemRoutes(app, db);
   chartTemplateRoutes(app, db);
