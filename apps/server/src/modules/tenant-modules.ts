@@ -22,7 +22,7 @@ async function rowsOf(db: Db, tenantId: string) {
 const putBody = z.object({
   modules: z.array(z.object({
     // HANDOFF 200: + เมนูที่เปิดให้รายลูกค้า (TENANT_FEATURES) เก็บในตารางเดียวกัน
-    // HANDOFF 212: สวิตช์ที่เลิกใช้ (express_import) รับได้แต่ไม่บันทึก — หน้าจอที่เปิดค้างก่อนปรับรุ่นบันทึกได้
+    // HANDOFF 212: สวิตช์ที่เลิกใช้ (RETIRED_TENANT_FEATURES) รับได้แต่ไม่บันทึก — หน้าจอที่เปิดค้างก่อนปรับรุ่นบันทึกได้ · 213: express_import กลับมาเป็นสวิตช์ (ตอนนี้ไม่มีสวิตช์ที่เลิกใช้)
     key: z.string().refine((k) => isTenantModuleKey(k) || isTenantFeatureKey(k) || isRetiredTenantFeature(k), `ไม่รู้จักโมดูล — ใช้ได้: ${[...TENANT_MODULES, ...TENANT_FEATURES].map((m) => m.key).join(' ')}`),
     enabled: z.boolean(),
     valid_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'วันที่ใช้ได้ถึงต้องเป็น YYYY-MM-DD').nullable().optional().transform((v) => v || null),
@@ -55,7 +55,7 @@ export function tenantModuleRoutes(app: FastifyInstance, db: Db) {
     await tenantOf(id);
     return tenantModuleStatus(await rowsOf(db, id), today());
   });
-  /** เมนูที่เปิดให้รายลูกค้า (HANDOFF 200): เครื่องสาขา · กุญแจ API (นำเข้าจากระบบบัญชีอื่นไม่ต้องเปิดแล้ว HANDOFF 212) (เปิดเองเมื่อใช้ WTS-POS/มีเครื่องแล้ว) — บันทึกด้วย PUT …/modules */
+  /** เมนูที่เปิดให้รายลูกค้า (HANDOFF 200): นำเข้าจากระบบบัญชีอื่น (HANDOFF 213 · เปิดแล้วเฉพาะกลุ่ม ADMIN ของลูกค้า) · เครื่องสาขา (เปิดเองเมื่อใช้ WTS-POS/มีเครื่องแล้ว) · กุญแจ API — บันทึกด้วย PUT …/modules */
   const featuresOf = async (id: string) => {
     const dev = (await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_device d JOIN sys_company c ON c.id = d.company_id
       WHERE c.tenant_id = ${id} AND c.deleted_at IS NULL AND d.status = 'A' AND d.deleted_at IS NULL`.execute(db)).rows[0]!.n;

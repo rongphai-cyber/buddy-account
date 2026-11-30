@@ -138,7 +138,7 @@ const tenantOffSql = (tenant: RawBuilder<unknown>) => sql`(SELECT coalesce(json_
     FROM sys_tenant_module m WHERE m.tenant_id = ${tenant} AND m.deleted_at IS NULL) AS mods,
   EXISTS (SELECT 1 FROM sys_device d JOIN sys_company dc ON dc.id = d.company_id WHERE dc.tenant_id = ${tenant} AND dc.deleted_at IS NULL AND d.status = 'A' AND d.deleted_at IS NULL) AS devices`;
 /**
- * เมนูที่ลูกค้าเจ้าของบริษัทนี้ยังไม่ได้เปิด (HANDOFF 200 · TENANT_FEATURES ใน @buddy/core) — เครื่องสาขา · กุญแจ API
+ * เมนูที่ลูกค้าเจ้าของบริษัทนี้ยังไม่ได้เปิด (HANDOFF 200 · TENANT_FEATURES ใน @buddy/core) — นำเข้าจากระบบบัญชีอื่น (HANDOFF 213) · เครื่องสาขา · กุญแจ API
  * บริษัทของผู้ให้บริการ = [] · เจ้าหน้าที่ผู้ให้บริการไม่ติดข้อนี้ (decide ตรวจ isPlatform)
  */
 export async function companyTenantOff(db: Db, companyId: string | null | undefined): Promise<string[]> {
@@ -315,7 +315,7 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/usage': M('SET.USAGE', 'read'), 'GET /api/v1/usage/alert': SELF, 'GET /api/v1/packages': SELF, 'POST /api/v1/packages': SELF, 'PUT /api/v1/packages/:id': SELF,
   'GET /api/v1/admin/usage': SELF, 'GET /api/v1/admin/usage/:tenantId': SELF,
   'POST /api/v1/users/:id/invite': SELF, 'DELETE /api/v1/users/:id/invite': SELF, 'GET /api/v1/invite/:token': OPEN, 'POST /api/v1/invite/:token/accept': OPEN,
-  // T0.12 นำข้อมูลจาก Express · HANDOFF 212 เมนู นำเข้าจากระบบบัญชีอื่น (ผู้ดูแลระบบ — ตรวจในตัว API)
+  // T0.12 นำข้อมูลจาก Express · HANDOFF 212/213 เมนู นำเข้าจากระบบบัญชีอื่น (ลูกค้าที่ผู้ให้บริการเปิดให้ + ผู้ดูแลระบบ — ตรวจในตัว API)
   'POST /api/v1/express-import/jobs': SELF, 'PUT /api/v1/express-import/jobs/:id/files/:name': SELF, 'POST /api/v1/express-import/jobs/:id/run': SELF,
   'GET /api/v1/express-import/jobs/:id': SELF, 'DELETE /api/v1/express-import/jobs/:id': SELF, 'GET /api/v1/express-import/files': SELF,
   'GET /api/v1/menu': SELF, 'GET /api/v1/auth/me': SELF, 'POST /api/v1/auth/logout': SELF, 'POST /api/v1/auth/password': SELF, 'POST /api/v1/auth/select': SELF,

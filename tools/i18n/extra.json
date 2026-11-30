@@ -4395,5 +4395,8 @@
  "กำลังเริ่ม…": "Starting…",
  "ยกเลิก — ไม่นำเข้า": "Cancel — do not import",
  "ยกเลิกแล้ว — ลบแฟ้มที่ส่งขึ้นไป ไม่มีข้อมูลใดถูกบันทึก": "Cancelled — the uploaded files were deleted; no data was saved",
- "เมนูนี้เปิดให้เฉพาะรายเมื่อต้องการใช้ (เครื่องสาขาออฟไลน์ · กุญแจ API) — ติดต่อผู้ให้บริการเพื่อขอเปิดใช้ หรือให้ผู้ให้บริการทำให้": "This menu is opened per customer when needed (offline branch devices · API keys) — contact the Service Provider to have it opened, or ask them to do it for you"
+ "เมนูนี้เปิดให้เฉพาะรายเมื่อต้องการใช้ (เครื่องสาขาออฟไลน์ · กุญแจ API) — ติดต่อผู้ให้บริการเพื่อขอเปิดใช้ หรือให้ผู้ให้บริการทำให้": "This menu is opened per customer when needed (offline branch devices · API keys) — contact the Service Provider to have it opened, or ask them to do it for you",
+ "นำเข้าจากระบบบัญชีอื่น ยังไม่เปิดให้กิจการของคุณ — ติดต่อผู้ให้บริการเพื่อขอเปิดใช้ หรือให้ผู้ให้บริการย้ายข้อมูลให้": "Import from another accounting program isn't enabled for your business — contact the Service Provider to have it enabled, or ask them to move the data for you",
+ "เปิดให้ผู้ดูแลระบบของลูกค้ารายนี้นำเข้าข้อมูลจากโปรแกรมบัญชีอื่นได้เอง — เห็นเฉพาะกลุ่ม ADMIN ของลูกค้า พนักงานไม่เห็น": "Lets this customer's Administrators import data from another accounting program themselves — only the customer's ADMIN group sees it, staff do not",
+ "เมนูนี้เปิดให้เฉพาะรายเมื่อต้องการใช้ (นำเข้าจากระบบบัญชีอื่น · เครื่องสาขาออฟไลน์ · กุญแจ API) — ติดต่อผู้ให้บริการเพื่อขอเปิดใช้ หรือให้ผู้ให้บริการทำให้": "This menu is opened per customer when needed (import from another accounting program · offline branch devices · API keys) — contact the Service Provider to have it opened, or ask them to do it for you"
 }

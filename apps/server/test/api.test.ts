@@ -5538,15 +5538,17 @@ describe('นำข้อมูลจาก Express ผ่านหน้าจ�
     // HANDOFF 212: เริ่มนำเข้าต้องพิมพ์รหัสบริษัทใหม่ยืนยัน
     expect((await call('POST', `/api/v1/express-import/jobs/${j.id}/run`)).body.error.message).toMatch(/พิมพ์รหัสบริษัทใหม่เพื่อยืนยัน/);
     expect((await call('POST', `/api/v1/express-import/jobs/${j.id}/run`, { confirm_code: 'IMPX' })).body.error.message).toMatch(/ISPRD\.DBF, GLACC\.DBF, ISRUN\.DBF/);
-    // ผู้ดูแลของลูกค้าอื่นมองไม่เห็นงานนี้ (HANDOFF 212: ไม่ต้องให้ผู้ให้บริการเปิดแล้ว — ใช้เมนูได้ แต่งานของลูกค้าอื่น = 404)
+    // HANDOFF 213: เปิดรายลูกค้าอีกครั้ง — ปิดอยู่ = ผู้ดูแลของลูกค้าใช้ไม่ได้ (403 บอกให้ติดต่อผู้ให้บริการ) · เปิดให้แล้วก็ยังไม่เห็นงานของลูกค้าอื่น (404)
     const admin = cookie;
     const tenants = (await call('GET', '/api/v1/tenants')).body as Array<{ id: string; code: string }>;
     const custB = tenants.find((t) => t.code === 'CUSTB')!.id;
-    // สวิตช์เดิม (เลิกใช้) ส่งมาได้แต่ไม่บันทึก
-    const swRows = async () => (await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_tenant_module WHERE tenant_id = ${custB} AND module_key = 'express_import'`.execute(database.db)).rows[0]!.n;
-    const sw0 = await swRows();
-    expect((await call('PUT', `/api/v1/tenants/${custB}/modules`, { modules: [{ key: 'express_import', enabled: false }] })).status).toBe(200);
-    expect(await swRows()).toBe(sw0);
+    expect((await login('b.admin', 'passB1234')).status).toBe(200);
+    const off = await call('GET', '/api/v1/express-import/files');
+    expect([off.status, off.body.error?.message]).toEqual([403, expect.stringMatching(/ยังไม่เปิดให้กิจการของคุณ — ติดต่อผู้ให้บริการ/)]);
+    expect((await call('GET', `/api/v1/express-import/jobs/${j.id}`)).status).toBe(403);
+    expect((await call('POST', '/api/v1/express-import/jobs', { code: 'IMPB' })).status).toBe(403);
+    cookie = admin;
+    expect((await call('PUT', `/api/v1/tenants/${custB}/modules`, { modules: [{ key: 'express_import', enabled: true }] })).status).toBe(200);
     expect((await login('b.admin', 'passB1234')).status).toBe(200);
     expect((await call('GET', '/api/v1/express-import/files')).status).toBe(200);
     expect((await call('GET', `/api/v1/express-import/jobs/${j.id}`)).status).toBe(404);
@@ -5561,6 +5563,7 @@ describe('นำข้อมูลจาก Express ผ่านหน้าจ�
     expect(own.status).toBe(200);
     expect((await call('DELETE', `/api/v1/express-import/jobs/${own.body.id}`)).status).toBe(200);
     cookie = admin;
+    expect((await call('PUT', `/api/v1/tenants/${custB}/modules`, { modules: [{ key: 'express_import', enabled: false }] })).status).toBe(200);
     expect((await call('DELETE', `/api/v1/express-import/jobs/${j.id}`)).status).toBe(200);
     expect((await call('GET', `/api/v1/express-import/jobs/${j.id}`)).status).toBe(404);
   });
@@ -7983,8 +7986,8 @@ describe('สมัครใช้งานเอง (ข้อกำหนด�
     await call('POST', '/api/v1/auth/select', { company_id: co1 });
     const tenantPerms = (await call('GET', '/api/v1/auth/me')).body.perms as Record<string, Record<string, unknown>>;
     for (const m of PLATFORM_MENUS) expect([m, Object.values(tenantPerms[m]!).some((v) => v !== false)]).toEqual([m, false]);
-    // HANDOFF 200: เครื่องสาขา = เปิดให้รายลูกค้า (ลูกค้าใหม่ยังไม่เปิด) · HANDOFF 212: นำเข้าจากระบบบัญชีอื่น = ผู้ดูแลของลูกค้าใช้ได้เลย
-    expect([tenantPerms['SET.NEWCO']!.add, tenantPerms['SET.DEVICE']!.read, tenantPerms['OT.IMPORT']!.add]).toEqual([true, false, true]);
+    // HANDOFF 200: เครื่องสาขา · นำเข้าจากระบบบัญชีอื่น (HANDOFF 213) = เปิดให้รายลูกค้า (ลูกค้าใหม่ยังไม่เปิด)
+    expect([tenantPerms['SET.NEWCO']!.add, tenantPerms['SET.DEVICE']!.read, tenantPerms['OT.IMPORT']!.add]).toEqual([true, false, false]);
     let ul = (await call('GET', '/api/v1/users')).body as { users: Array<{ id: string; username: string; rights_in: string[] }>; groups: Array<{ id: string; code: string; rights_in: string[] }> };
     expect(ul.groups.map((g) => g.code).sort()).toEqual(['ADMIN', ...STD].sort());
     for (const c of STD) expect(ul.groups.find((g) => g.code === c)!.rights_in.sort()).toEqual([co1, co2].sort());
@@ -8717,7 +8720,7 @@ describe('สมัครใช้งานเอง (ข้อกำหนด�
     type Me = { tenant_off: string[]; perms: Record<string, Record<string, boolean | 'S'>>; perm_why: Record<string, string> };
     const me = async () => (await call('GET', '/api/v1/auth/me')).body as Me;
     const menus = async () => ((await call('GET', '/api/v1/permissions/menus')).body as Array<{ code: string }>).map((m) => m.code);
-    const T = ['SET.API', 'SET.DEVICE'];   // HANDOFF 204: กุญแจ API เปิดรายลูกค้า · 212: นำเข้าจากระบบบัญชีอื่นไม่ต้องเปิดให้แล้ว
+    const T = ['OT.IMPORT', 'SET.API', 'SET.DEVICE'];   // HANDOFF 204: กุญแจ API เปิดรายลูกค้า · 213: นำเข้าจากระบบบัญชีอื่นเปิดรายลูกค้าอีกครั้ง
     // แถวสิทธิ์เดิมของเมนูที่ยังไม่เปิด (ตั้งไว้ก่อน 200) — ไม่แสดง ไม่ถูกลบตอนบันทึก
     const accG = ((await call('GET', '/api/v1/users')).body.groups as Array<{ id: string; code: string }>).find((g) => g.code === 'ACC')!.id;
     const devMenu = (await sql<{ id: string }>`SELECT id FROM sys_menu WHERE code = 'SET.DEVICE' AND deleted_at IS NULL`.execute(database.db)).rows[0]!.id;
@@ -8730,8 +8733,10 @@ describe('สมัครใช้งานเอง (ข้อกำหนด�
     for (const c of T) expect([c, Object.values(m.perms[c]!).some((v) => v !== false), m.perm_why[c] ?? null]).toEqual([c, false, null]);
     expect((await menus()).filter((c) => T.includes(c))).toEqual([]);
     expect((await call('GET', '/api/v1/devices')).status).toBe(403);
-    // HANDOFF 212: นำเข้าจากระบบบัญชีอื่น — ผู้ดูแลของลูกค้าใช้ได้โดยไม่ต้องให้ผู้ให้บริการเปิด
-    expect((await call('GET', '/api/v1/express-import/files')).status).toBe(200);
+    // HANDOFF 213: นำเข้าจากระบบบัญชีอื่น ปิดอยู่ = ผู้ดูแลของลูกค้าก็ใช้ไม่ได้ · ข้อความบอกให้ติดต่อผู้ให้บริการ
+    const imp = await call('GET', '/api/v1/express-import/files');
+    expect([imp.status, imp.body.error.message]).toEqual([403, expect.stringMatching(/ยังไม่เปิดให้กิจการของคุณ — ติดต่อผู้ให้บริการ/)]);
+    expect((await call('POST', '/api/v1/express-import/jobs', { code: 'EXP200' })).status).toBe(403);
     expect((await call('GET', '/api/v1/permissions/by-menu?menu_code=SET.DEVICE')).status).toBe(400);
     const cell = { can_read: 'Y', can_add: '', can_edit: '', can_cancel: '', can_delete: '', can_print: '', can_approve: '' };
     expect((await call('PUT', '/api/v1/permissions', { subject_type: 'G', subject_id: accG, rows: [{ menu_code: 'SET.DEVICE', ...cell }] })).status).toBe(400);
@@ -8743,14 +8748,14 @@ describe('สมัครใช้งานเอง (ข้อกำหนด�
     expect((await call('GET', `/api/v1/tenants/${tid}/features`)).status).toBe(403);
     expect((await call('PUT', `/api/v1/tenants/${tid}/modules`, { modules: [{ key: 'api_keys', enabled: true }] })).status).toBe(403);
 
-    // ── ผู้ให้บริการ: ใช้ได้เสมอ (แม้ลูกค้ายังไม่เปิด) · สวิตช์ "นำข้อมูลจาก Express" เดิมเลิกใช้ (HANDOFF 212 — ส่งมาได้ ไม่มีผล)
+    // ── ผู้ให้บริการ: ใช้ได้เสมอ (แม้ลูกค้ายังไม่เปิด) · เปิด "นำเข้าจากระบบบัญชีอื่น" ให้ลูกค้ารายนี้ (HANDOFF 213)
     cookie = provider;
     await call('POST', '/api/v1/auth/select', { company_id: co });
     const pm = await me();
     expect([pm.tenant_off, pm.perms['SET.DEVICE']!.read, pm.perms['OT.IMPORT']!.read]).toEqual([[], true, true]);
     expect((await call('GET', '/api/v1/devices')).status).toBe(200);
     const feats = async () => (await call('GET', `/api/v1/tenants/${tid}/features`)).body as Array<{ key: string; active: boolean; enabled: boolean; auto: string[] }>;
-    expect((await feats()).map((f) => [f.key, f.active])).toEqual([['devices', false], ['api_keys', false]]);   // HANDOFF 204: กุญแจ API · 212: ไม่มีสวิตช์นำเข้าแล้ว
+    expect((await feats()).map((f) => [f.key, f.active])).toEqual([['express_import', false], ['devices', false], ['api_keys', false]]);   // HANDOFF 204: กุญแจ API · 213: สวิตช์นำเข้ากลับมา
     expect((await call('PUT', `/api/v1/tenants/${tid}/modules`, { modules: [{ key: 'nope', enabled: true }] })).status).toBe(400);
     expect((await call('PUT', `/api/v1/tenants/${tid}/modules`, { modules: [{ key: 'express_import', enabled: true, remark: 'ลูกค้าขอนำเข้าเอง' }] })).status).toBe(200);
     expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_activity_log WHERE action = 'TENANT_MODULES' AND row_id = ${tid}`.execute(database.db)).rows[0]!.n).toBe(1);
@@ -8766,7 +8771,7 @@ describe('สมัครใช้งานเอง (ข้อกำหนด�
     const other = await login('b.admin', 'passB1234');
     await call('POST', '/api/v1/auth/select', { company_id: (await call('GET', '/api/v1/auth/me')).body.companies[0].id });
     expect([...(await me()).tenant_off].sort()).toEqual(T);
-    expect((await call('GET', '/api/v1/express-import/files')).status).toBe(200);   // HANDOFF 212: ผู้ดูแลของทุกลูกค้า
+    expect((await call('GET', '/api/v1/express-import/files')).status).toBe(403);   // HANDOFF 213: ลูกค้าอื่นยังไม่ได้เปิด
     expect((await call('GET', `/api/v1/tenants/${tid}/features`)).status).toBe(403);
     expect(other).toBeTruthy();
 
@@ -9082,25 +9087,51 @@ describe('HANDOFF 210: print language follows the screen + the customer (owner 2
   });
 });
 
-describe('HANDOFF 212: import from another accounting program — every customer admin, no provider switch (owner 29/11/2569)', () => {
+describe('HANDOFF 212/213: import from another accounting program — the provider opens it per customer, then only that customer\'s ADMIN group (owner 29/11 + 30/11/2569)', () => {
   const put = async (url: string, body: Buffer) => { const r = await app.inject({ method: 'PUT', url, payload: body, headers: { cookie, 'content-type': 'application/octet-stream' } }); return { status: r.statusCode, body: JSON.parse(r.body) }; };
   const login = async (u: string, p: string) => { cookie = ''; expect([u, (await call('POST', '/api/v1/auth/login', { username: u, password: p })).status]).toEqual([u, 200]); return cookie; };
-  it('new customer admin imports without asking the provider; staff never see it; confirm code + 2FA before run; new company of this customer + activity log; existing code refused; other customers cannot reach the job', async () => {
+  it('switch off by default (admin: no menu, API 403 contact the provider); provider switches it on (logged) → admin imports, staff still never see it, other customers stay off; confirm code + 2FA before run; new company + activity log; existing code refused; other customers cannot reach the job; switching off closes the API again', async () => {
     const provider = await login('admin', 'secret123');
     const t = await call('POST', '/api/v1/tenants', { is_demo: true, code: 'T212', name: 'ลูกค้า 212', admin_username: 't212.admin', admin_name: 'ผู้ดูแล 212', admin_password: 'passT212x1' });
     expect(t.status).toBe(200);
     const tid = t.body.id as string;
-    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_tenant_module WHERE tenant_id = ${tid} AND module_key = 'express_import'`.execute(database.db)).rows[0]!.n).toBe(0);   // ไม่มีสวิตช์
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_tenant_module WHERE tenant_id = ${tid} AND module_key = 'express_import'`.execute(database.db)).rows[0]!.n).toBe(0);   // ไม่มีแถว = ปิด
     const cust = await login('t212.admin', 'passT212x1');
     const co = (await call('POST', '/api/v1/companies', { code: 'T212-1', name_th: 'บริษัท 212 จำกัด', fiscal_start: '2026-01-01', chart: 'express' })).body.id as string;
     await call('POST', '/api/v1/auth/select', { company_id: co });
     type Me = { tenant_off: string[]; perms: Record<string, Record<string, boolean | 'S'>>; perm_why: Record<string, string> };
     const me = async () => (await call('GET', '/api/v1/auth/me')).body as Me;
-    // ผู้ดูแลของลูกค้า: เมนูใช้ได้ (ไม่อยู่ใน tenant_off) · API ใช้ได้
+    const menus = async () => ((await call('GET', '/api/v1/permissions/menus')).body as Array<{ code: string }>).map((x) => x.code);
+    // HANDOFF 213 สวิตช์ปิด (ค่าเริ่มต้น): ผู้ดูแลของลูกค้าไม่เห็นเมนู (ซ่อน ไม่จาง ไม่มีเหตุผล) · ไม่อยู่ในตารางสิทธิ์ · API 403 บอกให้ติดต่อผู้ให้บริการ
     let m = await me();
+    expect([m.tenant_off.includes('OT.IMPORT'), Object.values(m.perms['OT.IMPORT']!).some((v) => v !== false), m.perm_why['OT.IMPORT'] ?? null]).toEqual([true, false, null]);
+    expect(await menus()).not.toContain('OT.IMPORT');
+    const offFiles = await call('GET', '/api/v1/express-import/files');
+    expect([offFiles.status, offFiles.body.error?.message]).toEqual([403, expect.stringMatching(/นำเข้าจากระบบบัญชีอื่น ยังไม่เปิดให้กิจการของคุณ — ติดต่อผู้ให้บริการ/)]);
+    expect((await call('POST', '/api/v1/express-import/jobs', { code: 'T212-IMP' })).status).toBe(403);
+    // ลูกค้าเปิดเองไม่ได้
+    expect((await call('PUT', `/api/v1/tenants/${tid}/modules`, { modules: [{ key: 'express_import', enabled: true }] })).status).toBe(403);
+    // ผู้ให้บริการเปิดให้ลูกค้ารายนี้ (หน้า ลูกค้าผู้ใช้บริการ › เมนูที่เปิดให้เฉพาะราย) · บันทึก TENANT_MODULES เหมือนสวิตช์อื่น
+    cookie = provider;
+    const f0 = (await call('GET', `/api/v1/tenants/${tid}/features`)).body as Array<{ key: string; label: string; active: boolean }>;
+    expect(f0.map((f) => [f.key, f.label, f.active])).toEqual([['express_import', 'นำเข้าจากระบบบัญชีอื่น', false], ['devices', 'เครื่องสาขา (ออฟไลน์)', false], ['api_keys', 'กุญแจ API (เชื่อมต่อระบบอื่น)', false]]);
+    const logN = async () => (await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_activity_log WHERE action = 'TENANT_MODULES' AND row_id = ${tid} AND detail::text LIKE '%express_import%'`.execute(database.db)).rows[0]!.n;
+    expect((await call('PUT', `/api/v1/tenants/${tid}/modules`, { modules: [{ key: 'express_import', enabled: true, remark: 'ลูกค้าย้ายจากโปรแกรมเดิม' }] })).status).toBe(200);
+    expect(await logN()).toBe(1);
+    expect(((await call('GET', `/api/v1/tenants/${tid}/features`)).body as Array<{ key: string; active: boolean }>).find((f) => f.key === 'express_import')!.active).toBe(true);
+    // ผู้ดูแลของลูกค้า: เห็นเมนู · API ใช้ได้
+    cookie = cust;
+    m = await me();
     expect([m.tenant_off.includes('OT.IMPORT'), m.perms['OT.IMPORT']!.read, m.perms['OT.IMPORT']!.add]).toEqual([false, true, true]);
+    expect(await menus()).toContain('OT.IMPORT');
     expect((await call('GET', '/api/v1/express-import/files')).status).toBe(200);
-    // พนักงาน (ไม่ใช่กลุ่ม ADMIN) ทั้งระดับ 9: ไม่เห็นเมนู (ซ่อน ไม่จาง) · API 403 · ตั้งสิทธิ์ให้ไม่ได้
+    // เปิดให้ลูกค้ารายนี้ ไม่ทำให้ลูกค้าอื่นเปิดตาม (ข้อ 7.1)
+    await login('b.admin', 'passB1234');
+    await call('POST', '/api/v1/auth/select', { company_id: (await call('GET', '/api/v1/auth/me')).body.companies[0].id });
+    expect((await me()).tenant_off).toContain('OT.IMPORT');
+    expect((await call('GET', '/api/v1/express-import/files')).status).toBe(403);
+    cookie = cust;
+    // พนักงาน (ไม่ใช่กลุ่ม ADMIN) ทั้งระดับ 9: ไม่เห็นเมนูแม้สวิตช์เปิด (ซ่อน ไม่จาง) · API 403 · ตั้งสิทธิ์ให้ไม่ได้
     const G = Object.fromEntries(((await call('GET', '/api/v1/users')).body.groups as Array<{ id: string; code: string }>).map((x) => [x.code, x.id]));
     expect((await call('POST', '/api/v1/users', { username: 't212.acc', display_name: 'บัญชี 212', password: 'passAcc2120', companies: [co], user_group_id: G.ACC, approval_level: 9 })).status).toBe(200);
     const cell = { can_read: 'Y', can_add: 'Y', can_edit: 'Y', can_cancel: '', can_delete: '', can_print: '', can_approve: '' };
@@ -9108,8 +9139,9 @@ describe('HANDOFF 212: import from another accounting program — every customer
     await login('t212.acc', 'passAcc2120');
     await call('POST', '/api/v1/auth/select', { company_id: co });
     m = await me();
-    expect([Object.values(m.perms['OT.IMPORT']!).some((v) => v !== false), m.perm_why['OT.IMPORT'] ?? null]).toEqual([false, null]);
-    expect((await call('GET', '/api/v1/express-import/files')).status).toBe(403);
+    expect([m.tenant_off.includes('OT.IMPORT'), Object.values(m.perms['OT.IMPORT']!).some((v) => v !== false), m.perm_why['OT.IMPORT'] ?? null]).toEqual([false, false, null]);   // สิทธิ์ทุกชนิด = ไม่ได้ ไม่มีเหตุผลจาง = แถบเมนูซ่อน
+    const staff = await call('GET', '/api/v1/express-import/files');
+    expect([staff.status, staff.body.error?.message]).toEqual([403, expect.stringMatching(/เฉพาะผู้ดูแลระบบ \(กลุ่ม ADMIN\)/)]);
     expect((await call('POST', '/api/v1/express-import/jobs', { code: 'T212ACC' })).status).toBe(403);
     // งานของผู้ดูแล: ส่งแฟ้มครบ (ยังไม่บันทึกอะไร) → ยืนยันรหัสบริษัท
     cookie = cust;
@@ -9118,12 +9150,20 @@ describe('HANDOFF 212: import from another accounting program — every customer
     for (const f of ['ISINFO', 'ISPRD', 'GLACC', 'ISRUN']) expect((await put(`/api/v1/express-import/jobs/${j.id}/files/${f}`, Buffer.alloc(64, 0x20))).status).toBe(200);
     expect((await call('POST', `/api/v1/express-import/jobs/${j.id}/run`, {})).body.error.message).toMatch(/พิมพ์รหัสบริษัทใหม่เพื่อยืนยัน/);
     expect((await call('POST', `/api/v1/express-import/jobs/${j.id}/run`, { confirm_code: 'T212' })).body.error.message).toMatch(/พิมพ์รหัสบริษัท "T212-IMP" ให้ตรง/);
-    // ลูกค้าอื่น (ข้อ 7.1): ไม่เห็น/รัน/ยกเลิกงานนี้ · ส่งรหัสลูกค้านี้มา = 403
+    // ลูกค้าอื่น (ข้อ 7.1): สวิตช์ปิด = 403 ก่อนถึงงาน · แม้ผู้ให้บริการเปิดให้ลูกค้านั้นด้วย ก็ไม่เห็น/รัน/ยกเลิกงานนี้ (404) · ส่งรหัสลูกค้านี้มา = 403
+    await login('b.admin', 'passB1234');
+    expect((await call('GET', `/api/v1/express-import/jobs/${j.id}`)).status).toBe(403);
+    cookie = provider;
+    const custB = ((await call('GET', '/api/v1/tenants')).body as Array<{ id: string; code: string }>).find((x) => x.code === 'CUSTB')!.id;
+    expect((await call('PUT', `/api/v1/tenants/${custB}/modules`, { modules: [{ key: 'express_import', enabled: true }] })).status).toBe(200);
     await login('b.admin', 'passB1234');
     expect((await call('GET', `/api/v1/express-import/jobs/${j.id}`)).status).toBe(404);
     expect((await call('POST', `/api/v1/express-import/jobs/${j.id}/run`, { confirm_code: 'T212-IMP' })).status).toBe(404);
     expect((await call('DELETE', `/api/v1/express-import/jobs/${j.id}`)).status).toBe(404);
-    expect((await call('POST', '/api/v1/express-import/jobs', { code: 'T212-X', tenant_id: tid })).status).toBe(403);
+    const cross = await call('POST', '/api/v1/express-import/jobs', { code: 'T212-X', tenant_id: tid });
+    expect([cross.status, cross.body.error?.message]).toEqual([403, expect.stringMatching(/เฉพาะกิจการของคุณ/)]);
+    cookie = provider;
+    expect((await call('PUT', `/api/v1/tenants/${custB}/modules`, { modules: [{ key: 'express_import', enabled: false }] })).status).toBe(200);
     // ผู้ดูแลเปิดยืนยันสองขั้น: ต้องมีรหัส 6 หลัก
     cookie = cust;
     const st = (await call('POST', '/api/v1/auth/2fa/setup')).body;
@@ -9146,8 +9186,15 @@ describe('HANDOFF 212: import from another accounting program — every customer
     // รหัสซ้ำบริษัทที่มีอยู่ = ไม่รับ (ทับบริษัทเดิมไม่ได้)
     expect((await call('POST', '/api/v1/express-import/jobs', { code: 'T212-IMP' })).body.error.message).toMatch(/มีอยู่แล้ว/);
     // ผู้ให้บริการ: ช่วยได้ตามเดิมเฉพาะลูกค้าข้อมูลตัวอย่าง (HANDOFF 204) — T212 เป็นลูกค้าข้อมูลตัวอย่าง
+    // ผู้ให้บริการปิดสวิตช์ → ผู้ดูแลของลูกค้าไม่เห็นเมนู API 403 อีก (บันทึกเหตุการณ์อีกรายการ)
     cookie = provider;
-    expect((await call('GET', `/api/v1/tenants/${tid}/features`)).body.map((f: { key: string }) => f.key)).toEqual(['devices', 'api_keys']);
+    expect((await call('PUT', `/api/v1/tenants/${tid}/modules`, { modules: [{ key: 'express_import', enabled: false }] })).status).toBe(200);
+    expect(await logN()).toBe(2);
+    cookie = cust;
+    expect((await me()).tenant_off).toContain('OT.IMPORT');
+    expect((await call('GET', '/api/v1/express-import/files')).status).toBe(403);
+    expect((await call('GET', `/api/v1/express-import/jobs/${j.id}`)).status).toBe(403);
+    cookie = provider;
     expect((await call('DELETE', `/api/v1/express-import/jobs/${j.id}`)).status).toBe(200);
     cookie = '';
   });

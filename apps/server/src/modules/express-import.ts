@@ -13,11 +13,13 @@ import { applyPostingTemplate } from '../company-template.js';
 import { importExpress, validateExpress, folderSource, type ImportReport } from '../import/express/migrate.js';
 import { ensureStandardGroups } from '../standard-groups.js';
 import { defaultTenant } from './company.js';
+import { tenantOffMenus } from './permissions.js';
 import { confirmSecondFactor } from './security.js';
 
 /**
  * T0.12 นำข้อมูลจากโปรแกรม Express ผ่านหน้าจอ: อัปโหลดแฟ้ม .DBF ของบริษัท → ย้ายข้อมูลเป็นบริษัทใหม่ (ทรานแซกชันเดียว)
- * HANDOFF 212: เมนู อื่น ๆ › นำเข้าจากระบบบัญชีอื่น (เลือกโปรแกรม Express) — ผู้ดูแลระบบของลูกค้าใช้ได้เองทุกลูกค้า (ไม่ต้องให้ผู้ให้บริการเปิด)
+ * HANDOFF 212: เมนู อื่น ๆ › นำเข้าจากระบบบัญชีอื่น (เลือกโปรแกรม Express) — ผู้ดูแลระบบของลูกค้าใช้เอง
+ *   HANDOFF 213: เฉพาะลูกค้าที่ผู้ให้บริการเปิดสวิตช์ "นำเข้าจากระบบบัญชีอื่น" ให้ (ปกติปิด) และเฉพาะกลุ่ม ADMIN ของลูกค้านั้น
  *   นำเข้าเป็นบริษัทใหม่เสมอ (รหัสซ้ำบริษัทที่มีอยู่ = ไม่รับ) จึงทับข้อมูลบริษัทเดิมไม่ได้ · เริ่มนำเข้าต้องพิมพ์รหัสบริษัทใหม่ + รหัสยืนยันตัวตน (ถ้าเปิด 2FA) แบบลบบริษัท
  * → ใส่กฎการลงบัญชี → ตรวจกระทบยอดกับ Express · ใช้ได้ทั้ง PostgreSQL และ PGlite (โหมดติดตั้งในเครื่อง)
  * งานเก็บในหน่วยความจำของเครื่องแม่ข่าย (แฟ้มที่อัปโหลดอยู่โฟลเดอร์ชั่วคราว ลบเมื่อเสร็จ/ยกเลิก)
@@ -46,9 +48,12 @@ async function jobOf(db: Db, a: AuthContext, id: string) {
   await requireDemoForProvider(db, a, j.tenantId);
   return j;
 }
-async function admin(_db: Db, a: AuthContext) {
+async function admin(db: Db, a: AuthContext) {
   if (a.apiKeyId) throw forbidden('กุญแจ API นำเข้าข้อมูลไม่ได้');
-  // HANDOFF 212: เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN · ADMIN_MENUS OT.IMPORT) — ไม่ต้องให้ผู้ให้บริการเปิดรายลูกค้าแล้ว (เดิม HANDOFF 200)
+  // HANDOFF 213 (เจ้าของ 30/11/2569): ต้องผ่านทั้งสองข้อ — ผู้ให้บริการเปิด "นำเข้าจากระบบบัญชีอื่น" ให้ลูกค้ารายนี้ (TENANT_FEATURES express_import · แบบ HANDOFF 200)
+  //   และผู้ใช้อยู่กลุ่ม ADMIN ของลูกค้า (HANDOFF 212 · ADMIN_MENUS OT.IMPORT) · เจ้าหน้าที่ผู้ให้บริการไม่ติดสวิตช์ (เฉพาะลูกค้าข้อมูลตัวอย่าง HANDOFF 204)
+  if (!a.isPlatform && (await tenantOffMenus(db, a.tenantId)).includes('OT.IMPORT'))
+    throw forbidden('นำเข้าจากระบบบัญชีอื่น ยังไม่เปิดให้กิจการของคุณ — ติดต่อผู้ให้บริการเพื่อขอเปิดใช้ หรือให้ผู้ให้บริการย้ายข้อมูลให้');
   if (!a.isAdmin) throw forbidden('นำเข้าจากระบบบัญชีอื่น เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN) ของกิจการ — ให้ผู้ดูแลระบบของคุณนำเข้า');
 }
 const codeSchema = z.string().trim().min(1, 'ป้อนรหัสบริษัท').max(20).regex(/^[A-Za-z0-9_-]+$/, 'รหัสบริษัทใช้ตัวอักษรอังกฤษ ตัวเลข _ -');
