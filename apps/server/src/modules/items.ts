@@ -209,8 +209,9 @@ function kindRoutes(app: FastifyInstance, db: Db, K: ItemKindDef) {
     let s = db.selectFrom('md_item as i').leftJoin('md_unit as u', 'u.id', 'i.base_unit_id').leftJoin('md_item_account_group as g', 'g.id', 'i.account_group_id')
       .select(['i.id', 'i.code', 'i.item_type', 'i.name_th', 'i.name_en', 'i.barcode', 'i.category_code', 'i.std_cost', 'i.price_1', 'i.status', 'u.code as unit_code', 'u.name_th as unit_name',
         sql<string | null>`CASE WHEN g.item_specific THEN NULL ELSE g.code END`.as('group_code'), mainImageId.as('image_id'),
-        sql<string>`(SELECT coalesce(sum(b.qty_on_hand), 0) FROM inv_stock_balance b WHERE b.item_id = i.id AND b.deleted_at IS NULL)`.as('qty'),
-        sql<string>`(SELECT coalesce(sum(b.value_on_hand), 0) FROM inv_stock_balance b WHERE b.item_id = i.id AND b.deleted_at IS NULL)`.as('value')])
+        // ยอดคงเหลือสดจากเอกสาร (กติกาข้อ 8 · HANDOFF 226 — เดิมอ่านยอดที่ย้ายมาจาก Express ซึ่งไม่เปลี่ยนตามเอกสารใหม่)
+        sql<string>`(SELECT coalesce(sum(m.qty), 0) FROM v_stock_move m WHERE m.company_id = i.company_id AND m.item_id = i.id)`.as('qty'),
+        sql<string>`(SELECT coalesce(sum(m.value), 0) FROM v_stock_move m WHERE m.company_id = i.company_id AND m.item_id = i.id)`.as('value')])
       .where('i.company_id', '=', a.companyId).where('i.deleted_at', 'is', null).where('i.item_type', 'in', K.types);
     if (q.status !== 'all') s = s.where('i.status', '=', q.status);
     if (q.category) s = s.where('i.category_code', '=', q.category);
@@ -228,9 +229,15 @@ function kindRoutes(app: FastifyInstance, db: Db, K: ItemKindDef) {
     const accounts = g?.item_specific ? { revenue: g.sales_account_id, revenue_return: g.sales_return_account_id, expense: g.inventory_account_id, cost_dr: g.cogs_account_id, cost_cr: g.inventory_account_id } : {};
     if (K.kind === 'expense') Object.assign(accounts, { cost_cr: null });
     else if (g?.item_specific) Object.assign(accounts, { expense: null });
-    const warehouses = await db.selectFrom('inv_stock_balance as b').innerJoin('md_warehouse as w', 'w.id', 'b.warehouse_id')
-      .select(['b.warehouse_id', 'w.code as warehouse_code', 'w.name_th as warehouse_name', 'b.qty_on_hand', 'b.value_on_hand', 'b.avg_cost', 'b.qty_on_order', 'b.qty_reserved', 'b.last_purchase_date', 'b.last_sale_date', 'b.shelf'])
-      .where('b.company_id', '=', a.companyId).where('b.item_id', '=', id).where('b.deleted_at', 'is', null).orderBy('w.code').execute();
+    // ยอดคงเหลือ/มูลค่า = สดจากเอกสาร (v_stock_balance — กติกาข้อ 8 · HANDOFF 226: ต้องตรงกับแท็บการเคลื่อนไหว) · ค้างรับ/ค้างส่ง วันที่ซื้อ/ขายล่าสุด ชั้นเก็บ = ค่าที่ย้ายมาจาก Express (inv_stock_balance)
+    const warehouses = (await sql<{ warehouse_id: string; warehouse_code: string; warehouse_name: string; qty_on_hand: string; value_on_hand: string; avg_cost: string | null; qty_on_order: string; qty_reserved: string; last_purchase_date: string | null; last_sale_date: string | null; shelf: string | null }>`
+      SELECT w.id AS warehouse_id, w.code AS warehouse_code, w.name_th AS warehouse_name, coalesce(v.qty, 0) AS qty_on_hand, coalesce(v.value, 0) AS value_on_hand,
+             CASE WHEN v.qty <> 0 THEN round(v.value / v.qty, 4) END AS avg_cost, coalesce(b.qty_on_order, 0) AS qty_on_order, coalesce(b.qty_reserved, 0) AS qty_reserved,
+             b.last_purchase_date, b.last_sale_date, b.shelf
+        FROM (SELECT warehouse_id, qty, value FROM v_stock_balance WHERE company_id = ${a.companyId} AND item_id = ${id}) v
+        FULL JOIN (SELECT * FROM inv_stock_balance WHERE company_id = ${a.companyId} AND item_id = ${id} AND deleted_at IS NULL) b ON b.warehouse_id = v.warehouse_id
+        JOIN md_warehouse w ON w.id = coalesce(v.warehouse_id, b.warehouse_id)
+       ORDER BY w.code`.execute(db)).rows;
     const bom = await db.selectFrom('md_item_bom as b').innerJoin('md_item as c', 'c.id', 'b.component_item_id').leftJoin('md_unit as u', 'u.id', 'c.base_unit_id')
       .select(['b.line_no', 'b.component_item_id', 'c.code as component_code', 'c.name_th as component_name', 'u.code as unit_code', 'b.qty', 'b.std_cost', 'b.sell_price', 'b.warehouse_id', 'c.std_cost as component_std_cost', 'c.price_1 as component_price_1'])
       .where('b.company_id', '=', a.companyId).where('b.parent_item_id', '=', id).where('b.deleted_at', 'is', null).orderBy('b.line_no').execute();

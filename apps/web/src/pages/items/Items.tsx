@@ -11,6 +11,7 @@ import { NumInput, Confirm, DateInput, DateText, ErrorBox, Field, KeyHints, Moda
 import { ImportExcelButton } from '../../components/ImportExcelButton';
 import { MasterBar, useRowSelect } from '../../components/MasterBar';
 import { ListExportButton, masterStatus } from '../../components/ListExport';
+import { ItemMovementsTab } from '../../components/Movements';
 
 type F = Record<string, string | null>;
 interface Row { id: string; image_id: string | null; code: string; item_type: string; name_th: string; name_en: string | null; barcode: string | null; category_code: string | null; std_cost: string | null; price_1: string | null; status: string; unit_code: string | null; group_code: string | null; qty: string; value: string }
@@ -165,7 +166,7 @@ export function ItemForm({ kind, id, onClose, onSaved, initial }: { kind: ItemKi
     ...(kind === 'income' || kind === 'expense' ? [] : [{ key: 'price', label: 'ราคาและภาษี' }]),
     ...(kind === 'kit' ? [{ key: 'bom', label: 'รายการสินค้าประกอบ', badge: bom.length || undefined }] : []),
     ...(kind === 'service' || kind === 'income' ? [{ key: 'acc', label: 'บัญชี' }] : []),
-    ...(kind === 'stock' && id ? [{ key: 'wh', label: 'คลังสินค้า', badge: cur.data?.warehouses.length || undefined }] : []),
+    ...(kind === 'stock' && id ? [{ key: 'wh', label: 'คลังสินค้า', badge: cur.data?.warehouses.length || undefined }, { key: 'moves', label: 'การเคลื่อนไหว', title: 'เอกสารที่รับเข้า/จ่ายออกสินค้านี้ (HANDOFF 226)' }] : []),
     ...((kind === 'stock' || kind === 'expense') && udfOn.length ? [{ key: 'udf', label: 'ฟิลด์เพิ่มเติม' }] : []),
     ...(id && cur.data?.used_in_kits.length ? [{ key: 'kits', label: 'อยู่ในสินค้าชุด', badge: cur.data.used_in_kits.length }] : []),
     { key: 'img', label: 'รูปภาพ' }];
@@ -256,6 +257,7 @@ export function ItemForm({ kind, id, onClose, onSaved, initial }: { kind: ItemKi
         </div>}
         {tab === 'img' && (id ? <ItemImagesTab path={K.path} itemId={id} canEdit={can('edit')} />
           : <p className="hint">บันทึก{K.label}ก่อน (F9) แล้วเปิดแก้ไขอีกครั้งเพื่อเพิ่มรูป</p>)}
+        {tab === 'moves' && id && <ItemMovementsTab itemId={id} code={String(cur.data?.code ?? f.code ?? '')} name={String(cur.data?.name_th ?? f.name_th ?? '')} />}
         {tab === 'kits' && cur.data && <ul className="plain">{cur.data.used_in_kits.map((k) => <li key={k.id}><b className="mono">{k.code}</b> {k.name_th}</li>)}</ul>}
       </div>}
       {ask === 'delete' && <Confirm danger title={`ลบ${K.label}`} text={`ลบ ${f?.code}? ลบได้เฉพาะรหัสที่ยังไม่มีในเอกสาร ไม่มีสต๊อก และไม่อยู่ในสินค้าชุด — ถ้ามีแล้วให้เปลี่ยนสถานะเป็นเลิกใช้`} okText="ลบ" onClose={() => setAsk(null)} onOk={remove} />}

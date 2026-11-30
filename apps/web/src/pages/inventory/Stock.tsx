@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { d, docPath, fmt, todayIso } from '@buddy/core';
 import { DocLink } from '../../components/DocLink';
@@ -16,17 +16,27 @@ interface Bal { item_id: string; item_code: string; item_name: string; unit_code
 /** ยอดสินค้าคงเหลือรายคลัง (คำนวณสดจากเอกสาร) — คลิกแถวดูสต๊อกการ์ด */
 export function StockPage() {
   const lk = useLookups('WH');
-  const [q, setQ] = useState('');
+  // ?item=<id>&q=<รหัส> — ลิงก์ "เปิดสต๊อกการ์ด" จากแท็บการเคลื่อนไหวของหน้าสินค้า (HANDOFF 226): กรองเฉพาะสินค้านั้นแล้วเปิดสต๊อกการ์ดรวมทุกคลัง
+  const [sp] = useSearchParams();
+  const [item, setItem] = useState(sp.get('item'));
+  const [q, setQ] = useState(sp.get('q') ?? '');
+  const opened = useRef(false);
   const [wh, setWh] = useState<string | null>(null);
-  const [zero, setZero] = useState(false);
-  const [card, setCard] = useState<Bal | null>(null);
-  const list = useQuery({ queryKey: ['stock', q, wh, zero], queryFn: () => api.get<{ rows: Bal[]; total_qty: string; total_value: string }>('/api/v1/stock/balances', { q, ...(wh ? { warehouse_id: wh } : {}), zero: zero ? 'Y' : 'N', limit: 2000 }), placeholderData: (p) => p });
+  const [zero, setZero] = useState(!!sp.get('item'));
+  const [card, setCard] = useState<(Bal & { all?: boolean }) | null>(null);
+  const list = useQuery({ queryKey: ['stock', q, wh, zero, item], queryFn: () => api.get<{ rows: Bal[]; total_qty: string; total_value: string }>('/api/v1/stock/balances', { q, ...(wh ? { warehouse_id: wh } : {}), ...(item ? { item_id: item } : {}), zero: zero ? 'Y' : 'N', limit: 2000 }), placeholderData: (p) => p });
+  useEffect(() => {
+    if (!item || opened.current || !list.data) return;
+    opened.current = true;
+    const r = list.data.rows.find((x) => x.item_id === item);
+    if (r) setCard({ ...r, all: true });
+  }, [item, list.data]);
   return (
     <div className="page" data-tone="inventory">
       <PageHead eyebrow="สินค้า" title="ยอดคงเหลือ / สต๊อกการ์ด" actions={<ExcelButton name="ยอดคงเหลือสินค้า" />}
         lead="ยอดคงเหลือและมูลค่าต้นทุนรายคลัง คำนวณสดจากเอกสารทุกครั้ง (ไม่ต้องสั่งคำนวณใหม่) · คลิกแถวเพื่อดูสต๊อกการ์ด" />
       <div className="toolbar">
-        <input type="search" autoFocus placeholder="ค้นหารหัส ชื่อสินค้า หรือบาร์โค้ด" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาสินค้า" />
+        <input type="search" autoFocus placeholder="ค้นหารหัส ชื่อสินค้า หรือบาร์โค้ด" value={q} onChange={(e) => { setQ(e.target.value); setItem(null); }} aria-label="ค้นหาสินค้า" />
         <label>คลัง <LkSelect byId rows={lk.data?.WH} value={wh} onChange={(v) => setWh(v || null)} aria-label="คลัง" /></label>
         <label className="check"><input type="checkbox" checked={zero} onChange={(e) => setZero(e.target.checked)} /> แสดงรายการยอดศูนย์</label>
         <span className="muted small">{list.data ? (list.data.rows.length >= 2000 ? 'แสดง 2,000 รายการแรก — ค้นหาหรือเลือกคลังเพื่อจำกัด' : `${list.data.rows.length.toLocaleString()} รายการ`) : ''}</span>
@@ -53,13 +63,13 @@ export function StockPage() {
   );
 }
 
-function StockCard({ row, onClose }: { row: Bal; onClose: () => void }) {
+function StockCard({ row, onClose }: { row: Bal & { all?: boolean }; onClose: () => void }) {
   const nav = useNavigate();
   const { me } = useSession();
   const today = me?.work_date ?? todayIso();
   // ช่วงวันที่ค่าเริ่มต้น = ปีบัญชีที่ทำงาน (วันทำการ — HANDOFF 174)
   const { from, setFrom, to, setTo } = useWorkRangeState();
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(!!row.all);
   const card = useQuery({ queryKey: ['stock-card', row.item_id, all ? null : row.warehouse_id, from, to], queryFn: () => api.get<{ opening: { qty: string; value: string }; closing: { qty: string; value: string };
     in: { qty: string; value: string }; out: { qty: string; value: string };
     lines: Array<{ doc_date: string; doc_class: string; doc_no: string; header_id: string; line_no: number; warehouse_code: string; party_name: string | null; qty: string; value: string; balance_qty: string; balance_value: string }> }>(
