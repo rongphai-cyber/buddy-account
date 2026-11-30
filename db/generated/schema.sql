@@ -687,6 +687,8 @@ CREATE TABLE sys_session (
   user_agent varchar(200),
   ended_at timestamptz,
   end_reason varchar(20),
+  last_seen_at timestamptz,
+  current_menu varchar(30),
   created_at timestamptz DEFAULT now() NOT NULL,
   created_by uuid,
   updated_at timestamptz DEFAULT now() NOT NULL,
@@ -708,6 +710,8 @@ COMMENT ON COLUMN sys_session.ip_address IS 'IP ที่เข้าระบ�
 COMMENT ON COLUMN sys_session.user_agent IS 'เบราว์เซอร์';
 COMMENT ON COLUMN sys_session.ended_at IS 'ออกจากระบบเมื่อ';
 COMMENT ON COLUMN sys_session.end_reason IS 'เหตุที่สิ้นสุด: ว่าง = ออกจากระบบเอง · REPLACED = เข้าระบบจากเครื่องอื่น (1 รหัส 1 เครื่อง · HANDOFF 156)';
+COMMENT ON COLUMN sys_session.last_seen_at IS 'ใช้งานล่าสุดเมื่อ (หน้าจอแจ้งทุกครั้งที่เปลี่ยนเมนู + ทุกราว 1 นาทีขณะเปิดแท็บอยู่ · HANDOFF 214)';
+COMMENT ON COLUMN sys_session.current_menu IS 'รหัสเมนูที่เปิดอยู่ (จาก menu.ts เท่านั้น ไม่เก็บที่อยู่/เลขที่เอกสาร · HANDOFF 214)';
 COMMENT ON COLUMN sys_session.created_at IS 'เวลาสร้าง';
 COMMENT ON COLUMN sys_session.created_by IS 'ผู้สร้าง [Express: CREBY]';
 COMMENT ON COLUMN sys_session.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
@@ -716,6 +720,7 @@ COMMENT ON COLUMN sys_session.row_version IS 'เวอร์ชันของ�
 COMMENT ON COLUMN sys_session.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
 COMMENT ON COLUMN sys_session.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
 CREATE UNIQUE INDEX uq_sys_session_token_hash ON sys_session (token_hash) WHERE deleted_at IS NULL;
+CREATE INDEX ix_sys_session_last_seen_at ON sys_session (last_seen_at);
 
 -- sys_user_group: กลุ่มผู้ใช้  [Express: SCUSER (กลุ่ม)]
 CREATE TABLE sys_user_group (

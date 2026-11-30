@@ -102,6 +102,8 @@ export async function newSession(db: Db, cfg: Config, userId: string, req: Fasti
     user_id: userId, token_hash: sha(token), expires_at: expires, ip_address: req.ip?.slice(0, 60) ?? null,
     user_agent: (req.headers['user-agent'] ?? '').slice(0, 200), current_company_id: last?.current_company_id ?? null,
     current_branch_id: last?.current_branch_id ?? null, work_date: workDate ?? null,
+    // HANDOFF 214: เพิ่งเข้าระบบ = ใช้งานอยู่ (หน้าจอแจ้งเมนูเมื่อเปิดหน้าแรก)
+    last_seen_at: sql`now()` as never,
   }).returning('id').executeTakeFirstOrThrow();
   // 1 รหัสเข้าได้ทีละ 1 เครื่อง (HANDOFF 156): ลูกค้าเปิดทุกผู้ใช้ หรือผู้ใช้นี้เปิดเอง → เครื่องอื่นที่เปิดค้างอยู่ออกจากระบบ (REPLACED = บอกเหตุที่เครื่องเดิม)
   if (await singleSession(db, userId)) {

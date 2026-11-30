@@ -84,6 +84,7 @@ import { wtsLivingRoutes } from './modules/wts-living.js';
 import { tenantModuleRoutes } from './modules/tenant-modules.js';
 import { companyMoveRoutes } from './modules/company-move.js';
 import { providerActionRoutes } from './modules/provider-actions.js';
+import { onlineRoutes } from './modules/online.js';
 import { hubRoutes } from './modules/hub.js';
 import { inventoryAccountRoutes } from './modules/gl/inventory.js';
 import { payrollMasterRoutes } from './modules/payroll/master.js';
@@ -148,6 +149,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   inviteRoutes(app, db, cfg);
   providerRoutes(app, db);
   providerActionRoutes(app, db);
+  onlineRoutes(app, db);
   usageRoutes(app, db);
   companyRoutes(app, database);
   companyAddressRoutes(app, db);

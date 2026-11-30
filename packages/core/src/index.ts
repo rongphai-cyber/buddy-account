@@ -50,3 +50,4 @@ export * from './hub.js';
 export * from './living-setup.js';
 export * from './usage.js';
 export * from './list-sort.js';
+export * from './presence.js';

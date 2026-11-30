@@ -271,7 +271,9 @@ add(T('sys_session', 'การเข้าระบบ (session) ของผ�
   C('user_agent', 'str200', th='เบราว์เซอร์'),
   C('ended_at', 'ts', th='ออกจากระบบเมื่อ'),
   C('end_reason', 'code20', th='เหตุที่สิ้นสุด: ว่าง = ออกจากระบบเอง · REPLACED = เข้าระบบจากเครื่องอื่น (1 รหัส 1 เครื่อง · HANDOFF 156)'),
-], uniq=[('token_hash',)]))
+  C('last_seen_at', 'ts', th='ใช้งานล่าสุดเมื่อ (หน้าจอแจ้งทุกครั้งที่เปลี่ยนเมนู + ทุกราว 1 นาทีขณะเปิดแท็บอยู่ · HANDOFF 214)'),
+  C('current_menu', 'code30', th='รหัสเมนูที่เปิดอยู่ (จาก menu.ts เท่านั้น ไม่เก็บที่อยู่/เลขที่เอกสาร · HANDOFF 214)'),
+], uniq=[('token_hash',)], idx=[('last_seen_at',)]))
 
 add(T('sys_user_group', 'กลุ่มผู้ใช้', 'sys', express='SCUSER (กลุ่ม)', company=False, cols=[
   lk('tenant_id', 'sys_tenant', 'ลูกค้าผู้ใช้บริการ (ว่าง = กลุ่มของผู้ให้บริการ)'),
