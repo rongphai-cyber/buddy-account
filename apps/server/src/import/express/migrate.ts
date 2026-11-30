@@ -319,6 +319,8 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
   done('md_lookup', await insert('md_lookup', lkRows), 'ISTAB');
   done('md_unit', UNIT.size, 'ISTAB 20'); done('md_warehouse', WH.size, 'ISTAB 21'); done('md_department', DEPT.size, 'ISTAB 50'); done('md_bank', BANK.size, 'ISTAB 01');
 
+  /** ชื่อของรหัสที่ข้อมูลเดิมอ้างถึงแต่ไม่มีในแฟ้มหลัก (HANDOFF 228: เดิม "[MISSING] " — ภาษาไทยให้ผู้ใช้อ่านเข้าใจ) */
+  const MISSING = '[ไม่พบชื่อ] ';
   const NAME_TH_TABLES = new Set(['md_unit', 'md_warehouse', 'md_department', 'md_item_account_group', 'md_item', 'md_asset_account_group', 'md_bank']);
   /** หา id ของรหัสในแฟ้มหลัก ถ้าไม่มีให้สร้าง placeholder */
   async function ref(cache: Cache, table: string, codeIn: V, kind: string, extra: Row = {}): Promise<string | null> {
@@ -328,8 +330,8 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
     const i = U(kind, code); cache.set(code, i);
     const cs = pyStr(code);
     const row = base({ id: i, code: cs.slice(0, 30) }); Object.assign(row, extra);
-    if (NAME_TH_TABLES.has(table)) { if (!('name_th' in row)) row.name_th = `[MISSING] ${cs}`; }
-    else row.name = `[MISSING] ${cs}`;
+    if (NAME_TH_TABLES.has(table)) { if (!('name_th' in row)) row.name_th = `${MISSING}${cs}`; }
+    else row.name = `${MISSING}${cs}`;
     if (table !== 'md_unit') row.status = 'I';
     await insert(table, [row]); Q(`missing_${table}`, code);
     return i;
@@ -357,7 +359,7 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
     if (!T(code)) return null;
     if (!ACC.has(code)) {
       ACC.set(code, U('acc', code)); Q('missing_gl_account', code);
-      await insert('gl_account', [base({ id: ACC.get(code), account_no: code, name_th: `[MISSING] ${pyStr(code)}`, account_group: '5', normal_side: 'D', status: 'I' })]);
+      await insert('gl_account', [base({ id: ACC.get(code), account_no: code, name_th: `${MISSING}${pyStr(code)}`, account_group: '5', normal_side: 'D', status: 'I' })]);
     }
     return ACC.get(code)!;
   }
@@ -457,10 +459,19 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
   }
   done('md_doc_type', await insert('md_doc_type', dtRows), 'ISRUN'); done('md_doc_type_account', await insert('md_doc_type_account', dtaRows), 'ISRUN.ACCNUMxx');
   async function docType(docnum: DbfValue, fallbackClass: string): Promise<[string, string]> {
+    // ใบปรับปรุงการย้ายข้อมูล (MIG-ADJ-AR/AP) ที่ตัวย้ายข้อมูลสร้างเอง — ประเภทเอกสารของโปรแกรมเอง ไม่ใช่ placeholder (HANDOFF 228)
+    if (String(or(docnum, '')).startsWith('MIG-')) {
+      const key = `MIG-${fallbackClass}`;
+      if (!DT.has(key)) {
+        DT.set(key, U('dt', key)); DTCLASS.set(key, fallbackClass);
+        await insert('md_doc_type', [base({ id: DT.get(key), code: key, doc_class: fallbackClass, module: moduleOf(fallbackClass), name_th: 'ใบปรับปรุงการย้ายข้อมูล', name_en: 'Data migration adjustment', status: 'I' })]);
+      }
+      return [DT.get(key)!, fallbackClass];
+    }
     const pre = String(or(docnum, '')).slice(0, 2);
     if (DT.has(pre)) return [DT.get(pre)!, DTCLASS.get(pre)!];
     DT.set(pre, U('dt', pre)); DTCLASS.set(pre, fallbackClass); Q('doc_type_created_for_prefix', pre);
-    await insert('md_doc_type', [base({ id: DT.get(pre), code: pre || '??', doc_class: fallbackClass, module: moduleOf(fallbackClass), name_th: `[MISSING] ${pre}`, status: 'I' })]);
+    await insert('md_doc_type', [base({ id: DT.get(pre), code: pre || '??', doc_class: fallbackClass, module: moduleOf(fallbackClass), name_th: `${MISSING}${pre}`, status: 'I' })]);
     return [DT.get(pre)!, fallbackClass];
   }
 
@@ -595,7 +606,11 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
 
   /* ------------------------------------------------------------------ items */
   progress('สินค้า', 15);
-  const items = [...dbf('STMAS')];
+  // HANDOFF 228: แถวสินค้าที่รหัสว่าง (ข้อมูลเดิมเสีย/แถวเปล่า) ข้าม — เดิมนำเข้าไม่สำเร็จ "null value in column code of md_item"
+  // เอกสารอ้างสินค้าด้วยรหัส รหัสว่างจึงไม่มีเอกสารใดอ้างถึง · รายงานจำนวนไว้ใน quality "stmas_blank_code_skipped"
+  const stmasAll = [...dbf('STMAS')];
+  const items = stmasAll.filter((r) => T(st(r.STKCOD)));
+  for (const r of stmasAll) if (!T(st(r.STKCOD))) Q('stmas_blank_code_skipped', pyStr(or(r.STKDES, '')));
   {
     const c = new Map<DbfValue, number>();
     for (const r of items) c.set(st(r.STKCOD), (c.get(st(r.STKCOD)) ?? 0) + 1);
@@ -604,7 +619,7 @@ async function runImport(tx: Transaction<DB>, src: DbfSource, opts: ImportOption
   for (const r of items) ITEM.set(st(r.STKCOD), U('item', st(r.STKCOD)));
   const ITYPE = new Map<DbfValue, DbfValue>();
   for (const r of items) ITYPE.set(st(r.STKCOD), r.STKTYP ?? null);
-  const item = async (c: V) => (T(st(c)) ? ITEM.get(st(c)) || ref(ITEM, 'md_item', c, 'item', { name_th: `[MISSING] ${pyStr(st(c))}`, item_type: '0' }) : null);
+  const item = async (c: V) => (T(st(c)) ? ITEM.get(st(c)) || ref(ITEM, 'md_item', c, 'item', { name_th: `${MISSING}${pyStr(st(c))}`, item_type: '0' }) : null);
   {
     const rows: Row[] = [];
     for (const r of items) {
@@ -1446,7 +1461,7 @@ export async function validateExpress(db: Kysely<DB>, src: DbfSource, companyId:
     STCRD: ['doc_line', () => cnt(sql`select count(*)::text n from doc_line l join doc_header h on h.id=l.header_id where h.company_id = ${C} and l.line_kind='I' and l.ordered_qty is null`)],
     GLJNLIT: ['gl_journal_line', () => cnt(sql`select count(*)::text n from gl_journal_line where company_id = ${C}`)],
     ISVAT: ['tax_vat_entry', () => cnt(sql`select count(*)::text n from tax_vat_entry where company_id = ${C}`)],
-    STMAS: ['md_item', () => cnt(sql`select count(*)::text n from md_item where company_id = ${C} and name_th not like '[MISSING]%'`)],
+    STMAS: ['md_item', () => cnt(sql`select count(*)::text n from md_item where company_id = ${C} and name_th not like '[MISSING]%' and name_th not like '[ไม่พบชื่อ]%'`)],
     ARTRN: ['doc_header', () => cnt(sql`select count(*)::text n from doc_header where company_id = ${C} and module='AR' and doc_class<>'BS'`)],
     APTRN: ['doc_header', () => cnt(sql`select count(*)::text n from doc_header where company_id = ${C} and module='AP' and doc_class<>'BR' and remark is distinct from '[สร้างจากบรรทัดรายการ — Express ไม่มีหัวเอกสาร]'`)],
   };

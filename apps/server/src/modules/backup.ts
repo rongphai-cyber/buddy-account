@@ -246,6 +246,17 @@ export const COMPANY_STEPS: Step[] = [
       SET layout = jsonb_set(CASE WHEN jsonb_typeof(layout) = 'string' THEN (layout #>> '{}')::jsonb ELSE layout END, '{lang}', '"auto"'::jsonb)
       WHERE company_id = ${id} AND jsonb_typeof(CASE WHEN jsonb_typeof(layout) = 'string' THEN (layout #>> '{}')::jsonb ELSE layout END) = 'object'
         AND coalesce(CASE WHEN jsonb_typeof(layout) = 'string' THEN (layout #>> '{}')::jsonb ELSE layout END ->> 'lang', 'th') <> 'en'`.execute(tx) },
+  // 0091 ชื่อ placeholder ของการย้ายข้อมูลเป็นภาษาไทย (HANDOFF 228) — กติกาเดียวกับ migration แต่เฉพาะบริษัทที่นำกลับ
+  { n: 91, name: 'ชื่อที่ไม่พบในข้อมูลเดิมเป็นภาษาไทย', run: async (tx, id) => {
+    await sql`UPDATE md_doc_type t SET name_th = 'ใบปรับปรุงการย้ายข้อมูล', name_en = coalesce(nullif(t.name_en, ''), 'Data migration adjustment')
+      WHERE t.company_id = ${id} AND t.name_th LIKE '[MISSING] %'
+        AND EXISTS (SELECT 1 FROM doc_header h WHERE h.doc_type_id = t.id AND h.doc_no LIKE 'MIG-%')
+        AND NOT EXISTS (SELECT 1 FROM doc_header h WHERE h.doc_type_id = t.id AND h.doc_no NOT LIKE 'MIG-%')`.execute(tx);
+    for (const t of ['md_doc_type', 'md_unit', 'md_warehouse', 'md_department', 'md_item_account_group', 'md_item', 'md_asset_account_group', 'md_bank', 'gl_account'])
+      await sql`UPDATE ${sql.table(t)} SET name_th = '[ไม่พบชื่อ] ' || substr(name_th, 11) WHERE company_id = ${id} AND name_th LIKE '[MISSING] %'`.execute(tx);
+    for (const t of ['md_customer', 'md_supplier', 'md_salesperson'])
+      await sql`UPDATE ${sql.table(t)} SET name = '[ไม่พบชื่อ] ' || substr(name, 11) WHERE company_id = ${id} AND name LIKE '[MISSING] %'`.execute(tx);
+  } },
 ];
 /** แฟ้มสำรองผู้ใช้: 0060 คัดลอกสิทธิ์ ยอดยกมาลูกหนี้ → เงินมัดจำยกมา (ทำกับบริษัทของลูกค้ารายนี้) */
 export const USER_STEPS: Step[] = [

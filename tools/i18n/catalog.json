@@ -7669,6 +7669,16 @@
 ]
 },
 {
+"th": "ใบปรับปรุงการย้ายข้อมูล",
+"n": 4,
+"files": [
+"apps/web/src/components/Movements.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/server/src/import/express/migrate.ts",
+"apps/server/src/modules/backup.ts"
+]
+},
+{
 "th": "ใบลดหนี้",
 "n": 4,
 "files": [
@@ -7825,6 +7835,14 @@
 "n": 3,
 "files": [
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "[ไม่พบชื่อ]",
+"n": 3,
+"files": [
+"apps/server/src/import/express/migrate.ts",
+"apps/server/src/modules/backup.ts"
 ]
 },
 {
@@ -17687,14 +17705,6 @@
 ]
 },
 {
-"th": "ใบปรับปรุงการย้ายข้อมูล",
-"n": 2,
-"files": [
-"apps/web/src/components/Movements.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx"
-]
-},
-{
 "th": "ใบรับวางบิล#",
 "n": 2,
 "files": [
@@ -21727,6 +21737,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
+"th": "[ไม่พบชื่อ]%",
+"n": 1,
+"files": [
+"apps/server/src/import/express/migrate.ts"
 ]
 },
 {
@@ -31814,6 +31831,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "ชื่อที่ไม่พบในข้อมูลเดิมเป็นภาษาไทย",
+"n": 1,
+"files": [
+"apps/server/src/modules/backup.ts"
 ]
 },
 {

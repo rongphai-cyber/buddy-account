@@ -165,7 +165,7 @@ for tbl, kind in (('md_customer', 'C'), ('md_supplier', 'S')):
     rows = q(f"SELECT id, code, name FROM {tbl} WHERE company_id = %s", CID)
     n_missing = 0
     for pid, code, name in rows:
-        if (name or '').startswith('[MISSING]') or not (name or '').strip():
+        if (name or '').startswith(('[MISSING]', '[ไม่พบชื่อ]')) or not (name or '').strip():
             # รหัสที่ Express อ้างถึงแต่ไม่มีในแฟ้มหลัก: ตั้งชื่อให้ชัดว่าเป็นข้อมูลเดิมไม่สมบูรณ์ และปิดใช้งาน
             x(f"UPDATE {tbl} SET name = %s, status = 'I', tax_id = NULL WHERE id = %s", f"(ข้อมูลเดิมไม่สมบูรณ์) {code}", pid); n_missing += 1
             continue

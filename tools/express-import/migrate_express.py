@@ -13,6 +13,8 @@ SRC = sys.argv[1]; DSN = sys.argv[2]; CO = sys.argv[3] if len(sys.argv) > 3 else
 NS = uuid.uuid5(uuid.NAMESPACE_URL, 'express-migration/' + CO)
 def U(*parts): return str(uuid.uuid5(NS, '/'.join(str(p) for p in parts)))
 QUALITY = collections.defaultdict(list)
+# ชื่อของรหัสที่ข้อมูลเดิมอ้างถึงแต่ไม่มีในแฟ้มหลัก (HANDOFF 228: เดิม "[MISSING] ")
+MISSING = '[ไม่พบชื่อ] '
 
 # ------------------------------------------------------------------ DBF reader
 def dbf(name):
@@ -155,8 +157,8 @@ def ref(cache, table, code, kind, **extra):
     i = U(kind, code); cache[code] = i
     row = base(id=i, code=code[:30]); row.update(extra)
     if table in ('md_unit', 'md_warehouse', 'md_department', 'md_item_account_group', 'md_item', 'md_asset_account_group', 'md_bank'):
-        row.setdefault('name_th', f'[MISSING] {code}')
-    else: row['name'] = f'[MISSING] {code}'
+        row.setdefault('name_th', f'{MISSING}{code}')
+    else: row['name'] = f'{MISSING}{code}'
     if table not in ('md_unit',): row['status'] = 'I'
     insert(table, [row]); QUALITY[f'missing_{table}'].append(code)
     return i
@@ -177,7 +179,7 @@ def acc(code):
     if not code: return None
     if code not in ACC:
         ACC[code] = U('acc', code); QUALITY['missing_gl_account'].append(code)
-        insert('gl_account', [base(id=ACC[code], account_no=code, name_th=f'[MISSING] {code}', account_group='5', normal_side='D', status='I')])
+        insert('gl_account', [base(id=ACC[code], account_no=code, name_th=f'{MISSING}{code}', account_group='5', normal_side='D', status='I')])
     return ACC[code]
 
 # ------------------------------------------------------------------ doc types / journals / payment methods (ISRUN)
@@ -255,10 +257,17 @@ for r in run:
         if a: dta_rows.append(base(id=U('dta', pre, i), doc_type_id=DT[pre], slot=i, account_id=acc(a)))
 done('md_doc_type', insert('md_doc_type', dt_rows), 'ISRUN'); done('md_doc_type_account', insert('md_doc_type_account', dta_rows), 'ISRUN.ACCNUMxx')
 def doc_type(docnum, fallback_class):
+    # ใบปรับปรุงการย้ายข้อมูล (MIG-ADJ-AR/AP) — ประเภทเอกสารของโปรแกรมเอง (HANDOFF 228)
+    if (docnum or '').startswith('MIG-'):
+        key = f'MIG-{fallback_class}'
+        if key not in DT:
+            DT[key] = U('dt', key); DTCLASS[key] = fallback_class
+            insert('md_doc_type', [base(id=DT[key], code=key, doc_class=fallback_class, module=MODULE.get(fallback_class, 'GL'), name_th='ใบปรับปรุงการย้ายข้อมูล', name_en='Data migration adjustment', status='I')])
+        return DT[key], fallback_class
     pre = (docnum or '')[:2]
     if pre in DT: return DT[pre], DTCLASS[pre]
     DT[pre] = U('dt', pre); DTCLASS[pre] = fallback_class; QUALITY['doc_type_created_for_prefix'].append(pre)
-    insert('md_doc_type', [base(id=DT[pre], code=pre or '??', doc_class=fallback_class, module=MODULE.get(fallback_class, 'GL'), name_th=f'[MISSING] {pre}', status='I')])
+    insert('md_doc_type', [base(id=DT[pre], code=pre or '??', doc_class=fallback_class, module=MODULE.get(fallback_class, 'GL'), name_th=f'{MISSING}{pre}', status='I')])
     return DT[pre], fallback_class
 
 # ------------------------------------------------------------------ default accounts / journal routes (ISINFO)
@@ -365,12 +374,15 @@ for r in pm_rows:
 done('md_payment_method', insert('md_payment_method', pm_rows), "ISRUN DOCTYP='ZR'/'ZP'")
 
 # ------------------------------------------------------------------ items
-items = list(dbf('STMAS'))
+_stmas_all = list(dbf('STMAS'))
+# HANDOFF 228: แถวสินค้าที่รหัสว่างข้าม (เดิม null value in column code of md_item)
+items = [r for r in _stmas_all if st(r['STKCOD'])]
+QUALITY['stmas_blank_code_skipped'].extend(str(r['STKDES'] or '') for r in _stmas_all if not st(r['STKCOD']))
 _c = collections.Counter(st(r['STKCOD']) for r in items)
 QUALITY['stmas_duplicate_code_skipped'].extend(k for k, v in _c.items() if v > 1)
 for r in items: ITEM[st(r['STKCOD'])] = U('item', st(r['STKCOD']))
 ITYPE = {st(r['STKCOD']): r['STKTYP'] for r in items}
-item = lambda c: ITEM.get(st(c)) or ref(ITEM, 'md_item', c, 'item', name_th=f'[MISSING] {st(c)}', item_type='0') if st(c) else None
+item = lambda c: ITEM.get(st(c)) or ref(ITEM, 'md_item', c, 'item', name_th=f'{MISSING}{st(c)}', item_type='0') if st(c) else None
 rows = []
 for r in items:
     c = st(r['STKCOD'])

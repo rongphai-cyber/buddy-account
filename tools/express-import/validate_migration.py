@@ -44,7 +44,7 @@ R['ap_outstanding_total_new']=float(q("select coalesce(sum(outstanding),0) from 
 # 5 row parity
 par={'STCRD':('doc_line',"select count(*) from doc_line l join doc_header h on h.id=l.header_id where l.line_kind='I' and l.ordered_qty is null"),
      'GLJNLIT':('gl_journal_line',"select count(*) from gl_journal_line"),'ISVAT':('tax_vat_entry',"select count(*) from tax_vat_entry"),
-     'STMAS':('md_item',"select count(*) from md_item where name_th not like '[MISSING]%'"),'ARTRN':('doc_header',"select count(*) from doc_header where module='AR' and doc_class<>'BS'"),
+     'STMAS':('md_item',"select count(*) from md_item where name_th not like '[MISSING]%' and name_th not like '[ไม่พบชื่อ]%'"),'ARTRN':('doc_header',"select count(*) from doc_header where module='AR' and doc_class<>'BS'"),
      'APTRN':('doc_header',"select count(*) from doc_header where module='AP' and doc_class<>'BR' and remark is distinct from '[สร้างจากบรรทัดรายการ — ระบบเดิมไม่มีหัวเอกสาร]'")}
 src={k:sum(1 for _ in it(k)) for k in par}
 R['row_parity']={k:(src[k],q(s)[0][0]) for k,(t,s) in par.items()}

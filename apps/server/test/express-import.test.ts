@@ -241,6 +241,16 @@ describe('importExpress on PGlite', () => {
     expect((await database.db.selectFrom('doc_header').select('id').where('company_id', '<>', rep.company_id).where('party_name', 'is not', null).execute())).toHaveLength(0);
   });
 
+  it('HANDOFF 228: an item row with a blank code is skipped and reported (was "null value in column code of md_item")', async () => {
+    const f2: Record<string, Buffer> = { ...files };
+    f2.STMAS = writeDbf([['STKCOD', 'C', 20], ['STKDES', 'C', 40], ['STKTYP', 'C', 1]],
+      [{ v: ['A001', 'สินค้าปกติ', '0'] }, { v: ['', 'แถวรหัสว่าง', '0'] }, { v: ['   ', '', '0'] }]);
+    const rep = await importExpress(database.db, memSource(f2), { code: 'TESTCO5', tenantId: null, idNamespace: 'express-import/h228' });
+    const its = await database.db.selectFrom('md_item').select(['code', 'name_th']).where('company_id', '=', rep.company_id).orderBy('code').execute();
+    expect(its).toEqual([{ code: 'A001', name_th: 'สินค้าปกติ' }]);
+    expect(rep.quality.stmas_blank_code_skipped).toEqual(['แถวรหัสว่าง', '']);
+  });
+
   it('HANDOFF 223: amount-only bills dated before the first Express period become opening AR/AP (no closed year created for them); bills with VAT/notes stay documents and are reported', async () => {
     const f2: Record<string, Buffer> = { ...files };
     f2.ARMAS = writeDbf([['CUSCOD', 'C', 10], ['CUSNAM', 'C', 40]], [{ v: ['C1', 'ลูกค้าหนึ่ง'] }]);

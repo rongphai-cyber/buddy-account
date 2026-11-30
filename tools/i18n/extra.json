@@ -4681,5 +4681,8 @@
  "เอกสารนี้สร้างตอนย้ายข้อมูลจากระบบเดิมเพื่อให้ยอดสต๊อกตรง แก้ไข/ยกเลิกไม่ได้ — ปรับยอดด้วยเอกสารปรับปรุงใบใหม่": "This document was created during the data migration from the old system so stock balances match; it cannot be edited/voided — adjust with a new adjustment document",
  "แบบงบที่สร้างเอง": "Custom statement layouts",
  "ไม่มีประวัติ (ข้อมูลที่ย้ายมาจากระบบเดิมเก็บเฉพาะสถานะล่าสุด)": "No history (data migrated from the old system keeps only the latest status)",
- "เอกสารนี้สร้างตอนย้ายข้อมูลจากระบบเดิม แก้ไขไม่ได้ — ถ้ายอดไม่ถูกต้อง ให้ยกเลิกเอกสาร (Alt+C) หรือลบ (Alt+D) ทั้งใบ แล้วตรวจนับและคีย์ปรับปรุงเองที่ สินค้า › รายการตรวจนับสินค้า": "This document was created when migrating data from the previous system and cannot be edited — if the quantities are wrong, void it (Alt+C) or delete it (Alt+D) as a whole, then count the stock and key in the adjustment yourself at Inventory › Stock count"
+ "เอกสารนี้สร้างตอนย้ายข้อมูลจากระบบเดิม แก้ไขไม่ได้ — ถ้ายอดไม่ถูกต้อง ให้ยกเลิกเอกสาร (Alt+C) หรือลบ (Alt+D) ทั้งใบ แล้วตรวจนับและคีย์ปรับปรุงเองที่ สินค้า › รายการตรวจนับสินค้า": "This document was created when migrating data from the previous system and cannot be edited — if the quantities are wrong, void it (Alt+C) or delete it (Alt+D) as a whole, then count the stock and key in the adjustment yourself at Inventory › Stock count",
+ "[ไม่พบชื่อ]": "[Name not found]",
+ "ชื่อที่ไม่พบในข้อมูลเดิมเป็นภาษาไทย": "Names not found in the previous data, shown in Thai",
+ "[ไม่พบชื่อ]%": "[Name not found]%"
 }
