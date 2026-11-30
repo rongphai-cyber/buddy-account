@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { findReport, fmt, formatDate, REPORT_TREE, todayIso, type ReportDef, type ReportFilter, type ReportNode, type ReportResult, type XlsxCell, type YearSystem } from '@buddy/core';
+import { findReport, flattenReport, fmt, formatDate, REPORT_TREE, todayIso, type ReportDef, type ReportFilter, type ReportNode, type ReportResult, type ReportRow, type ReportSubTable, type XlsxCell, type YearSystem } from '@buddy/core';
 import { api } from '../../api';
 import { downloadXlsx } from '../../components/ExcelExport';
 import { useCan, useSession } from '../../session';
@@ -62,43 +62,55 @@ function FilterField({ f, v, set }: { f: ReportFilter; v: Vals; set: (p: Vals) =
   return <div className="rpt-f"><label>{label}จาก</label>{box(`${f.key}_from`)}<span>ถึง</span>{box(`${f.key}_to`)}</div>;
 }
 
-const cell = (kind: string | undefined, v: string | number | null | undefined, ys: YearSystem) => {
+const cell = (kind: string | undefined, v: string | number | null | undefined, ys: YearSystem, zero = false) => {
   if (v === null || v === undefined || v === '') return '';
   // ข้อความในคอลัมน์ตัวเลข (เช่น ส่วนลด 10% ในบรรทัดรายละเอียด) แสดงตามที่เป็น
   if ((kind === 'money' || kind === 'qty' || kind === 'int') && Number.isNaN(Number(v))) return String(v);
-  if (kind === 'money') return Number(v) === 0 ? '' : fmt(String(v));
+  if (kind === 'money') return Number(v) === 0 && !zero ? '' : fmt(String(v));
   if (kind === 'qty') return fmt(String(v), { places: 2 });
   if (kind === 'int') return Number(v).toLocaleString();
   if (kind === 'date') return /^\d{4}-\d{2}-\d{2}/.test(String(v)) ? formatDate(String(v).slice(0, 10), ys) : String(v);
   return String(v);
 };
-/** ส่งออกแฟ้ม (S-RD-07): Excel (.xlsx) · CSV (UTF-8) · ข้อความคั่นด้วย Tab */
+/** ส่งออกแฟ้ม (S-RD-07): Excel (.xlsx) · CSV (UTF-8) · ข้อความคั่นด้วย Tab
+ * ตารางย่อยใต้แถว (เช่น ใบเสร็จ: ตัดหนี้ / รับชำระโดย — HANDOFF 217) เป็นแถวแยก คอลัมน์แรก "ระดับ" (1 = แถวหลัก 2 = รายละเอียด) · ตัวเลขเป็นตัวเลข */
 function download(r: ReportResult, kind: 'xls' | 'csv' | 'txt', company: string, ys: YearSystem) {
-  const head = r.columns.map((c) => c.label);
-  const body = r.rows.map((row) => r.columns.map((c) => {
-    const v = row.c[c.key];
-    if (v === null || v === undefined) return '';
-    return c.kind === 'money' || c.kind === 'qty' || c.kind === 'int' ? String(v) : cell(c.kind, v, ys);
-  }));
+  const f = flattenReport(r, (k, v) => cell(k, v, ys));
+  const lv = (n: number) => (f.leveled ? [n] : []);
+  const head = [...(f.leveled ? ['ระดับ'] : []), ...f.head];
   let blob: Blob, ext: string;
   if (kind === 'xls') {
     // Excel .xlsx จริง (เจ้าของ 17/11/2569) — ตัวเลขเป็นตัวเลข · หัวคอลัมน์/ยอดรวมตัวหนา
     const num = (c: { kind?: string }) => c.kind === 'money' || c.kind === 'qty' || c.kind === 'int';
-    const rowCells = (cells: string[], bold = false): XlsxCell[] => cells.map((x, i) => ({ v: x !== '' && num(r.columns[i]!) && !Number.isNaN(Number(x)) ? Number(x) : x, bold }));
-    const rows: XlsxCell[][] = [[{ v: company, bold: true }], [{ v: `${r.code} ${r.title}`, bold: true }], [r.subtitle ?? ''], [], rowCells(head, true),
-      ...body.map((x, i) => rowCells(x, ['group', 'sub', 'total'].includes(r.rows[i]!.t ?? '')))];
-    downloadXlsx(`รายงาน_${r.code}`, [{ name: `${r.code} ${r.title}`, rows, freeze: 5, widths: r.columns.map((c) => (num(c) ? 16 : Math.min(48, Math.max(10, c.label.length + 4)))) }]);
+    const rows: XlsxCell[][] = [[{ v: company, bold: true }], [{ v: `${r.code} ${r.title}`, bold: true }], [r.subtitle ?? ''], [], head.map((x) => ({ v: x, bold: true })),
+      ...f.rows.map((x) => [...lv(x.level).map((v) => ({ v, int: true })), ...x.cells].map((c) => ({ v: c.v, bold: !!x.bold, int: !!c.int })))];
+    downloadXlsx(`รายงาน_${r.code}`, [{ name: `${r.code} ${r.title}`, rows, freeze: 5, widths: [...(f.leveled ? [7] : []), ...r.columns.map((c) => (num(c) ? 16 : Math.min(48, Math.max(10, c.label.length + 4))))] }]);
     return;
   } else {
     const sep = kind === 'csv' ? ',' : '\t';
     // \x22 = เครื่องหมายคำพูด (ไม่ใส่ตรง ๆ ใน regex — ตัวดึงข้อความแปล tools/i18n/extract.py อ่าน regex ไม่เป็น)
     const q = (x: string) => (kind === 'csv' && /[\x22,\n]/.test(x) ? `"${x.replace(/\x22/g, '""')}"` : x.replace(/\t/g, ' '));
-    const txt = [head, ...body].map((l) => l.map(q).join(sep)).join('\r\n');
+    const txt = [head, ...f.rows.map((x) => [...lv(x.level), ...x.cells.map((c) => c.raw ?? c.v)].map(String))].map((l) => l.map(q).join(sep)).join('\r\n');
     blob = new Blob(['﻿' + txt], { type: kind === 'csv' ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8' }); ext = kind;
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `รายงาน_${r.code}.${ext}`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+const NUM = ['money', 'qty', 'int'];
+const rowCls = (row: ReportRow) => cx(row.t === 'group' && 'rpt-group', row.t === 'sub' && 'rpt-sub', row.t === 'total' && 'rpt-total', row.t === 'detail' && 'rpt-detail', row.muted && 'cancelled', row.bad && 'rpt-bad', row.link && 'row-open');
+/** ตารางย่อยใต้แถว (กว้างเต็มแถว) — ใบเสร็จ/ใบจ่าย: ตัดหนี้ · รับ/จ่ายชำระโดย · สรุปตามวิธีชำระ (HANDOFF 217) */
+function SubTable({ s, ys, muted }: { s: ReportSubTable; ys: YearSystem; muted?: boolean }) {
+  return (
+    <div className={cx('rpt-subblock', muted && 'cancelled')}>
+      <div className="rpt-subtitle">{s.title}</div>
+      <table className="rpt-inner">
+        <thead><tr>{s.columns.map((c) => <th key={c.key} className={cx(NUM.includes(c.kind ?? '') && 'r')} style={c.width ? { width: c.width } : undefined}>{c.label}</th>)}</tr></thead>
+        <tbody>{s.rows.map((row, i) => <tr key={i} className={rowCls(row)}>{s.columns.map((c) => <td key={c.key} className={cx(NUM.includes(c.kind ?? '') && 'r num', c.kind === 'mono' && 'mono')}>{cell(c.kind, row.c[c.key], ys, c.zero)}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
 }
 
 export function ReportCenterPage() {
@@ -203,12 +215,14 @@ export function ReportCenterPage() {
             {view.truncated && <p className="bad small no-print">ข้อมูลมาก แสดงบางส่วน — จำกัดขอบเขตให้แคบลง (รายละเอียดแสดงเมื่อไม่เกิน 5,000 เอกสาร)</p>}
             <div className="table-wrap">
               <table className="grid report">
-                <thead><tr>{view.columns.map((c) => <th key={c.key} className={cx(['money', 'qty', 'int'].includes(c.kind ?? '') && 'r')} style={c.width ? { width: c.width } : undefined}>{c.label}</th>)}</tr></thead>
+                <thead><tr>{view.columns.map((c) => <th key={c.key} className={cx(['money', 'qty', 'int'].includes(c.kind ?? '') && 'r', !c.width && 'rpt-flex')} style={c.width ? { width: c.width } : undefined}>{c.label}</th>)}</tr></thead>
                 <tbody>
-                  {view.rows.map((row, i) => (
-                    <tr key={i} className={cx(row.t === 'group' && 'rpt-group', row.t === 'sub' && 'rpt-sub', row.t === 'total' && 'rpt-total', row.t === 'detail' && 'rpt-detail', row.muted && 'cancelled', row.link && 'row-open')}
+                  {view.rows.map((row, i) => row.sub ? (
+                    <tr key={i} className="rpt-subrow"><td colSpan={view.columns.length}><SubTable s={row.sub} ys={ys} muted={row.muted} /></td></tr>
+                  ) : (
+                    <tr key={i} className={rowCls(row)}
                       onClick={() => row.link && nav(row.link)}>
-                      {view.columns.map((c) => <td key={c.key} className={cx(['money', 'qty', 'int'].includes(c.kind ?? '') && 'r num', c.kind === 'mono' && 'mono')}>{cell(row.t === 'detail' && c.kind === 'date' ? 'text' : c.kind, row.c[c.key], ys)}</td>)}
+                      {view.columns.map((c) => <td key={c.key} className={cx(['money', 'qty', 'int'].includes(c.kind ?? '') && 'r num', c.kind === 'mono' && 'mono')}>{cell(row.t === 'detail' && c.kind === 'date' ? 'text' : c.kind, row.c[c.key], ys, c.zero)}</td>)}
                     </tr>
                   ))}
                   {!view.rows.length && <tr><td colSpan={view.columns.length} className="empty">ไม่มีข้อมูลตามขอบเขตนี้</td></tr>}

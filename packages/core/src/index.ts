@@ -21,6 +21,7 @@ export * from './posting-desc.js';
 export * from './xlsx-write.js';
 export * from './doc-calc.js';
 export * from './reports.js';
+export * from './settle-report.js';
 export * from './printforms.js';
 export * from './fixedasset.js';
 export * from './etax.js';
