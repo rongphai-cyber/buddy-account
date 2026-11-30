@@ -80,6 +80,9 @@ function FieldTip({ t }: { t: Toast }) {
  */
 function modalKey(e: RKE<HTMLElement>) {
   const box = e.currentTarget as HTMLElement, t = e.target as HTMLElement;
+  // หน้าต่างซ้อน (เช่น เพิ่มชื่อธนาคาร ➕ ในหน้าต่างเพิ่มบัญชีเงินฝาก) อยู่ใน portal แต่คีย์ยังส่งต่อขึ้นหน้าต่างแม่ตามโครง React
+  // → หน้าต่างแม่ไม่จัดการคีย์ที่ไม่ได้เกิดในหน้าต่างตัวเอง (เดิม Tab ในหน้าต่างลูกเด้งไปปุ่ม ✕ ของหน้าต่างแม่ — เจ้าของ 30/11/2569)
+  if (!box.contains(t) || t.closest('.modal') !== box) return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && t.matches('.modal-foot button')) {
     const btns = [...box.querySelectorAll<HTMLButtonElement>('.modal-foot button:not([disabled])')].filter((x) => x.offsetParent);
     const i = btns.indexOf(t as HTMLButtonElement);
