@@ -24,6 +24,26 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 // wait for p or the timeout (an image/font that fails to load must not block printing)
 const settle = (p: Promise<unknown>, ms: number) => Promise.race([p.then(() => undefined, () => undefined), wait(ms)]);
 
+/**
+ * CSS ของโปรแกรมที่โหลดไว้แล้ว → ใส่เป็นข้อความในกรอบพิมพ์ (ไม่โหลดแฟ้มใหม่) — HANDOFF 216
+ * เจ้าของ 30/11/2569: พิมพ์ขายเงินเชื่อออกมาเป็นตัวหนังสือเปล่า ไม่ตรงแบบฟอร์มที่เลือก — แท็บที่เปิดไว้ก่อนขึ้นรุ่นใหม่
+ * ยังอ้างแฟ้ม CSS รุ่นเก่า (assets/index-<hash>.css) ซึ่งเซิร์ฟเวอร์ไม่มีแล้ว (ตอบเป็นหน้า HTML) กรอบพิมพ์จึงไม่มี CSS
+ * แฟ้มจากที่อื่น (Google Fonts) อ่านกฎไม่ได้ → ใช้ลิงก์เดิม
+ */
+function sheetHtml(n: Element): string {
+  if (n instanceof HTMLLinkElement && n.sheet) {
+    let same = false;
+    try { same = new URL(n.href, location.href).origin === location.origin; } catch { same = false; }
+    if (same) {
+      try {
+        const css = [...n.sheet.cssRules].map((r) => r.cssText).join('\n');
+        return '<style data-href="' + esc(n.href) + '">' + css.replace(/<\/style/gi, '<\\/style') + '</style>';
+      } catch { /* อ่านกฎไม่ได้ → ใช้ลิงก์ */ }
+    }
+  }
+  return n.outerHTML;
+}
+
 export async function printHtml(html: string, title = document.title): Promise<void> {
   frame?.remove();
   const f = document.createElement('iframe');
@@ -36,7 +56,7 @@ export async function printHtml(html: string, title = document.title): Promise<v
   frame = f;
   const doc = f.contentDocument!;
   const root = document.documentElement;
-  const styles = [...document.querySelectorAll('link[rel="stylesheet"], style')].map((n) => n.outerHTML).join('\n');
+  const styles = [...document.querySelectorAll('link[rel="stylesheet"], style')].map(sheetHtml).join('\n');
   const lang = esc(root.lang || 'th'), rootStyle = esc(root.getAttribute('style') ?? ''), theme = esc(root.dataset.theme ?? ''), origin = esc(location.origin), name = esc(title);
   doc.open();
   doc.write('<!doctype html><html lang="' + lang + '" style="' + rootStyle + '" data-theme="' + theme + '"><head><meta charset="utf-8"><base href="' + origin + '/"><title>' + name + '</title>'
