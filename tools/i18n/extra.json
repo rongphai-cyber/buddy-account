@@ -4969,5 +4969,7 @@
  "✕ ควรเป็น": "✕ Should be",
  "⬆ นำเข้า Bank statement": "⬆ Import Bank statement",
  "📂 เลือกแฟ้มจากธนาคาร (.xlsx / .xls / .csv)…": "📂 Choose the bank file (.xlsx / .xls / .csv)…",
- "📝 เสนอใบสำคัญ": "📝 Suggest voucher"
+ "📝 เสนอใบสำคัญ": "📝 Suggest voucher",
+ "บรรทัดบัญชีที่ยังไม่กระทบก่อนวันที่ รายการค้างตั้งแต่ (ย้อนหลัง 90 วัน) — เช่น เช็คจ่ายปลายเดือนก่อนที่ธนาคารเพิ่งตัด": "Book lines not yet reconciled before the \"open items from\" date (up to 90 days back) — e.g. a cheque paid at the end of last month that the bank only just cleared",
+ "แสดงรายการในบัญชีก่อนช่วงด้วย": "Also show book lines before the period"
 }
