@@ -62,8 +62,8 @@ export function bankingRoutes(app: FastifyInstance, db: Db) {
     const { id } = parse(z.object({ id: uuid }), req.params);
     const b = await db.selectFrom('md_bank_account').select('code').where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst();
     if (!b) throw notFound('บัญชีเงินฝาก');
-    const used = await sql<{ n: number }>`SELECT (SELECT count(*) FROM fin_cheque WHERE bank_account_id = ${id} AND deleted_at IS NULL) + (SELECT count(*) FROM md_payment_method WHERE bank_account_id = ${id} AND deleted_at IS NULL) AS n`.execute(db);
-    if (Number(used.rows[0]?.n)) throw badRequest(`บัญชีเงินฝาก ${b.code} มีเช็ค/รายการโอน หรือผูกกับวิธีรับ-จ่ายชำระแล้ว ลบไม่ได้ — เปลี่ยนสถานะเป็นเลิกใช้แทน`);
+    const used = await sql<{ n: number }>`SELECT (SELECT count(*) FROM fin_cheque WHERE bank_account_id = ${id} AND deleted_at IS NULL) + (SELECT count(*) FROM md_payment_method WHERE bank_account_id = ${id} AND deleted_at IS NULL) + (SELECT count(*) FROM fin_bank_statement_line WHERE bank_account_id = ${id} AND deleted_at IS NULL) AS n`.execute(db);
+    if (Number(used.rows[0]?.n)) throw badRequest(`บัญชีเงินฝาก ${b.code} มีเช็ค/รายการโอน รายการธนาคารที่นำเข้า หรือผูกกับวิธีรับ-จ่ายชำระแล้ว ลบไม่ได้ — เปลี่ยนสถานะเป็นเลิกใช้แทน`);
     await db.updateTable('md_bank_account').set({ deleted_at: sql`now()` as never, updated_by: a.userId }).where('id', '=', id).execute();
     await logActivity(db, a, { module: 'FI', action: 'DELETE', docNo: b.code, table: 'md_bank_account', rowId: id });
     return { ok: true };

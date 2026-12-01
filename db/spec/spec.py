@@ -1392,6 +1392,84 @@ add(T('fin_bank_statement', 'ยอดตามใบแจ้งยอดธน
   C('remark', 'str200', th='หมายเหตุ'),
 ], uniq=[('company_id','bank_account_id','statement_date')]))
 
+# HANDOFF 229 (เจ้าของ 01/12/2569): นำเข้า Bank statement + กระทบยอดอัตโนมัติ — ระยะ 1 Excel/CSV (ระยะ 2 PDF ตามแบบของแต่ละธนาคาร · ระยะ 3 AI อ่าน PDF สแกน)
+# ทุกแหล่งแปลงเป็นบรรทัดมาตรฐาน fin_bank_statement_line · จับคู่กับบรรทัดบัญชีเงินฝากใน gl_journal_line ผ่าน fin_bank_match (ไม่แตะยอดในใบสำคัญ)
+add(T('fin_bank_template', 'แบบคอลัมน์ของแฟ้ม Bank statement + ค่าการจับคู่ ต่อบัญชีเงินฝาก (ใช้ซ้ำอัตโนมัติเมื่อหัวตารางตรงกัน)', 'fin', sync='server', express='(ใหม่)', cols=[
+  lk('bank_account_id', 'md_bank_account', 'บัญชีเงินฝาก', nn=True),
+  C('mapping', 'json', th='การจับคู่คอลัมน์ (StatementMapping ใน packages/core bank-statement.ts): แถวหัว แถวแรก วันที่ เวลา รายการ ถอน/ฝาก หรือยอดเดียว+DR/CR คงเหลือ อ้างอิง รูปแบบวันที่ พ.ศ./ค.ศ.'),
+  C('header_signature', 'text', th='หัวตารางของแฟ้มที่ใช้แบบนี้ (แฟ้มครั้งต่อไปหัวตรงกัน = ใช้แบบนี้เลย)'),
+  C('match_days', 'smallint', nn=True, d='3', th='จับคู่ได้เมื่อวันที่ห่างกันไม่เกินกี่วัน (ค่าเริ่มต้น ±3 วัน)'),
+  C('auto_accept', 'bool', nn=True, d='true', th='ยืนยันคู่ที่ยอดตรง 1:1 ไม่มีตัวเลือกอื่น/เลขที่เช็คตรง ให้อัตโนมัติ (คู่อื่นผู้ใช้ติ๊กยืนยันเอง)'),
+], uniq=[('company_id','bank_account_id')]))
+
+add(T('fin_bank_statement_import', 'แฟ้ม Bank statement ที่นำเข้า (ชื่อแฟ้ม ช่วงวันที่ จำนวนแถว ยอดยกมา/คงเหลือ ผู้นำเข้า)', 'fin', sync='server', express='(ใหม่)', cols=[
+  lk('bank_account_id', 'md_bank_account', 'บัญชีเงินฝาก', nn=True),
+  C('file_name', 'str200', nn=True, th='ชื่อแฟ้ม'),
+  C('source', 'code10', nn=True, d="'EXCEL'", th='ที่มา: EXCEL (Excel/CSV) · PDF · AI (ระยะถัดไป)'),
+  C('period_from', 'date', nn=True, th='ช่วงวันที่ของใบแจ้งยอด: ตั้งแต่'),
+  C('period_to', 'date', nn=True, th='ช่วงวันที่ของใบแจ้งยอด: ถึง'),
+  C('row_count', 'int', nn=True, d='0', th='จำนวนรายการในแฟ้ม'),
+  C('imported_count', 'int', nn=True, d='0', th='จำนวนรายการที่นำเข้า'),
+  C('duplicate_count', 'int', nn=True, d='0', th='จำนวนรายการซ้ำที่ข้าม (นำเข้าแล้วก่อนหน้า)'),
+  C('balance_errors', 'int', nn=True, d='0', th='จำนวนแถวที่ยอดคงเหลือไม่ต่อเนื่อง (ยอดก่อนหน้า + ฝาก − ถอน ≠ คงเหลือ)'),
+  C('opening_balance', 'money', th='ยอดยกมาตามแฟ้ม'),
+  C('closing_balance', 'money', th='ยอดคงเหลือสุดท้ายตามแฟ้ม'),
+  C('mapping', 'json', th='การจับคู่คอลัมน์ที่ใช้ตอนนำเข้า'),
+  C('remark', 'str200', th='หมายเหตุ'),
+], idx=[('company_id','bank_account_id','period_to')]))
+
+add(T('fin_bank_statement_line', 'บรรทัดมาตรฐานของ Bank statement (ทุกแหล่งแปลงเป็นแบบนี้) — คำอธิบายเก็บตามธนาคารทุกตัวอักษร', 'fin', sync='server', express='(ใหม่)', cols=[
+  lk('import_id', 'fin_bank_statement_import', 'แฟ้มที่นำเข้า', nn=True),
+  lk('bank_account_id', 'md_bank_account', 'บัญชีเงินฝาก', nn=True),
+  C('line_no', 'int', nn=True, th='ลำดับในแฟ้ม (เรียงตามเวลา)'),
+  C('file_row', 'int', th='แถวในแฟ้มต้นฉบับ'),
+  C('txn_date', 'date', nn=True, th='วันที่รายการ'),
+  C('txn_time', 'code10', th='เวลา (ถ้ามี) hh:mm[:ss]'),
+  C('description', 'text', nn=True, d="''", th='รายการ/รายละเอียดตามธนาคาร (เก็บตามต้นฉบับ)'),
+  C('txn_type', 'code20', nn=True, d="'OTHER'", th='ประเภทมาตรฐาน (BANK_TXN_TYPES): CASH_DEP CASH_WD TRF_SAME TRF_OTHER PROMPTPAY QR FX_IN CHQ_IN CHQ_OUT FEE INTEREST WHT_INT AUTO_DEBIT OWN_TRF OTHER'),
+  C('type_source', 'char1', nn=True, d="'D'", th='ที่มาของประเภท: R = กฎของบริษัท · K = คำทั่วไป · O = เลขบัญชีของบริษัท · M = ผู้ใช้เลือก · D = ไม่รู้ (อื่น ๆ)', chk="type_source IN ('R','K','O','M','D')"),
+  lk('rule_id', 'fin_bank_rule', 'กฎที่จัดประเภท'),
+  C('group_daily', 'bool', nn=True, d='false', th='รวมยอดรายวันก่อนจับคู่ (QR/KShop/แม่มณี/wallet หรือกฎที่ติ๊ก)'),
+  C('counterparty', 'str200', th='ผู้โอน/ผู้รับ (ถ้าแฟ้มมี)'),
+  C('reference', 'str60', th='เลขที่อ้างอิง/เลขที่เช็ค'),
+  C('withdrawal', 'money', nn=True, d='0', th='ถอน/เงินออก'),
+  C('deposit', 'money', nn=True, d='0', th='ฝาก/เงินเข้า'),
+  C('balance', 'money', th='ยอดคงเหลือตามธนาคาร'),
+  C('line_hash', 'code64', nn=True, th='SHA-256 ของ วันที่|เวลา|รายการ|ถอน|ฝาก|คงเหลือ#ลำดับซ้ำในแฟ้ม — กันนำเข้าซ้ำ'),
+], uniq=[('company_id','bank_account_id','line_hash')], idx=[('company_id','bank_account_id','txn_date')]))
+
+add(T('fin_bank_rule', 'กฎจัดประเภทรายการธนาคารของบริษัท (ข้อความ ช่วงยอด เงินเข้า/ออก → ประเภท บัญชีที่เสนอ รวมยอดรายวัน)', 'fin', sync='server', express='(ใหม่)', cols=[
+  lk('bank_account_id', 'md_bank_account', 'ใช้กับบัญชีเงินฝากนี้ (ว่าง = ทุกบัญชี)'),
+  C('seq', 'int', nn=True, d='100', th='ลำดับตรวจ (น้อยก่อน · ตัวแรกที่ตรงชนะ)'),
+  C('contains', 'str200', th='คำอธิบายมีข้อความ (คั่นหลายคำด้วย | = คำใดก็ได้ · ไม่สนช่องว่าง/ตัวพิมพ์)'),
+  C('direction', 'char1', th='D = เงินเข้า · W = เงินออก · ว่าง = ทั้งสองทาง', chk="direction IN ('D','W')"),
+  C('amount_min', 'money', th='ยอดตั้งแต่'),
+  C('amount_max', 'money', th='ยอดไม่เกิน'),
+  C('txn_type', 'code20', nn=True, th='ประเภทมาตรฐาน'),
+  lk('gl_account_id', 'gl_account', 'บัญชีที่เสนอในใบสำคัญ (ค่าธรรมเนียม ดอกเบี้ย ฯลฯ)'),
+  C('group_daily', 'bool', nn=True, d='false', th='รวมยอดรายวันก่อนจับคู่'),
+  C('status', 'char1', nn=True, d="'A'", th='A = ใช้ · I = เลิกใช้', chk=ST_ACTIVE),
+  C('remark', 'str200', th='หมายเหตุ'),
+], idx=[('company_id','seq')]))
+
+add(T('fin_bank_match', 'การจับคู่ รายการธนาคาร ↔ บรรทัดบัญชีเงินฝาก (ยกเลิก = ลบแบบ soft · วันกระทบยอดของบรรทัดบัญชีกลับเป็นว่าง)', 'fin', sync='server', express='(ใหม่)', cols=[
+  lk('bank_account_id', 'md_bank_account', 'บัญชีเงินฝาก', nn=True),
+  C('kind', 'code10', nn=True, th='exact = ยอดตรง 1:1 · cheque = เลขที่เช็ค · group = หลายรายการธนาคาร:1 · split = 1:หลายใบสำคัญ · manual = จับคู่เอง'),
+  C('confidence', 'code10', th='high / medium / low (จับคู่เอง = ว่าง)'),
+  C('auto', 'bool', nn=True, d='false', th='ระบบยืนยันให้อัตโนมัติ (คู่ 1:1 ไม่มีตัวเลือกอื่น/เลขที่เช็คตรง)'),
+  C('cleared_date', 'date', nn=True, th='วันที่กระทบยอด = วันที่รายการธนาคารล่าสุดในคู่ (ตั้งเป็น gl_journal_line.bank_cleared_date)'),
+  C('stmt_amount', 'money', nn=True, th='ยอดรวมฝั่งธนาคาร (+ เข้า − ออก)'),
+  C('book_amount', 'money', nn=True, th='ยอดรวมฝั่งบัญชี (เดบิต − เครดิต)'),
+  C('difference', 'money', nn=True, d='0', th='ผลต่าง (ธนาคาร − บัญชี) — ไม่เป็น 0 ได้เฉพาะจับคู่เองพร้อมเหตุผล'),
+  C('reason', 'str200', th='เหตุผลเมื่อยอดสองฝั่งไม่เท่ากัน'),
+], idx=[('company_id','bank_account_id','cleared_date')]))
+
+add(T('fin_bank_match_line', 'บรรทัดในการจับคู่ (หนึ่งแถว = รายการธนาคารหนึ่งรายการ หรือบรรทัดบัญชีหนึ่งบรรทัด)', 'fin', sync='server', express='(ใหม่)', cols=[
+  lk('match_id', 'fin_bank_match', 'การจับคู่', nn=True),
+  lk('statement_line_id', 'fin_bank_statement_line', 'รายการธนาคาร'),
+  lk('gl_line_id', 'gl_journal_line', 'บรรทัดบัญชีเงินฝากในใบสำคัญ'),
+], uniq=[('company_id','statement_line_id'), ('company_id','gl_line_id')], idx=[('match_id',)]))
+
 add(T('gl_budget', 'งบประมาณรายงวด', 'gl', express='GLBUD', cols=[
   lk('account_id', 'gl_account', 'บัญชี', 'GLBUD.ACCNUM', nn=True),
   lk('department_id', 'md_department', 'แผนก', 'GLBUD.DEPCOD'),

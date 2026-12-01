@@ -4101,6 +4101,248 @@ export interface FinBankStatementTable {
   /** เครื่องที่สร้างแถวนี้ */
   origin_device_id: Gen<string | null>;
 }
+/** แบบคอลัมน์ของแฟ้ม Bank statement + ค่าการจับคู่ ต่อบัญชีเงินฝาก (ใช้ซ้ำอัตโนมัติเมื่อหัวตารางตรงกัน) */
+export interface FinBankTemplateTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** บัญชีเงินฝาก */
+  bank_account_id: string;
+  /** การจับคู่คอลัมน์ (StatementMapping ใน packages/core bank-statement.ts): แถวหัว แถวแรก วันที่ เวลา รายการ ถอน/ฝาก หรือยอดเดียว+DR/CR คงเหลือ อ้างอิง รูปแบบวันที่ พ.ศ./ค.ศ. */
+  mapping: Gen<unknown | null>;
+  /** หัวตารางของแฟ้มที่ใช้แบบนี้ (แฟ้มครั้งต่อไปหัวตรงกัน = ใช้แบบนี้เลย) */
+  header_signature: Gen<string | null>;
+  /** จับคู่ได้เมื่อวันที่ห่างกันไม่เกินกี่วัน (ค่าเริ่มต้น ±3 วัน) */
+  match_days: Gen<number>;
+  /** ยืนยันคู่ที่ยอดตรง 1:1 ไม่มีตัวเลือกอื่น/เลขที่เช็คตรง ให้อัตโนมัติ (คู่อื่นผู้ใช้ติ๊กยืนยันเอง) */
+  auto_accept: Gen<boolean>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** แฟ้ม Bank statement ที่นำเข้า (ชื่อแฟ้ม ช่วงวันที่ จำนวนแถว ยอดยกมา/คงเหลือ ผู้นำเข้า) */
+export interface FinBankStatementImportTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** บัญชีเงินฝาก */
+  bank_account_id: string;
+  /** ชื่อแฟ้ม */
+  file_name: string;
+  /** ที่มา: EXCEL (Excel/CSV) · PDF · AI (ระยะถัดไป) */
+  source: Gen<string>;
+  /** ช่วงวันที่ของใบแจ้งยอด: ตั้งแต่ */
+  period_from: string;
+  /** ช่วงวันที่ของใบแจ้งยอด: ถึง */
+  period_to: string;
+  /** จำนวนรายการในแฟ้ม */
+  row_count: Gen<number>;
+  /** จำนวนรายการที่นำเข้า */
+  imported_count: Gen<number>;
+  /** จำนวนรายการซ้ำที่ข้าม (นำเข้าแล้วก่อนหน้า) */
+  duplicate_count: Gen<number>;
+  /** จำนวนแถวที่ยอดคงเหลือไม่ต่อเนื่อง (ยอดก่อนหน้า + ฝาก − ถอน ≠ คงเหลือ) */
+  balance_errors: Gen<number>;
+  /** ยอดยกมาตามแฟ้ม */
+  opening_balance: Gen<string | null>;
+  /** ยอดคงเหลือสุดท้ายตามแฟ้ม */
+  closing_balance: Gen<string | null>;
+  /** การจับคู่คอลัมน์ที่ใช้ตอนนำเข้า */
+  mapping: Gen<unknown | null>;
+  /** หมายเหตุ */
+  remark: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** บรรทัดมาตรฐานของ Bank statement (ทุกแหล่งแปลงเป็นแบบนี้) — คำอธิบายเก็บตามธนาคารทุกตัวอักษร */
+export interface FinBankStatementLineTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** แฟ้มที่นำเข้า */
+  import_id: string;
+  /** บัญชีเงินฝาก */
+  bank_account_id: string;
+  /** ลำดับในแฟ้ม (เรียงตามเวลา) */
+  line_no: number;
+  /** แถวในแฟ้มต้นฉบับ */
+  file_row: Gen<number | null>;
+  /** วันที่รายการ */
+  txn_date: string;
+  /** เวลา (ถ้ามี) hh:mm[:ss] */
+  txn_time: Gen<string | null>;
+  /** รายการ/รายละเอียดตามธนาคาร (เก็บตามต้นฉบับ) */
+  description: Gen<string>;
+  /** ประเภทมาตรฐาน (BANK_TXN_TYPES): CASH_DEP CASH_WD TRF_SAME TRF_OTHER PROMPTPAY QR FX_IN CHQ_IN CHQ_OUT FEE INTEREST WHT_INT AUTO_DEBIT OWN_TRF OTHER */
+  txn_type: Gen<string>;
+  /** ที่มาของประเภท: R = กฎของบริษัท · K = คำทั่วไป · O = เลขบัญชีของบริษัท · M = ผู้ใช้เลือก · D = ไม่รู้ (อื่น ๆ) */
+  type_source: Gen<string>;
+  /** กฎที่จัดประเภท */
+  rule_id: Gen<string | null>;
+  /** รวมยอดรายวันก่อนจับคู่ (QR/KShop/แม่มณี/wallet หรือกฎที่ติ๊ก) */
+  group_daily: Gen<boolean>;
+  /** ผู้โอน/ผู้รับ (ถ้าแฟ้มมี) */
+  counterparty: Gen<string | null>;
+  /** เลขที่อ้างอิง/เลขที่เช็ค */
+  reference: Gen<string | null>;
+  /** ถอน/เงินออก */
+  withdrawal: Gen<string>;
+  /** ฝาก/เงินเข้า */
+  deposit: Gen<string>;
+  /** ยอดคงเหลือตามธนาคาร */
+  balance: Gen<string | null>;
+  /** SHA-256 ของ วันที่|เวลา|รายการ|ถอน|ฝาก|คงเหลือ#ลำดับซ้ำในแฟ้ม — กันนำเข้าซ้ำ */
+  line_hash: string;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** กฎจัดประเภทรายการธนาคารของบริษัท (ข้อความ ช่วงยอด เงินเข้า/ออก → ประเภท บัญชีที่เสนอ รวมยอดรายวัน) */
+export interface FinBankRuleTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** ใช้กับบัญชีเงินฝากนี้ (ว่าง = ทุกบัญชี) */
+  bank_account_id: Gen<string | null>;
+  /** ลำดับตรวจ (น้อยก่อน · ตัวแรกที่ตรงชนะ) */
+  seq: Gen<number>;
+  /** คำอธิบายมีข้อความ (คั่นหลายคำด้วย | = คำใดก็ได้ · ไม่สนช่องว่าง/ตัวพิมพ์) */
+  contains: Gen<string | null>;
+  /** D = เงินเข้า · W = เงินออก · ว่าง = ทั้งสองทาง */
+  direction: Gen<string | null>;
+  /** ยอดตั้งแต่ */
+  amount_min: Gen<string | null>;
+  /** ยอดไม่เกิน */
+  amount_max: Gen<string | null>;
+  /** ประเภทมาตรฐาน */
+  txn_type: string;
+  /** บัญชีที่เสนอในใบสำคัญ (ค่าธรรมเนียม ดอกเบี้ย ฯลฯ) */
+  gl_account_id: Gen<string | null>;
+  /** รวมยอดรายวันก่อนจับคู่ */
+  group_daily: Gen<boolean>;
+  /** A = ใช้ · I = เลิกใช้ */
+  status: Gen<string>;
+  /** หมายเหตุ */
+  remark: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** การจับคู่ รายการธนาคาร ↔ บรรทัดบัญชีเงินฝาก (ยกเลิก = ลบแบบ soft · วันกระทบยอดของบรรทัดบัญชีกลับเป็นว่าง) */
+export interface FinBankMatchTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** บัญชีเงินฝาก */
+  bank_account_id: string;
+  /** exact = ยอดตรง 1:1 · cheque = เลขที่เช็ค · group = หลายรายการธนาคาร:1 · split = 1:หลายใบสำคัญ · manual = จับคู่เอง */
+  kind: string;
+  /** high / medium / low (จับคู่เอง = ว่าง) */
+  confidence: Gen<string | null>;
+  /** ระบบยืนยันให้อัตโนมัติ (คู่ 1:1 ไม่มีตัวเลือกอื่น/เลขที่เช็คตรง) */
+  auto: Gen<boolean>;
+  /** วันที่กระทบยอด = วันที่รายการธนาคารล่าสุดในคู่ (ตั้งเป็น gl_journal_line.bank_cleared_date) */
+  cleared_date: string;
+  /** ยอดรวมฝั่งธนาคาร (+ เข้า − ออก) */
+  stmt_amount: string;
+  /** ยอดรวมฝั่งบัญชี (เดบิต − เครดิต) */
+  book_amount: string;
+  /** ผลต่าง (ธนาคาร − บัญชี) — ไม่เป็น 0 ได้เฉพาะจับคู่เองพร้อมเหตุผล */
+  difference: Gen<string>;
+  /** เหตุผลเมื่อยอดสองฝั่งไม่เท่ากัน */
+  reason: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** บรรทัดในการจับคู่ (หนึ่งแถว = รายการธนาคารหนึ่งรายการ หรือบรรทัดบัญชีหนึ่งบรรทัด) */
+export interface FinBankMatchLineTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** การจับคู่ */
+  match_id: string;
+  /** รายการธนาคาร */
+  statement_line_id: Gen<string | null>;
+  /** บรรทัดบัญชีเงินฝากในใบสำคัญ */
+  gl_line_id: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
 /** งบประมาณรายงวด */
 export interface GlBudgetTable {
   /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
@@ -5286,6 +5528,12 @@ export interface DB {
   gl_balance: GlBalanceTable;
   gl_inventory_balance: GlInventoryBalanceTable;
   fin_bank_statement: FinBankStatementTable;
+  fin_bank_template: FinBankTemplateTable;
+  fin_bank_statement_import: FinBankStatementImportTable;
+  fin_bank_statement_line: FinBankStatementLineTable;
+  fin_bank_rule: FinBankRuleTable;
+  fin_bank_match: FinBankMatchTable;
+  fin_bank_match_line: FinBankMatchLineTable;
   gl_budget: GlBudgetTable;
   gl_prior_year_balance: GlPriorYearBalanceTable;
   gl_fs_report: GlFsReportTable;

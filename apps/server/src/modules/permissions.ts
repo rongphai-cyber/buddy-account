@@ -537,6 +537,13 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/gl/year-end': M('OT.YE', 'read'), 'POST /api/v1/gl/year-end/inventory-jv': M('OT.YE', 'add'), 'POST /api/v1/gl/year-end/close': M('OT.YE', 'edit'), 'POST /api/v1/gl/year-end/reopen': M('OT.YE', 'cancel'),
   'POST /api/v1/fa/depreciate': M('FA.DEPR', 'add'), 'GET /api/v1/fa/depreciation-periods': M('FA.DEPR', 'read'),
   'GET /api/v1/bank-recon': M('FI.BK.REC', 'read'), 'PUT /api/v1/bank-recon/statement': M('FI.BK.REC', 'edit'), 'POST /api/v1/bank-recon/clear': M('FI.BK.REC', 'edit'),
+  // นำเข้า Bank statement + กระทบยอดอัตโนมัติ (HANDOFF 229): สิทธิ์เมนูกระทบยอดเงินฝากธนาคาร — ดู/เสนอใบสำคัญ = อ่าน · ตรวจแฟ้ม นำเข้า จับคู่ กฎ ค่าตั้ง = แก้ไข · ลบแฟ้มที่นำเข้า = ลบ
+  'GET /api/v1/bank-statements/setup': M('FI.BK.REC', 'read'), 'POST /api/v1/bank-statements/preview': M('FI.BK.REC', 'edit'), 'POST /api/v1/bank-statements/import': M('FI.BK.REC', 'edit'),
+  'DELETE /api/v1/bank-statements/imports/:id': M('FI.BK.REC', 'delete'), 'GET /api/v1/bank-statements/recon': M('FI.BK.REC', 'read'),
+  'POST /api/v1/bank-statements/auto-match': M('FI.BK.REC', 'edit'), 'POST /api/v1/bank-statements/match': M('FI.BK.REC', 'edit'), 'POST /api/v1/bank-statements/matches/:id/unmatch': M('FI.BK.REC', 'edit'),
+  'PUT /api/v1/bank-statements/lines/:id': M('FI.BK.REC', 'edit'), 'GET /api/v1/bank-statements/lines/:id/suggest': M('FI.BK.REC', 'read'),
+  'POST /api/v1/bank-statements/rules': M('FI.BK.REC', 'edit'), 'PUT /api/v1/bank-statements/rules/:id': M('FI.BK.REC', 'edit'), 'DELETE /api/v1/bank-statements/rules/:id': M('FI.BK.REC', 'edit'),
+  'PUT /api/v1/bank-statements/settings': M('FI.BK.REC', 'edit'),
   'GET /api/v1/gl/inventory-accounts': M('GL.INV', 'read'), 'GET /api/v1/gl/inventory': M('GL.INV', 'read'), 'PUT /api/v1/gl/inventory': M('GL.INV', 'edit'), 'POST /api/v1/gl/inventory/compute': M('GL.INV', 'edit'),
   // ทะเบียนเช็ค: สิทธิ์ตามทิศทาง เช็ครับ (FI.BK.CR/CL) · เช็คจ่าย (FI.BK.CP/PC)
   'GET /api/v1/cheques': CHQ('FI.BK.CR', 'FI.BK.CP', 'read'), 'GET /api/v1/cheques/:id': CHQ('FI.BK.CR', 'FI.BK.CP', 'read'), 'POST /api/v1/cheques': CHQ('FI.BK.CR', 'FI.BK.CP', 'add'),

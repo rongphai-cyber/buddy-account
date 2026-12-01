@@ -51,6 +51,7 @@ import { serialRoutes } from './modules/serials.js';
 import { bankDocRoutes } from './modules/docs/bankdocs.js';
 import { chequeRoutes } from './modules/cheques.js';
 import { bankReconRoutes } from './modules/bankrecon.js';
+import { bankStatementRoutes } from './modules/bank-statements.js';
 import { rptRoutes } from './modules/reports/index.js';
 import { dashboardRoutes } from './modules/reports/dashboard.js';
 import { printRoutes } from './modules/print.js';
@@ -192,6 +193,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   bankDocRoutes(app, db);
   chequeRoutes(app, db);
   bankReconRoutes(app, db);
+  bankStatementRoutes(app, db);
   rptRoutes(app, db);
   dashboardRoutes(app, db);
   printRoutes(app, db);
