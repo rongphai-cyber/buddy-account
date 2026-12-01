@@ -1,8 +1,8 @@
 // ตั้งฐานข้อมูลใช้งานจริง (S1 ของ docs/20) ในโปรเจกต์ Supabase "wts-prod" — 1 โปรเจกต์ 4 ฐาน (เจ้าของ 10/11/2569)
 //
 //   node tools/cloud/prod-setup.mjs --check        ตรวจอย่างเดียว ไม่เปลี่ยนอะไร (อ่าน .data/cloud-prod.env)
-//   node tools/cloud/prod-setup.mjs                ตั้งค่า: สร้างฐาน buddy · wtspos · wtsliving · wtshr (ที่ยังไม่มี) → เขตเวลา Asia/Bangkok
-//                                                  → migration ของ Buddy / WTS-POS / WTS-Living → ถอนสิทธิ์ anon/authenticated → ตรวจ role/RLS
+//   node tools/cloud/prod-setup.mjs                ตั้งค่า: สร้างฐาน buddy · wtspos · wtsliving · wtsspa · wtshr (ที่ยังไม่มี) → เขตเวลา Asia/Bangkok
+//                                                  → migration ของ Buddy / WTS-POS / WTS-Living / WTS-Spa → ถอนสิทธิ์ anon/authenticated → ตรวจ role/RLS
 //   node tools/local-pg/pg.mjs run -- node tools/cloud/prod-setup.mjs --rehearse
 //                                                  ซ้อมกับ PostgreSQL ในเครื่อง (พอร์ต 5544) ด้วยฐานชื่อ rehearse_* แล้วลบทิ้ง — ไม่แตะ DEMO
 //   node tools/cloud/prod-setup.mjs --r2           ตรวจที่เก็บไฟล์ R2 ของแต่ละโปรแกรม (กุญแจจาก set-r2-keys.ps1): put → get → ที่อยู่แบบเซ็น → ไม่เซ็นต้องถูกปฏิเสธ → delete
@@ -39,6 +39,7 @@ const APPS = [
   { key: 'buddy', db: 'buddy', name: 'Buddy Account', root: ROOT, role: 'buddy_app', migTable: 'public.sys_schema_migration' },
   { key: 'pos', db: 'wtspos', name: 'WTS-POS', root: resolve(process.env.WTSPOS_ROOT ?? 'E:/WTS-POS'), role: 'wtspos_app', migTable: 'public.schema_migration' },
   { key: 'living', db: 'wtsliving', name: 'WTS-Living', root: resolve(process.env.WTSLIVING_ROOT ?? 'E:/WTS-Living'), role: 'wtsliving_app', migTable: 'public.schema_migration' },
+  { key: 'spa', db: 'wtsspa', name: 'WTS-Spa', root: resolve(process.env.WTSSPA_ROOT ?? 'E:/WTS-Spa'), role: 'wtsspa_app', migTable: 'public.schema_migration' },
   { key: 'hr', db: 'wtshr', name: 'WTS-HR', root: null, role: null, migTable: null },
 ];
 /** schema ของระบบ/ของ Supabase — ไม่ใช่ข้อมูลของโปรแกรมใด */

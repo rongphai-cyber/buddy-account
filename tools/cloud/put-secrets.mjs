@@ -26,10 +26,11 @@ const APPS = [
   { key: 'buddy', name: 'Buddy Account', worker: 'wts-buddy', db: 'buddy', secretKey: 'BUDDY_SECRET_KEY' },
   { key: 'pos', name: 'WTS-POS', worker: 'wts-pos', db: 'wtspos', secretKey: 'WTSPOS_SECRET_KEY' },
   { key: 'living', name: 'WTS-Living', worker: 'wts-living', db: 'wtsliving', secretKey: 'WTSLIVING_SECRET_KEY' },
+  { key: 'spa', name: 'WTS-Spa', worker: 'wts-spa', db: 'wtsspa', secretKey: 'WTSSPA_SECRET_KEY' },
 ];
 
 const fail = (m) => { console.error(`✗ ${m}`); process.exit(1); };
-if (only && !APPS.some((a) => a.key === only)) fail(`ไม่รู้จัก --app ${only} — ใช้ buddy · pos · living`);
+if (only && !APPS.some((a) => a.key === only)) fail(`ไม่รู้จัก --app ${only} — ใช้ buddy · pos · living · spa`);
 if (!existsSync(ENV_FILE)) fail('ไม่พบ .data/cloud-prod.env — รัน powershell -ExecutionPolicy Bypass -File tools\\cloud\\set-supabase-url.ps1 -EnvFile .data\\cloud-prod.env');
 
 const raw = readFileSync(ENV_FILE, 'utf8');
