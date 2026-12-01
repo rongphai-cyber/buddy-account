@@ -10,6 +10,7 @@ import { checkAccount } from '../parties.js';
 import { checkLines, createJournal, periodFor } from '../gl/journals.js';
 import { voidJournal } from '../cheques.js';
 import { loadChartTemplate } from '../../company-template.js';
+import { commissionForEmployee } from '../commission.js';
 import { empName, isoDate, money, optMoney, optStr, payItems, payLaw, paySettings, salarySteps, uuid, type Ctx, type PayItemRow } from './master.js';
 
 const gone = (a: Ctx) => ({ deleted_at: sql`now()` as never, updated_by: a.userId });
@@ -93,6 +94,10 @@ export async function calcEmployee(tx: Db, a: Ctx, run: Run, reId: string, ctx: 
       .where('from_month', '<=', firstOfMonth(run.period_to)).where((eb) => eb.or([eb('to_month', 'is', null), eb('to_month', '>=', firstOfMonth(run.period_from))])).execute();
     for (const r of rec) { const it = byId.get(r.item_id); if (it && it.status === 'A') lines.unshift({ item: it, amount: r.amount, source: 'RECUR', note: r.note }); }
   }
+  // ค่าคอมฯ ค้างจ่ายของพนักงานขายที่ผูกกับพนักงานนี้ (HANDOFF 230) — รอบปกติเท่านั้น · ลงบัญชีเดบิตค่าคอมฯ ค้างจ่าย (ตั้งค่าใช้จ่ายไว้แล้วตอนบันทึกรอบค่าคอมฯ)
+  const com = run.run_type === 'R' ? await commissionForEmployee(tx, a.companyId, e.id, run.period_to, run.id) : null;
+  const comItem = com ? ctx.items.find((x) => x.kind === 'E' && x.gl_role === 'PAY_COMMISSION' && x.status === 'A' && x.calc === 'AMOUNT') : undefined;
+  if (com && comItem) lines.push({ item: comItem, amount: com.amount, source: 'COMMISSION', note: `ค่าคอมฯ ค้างจ่าย ${com.code}` });
   const { prior, covered } = await priorMonths(tx, a.companyId, e.id, run.tax_month);
   const same = await sameMonth(tx, a.companyId, e.id, run.id, run.tax_month);
   const hire = String(e.hire_date).slice(0, 10), end = e.end_date ? String(e.end_date).slice(0, 10) : null;
@@ -109,7 +114,8 @@ export async function calcEmployee(tx: Db, a: Ctx, run: Run, reId: string, ctx: 
   for (let k = out.calc.start_month; k < m; k++) if (!covered.has(k)) missing.push(k);
   await tx.updateTable('pay_run_line').set(gone(a)).where('run_employee_id', '=', re.id).where('deleted_at', 'is', null).execute();
   for (const [i, l] of out.lines.entries())
-    await tx.insertInto('pay_run_line').values({ company_id: a.companyId, run_id: run.id, run_employee_id: re.id, item_id: l.item_id, qty: l.qty, rate: l.rate, multiplier: l.multiplier, amount: l.amount, source: l.source, note: l.note?.slice(0, 200) ?? null, sort_order: i, created_by: a.userId }).execute();
+    await tx.insertInto('pay_run_line').values({ company_id: a.companyId, run_id: run.id, run_employee_id: re.id, item_id: l.item_id, qty: l.qty, rate: l.rate, multiplier: l.multiplier, amount: l.amount, source: l.source, note: l.note?.slice(0, 200) ?? null, sort_order: i, created_by: a.userId,
+      salesperson_id: l.source === 'COMMISSION' ? com?.salesperson_id ?? null : null }).execute();
   await tx.updateTable('pay_run_employee').set({
     department_id: e.department_id, wage_type: steps.at(-1)?.wage_type ?? e.wage_type, tax_bearer: e.tax_bearer,
     regular: out.regular.toFixed(2), special: out.special.toFixed(2), non_taxable: out.non_taxable.toFixed(2), gross: out.gross.toFixed(2), sso_wage: out.sso_wage.toFixed(2), sso_ee: out.sso_ee.toFixed(2), sso_er: out.sso_er.toFixed(2),
@@ -158,10 +164,13 @@ const ROLE_LABEL = new Map(GL_ROLES.map((r) => [r.role, r.label]));
 async function runPosting(db: Db, a: Ctx, run: Run) {
   const items = new Map((await payItems(db, a.companyId)).map((x) => [x.id, x]));
   const res = await db.selectFrom('pay_run_employee').select(['id', 'department_id', 'tax', 'employer_paid_tax', 'sso_ee', 'sso_er', 'pvd_ee', 'pvd_er', 'net_pay']).where('run_id', '=', run.id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).execute();
-  const lines = await db.selectFrom('pay_run_line').select(['run_employee_id', 'item_id', 'amount']).where('run_id', '=', run.id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).execute();
-  const emps = res.map((e) => ({ ...e, lines: lines.filter((l) => l.run_employee_id === e.id).map((l) => { const it = items.get(l.item_id)!; return { amount: l.amount, kind: it.kind, sign: it.sign, gl_role: it.gl_role, account_id: it.account_id, system_code: it.system_code }; }) }));
+  const lines = await db.selectFrom('pay_run_line').select(['run_employee_id', 'item_id', 'amount', 'source']).where('run_id', '=', run.id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).execute();
+  const emps = res.map((e) => ({ ...e, lines: lines.filter((l) => l.run_employee_id === e.id).map((l) => { const it = items.get(l.item_id)!;
+    // ค่าคอมฯ ที่ดึงจากยอดค้างจ่าย: เดบิตบัญชีค่าคอมฯ ค้างจ่าย (ไม่ใช่ค่าใช้จ่ายซ้ำ)
+    return l.source === 'COMMISSION' ? { amount: l.amount, kind: it.kind, sign: it.sign, gl_role: 'COMMISSION_PAYABLE', account_id: null, system_code: null }
+      : { amount: l.amount, kind: it.kind, sign: it.sign, gl_role: it.gl_role, account_id: it.account_id, system_code: it.system_code }; }) }));
   const pl = payrollJournal(emps);
-  const roles = await db.selectFrom('gl_default_account').select(['role', 'account_id']).where('company_id', '=', a.companyId).where('role', 'like', 'PAY_%').where('deleted_at', 'is', null).execute();
+  const roles = await db.selectFrom('gl_default_account').select(['role', 'account_id']).where('company_id', '=', a.companyId).where((eb) => eb.or([eb('role', 'like', 'PAY_%'), eb('role', '=', 'COMMISSION_PAYABLE')])).where('deleted_at', 'is', null).execute();
   const roleAcc = new Map(roles.map((r) => [r.role, r.account_id]));
   const out = pl.map((l) => ({ ...l, account_id: l.account_id ?? roleAcc.get(l.role) ?? null }));
   const missing = [...new Set(out.filter((l) => !l.account_id).map((l) => l.role))];

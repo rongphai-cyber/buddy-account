@@ -812,6 +812,31 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.getByRole('tab', { name: /ติ๊กเอง/ }).click();
     await page.waitForSelector('.head-grid');
   });
+  await step('HANDOFF 230: ค่าคอมมิชชั่น — แบบค่าคอมฯ · รายการรอบ/ค้างจ่าย · คำนวณงวดใหม่ (ดูก่อน ไม่บันทึก) · แท็บค่าคอมมิชชั่นของพนักงานขาย (อ่านอย่างเดียว)', async () => {
+    await page.goto(BASE + '/sa/commission-schemes');
+    await page.getByRole('heading', { name: 'แบบค่าคอมมิชชั่น' }).waitFor();
+    await page.waitForSelector('table.grid');
+    await page.goto(BASE + '/sa/commissions');
+    await page.getByRole('tab', { name: /รอบค่าคอมฯ/ }).waitFor();
+    await page.getByRole('tab', { name: /ค้างจ่าย/ }).click();
+    await page.waitForSelector('table.grid thead th:has-text("ค้างจ่าย")');
+    await page.goto(BASE + '/sa/commissions/new');
+    await page.getByRole('heading', { name: 'คำนวณงวดใหม่' }).waitFor();
+    await page.waitForSelector('[role="tab"]:has-text("ตัวอย่างการลงบัญชี")');
+    await shot('15ze-230-commission-new');
+    await page.getByRole('tab', { name: /ตัวอย่างการลงบัญชี/ }).click();
+    await page.keyboard.press('Escape');
+    await page.waitForURL(/\/sa\/commissions$/);
+    await page.goto(BASE + '/ar/salespersons');
+    await page.waitForSelector('table.grid tbody tr');
+    const first = page.locator('table.grid tbody tr.row-open').first();
+    if (await first.count()) {
+      await first.click();
+      await page.getByRole('tab', { name: 'ค่าคอมมิชชั่น' }).click();
+      await page.getByLabel('แบบค่าคอมมิชชั่น').waitFor();
+      await page.keyboard.press('Escape');
+    }
+  });
   await step('periods', async () => { await page.goto(BASE + '/settings/periods'); await page.waitForSelector('.period-cell'); await shot('16-periods'); });
   await step('HANDOFF 221: รอบบัญชี — ติ๊ก "แสดงปีที่ไม่มีรายการ" แสดงสิ่งที่อยู่ในแต่ละปี · ปีที่มีใบสำคัญไม่มีปุ่มลบปี (ไม่ลบจริง — สำเนา DEMO)', async () => {
     await page.getByLabel('แสดงปีที่ไม่มีรายการ').check();

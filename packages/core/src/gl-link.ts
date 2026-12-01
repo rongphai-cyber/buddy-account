@@ -28,6 +28,7 @@ export const GL_ROLES: Array<{ role: string; section: string; label: string; hin
   { role: 'OUTPUT_VAT', section: 'หนี้สิน', label: 'ภาษีขาย' },
   { role: 'OUTPUT_VAT_PENDING', section: 'หนี้สิน', label: 'ภาษีขาย-รอเรียกเก็บ' },
   { role: 'DEPOSIT_RECEIVED', section: 'หนี้สิน', label: 'เงินมัดจำรับล่วงหน้า' },
+  { role: 'COMMISSION_PAYABLE', section: 'หนี้สิน', label: 'ค่าคอมมิชชั่นค้างจ่าย', hint: 'เครดิตตอนบันทึกรอบค่าคอมมิชชั่น · เดบิตตอนจ่าย (รอบเงินเดือน/ใบสำคัญจ่าย)' },
   { role: 'CASH_SALES', section: 'รายได้', label: 'ขายสด' },
   { role: 'CREDIT_SALES', section: 'รายได้', label: 'ขายเชื่อ' },
   { role: 'SALES_RETURN', section: 'รายได้', label: 'รับคืน' },
@@ -44,6 +45,7 @@ export const GL_ROLES: Array<{ role: string; section: string; label: string; hin
   { role: 'BANK_CHARGE', section: 'ค่าใช้จ่าย', label: 'ค่าใช้จ่ายธนาคาร' },
   { role: 'BAD_DEBT', section: 'ค่าใช้จ่าย', label: 'หนี้สูญ' },
   { role: 'OTHER_EXPENSE', section: 'ค่าใช้จ่าย', label: 'ค่าใช้จ่ายอื่น ๆ' },
+  { role: 'COMMISSION_EXPENSE', section: 'ค่าใช้จ่าย', label: 'ค่าคอมมิชชั่น (พนักงานขาย)', hint: 'เดบิตตอนบันทึกรอบค่าคอมมิชชั่น (ขาย › คำนวณค่าคอมมิชชั่น)' },
   { role: 'INPUT_VAT_NONCLAIM', section: 'ค่าใช้จ่าย', label: 'ภาษีซื้อไม่ขอคืน' },
   { role: 'INPUT_VAT_UNCLAIMABLE', section: 'ค่าใช้จ่าย', label: 'ภาษีซื้อขอคืนไม่ได้' },
   // ระบบเงินเดือน (รายการเงินได้/เงินหักกำหนดบัญชีเองแทนได้ที่ เงินเดือน › รายการเงินได้/เงินหัก)

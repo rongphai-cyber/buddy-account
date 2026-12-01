@@ -52,6 +52,7 @@ import { bankDocRoutes } from './modules/docs/bankdocs.js';
 import { chequeRoutes } from './modules/cheques.js';
 import { bankReconRoutes } from './modules/bankrecon.js';
 import { bankStatementRoutes } from './modules/bank-statements.js';
+import { commissionRoutes } from './modules/commission.js';
 import { rptRoutes } from './modules/reports/index.js';
 import { dashboardRoutes } from './modules/reports/dashboard.js';
 import { printRoutes } from './modules/print.js';
@@ -194,6 +195,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   chequeRoutes(app, db);
   bankReconRoutes(app, db);
   bankStatementRoutes(app, db);
+  commissionRoutes(app, db);
   rptRoutes(app, db);
   dashboardRoutes(app, db);
   printRoutes(app, db);

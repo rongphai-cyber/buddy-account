@@ -853,12 +853,42 @@ add(T('md_salesperson', 'พนักงานขาย', 'md', express='OESLM',
   C('tax_id', 'code13', th='เลขผู้เสียภาษี', src='OESLM.TAXID'),
   C('social_security_no', 'code20', th='เลขประกันสังคม', src='OESLM.SOCIALID'),
   C('status', 'char1', nn=True, d="'A'", th='สถานะ', src='OESLM.STATUS', chk=ST_ACTIVE),
+  C('salesperson_kind', 'char1', nn=True, d="'E'", th='ค่าคอมมิชชั่น (HANDOFF 230): E=พนักงานของบริษัท (จ่ายผ่านรอบเงินเดือน ภ.ง.ด.1) P=ตัวแทนภายนอก บุคคลธรรมดา (ใบสำคัญจ่าย หักภาษีแบบ ภ.ง.ด.1) C=ตัวแทนภายนอก นิติบุคคล (ใบสำคัญจ่าย หัก 3% ภ.ง.ด.53)', chk="salesperson_kind IN ('E','P','C')"),
+  lk('employee_id', 'pay_employee', 'พนักงานในทะเบียนเงินเดือน (ไม่บังคับ · พนักงาน 1 คนผูกพนักงานขายได้ 1 รหัส) — ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือน'),
+  lk('supplier_id', 'md_supplier', 'ผู้จำหน่ายของตัวแทนภายนอก (จ่ายค่าคอมฯ ด้วยใบสำคัญจ่าย · ผู้จำหน่าย 1 รายผูกพนักงานขายได้ 1 รหัส)'),
+  lk('commission_scheme_id', 'md_commission_scheme', 'แบบค่าคอมมิชชั่น (ว่าง = อัตราค่าคอมฯ % ของยอดขายก่อน VAT เมื่อเก็บเงินได้แล้ว)'),
 ], uniq=[('company_id','code')]))
 add(T('md_sales_target', 'เป้าการขายรายงวด', 'md', express='OESLM.TAR1–TAR12NY', cols=[
   lk('salesperson_id', 'md_salesperson', 'พนักงานขาย', nn=True),
   lk('period_id', 'gl_period', 'งวด', nn=True),
   C('target_amount', 'money', nn=True, th='เป้าการขาย'),
 ], uniq=[('salesperson_id','period_id')]))
+add(T('md_commission_scheme', 'แบบค่าคอมมิชชั่น (HANDOFF 230 · เจ้าของ 01/12/2569) — ฐาน × อัตรา · ขั้นบันไดตามยอด/% ของเป้า · อัตราพิเศษตามสินค้า/หมวด/ลูกค้า', 'md', express='(ใหม่ — Express มีเพียงอัตรา % ต่อพนักงานขาย OESLM.COMRATE)', cols=[
+  C('code', 'code20', nn=True, th='รหัสแบบ'),
+  C('name', 'str120', nn=True, th='ชื่อแบบ'),
+  C('basis', 'char1', nn=True, d="'C'", th='คิดเมื่อ: C=เก็บเงินได้แล้ว (ตามสัดส่วนยอดรับชำระ) I=ออกบิล (ตามวันที่เอกสาร)', chk="basis IN ('C','I')"),
+  C('measure', 'char1', nn=True, d="'S'", th='ฐาน: S=% ของยอดขายก่อน VAT G=% ของกำไรขั้นต้น Q=บาทต่อหน่วยสินค้า', chk="measure IN ('S','G','Q')"),
+  C('rate', 'qty', nn=True, d='0', th='อัตราพื้นฐาน (% หรือ บาท/หน่วย) — ใช้เมื่อยังไม่ถึงขั้นแรก/ไม่มีขั้นบันได'),
+  C('tier_mode', 'char1', nn=True, d="'N'", th='ขั้นบันได: N=ไม่มี W=ทั้งยอดได้อัตราของขั้นที่ถึง M=คิดเฉพาะส่วนที่เกินแต่ละขั้น', chk="tier_mode IN ('N','W','M')"),
+  C('tier_unit', 'char1', nn=True, d="'A'", th='ขั้นบันไดวัดจาก: A=จำนวนเงินของฐานรวมในงวด T=% ของเป้าการขายของงวด', chk="tier_unit IN ('A','T')"),
+  C('remark', 'str200', th='หมายเหตุ'),
+  C('status', 'char1', nn=True, d="'A'", th='สถานะ', chk=ST_ACTIVE),
+], uniq=[('company_id','code')]))
+add(T('md_commission_tier', 'ขั้นบันไดของแบบค่าคอมมิชชั่น', 'md', express='(ใหม่)', cols=[
+  lk('scheme_id', 'md_commission_scheme', 'แบบค่าคอมมิชชั่น', nn=True),
+  C('line_no', 'smallint', nn=True, th='ลำดับ'),
+  C('from_value', 'qty', nn=True, th='ตั้งแต่ (จำนวนเงิน หรือ % ของเป้า)'),
+  C('rate', 'qty', nn=True, th='อัตรา % ของขั้นนี้'),
+], uniq=[('scheme_id','line_no')]))
+add(T('md_commission_rate', 'อัตราพิเศษของแบบค่าคอมมิชชั่น — ลูกค้า+สินค้า > สินค้า > หมวดสินค้า > ลูกค้า > ขั้นบันได/อัตราพื้นฐาน', 'md', express='(ใหม่)', cols=[
+  lk('scheme_id', 'md_commission_scheme', 'แบบค่าคอมมิชชั่น', nn=True),
+  C('line_no', 'smallint', nn=True, th='ลำดับ'),
+  lk('customer_id', 'md_customer', 'ลูกค้า (ว่าง = ทุกลูกค้า)'),
+  lk('item_id', 'md_item', 'สินค้า (ว่าง = ทุกสินค้า)'),
+  C('item_category_code', 'code10', th='หมวดสินค้า lookup 22 (เมื่อไม่ระบุสินค้า)'),
+  C('rate', 'qty', nn=True, th='อัตรา (% หรือ บาท/หน่วย ตามฐานของแบบ)'),
+  C('remark', 'str200', th='หมายเหตุ'),
+], uniq=[('scheme_id','line_no')]))
 
 add(T('md_bank_account', 'บัญชีเงินฝากของกิจการ', 'md', express='BKMAS', cols=[
   C('code', 'code10', nn=True, th='รหัสบัญชีเงินฝาก เช่น C1 S1', src='BKMAS.BNKACC'),
@@ -1792,7 +1822,8 @@ add(T('pay_run_line', 'บรรทัดเงินได้/เงินห�
   C('rate', 'qty', th='อัตราต่อหน่วย'),
   C('multiplier', 'rate', th='ตัวคูณ'),
   C('amount', 'money', nn=True, th='จำนวนเงิน (บวกเสมอ — ทิศตามรายการ)'),
-  C('source', 'code10', nn=True, th='WAGE RECUR MANUAL IMPORT SYSTEM', chk="source IN ('WAGE','RECUR','MANUAL','IMPORT','SYSTEM')"),
+  C('source', 'code10', nn=True, th='WAGE RECUR MANUAL IMPORT SYSTEM COMMISSION (ค่าคอมฯ ค้างจ่ายที่ดึงเข้ารอบ — ลงบัญชีตัดค่าคอมฯ ค้างจ่าย HANDOFF 230)', chk="source IN ('WAGE','RECUR','MANUAL','IMPORT','SYSTEM','COMMISSION')"),
+  lk('salesperson_id', 'md_salesperson', 'พนักงานขายของค่าคอมฯ ที่จ่ายในบรรทัดนี้ (source COMMISSION)'),
   C('note', 'str200', th='ที่มา เช่น 16 วัน × 30000 ÷ 30'),
   C('sort_order', 'int', nn=True, d='0', th='ลำดับ'),
 ], idx=[('run_employee_id',)]))
@@ -1825,6 +1856,54 @@ add(T('pay_filing', 'การยื่นแบบ/นำส่งของร�
   C('note', 'str200', th='หมายเหตุ'),
   C('cancel_reason', 'str200', th='เหตุผลที่ยกเลิก'),
 ], idx=[('company_id','form','period')]))
+
+add(T('doc_commission_run', 'รอบค่าคอมมิชชั่น (HANDOFF 230) — บันทึก = ลงบัญชีตั้งค้างจ่ายทันที (Dr ค่าคอมมิชชั่น / Cr ค่าคอมมิชชั่นค้างจ่าย แยกบรรทัดตามพนักงานขาย) · ยกเลิก = ใบสำคัญถูกยกเลิก รายการขายกลับไปคิดได้ใหม่', 'doc', sync='server', express='(ใหม่)', cols=[
+  C('doc_no', 'code30', nn=True, th='เลขที่ (CMปปดดนนนน)'),
+  C('date_from', 'date', nn=True, th='งวดตั้งแต่'),
+  C('date_to', 'date', nn=True, th='งวดถึง'),
+  C('accrual_date', 'date', nn=True, th='วันที่ใบสำคัญตั้งค้างจ่าย'),
+  C('status', 'char1', nn=True, d="'N'", th='N=บันทึกแล้ว (ลงบัญชี) C=ยกเลิก', chk="status IN ('N','C')"),
+  lk('journal_id', 'gl_journal', 'ใบสำคัญตั้งค้างจ่าย'),
+  lk('expense_account_id', 'gl_account', 'บัญชีค่าคอมมิชชั่น (เดบิต)'),
+  lk('payable_account_id', 'gl_account', 'บัญชีค่าคอมมิชชั่นค้างจ่าย (เครดิต)'),
+  C('salesperson_count', 'int', nn=True, d='0', th='จำนวนพนักงานขาย'),
+  C('total_commission', 'money', nn=True, d='0', th='รวมค่าคอมฯ ตั้งค้างจ่าย'),
+  C('note', 'str200', th='หมายเหตุ'),
+  C('cancel_reason', 'str200', th='เหตุผลที่ยกเลิก'),
+], idx=[('company_id','date_to')]))
+add(T('doc_commission_run_person', 'ยอดค่าคอมมิชชั่นของพนักงานขายในรอบ', 'doc', sync='server', express='(ใหม่)', cols=[
+  lk('run_id', 'doc_commission_run', 'รอบค่าคอมมิชชั่น', nn=True),
+  lk('salesperson_id', 'md_salesperson', 'พนักงานขาย', nn=True),
+  C('scheme', 'json', th='แบบค่าคอมฯ ณ วันคำนวณ (รหัส ชื่อ ฐาน ขั้นบันได)'),
+  C('target_amount', 'money', th='เป้าการขายของงวด'),
+  C('base_total', 'qty', nn=True, d='0', th='ฐานรวม (ยอดขาย/กำไรขั้นต้น/จำนวน)'),
+  C('tier_rate', 'qty', th='อัตราของขั้นที่ถึง (ขั้นบันได)'),
+  C('commission', 'money', nn=True, d='0', th='ค่าคอมฯ ของงวด (รวมรายการ)'),
+  C('carry_in', 'money', nn=True, d='0', th='ยอดติดลบยกมาจากรอบก่อน (ลดหนี้มากกว่าค่าคอมฯ)'),
+  C('accrued', 'money', nn=True, d='0', th='ตั้งค้างจ่าย (ค่าคอมฯ + ยอดยกมา ถ้าไม่ติดลบ)'),
+  C('carry_out', 'money', nn=True, d='0', th='ยอดติดลบยกไปรอบหน้า'),
+], uniq=[('run_id','salesperson_id')]))
+add(T('doc_commission_line', 'รายการที่คิดค่าคอมมิชชั่นในรอบ — รายการขาย/รับชำระที่อยู่ในรอบที่ยังไม่ยกเลิกไม่ถูกคิดซ้ำ', 'doc', sync='server', express='(ใหม่)', cols=[
+  lk('run_id', 'doc_commission_run', 'รอบค่าคอมมิชชั่น', nn=True),
+  lk('run_person_id', 'doc_commission_run_person', 'พนักงานขายในรอบ', nn=True),
+  lk('salesperson_id', 'md_salesperson', 'พนักงานขาย', nn=True),
+  C('source_kind', 'char1', nn=True, th='I=บิล/ลดหนี้ ตามวันที่เอกสาร S=รับชำระ/ตัดหนี้ D=มัดจำที่หักในบิล', chk="source_kind IN ('I','S','D')"),
+  lk('header_id', 'doc_header', 'เอกสารขาย (IV HS DR CN)', nn=True),
+  lk('doc_line_id', 'doc_line', 'บรรทัดเอกสารขาย', nn=True),
+  lk('settlement_id', 'doc_settlement', 'การตัดชำระ (เกณฑ์เก็บเงินได้)'),
+  lk('payment_header_id', 'doc_header', 'ใบเสร็จ/เอกสารรับชำระ'),
+  C('event_date', 'date', nn=True, th='วันที่ที่นับเข้างวด'),
+  lk('customer_id', 'md_customer', 'ลูกค้า'),
+  lk('item_id', 'md_item', 'สินค้า'),
+  C('share', 'qty', nn=True, d='1', th='สัดส่วนของบรรทัดที่นับ (เกณฑ์เก็บเงินได้ = ยอดรับชำระ ÷ ยอดบิล)'),
+  C('qty', 'qty', nn=True, d='0', th='จำนวน (ติดลบ = ลดหนี้)'),
+  C('sales_amount', 'money', nn=True, d='0', th='ยอดขายก่อน VAT (ติดลบ = ลดหนี้)'),
+  C('cost_amount', 'money', nn=True, d='0', th='ต้นทุนขาย'),
+  C('base_amount', 'qty', nn=True, d='0', th='ฐานที่คิด'),
+  C('rate', 'qty', th='อัตรา'),
+  C('rate_source', 'str60', th='ที่มาของอัตรา (อัตราพื้นฐาน ขั้นที่ n สินค้า หมวด ลูกค้า)'),
+  C('commission', 'money', nn=True, d='0', th='ค่าคอมฯ'),
+], idx=[('company_id','doc_line_id'), ('company_id','header_id'), ('company_id','payment_header_id'), ('run_id',)]))
 
 # =====================================================================
 # SYNC infrastructure

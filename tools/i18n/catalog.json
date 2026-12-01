@@ -1,7 +1,7 @@
 [
 {
 "th": "ยกเลิก",
-"n": 188,
+"n": 192,
 "files": [
 "apps/web/src/App.tsx",
 "apps/web/src/readonly.tsx",
@@ -18,6 +18,7 @@
 "apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/DepositOpening.tsx",
 "apps/web/src/pages/docs/DepositRefunds.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
@@ -82,7 +83,7 @@
 },
 {
 "th": "สถานะ",
-"n": 124,
+"n": 127,
 "files": [
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -95,6 +96,7 @@
 "apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/DepositOpening.tsx",
 "apps/web/src/pages/docs/DepositRefunds.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
@@ -145,7 +147,7 @@
 },
 {
 "th": "บันทึก",
-"n": 116,
+"n": 119,
 "files": [
 "apps/web/src/unsaved.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -159,6 +161,7 @@
 "apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/DepositOpening.tsx",
 "apps/web/src/pages/docs/DepositRefunds.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
@@ -213,7 +216,7 @@
 },
 {
 "th": "วันที่",
-"n": 114,
+"n": 116,
 "files": [
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/components/DocTaxTabs.tsx",
@@ -226,6 +229,7 @@
 "apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/DepositOpening.tsx",
 "apps/web/src/pages/docs/DepositPick.tsx",
 "apps/web/src/pages/docs/DepositRefunds.tsx",
@@ -254,6 +258,7 @@
 "apps/web/src/pages/tools/DocImport.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx",
 "apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/commission.ts",
 "apps/server/src/modules/reports/gl.ts",
 "apps/server/src/modules/reports/parties.ts",
 "apps/server/src/modules/reports/register.ts",
@@ -267,51 +272,8 @@
 ]
 },
 {
-"th": "จำนวนเงิน",
-"n": 98,
-"files": [
-"apps/web/src/components/DiscountInput.tsx",
-"apps/web/src/components/Movements.tsx",
-"apps/web/src/components/SubstituteReceipt.tsx",
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/server/src/modules/payroll/runs.ts",
-"apps/server/src/modules/reports/analysis.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/settle-detail.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/doc-line-rules.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/payroll.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "ลูกค้า",
-"n": 98,
+"n": 103,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/ListExport.tsx",
@@ -322,6 +284,7 @@
 "apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/DepositOpening.tsx",
 "apps/web/src/pages/docs/DepositRefunds.tsx",
 "apps/web/src/pages/docs/HoldNote.tsx",
@@ -361,6 +324,7 @@
 "apps/server/src/modules/reports/parties.ts",
 "apps/server/src/modules/reports/register.ts",
 "apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/commission.ts",
 "packages/core/src/doc-calc.ts",
 "packages/core/src/doc-import.ts",
 "packages/core/src/master-import.ts",
@@ -371,8 +335,52 @@
 ]
 },
 {
+"th": "จำนวนเงิน",
+"n": 99,
+"files": [
+"apps/web/src/components/DiscountInput.tsx",
+"apps/web/src/components/Movements.tsx",
+"apps/web/src/components/SubstituteReceipt.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/server/src/modules/payroll/runs.ts",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/commission.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/doc-line-rules.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/payroll.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "รายการ",
-"n": 81,
+"n": 85,
 "files": [
 "apps/web/src/components/ListExport.tsx",
 "apps/web/src/components/LkSelect.tsx",
@@ -383,6 +391,7 @@
 "apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/DepositOpening.tsx",
 "apps/web/src/pages/docs/DepositRefunds.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
@@ -417,12 +426,13 @@
 },
 {
 "th": "รหัส",
-"n": 78,
+"n": 82,
 "files": [
 "apps/web/src/components/LkSelect.tsx",
 "apps/web/src/components/WtsConnect.tsx",
 "apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/DepositOpening.tsx",
 "apps/web/src/pages/docs/DepositRefunds.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
@@ -455,6 +465,7 @@
 "apps/web/src/pages/settings/Usage.tsx",
 "apps/web/src/pages/tools/MasterImport.tsx",
 "apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/commission.ts",
 "apps/server/src/modules/reports/fa.ts",
 "apps/server/src/modules/reports/parties.ts",
 "packages/core/src/doc-import.ts",
@@ -517,7 +528,7 @@
 },
 {
 "th": "ผู้จำหน่าย",
-"n": 68,
+"n": 70,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -566,8 +577,49 @@
 ]
 },
 {
+"th": "หมายเหตุ",
+"n": 66,
+"files": [
+"apps/web/src/components/AddressHistory.tsx",
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/components/VatHistory.tsx",
+"apps/web/src/components/WtsConnect.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/gl/Jobs.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/inventory/Counts.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/AiSettings.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/settings/PrintForms.tsx",
+"apps/web/src/pages/settings/Tenants.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"packages/core/src/doc-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "ลบ",
-"n": 61,
+"n": 63,
 "files": [
 "apps/web/src/readonly.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -578,6 +630,7 @@
 "apps/web/src/components/VatHistory.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
 "apps/web/src/pages/docs/SettleDocs.tsx",
 "apps/web/src/pages/fa/Assets.tsx",
@@ -606,46 +659,6 @@
 "apps/server/src/modules/reports/gl.ts",
 "packages/core/src/activity-actions.ts",
 "packages/core/src/baht.ts"
-]
-},
-{
-"th": "หมายเหตุ",
-"n": 61,
-"files": [
-"apps/web/src/components/AddressHistory.tsx",
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/components/VatHistory.tsx",
-"apps/web/src/components/WtsConnect.tsx",
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/gl/Jobs.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/inventory/Counts.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/AiSettings.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/web/src/pages/settings/PrintForms.tsx",
-"apps/web/src/pages/settings/Tenants.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"packages/core/src/doc-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -695,7 +708,7 @@
 },
 {
 "th": "ปิด",
-"n": 57,
+"n": 58,
 "files": [
 "apps/web/src/ui.tsx",
 "apps/web/src/components/AiBill.tsx",
@@ -707,6 +720,7 @@
 "apps/web/src/components/SubstituteReceipt.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/StockDocs.tsx",
 "apps/web/src/pages/fa/Assets.tsx",
 "apps/web/src/pages/finance/Banking.tsx",
@@ -742,7 +756,7 @@
 },
 {
 "th": "เลขที่",
-"n": 56,
+"n": 58,
 "files": [
 "apps/web/src/components/AddressFields.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -753,6 +767,7 @@
 "apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/DepositOpening.tsx",
 "apps/web/src/pages/docs/DepositRefunds.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
@@ -769,6 +784,7 @@
 "apps/web/src/pages/tax/Etax.tsx",
 "apps/web/src/pages/tax/Wht50.tsx",
 "apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/commission.ts",
 "apps/server/src/modules/reports/gl.ts",
 "apps/server/src/modules/reports/parties.ts",
 "apps/server/src/modules/reports/register.ts",
@@ -888,7 +904,7 @@
 },
 {
 "th": "เอกสาร",
-"n": 47,
+"n": 48,
 "files": [
 "apps/web/src/unsaved.tsx",
 "apps/web/src/components/DocEdit.tsx",
@@ -896,6 +912,7 @@
 "apps/web/src/pages/docs/BankRecon.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/DepositOpening.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/web/src/pages/inventory/Stock.tsx",
@@ -923,10 +940,11 @@
 },
 {
 "th": "เลิกใช้",
-"n": 44,
+"n": 46,
 "files": [
 "apps/web/src/components/MasterBar.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/finance/Banking.tsx",
 "apps/web/src/pages/gl/Accounts.tsx",
 "apps/web/src/pages/gl/Jobs.tsx",
@@ -952,9 +970,10 @@
 },
 {
 "th": "ใช้งาน",
-"n": 44,
+"n": 46,
 "files": [
 "apps/web/src/components/MasterBar.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/finance/Banking.tsx",
 "apps/web/src/pages/gl/Accounts.tsx",
 "apps/web/src/pages/gl/Jobs.tsx",
@@ -975,6 +994,40 @@
 "apps/server/src/modules/company-move.ts",
 "apps/server/src/modules/invite.ts",
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "สินค้า",
+"n": 43,
+"files": [
+"apps/web/src/components/CopyChoices.tsx",
+"apps/web/src/components/LineEndPrompt.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/inventory/Counts.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/import/express/migrate.ts",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/import-masters.ts",
+"apps/server/src/modules/items.ts",
+"apps/server/src/modules/serials.ts",
+"apps/server/src/modules/stock.ts",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/commission.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/etax.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/items.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -1088,40 +1141,8 @@
 ]
 },
 {
-"th": "สินค้า",
-"n": 39,
-"files": [
-"apps/web/src/components/CopyChoices.tsx",
-"apps/web/src/components/LineEndPrompt.tsx",
-"apps/web/src/pages/inventory/Counts.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/owned.ts",
-"apps/server/src/import/express/migrate.ts",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/import-masters.ts",
-"apps/server/src/modules/items.ts",
-"apps/server/src/modules/serials.ts",
-"apps/server/src/modules/stock.ts",
-"apps/server/src/modules/reports/analysis.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/etax.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/items.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/reports.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "ถึง",
-"n": 37,
+"n": 38,
 "files": [
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -1134,6 +1155,7 @@
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/DepositRefunds.tsx",
 "apps/web/src/pages/docs/PettyCash.tsx",
 "apps/web/src/pages/docs/SettleDocs.tsx",
@@ -1152,6 +1174,103 @@
 "apps/web/src/pages/settings/ActivityLog.tsx",
 "apps/web/src/pages/tax/Etax.tsx",
 "packages/core/src/payroll.ts"
+]
+},
+{
+"th": "พนักงานขาย",
+"n": 38,
+"files": [
+"apps/web/src/components/AddWrap.tsx",
+"apps/web/src/components/CopyChoices.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/modules/master-import.ts",
+"apps/server/src/modules/parties.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/commission.ts",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/register.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/pdpa.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "คลิก/Enter",
+"n": 37,
+"files": [
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx"
+]
+},
+{
+"th": "คำอธิบาย",
+"n": 36,
+"files": [
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/reports/FsLayouts.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/master-import.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/payroll/files.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/doc-line-rules.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -1183,36 +1302,6 @@
 ]
 },
 {
-"th": "คำอธิบาย",
-"n": 35,
-"files": [
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/reports/FsLayouts.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/master-import.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/gl/journal-import.ts",
-"apps/server/src/modules/payroll/files.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/doc-line-rules.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "ยกเลิกเอกสาร",
 "n": 35,
 "files": [
@@ -1225,6 +1314,75 @@
 "apps/web/src/pages/docs/StockDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "เครดิต",
+"n": 35,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/PostingTab.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/reports/JournalBook.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/web/src/pages/settings/RepostPanel.tsx",
+"apps/web/src/pages/settings/YearFix.tsx",
+"apps/server/src/modules/docs/opening.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/parties.ts",
+"packages/core/src/bank-statement.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "แก้ไข",
+"n": 35,
+"files": [
+"apps/web/src/readonly.tsx",
+"apps/web/src/ui.tsx",
+"apps/web/src/components/DocEdit.tsx",
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/components/MasterBar.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/web/src/pages/gl/InventoryAccount.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/ApiKeys.tsx",
+"apps/web/src/pages/settings/Company.tsx",
+"apps/web/src/pages/settings/Defaults.tsx",
+"apps/web/src/pages/settings/Permissions.tsx",
+"apps/web/src/pages/settings/Users.tsx",
+"apps/server/src/modules/commission.ts",
+"apps/server/src/modules/permissions.ts",
+"apps/server/src/modules/payroll/files.ts",
+"apps/server/src/modules/payroll/runs.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/activity-actions.ts"
 ]
 },
 {
@@ -1250,6 +1408,33 @@
 "packages/core/src/list-export.ts",
 "packages/core/src/printforms.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "ทั้งหมด",
+"n": 34,
+"files": [
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/provider/ProviderActions.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/settings/Signups.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/commission.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/register.ts",
+"apps/server/src/modules/reports/stock.ts",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/reports.ts"
 ]
 },
 {
@@ -1281,129 +1466,34 @@
 ]
 },
 {
-"th": "เครดิต",
-"n": 34,
+"th": "รวม",
+"n": 32,
 "files": [
 "apps/web/src/components/DocPrint.tsx",
+"apps/web/src/components/DocTaxTabs.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
 "apps/web/src/pages/docs/PostingTab.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Opening.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/reports/JournalBook.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/web/src/pages/settings/RepostPanel.tsx",
-"apps/web/src/pages/settings/YearFix.tsx",
-"apps/server/src/modules/docs/opening.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/parties.ts",
-"packages/core/src/bank-statement.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "คลิก/Enter",
-"n": 33,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
 "apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
 "apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
 "apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/PlatformAiKey.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx"
-]
-},
-{
-"th": "ทั้งหมด",
-"n": 33,
-"files": [
-"apps/web/src/components/ListExport.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/provider/ProviderActions.tsx",
-"apps/web/src/pages/provider/ProviderConsole.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx",
-"apps/web/src/pages/settings/Signups.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/server/src/modules/reports/analysis.ts",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/gl/reports.ts",
 "apps/server/src/modules/reports/gl.ts",
 "apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/register.ts",
-"apps/server/src/modules/reports/stock.ts",
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/reports.ts"
-]
-},
-{
-"th": "แก้ไข",
-"n": 33,
-"files": [
-"apps/web/src/readonly.tsx",
-"apps/web/src/ui.tsx",
-"apps/web/src/components/DocEdit.tsx",
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/components/MasterBar.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/InventoryAccount.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/ApiKeys.tsx",
-"apps/web/src/pages/settings/Company.tsx",
-"apps/web/src/pages/settings/Defaults.tsx",
-"apps/web/src/pages/settings/Permissions.tsx",
-"apps/web/src/pages/settings/Users.tsx",
-"apps/server/src/modules/permissions.ts",
-"apps/server/src/modules/payroll/files.ts",
-"apps/server/src/modules/payroll/runs.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/activity-actions.ts"
+"packages/core/src/import-mapping.ts"
 ]
 },
 {
@@ -1427,65 +1517,6 @@
 "apps/server/src/modules/security.ts",
 "apps/server/src/modules/reports/gl.ts",
 "packages/core/src/usage.ts"
-]
-},
-{
-"th": "พนักงานขาย",
-"n": 31,
-"files": [
-"apps/web/src/components/AddWrap.tsx",
-"apps/web/src/components/CopyChoices.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/server/src/owned.ts",
-"apps/server/src/modules/master-import.ts",
-"apps/server/src/modules/parties.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/reports/analysis.ts",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/register.ts",
-"apps/server/src/modules/reports/settle-detail.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/pdpa.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/reports.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "รวม",
-"n": 31,
-"files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/components/DocTaxTabs.tsx",
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/PostingTab.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/settings/PlatformAiKey.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/gl/reports.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/parties.ts",
-"packages/core/src/import-mapping.ts"
 ]
 },
 {
@@ -1554,10 +1585,11 @@
 },
 {
 "th": "บัญชี",
-"n": 27,
+"n": 28,
 "files": [
 "apps/web/src/components/ReportFilters.tsx",
 "apps/web/src/components/WtsConnect.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/finance/Banking.tsx",
 "apps/web/src/pages/gl/Accounts.tsx",
 "apps/web/src/pages/gl/InventoryAccount.tsx",
@@ -1581,6 +1613,30 @@
 ]
 },
 {
+"th": "เดบิต",
+"n": 28,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/PostingTab.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/reports/JournalBook.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/server/src/modules/docs/opening.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/parties.ts",
+"packages/core/src/bank-statement.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/printforms.ts"
+]
+},
+{
 "th": "บัญชีเงินฝาก",
 "n": 27,
 "files": [
@@ -1598,6 +1654,26 @@
 "packages/core/src/doc-import.ts",
 "packages/core/src/printforms.ts",
 "packages/core/src/reports.ts"
+]
+},
+{
+"th": "ประเภท",
+"n": 27,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/Permissions.tsx",
+"apps/server/src/modules/reports/commission.ts",
+"apps/server/src/modules/reports/parties.ts"
 ]
 },
 {
@@ -1628,29 +1704,6 @@
 ]
 },
 {
-"th": "เดบิต",
-"n": 27,
-"files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/docs/PostingTab.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Opening.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/reports/JournalBook.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/server/src/modules/docs/opening.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/parties.ts",
-"packages/core/src/bank-statement.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/printforms.ts"
-]
-},
-{
 "th": "คงเหลือ",
 "n": 26,
 "files": [
@@ -1670,6 +1723,23 @@
 ]
 },
 {
+"th": "ค่าใช้จ่าย",
+"n": 26,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/reports/Dashboard.tsx",
+"apps/server/src/modules/docs/cashdocs.ts",
+"apps/server/src/modules/gl/reports.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/doc-calc.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "รายได้",
 "n": 26,
 "files": [
@@ -1686,6 +1756,38 @@
 "packages/core/src/doc-calc.ts",
 "packages/core/src/gl-link.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "วันที่ไม่ถูกต้อง",
+"n": 26,
+"files": [
+"apps/server/src/modules/bank-statements.ts",
+"apps/server/src/modules/bankrecon.ts",
+"apps/server/src/modules/cheques.ts",
+"apps/server/src/modules/commission.ts",
+"apps/server/src/modules/etax.ts",
+"apps/server/src/modules/fa.ts",
+"apps/server/src/modules/party-movements.ts",
+"apps/server/src/modules/pdpa.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/serials.ts",
+"apps/server/src/modules/stock.ts",
+"apps/server/src/modules/vat.ts",
+"apps/server/src/modules/wht.ts",
+"apps/server/src/modules/docs/bankdocs.ts",
+"apps/server/src/modules/docs/bills.ts",
+"apps/server/src/modules/docs/cashdocs.ts",
+"apps/server/src/modules/docs/depositrefund.ts",
+"apps/server/src/modules/docs/opening.ts",
+"apps/server/src/modules/docs/payments.ts",
+"apps/server/src/modules/docs/pettycash.ts",
+"apps/server/src/modules/docs/settle.ts",
+"apps/server/src/modules/docs/stockcount.ts",
+"apps/server/src/modules/docs/stockdocs.ts",
+"apps/server/src/modules/docs/stockopening.ts",
+"apps/server/src/modules/docs/trade.ts",
+"apps/server/src/modules/payroll/master.ts"
 ]
 },
 {
@@ -1712,69 +1814,28 @@
 ]
 },
 {
-"th": "ค่าใช้จ่าย",
+"th": "ลบบรรทัด",
 "n": 25,
 "files": [
-"apps/web/src/ui.tsx",
+"apps/web/src/components/Notes.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
 "apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/reports/Dashboard.tsx",
-"apps/server/src/modules/docs/cashdocs.ts",
-"apps/server/src/modules/gl/reports.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-calc.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "ประเภท",
-"n": 25,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/gl/Jobs.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
 "apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
 "apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
 "apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/settings/Permissions.tsx",
-"apps/server/src/modules/reports/parties.ts"
-]
-},
-{
-"th": "วันที่ไม่ถูกต้อง",
-"n": 25,
-"files": [
-"apps/server/src/modules/bank-statements.ts",
-"apps/server/src/modules/bankrecon.ts",
-"apps/server/src/modules/cheques.ts",
-"apps/server/src/modules/etax.ts",
-"apps/server/src/modules/fa.ts",
-"apps/server/src/modules/party-movements.ts",
-"apps/server/src/modules/pdpa.ts",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/serials.ts",
-"apps/server/src/modules/stock.ts",
-"apps/server/src/modules/vat.ts",
-"apps/server/src/modules/wht.ts",
-"apps/server/src/modules/docs/bankdocs.ts",
-"apps/server/src/modules/docs/bills.ts",
-"apps/server/src/modules/docs/cashdocs.ts",
-"apps/server/src/modules/docs/depositrefund.ts",
-"apps/server/src/modules/docs/opening.ts",
-"apps/server/src/modules/docs/payments.ts",
-"apps/server/src/modules/docs/pettycash.ts",
-"apps/server/src/modules/docs/settle.ts",
-"apps/server/src/modules/docs/stockcount.ts",
-"apps/server/src/modules/docs/stockdocs.ts",
-"apps/server/src/modules/docs/stockopening.ts",
-"apps/server/src/modules/docs/trade.ts",
-"apps/server/src/modules/payroll/master.ts"
+"apps/web/src/pages/settings/DataTables.tsx",
+"apps/web/src/pages/tax/Wht50.tsx"
 ]
 },
 {
@@ -1842,27 +1903,53 @@
 ]
 },
 {
-"th": "ลบบรรทัด",
-"n": 24,
+"th": "ตั้งแต่",
+"n": 23,
 "files": [
-"apps/web/src/components/Notes.tsx",
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/components/Movements.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankRecon.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
 "apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
 "apps/web/src/pages/docs/StockDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Jobs.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/reports/Dashboard.tsx",
+"apps/web/src/pages/reports/JobCost.tsx",
+"apps/web/src/pages/tax/Etax.tsx",
+"packages/core/src/commission.ts",
+"packages/core/src/payroll.ts"
+]
+},
+{
+"th": "ใบสำคัญ",
+"n": 23,
+"files": [
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankRecon.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Books.tsx",
 "apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
 "apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/DataTables.tsx",
-"apps/web/src/pages/tax/Wht50.tsx"
+"apps/web/src/pages/settings/Backup.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/modules/neighbors.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/gl/journals.ts"
 ]
 },
 {
@@ -1944,54 +2031,6 @@
 "packages/core/src/menu.ts",
 "packages/core/src/printforms.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "ตั้งแต่",
-"n": 21,
-"files": [
-"apps/web/src/components/ListExport.tsx",
-"apps/web/src/components/Movements.tsx",
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankRecon.tsx",
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/reports/Dashboard.tsx",
-"apps/web/src/pages/reports/JobCost.tsx",
-"apps/web/src/pages/tax/Etax.tsx",
-"packages/core/src/payroll.ts"
-]
-},
-{
-"th": "ใบสำคัญ",
-"n": 21,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankRecon.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Books.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Backup.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/server/src/owned.ts",
-"apps/server/src/modules/neighbors.ts",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/gl/fiscal-years.ts",
-"apps/server/src/modules/gl/journals.ts"
 ]
 },
 {
@@ -2205,6 +2244,23 @@
 ]
 },
 {
+"th": "อัตรา",
+"n": 18,
+"files": [
+"apps/web/src/components/DocTaxTabs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/settings/DataTables.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"packages/core/src/journal-import.ts"
+]
+},
+{
 "th": "กลับรายการ",
 "n": 17,
 "files": [
@@ -2306,6 +2362,24 @@
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx",
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "งวด",
+"n": 16,
+"files": [
+"apps/web/src/components/PeriodPicker.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/web/src/pages/gl/InventoryAccount.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/reports/ReportCenter.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx"
 ]
 },
 {
@@ -2496,6 +2570,27 @@
 ]
 },
 {
+"th": "+ ใหม่",
+"n": 15,
+"files": [
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/payroll/Employees.tsx"
+]
+},
+{
 "th": "กลุ่ม",
 "n": 15,
 "files": [
@@ -2505,23 +2600,6 @@
 "apps/web/src/pages/settings/Permissions.tsx",
 "apps/web/src/pages/settings/Users.tsx",
 "packages/core/src/journal-import.ts"
-]
-},
-{
-"th": "งวด",
-"n": 15,
-"files": [
-"apps/web/src/components/PeriodPicker.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/InventoryAccount.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/reports/ReportCenter.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx"
 ]
 },
 {
@@ -2595,22 +2673,6 @@
 ]
 },
 {
-"th": "อัตรา",
-"n": 15,
-"files": [
-"apps/web/src/components/DocTaxTabs.tsx",
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/settings/DataTables.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"packages/core/src/journal-import.ts"
-]
-},
-{
 "th": "เหตุผลที่ยกเลิก",
 "n": 15,
 "files": [
@@ -2628,26 +2690,6 @@
 "apps/web/src/pages/gl/JournalForm.tsx",
 "apps/web/src/pages/inventory/Counts.tsx",
 "apps/web/src/pages/inventory/StockOpening.tsx"
-]
-},
-{
-"th": "+ ใหม่",
-"n": 14,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/payroll/Employees.tsx"
 ]
 },
 {
@@ -2778,6 +2820,24 @@
 ]
 },
 {
+"th": "🖨 พิมพ์",
+"n": 14,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/reports/AccountDetail.tsx",
+"apps/web/src/pages/reports/JobCost.tsx",
+"apps/web/src/pages/reports/JournalBook.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/reports/Statements.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/tax/Wht50.tsx"
+]
+},
+{
 "th": "ทุกสถานะ",
 "n": 13,
 "files": [
@@ -2868,20 +2928,17 @@
 ]
 },
 {
-"th": "🖨 พิมพ์",
+"th": "เหตุผล",
 "n": 13,
 "files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/reports/AccountDetail.tsx",
-"apps/web/src/pages/reports/JobCost.tsx",
-"apps/web/src/pages/reports/JournalBook.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/reports/Statements.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/tax/Wht50.tsx"
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Signups.tsx",
+"apps/server/src/modules/reports/stock.ts"
 ]
 },
 {
@@ -2993,6 +3050,16 @@
 ]
 },
 {
+"th": "หนี้สิน",
+"n": 12,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/server/src/modules/gl/reports.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/gl-link.ts"
+]
+},
+{
 "th": "หักเงินมัดจำ",
 "n": 12,
 "files": [
@@ -3036,6 +3103,23 @@
 ]
 },
 {
+"th": "เปิด",
+"n": 12,
+"files": [
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/gl/YearEnd.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
 "th": "เลือกลูกค้า/ผู้จำหน่าย",
 "n": 12,
 "files": [
@@ -3043,19 +3127,6 @@
 "apps/server/src/modules/docs/opening.ts",
 "apps/server/src/modules/docs/settle.ts",
 "apps/server/src/modules/docs/trade.ts"
-]
-},
-{
-"th": "เหตุผล",
-"n": 12,
-"files": [
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Signups.tsx",
-"apps/server/src/modules/reports/stock.ts"
 ]
 },
 {
@@ -3250,16 +3321,6 @@
 ]
 },
 {
-"th": "หนี้สิน",
-"n": 11,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/server/src/modules/gl/reports.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/gl-link.ts"
-]
-},
-{
 "th": "หมดอายุ",
 "n": 11,
 "files": [
@@ -3268,6 +3329,33 @@
 "apps/web/src/pages/settings/ApiKeys.tsx",
 "apps/web/src/pages/settings/Signups.tsx",
 "apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "หมวดสินค้า",
+"n": 11,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/reports/Dashboard.tsx",
+"apps/server/src/import/express/migrate.ts",
+"packages/core/src/commission.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/menu.ts"
+]
+},
+{
+"th": "อัตรา %",
+"n": 11,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/modules/reports/tax.ts"
 ]
 },
 {
@@ -3294,22 +3382,6 @@
 "apps/web/src/pages/payroll/Runs.tsx",
 "packages/core/src/doc-import.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "เปิด",
-"n": 11,
-"files": [
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/gl/YearEnd.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/provider/ProviderConsole.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/settings/Users.tsx"
 ]
 },
 {
@@ -3381,6 +3453,21 @@
 "apps/web/src/pages/settings/PlatformAiKey.tsx",
 "apps/web/src/pages/settings/Tenants.tsx",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "ตัวอย่างการลงบัญชี",
+"n": 10,
+"files": [
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx"
 ]
 },
 {
@@ -3631,17 +3718,17 @@
 ]
 },
 {
-"th": "ตัวอย่างการลงบัญชี",
+"th": "บันทึกแล้ว",
 "n": 9,
 "files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx"
+"apps/web/src/pages/gl/Books.tsx",
+"apps/web/src/pages/settings/AiSettings.tsx",
+"apps/web/src/pages/settings/Branches.tsx",
+"apps/web/src/pages/settings/Departments.tsx",
+"apps/web/src/pages/settings/Users.tsx",
+"apps/server/src/modules/payroll/runs.ts"
 ]
 },
 {
@@ -3667,6 +3754,21 @@
 "apps/server/src/modules/reports/parties.ts",
 "apps/server/src/modules/reports/register.ts",
 "apps/server/src/modules/reports/tax.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "รับชำระ",
+"n": 9,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/import-fields.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/reports/commission.ts",
+"apps/server/src/modules/reports/parties.ts",
 "packages/core/src/trade-import.ts"
 ]
 },
@@ -3732,18 +3834,6 @@
 ]
 },
 {
-"th": "หมวดสินค้า",
-"n": 9,
-"files": [
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/reports/Dashboard.tsx",
-"apps/server/src/import/express/migrate.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/menu.ts"
-]
-},
-{
 "th": "หมายเลขสินค้า",
 "n": 9,
 "files": [
@@ -3764,18 +3854,6 @@
 "packages/core/src/payroll-import.ts",
 "packages/core/src/payroll.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "อัตรา %",
-"n": 9,
-"files": [
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/modules/reports/tax.ts"
 ]
 },
 {
@@ -4049,6 +4127,20 @@
 ]
 },
 {
+"th": "ปี",
+"n": 8,
+"files": [
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/components/PeriodPicker.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx"
+]
+},
+{
 "th": "ปีที่แล้ว",
 "n": 8,
 "files": [
@@ -4070,6 +4162,20 @@
 "apps/web/src/pages/payroll/Forms.tsx",
 "apps/web/src/pages/payroll/PaySetup.tsx",
 "apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
+"th": "พนักงาน",
+"n": 8,
+"files": [
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/server/src/modules/parties.ts",
+"apps/server/src/modules/payroll/files.ts",
+"apps/server/src/modules/payroll/master.ts",
+"packages/core/src/menu.ts"
 ]
 },
 {
@@ -4241,6 +4347,17 @@
 ]
 },
 {
+"th": "แบบค่าคอมมิชชั่น",
+"n": 8,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/modules/commission.ts",
+"packages/core/src/menu.ts"
+]
+},
+{
 "th": "แสดงรายงาน",
 "n": 8,
 "files": [
@@ -4409,19 +4526,6 @@
 ]
 },
 {
-"th": "บันทึกแล้ว",
-"n": 7,
-"files": [
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/gl/Books.tsx",
-"apps/web/src/pages/settings/AiSettings.tsx",
-"apps/web/src/pages/settings/Branches.tsx",
-"apps/web/src/pages/settings/Departments.tsx",
-"apps/web/src/pages/settings/Users.tsx",
-"apps/server/src/modules/payroll/runs.ts"
-]
-},
-{
 "th": "ประเภทลูกค้า",
 "n": 7,
 "files": [
@@ -4434,16 +4538,13 @@
 ]
 },
 {
-"th": "ปี",
+"th": "ป้อนเหตุผล",
 "n": 7,
 "files": [
-"apps/web/src/components/ListExport.tsx",
-"apps/web/src/components/PeriodPicker.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx"
+"apps/server/src/modules/cheques.ts",
+"apps/server/src/modules/commission.ts",
+"apps/server/src/modules/payroll/files.ts",
+"apps/server/src/modules/payroll/runs.ts"
 ]
 },
 {
@@ -4562,19 +4663,6 @@
 ]
 },
 {
-"th": "รับชำระ",
-"n": 7,
-"files": [
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/import-fields.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/reports/parties.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "ราคาขาย",
 "n": 7,
 "files": [
@@ -4600,6 +4688,17 @@
 "apps/web/src/pages/docs/Cheques.tsx",
 "apps/server/src/modules/reports/stock.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "วันที่เริ่มต้องไม่เกินวันที่สิ้นสุด",
+"n": 7,
+"files": [
+"apps/server/src/modules/commission.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/projects.ts",
+"apps/server/src/modules/gl/reports.ts",
+"apps/server/src/modules/reports/dashboard.ts"
 ]
 },
 {
@@ -4918,6 +5017,14 @@
 ]
 },
 {
+"th": "ตั้งค้างจ่าย",
+"n": 6,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/modules/reports/commission.ts"
+]
+},
+{
 "th": "ถนน",
 "n": 6,
 "files": [
@@ -4960,15 +5067,6 @@
 ]
 },
 {
-"th": "ป้อนเหตุผล",
-"n": 6,
-"files": [
-"apps/server/src/modules/cheques.ts",
-"apps/server/src/modules/payroll/files.ts",
-"apps/server/src/modules/payroll/runs.ts"
-]
-},
-{
 "th": "ผู้ขาย",
 "n": 6,
 "files": [
@@ -4989,18 +5087,6 @@
 "apps/web/src/components/ListExport.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/settings/Company.tsx"
-]
-},
-{
-"th": "พนักงาน",
-"n": 6,
-"files": [
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/server/src/modules/payroll/files.ts",
-"apps/server/src/modules/payroll/master.ts",
-"packages/core/src/menu.ts"
 ]
 },
 {
@@ -5098,16 +5184,6 @@
 "apps/server/src/modules/projects.ts",
 "apps/server/src/modules/gl/reports.ts",
 "apps/server/src/modules/gl/routes.ts"
-]
-},
-{
-"th": "วันที่เริ่มต้องไม่เกินวันที่สิ้นสุด",
-"n": 6,
-"files": [
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/projects.ts",
-"apps/server/src/modules/gl/reports.ts",
-"apps/server/src/modules/reports/dashboard.ts"
 ]
 },
 {
@@ -5645,6 +5721,17 @@
 "apps/server/src/modules/reports/stock.ts",
 "packages/core/src/master-import.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "บิล",
+"n": 5,
+"files": [
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"packages/core/src/usage.ts"
 ]
 },
 {
@@ -6555,6 +6642,15 @@
 ]
 },
 {
+"th": "ค่าคอมฯ",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/modules/reports/commission.ts"
+]
+},
+{
 "th": "ค่าจ้าง",
 "n": 4,
 "files": [
@@ -6693,6 +6789,14 @@
 ]
 },
 {
+"th": "ชื่อพนักงานขาย",
+"n": 4,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/modules/reports/commission.ts"
+]
+},
+{
 "th": "ชื่อย่อ",
 "n": 4,
 "files": [
@@ -6731,6 +6835,32 @@
 "apps/web/src/pages/settings/ApiKeys.tsx",
 "apps/web/src/pages/settings/Permissions.tsx",
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "ฐาน",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx"
+]
+},
+{
+"th": "ณ วันที่",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/reports/AccountDetail.tsx",
+"apps/web/src/pages/reports/ReportCenter.tsx",
+"apps/server/src/modules/gl/reports.ts"
+]
+},
+{
+"th": "ณ วันที่ {0}",
+"n": 4,
+"files": [
+"apps/server/src/modules/reports/commission.ts",
+"apps/server/src/modules/reports/stock.ts"
 ]
 },
 {
@@ -6967,16 +7097,6 @@
 ]
 },
 {
-"th": "บิล",
-"n": 4,
-"files": [
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"packages/core/src/usage.ts"
-]
-},
-{
 "th": "ประมวลผลสิ้นปี",
 "n": 4,
 "files": [
@@ -7077,6 +7197,16 @@
 ]
 },
 {
+"th": "มัดจำ",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/import/express/migrate.ts",
+"apps/server/src/modules/reports/commission.ts"
+]
+},
+{
 "th": "มี",
 "n": 4,
 "files": [
@@ -7168,6 +7298,15 @@
 "apps/web/src/pages/gl/ChartTemplate.tsx",
 "apps/server/src/import/express/migrate.ts",
 "apps/server/src/modules/reports/gl.ts"
+]
+},
+{
+"th": "รวม {0} คน",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/server/src/modules/reports/commission.ts"
 ]
 },
 {
@@ -7269,6 +7408,14 @@
 "apps/server/src/modules/company-address.ts",
 "apps/server/src/modules/company.ts",
 "apps/server/src/modules/payroll/master.ts"
+]
+},
+{
+"th": "รอบค่าคอมมิชชั่น",
+"n": 4,
+"files": [
+"apps/server/src/modules/commission.ts",
+"apps/server/src/modules/docs/engine.ts"
 ]
 },
 {
@@ -7524,6 +7671,13 @@
 ]
 },
 {
+"th": "อัตราพื้นฐาน",
+"n": 4,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
 "th": "อัตราภาษี",
 "n": 4,
 "files": [
@@ -7681,6 +7835,16 @@
 "apps/server/src/modules/payroll/forms.ts",
 "apps/server/src/modules/payroll/runs.ts",
 "packages/core/src/list-export.ts"
+]
+},
+{
+"th": "เหตุผล: {0}",
+"n": 4,
+"files": [
+"apps/web/src/components/DocDelete.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/server/src/mail/templates.ts"
 ]
 },
 {
@@ -7873,6 +8037,14 @@
 "files": [
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/server/src/modules/print.ts"
+]
+},
+{
+"th": "(ยกเลิก)",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/payroll/Runs.tsx"
 ]
 },
 {
@@ -8137,6 +8309,20 @@
 ]
 },
 {
+"th": "ขั้นบันได",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ขาย › คำนวณค่าคอมมิชชั่น",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ข้อมูลไม่ถูกต้อง",
 "n": 3,
 "files": [
@@ -8239,10 +8425,28 @@
 ]
 },
 {
+"th": "ค่าคอมมิชชั่นค้างจ่าย",
+"n": 3,
+"files": [
+"apps/server/src/modules/commission.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/reports.ts"
+]
+},
+{
 "th": "ค่าจ้างที่จ่ายจริง",
 "n": 3,
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx"
+]
+},
+{
+"th": "ค่านายหน้า",
+"n": 3,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/modules/commission.ts",
+"packages/core/src/forms/wht50.ts"
 ]
 },
 {
@@ -8306,6 +8510,14 @@
 "apps/web/src/pages/docs/BankDocs.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
 "apps/web/src/pages/docs/StockDocs.tsx"
+]
+},
+{
+"th": "ค้างจ่าย",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/modules/reports/commission.ts"
 ]
 },
 {
@@ -8476,13 +8688,6 @@
 ]
 },
 {
-"th": "ชื่อพนักงานขาย",
-"n": 3,
-"files": [
-"apps/web/src/pages/parties/Parties.tsx"
-]
-},
-{
 "th": "ชื่อย่ออังกฤษ",
 "n": 3,
 "files": [
@@ -8551,22 +8756,6 @@
 "files": [
 "apps/web/src/pages/gl/JournalImport.tsx",
 "apps/server/src/modules/parties.ts"
-]
-},
-{
-"th": "ณ วันที่",
-"n": 3,
-"files": [
-"apps/web/src/pages/reports/AccountDetail.tsx",
-"apps/web/src/pages/reports/ReportCenter.tsx",
-"apps/server/src/modules/gl/reports.ts"
-]
-},
-{
-"th": "ณ วันที่ {0}",
-"n": 3,
-"files": [
-"apps/server/src/modules/reports/stock.ts"
 ]
 },
 {
@@ -9236,6 +9425,15 @@
 ]
 },
 {
+"th": "ยอดขาย",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/parties.ts"
+]
+},
+{
 "th": "ยอดที่ต้อง{0}",
 "n": 3,
 "files": [
@@ -9318,6 +9516,15 @@
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/pages/docs/DepositPick.tsx",
 "packages/core/src/import-mapping.ts"
+]
+},
+{
+"th": "รวม {0}",
+"n": 3,
+"files": [
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/commission.ts"
 ]
 },
 {
@@ -9720,6 +9927,14 @@
 ]
 },
 {
+"th": "วันที่ตั้งค้างจ่าย",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/modules/reports/commission.ts"
+]
+},
+{
 "th": "วันที่รับ",
 "n": 3,
 "files": [
@@ -9790,6 +10005,14 @@
 "apps/web/src/pages/gl/Books.tsx",
 "apps/web/src/pages/settings/DocTypes.tsx",
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "วิธีคิด",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx"
 ]
 },
 {
@@ -10439,15 +10662,6 @@
 ]
 },
 {
-"th": "เหตุผล: {0}",
-"n": 3,
-"files": [
-"apps/web/src/components/DocDelete.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/server/src/mail/templates.ts"
-]
-},
-{
 "th": "เหตุผลที่ระงับ",
 "n": 3,
 "files": [
@@ -10486,6 +10700,14 @@
 "files": [
 "apps/web/src/components/MasterBar.tsx",
 "apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "แบบค่าคอมฯ",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -10572,6 +10794,14 @@
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "ใช้กับ",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -10804,6 +11034,15 @@
 ]
 },
 {
+"th": "↻ คำนวณใหม่",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/PostingTab.tsx",
+"apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
 "th": "⬆ 3. เลือกแฟ้มที่กรอกแล้ว (.xlsx / .csv)…",
 "n": 3,
 "files": [
@@ -10872,13 +11111,6 @@
 "files": [
 "apps/web/src/components/JobSelect.tsx",
 "apps/web/src/components/ReportFilters.tsx"
-]
-},
-{
-"th": "(ยกเลิก)",
-"n": 2,
-"files": [
-"apps/web/src/pages/payroll/Runs.tsx"
 ]
 },
 {
@@ -11230,6 +11462,14 @@
 "files": [
 "apps/web/src/pages/payroll/Employees.tsx",
 "apps/web/src/pages/payroll/Forms.tsx"
+]
+},
+{
+"th": "{0} รอบ",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/payroll/Runs.tsx"
 ]
 },
 {
@@ -11659,6 +11899,13 @@
 ]
 },
 {
+"th": "คำนวณงวดใหม่",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "คำอธิบาย (อังกฤษ)",
 "n": 2,
 "files": [
@@ -11682,6 +11929,13 @@
 ]
 },
 {
+"th": "คิดเมื่อ",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "คืนสินค้า",
 "n": 2,
 "files": [
@@ -11690,10 +11944,19 @@
 ]
 },
 {
-"th": "ค่าคอมฯ %",
+"th": "ค่าคอมมิชชั่น",
 "n": 2,
 "files": [
-"apps/web/src/pages/parties/Parties.tsx"
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/modules/commission.ts"
+]
+},
+{
+"th": "ค่าคอมฯ ค้างจ่าย {0} {1}",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/modules/commission.ts"
 ]
 },
 {
@@ -11717,14 +11980,6 @@
 "files": [
 "apps/server/src/modules/cheques.ts",
 "packages/core/src/posting-desc.ts"
-]
-},
-{
-"th": "ค่านายหน้า",
-"n": 2,
-"files": [
-"apps/web/src/pages/parties/Parties.tsx",
-"packages/core/src/forms/wht50.ts"
 ]
 },
 {
@@ -12138,6 +12393,22 @@
 ]
 },
 {
+"th": "จ่ายด้วยใบสำคัญจ่าย",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/modules/reports/commission.ts"
+]
+},
+{
+"th": "จ่ายผ่านเงินเดือน",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/modules/reports/commission.ts"
+]
+},
+{
 "th": "จ่ายสินค้าใช้ภายใน",
 "n": 2,
 "files": [
@@ -12351,6 +12622,13 @@
 ]
 },
 {
+"th": "ชื่อแบบ",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ชื่อแพ็กเกจ",
 "n": 2,
 "files": [
@@ -12469,6 +12747,13 @@
 "files": [
 "apps/web/src/components/VatHistory.tsx",
 "apps/web/src/pages/gl/Books.tsx"
+]
+},
+{
+"th": "ดูรายการที่คิด",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -12651,6 +12936,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
+"th": "ตั้งแต่ {0}",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"packages/core/src/list-export.ts"
 ]
 },
 {
@@ -13342,6 +13635,14 @@
 ]
 },
 {
+"th": "บันทึก (ลงบัญชี)",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
 "th": "บันทึก {0} แล้ว (ไม่ลงบัญชี)",
 "n": 2,
 "files": [
@@ -13547,6 +13848,13 @@
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/ImportMapping.tsx"
+]
+},
+{
+"th": "ประเภทการจ่ายค่าคอมฯ",
+"n": 2,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -14065,6 +14373,14 @@
 ]
 },
 {
+"th": "พนักงาน (ทะเบียนเงินเดือน)",
+"n": 2,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/owned.ts"
+]
+},
+{
 "th": "พนักงานที่จ่ายเงินจริงและลงชื่อในใบรับรองแทนใบเสร็จรับเงิน — จากทะเบียนพนักงาน (ระบบเงินเดือน)",
 "n": 2,
 "files": [
@@ -14326,14 +14642,6 @@
 ]
 },
 {
-"th": "มัดจำ",
-"n": 2,
-"files": [
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/server/src/import/express/migrate.ts"
-]
-},
-{
 "th": "มัดจำที่คืน",
 "n": 2,
 "files": [
@@ -14491,6 +14799,22 @@
 ]
 },
 {
+"th": "ยกเลิกรอบ {0} ก่อนจึงลบได้",
+"n": 2,
+"files": [
+"apps/server/src/modules/commission.ts",
+"apps/server/src/modules/payroll/runs.ts"
+]
+},
+{
+"th": "ยกเลิกรอบแล้ว",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
 "th": "ยกเลิกล็อต",
 "n": 2,
 "files": [
@@ -14520,11 +14844,11 @@
 ]
 },
 {
-"th": "ยอดขาย",
+"th": "ยกไป",
 "n": 2,
 "files": [
-"apps/server/src/modules/reports/analysis.ts",
-"apps/server/src/modules/reports/parties.ts"
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/modules/reports/commission.ts"
 ]
 },
 {
@@ -14739,6 +15063,13 @@
 ]
 },
 {
+"th": "ยังไม่ได้กำหนดที่ การเชื่อมต่อบัญชี — บันทึกครั้งแรกจะจำบัญชีนี้ไว้",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ยังไม่ได้บันทึก",
 "n": 2,
 "files": [
@@ -14790,14 +15121,6 @@
 "files": [
 "apps/web/src/pages/provider/ProviderConsole.tsx",
 "apps/web/src/pages/settings/Tenants.tsx"
-]
-},
-{
-"th": "รวม {0}",
-"n": 2,
-"files": [
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/server/src/modules/reports/analysis.ts"
 ]
 },
 {
@@ -15083,6 +15406,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/settings/Pdpa.tsx"
+]
+},
+{
+"th": "รอบนี้ถูกยกเลิกแล้ว",
+"n": 2,
+"files": [
+"apps/server/src/modules/commission.ts",
+"apps/server/src/modules/payroll/runs.ts"
 ]
 },
 {
@@ -15880,13 +16211,6 @@
 ]
 },
 {
-"th": "วิธีคิด",
-"n": 2,
-"files": [
-"apps/web/src/pages/payroll/PaySetup.tsx"
-]
-},
-{
 "th": "วิธีคิดค่าเสื่อม",
 "n": 2,
 "files": [
@@ -16481,6 +16805,20 @@
 "n": 2,
 "files": [
 "apps/server/src/modules/payroll/master.ts"
+]
+},
+{
+"th": "อัตราพิเศษ",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "อัตราพื้นฐาน (ยังไม่ถึงขั้นแรก)",
+"n": 2,
+"files": [
+"packages/core/src/commission.ts"
 ]
 },
 {
@@ -18343,6 +18681,14 @@
 ]
 },
 {
+"th": "ไม่มีรายการขาย/รับชำระที่ยังไม่ได้คิดค่าคอมฯ ในงวดนี้",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/modules/commission.ts"
+]
+},
+{
 "th": "ไม่มีรายการในงวดนี้",
 "n": 2,
 "files": [
@@ -18474,14 +18820,6 @@
 ]
 },
 {
-"th": "↻ คำนวณใหม่",
-"n": 2,
-"files": [
-"apps/web/src/pages/docs/PostingTab.tsx",
-"apps/web/src/pages/payroll/Runs.tsx"
-]
-},
-{
 "th": "✓ นำเข้าแล้ว {0} ฉบับ",
 "n": 2,
 "files": [
@@ -18542,6 +18880,34 @@
 ]
 },
 {
+"th": "% ของกำไรขั้นต้น",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "% ของยอดขายก่อน VAT",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "% ของยอดขายก่อน VAT เมื่อเก็บเงินได้แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "% ของเป้าการขาย",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
 "th": "% ยอดขาย",
 "n": 1,
 "files": [
@@ -18567,6 +18933,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/backup.ts"
+]
+},
+{
+"th": "(% ของเป้า)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -18934,6 +19307,13 @@
 ]
 },
 {
+"th": "(บาท)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "(ประมาณการ)",
 "n": 1,
 "files": [
@@ -19270,6 +19650,13 @@
 ]
 },
 {
+"th": "(เอกสารที่บันทึกหลังรอบก่อน)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "(แท็บใหม่ — งานที่ยังไม่บันทึกอยู่ที่หน้านี้)",
 "n": 1,
 "files": [
@@ -19501,6 +19888,13 @@
 ]
 },
 {
+"th": "+ คำนวณงวดใหม่",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "+ จ่ายชำระหนี้",
 "n": 1,
 "files": [
@@ -19655,6 +20049,13 @@
 ]
 },
 {
+"th": "+ เพิ่มขั้น",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "+ เพิ่มช่วงเวลา",
 "n": 1,
 "files": [
@@ -19799,6 +20200,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Serials.tsx"
+]
+},
+{
+"th": "+ เพิ่มอัตราพิเศษ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -22532,6 +22940,13 @@
 ]
 },
 {
+"th": "{0} {1} ไม่ได้ — รอบค่าคอมมิชชั่น {2} คิดค่าคอมฯ จากเอกสารนี้แล้ว ต้องยกเลิกรอบ {3} ก่อน (ขาย › คำนวณค่าคอมมิชชั่น)",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
+]
+},
+{
 "th": "{0} {1} — ตั้งที่ เริ่มระบบ › ประเภทเอกสาร",
 "n": 1,
 "files": [
@@ -22910,6 +23325,13 @@
 ]
 },
 {
+"th": "{0} บาท/หน่วย",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "{0} ป้อนในแฟ้มภาษีแล้ว {1}{2}",
 "n": 1,
 "files": [
@@ -22991,13 +23413,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Backup.tsx"
-]
-},
-{
-"th": "{0} รอบ",
-"n": 1,
-"files": [
-"apps/web/src/pages/payroll/Runs.tsx"
 ]
 },
 {
@@ -23369,6 +23784,13 @@
 "n": 1,
 "files": [
 "packages/core/src/payroll.ts"
+]
+},
+{
+"th": "{0}% ของยอดขาย",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -23992,6 +24414,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/CashDocs.tsx"
+]
+},
+{
+"th": "{0}นี้ผูกกับพนักงานขาย {1} อยู่แล้ว — เลือก{2}อื่น หรือเอาออกจาก {3} ก่อน",
+"n": 1,
+"files": [
+"apps/server/src/modules/parties.ts"
 ]
 },
 {
@@ -25934,6 +26363,13 @@
 ]
 },
 {
+"th": "การลงบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "การลบ",
 "n": 1,
 "files": [
@@ -26414,6 +26850,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
+"th": "กำหนดวิธีคิดค่าคอมฯ: % ของยอดขาย/กำไรขั้นต้น หรือบาทต่อหน่วย · คิดเมื่อออกบิลหรือเมื่อเก็บเงินได้ · ขั้นบันไดตามยอดหรือ % ของเป้า · อัตราพิเศษตามสินค้า หมวดสินค้า ลูกค้า — แล้วเลือกแบบให้พนักงานขายที่ รายละเอียดพนักงานขาย",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -27061,10 +27504,45 @@
 ]
 },
 {
+"th": "ขั้น",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ขั้นตอน",
 "n": 1,
 "files": [
 "apps/web/src/pages/Invite.tsx"
+]
+},
+{
+"th": "ขั้นที่ {0}",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "ขั้นที่ {0}: \"ตั้งแต่\" ต้องมากกว่า 0",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "ขั้นที่ {0}: \"ตั้งแต่\" ต้องมากกว่าขั้นก่อนหน้า — เรียงจากน้อยไปมาก",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "ขั้นที่ {0}: อัตราต้องอยู่ระหว่าง 0–100%",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
 ]
 },
 {
@@ -27156,6 +27634,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "ขาย › แบบค่าคอมมิชชั่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -28972,6 +29457,20 @@
 ]
 },
 {
+"th": "คำนวณค่าคอมมิชชั่น / ตั้งค้างจ่าย",
+"n": 1,
+"files": [
+"packages/core/src/menu.ts"
+]
+},
+{
+"th": "คำนวณค่าคอมฯ รายงวดตามแบบของพนักงานขาย → ตรวจรายการและตัวอย่างการลงบัญชี → บันทึก = ลงบัญชีตั้งค้างจ่าย (Dr ค่าคอมมิชชั่น / Cr ค่าคอมมิชชั่นค้างจ่าย) · จ่าย: พนักงานผ่านรอบเงินเดือน · ตัวแทนด้วยใบสำคัญจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "คำนวณค่าเสื่อมใหม่ {0} งวด — งวดที่ยอดเปลี่ยนจะยกเลิกใบสำคัญเดิมและออกใบใหม่",
 "n": 1,
 "files": [
@@ -29081,6 +29580,27 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/StockDocs.tsx"
+]
+},
+{
+"th": "คำนวณและเลือกบัญชีให้ครบก่อน",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "คำนวณใหม่",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "คำนวณใหม่ตามเอกสารล่าสุด",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -29287,10 +29807,24 @@
 ]
 },
 {
+"th": "คิดเฉพาะส่วนที่เกินแต่ละขั้น",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
 "th": "คิดเป็นหน่วยนับย่อย",
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/StockOpening.tsx"
+]
+},
+{
+"th": "คิดแยกตามขั้น (ถึงขั้นที่ {0})",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
 ]
 },
 {
@@ -29595,6 +30129,62 @@
 ]
 },
 {
+"th": "ค่าคอมมิชชั่น (พนักงานขาย)",
+"n": 1,
+"files": [
+"packages/core/src/gl-link.ts"
+]
+},
+{
+"th": "ค่าคอมมิชชั่น / ตั้งค้างจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ค่าคอมมิชชั่นของงวด",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ค่าคอมมิชชั่นตามพนักงานขาย",
+"n": 1,
+"files": [
+"packages/core/src/reports.ts"
+]
+},
+{
+"th": "ค่าคอมมิชชั่นพนักงานขาย",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
+]
+},
+{
+"th": "ค่าคอมฯ %",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "ค่าคอมฯ ค้างจ่าย {0}",
+"n": 1,
+"files": [
+"apps/server/src/modules/payroll/runs.ts"
+]
+},
+{
+"th": "ค่าคอมฯ งวดนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ค่าจ้างตามอัตรา",
 "n": 1,
 "files": [
@@ -29774,6 +30364,13 @@
 "n": 1,
 "files": [
 "packages/core/src/doc-import.ts"
+]
+},
+{
+"th": "ค่านายหน้าค้างจ่าย",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
 ]
 },
 {
@@ -30925,6 +31522,13 @@
 ]
 },
 {
+"th": "งวด / รายการ",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/commission.ts"
+]
+},
+{
 "th": "งวด {0}: {1}",
 "n": 1,
 "files": [
@@ -30943,6 +31547,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/parties.ts"
+]
+},
+{
+"th": "งวดตั้งแต่",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -31440,6 +32051,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "จำนวนตามหน่วยในเอกสาร",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -32003,10 +32621,31 @@
 ]
 },
 {
+"th": "จ่ายด้วยใบสำคัญจ่าย — หักภาษี ณ ที่จ่าย 3% (ภ.ง.ด.53)",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "จ่ายด้วยใบสำคัญจ่าย — เงินได้ 40(2) หักภาษีแบบเงินเดือน (ภ.ง.ด.1)",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
 "th": "จ่ายผู้จำหน่ายที่ถูกระงับต้องระดับ {0}",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "จ่ายผ่านรอบเงินเดือน (ดึงค่าคอมฯ ค้างจ่ายให้เอง) หักภาษีแบบเงินเดือน ภ.ง.ด.1",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
 ]
 },
 {
@@ -33480,13 +34119,6 @@
 ]
 },
 {
-"th": "ฐาน",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JournalImport.tsx"
-]
-},
-{
 "th": "ฐาน % บรรทัด",
 "n": 1,
 "files": [
@@ -33498,6 +34130,27 @@
 "n": 1,
 "files": [
 "apps/web/src/components/AuxTools.tsx"
+]
+},
+{
+"th": "ฐานที่คิด",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/commission.ts"
+]
+},
+{
+"th": "ฐานบาทต่อหน่วยใช้ขั้นบันไดไม่ได้ — เลือก \"ไม่มีขั้นบันได\" หรือเปลี่ยนฐานเป็น % ของยอดขาย/กำไรขั้นต้น",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "ฐานบาทต่อหน่วยไม่มีขั้นบันได",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -33526,6 +34179,20 @@
 "n": 1,
 "files": [
 "packages/core/src/journal-import.ts"
+]
+},
+{
+"th": "ฐานรวม",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ฐานรวมของงวด (รวมรายการที่มีอัตราพิเศษ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -34362,6 +35029,20 @@
 ]
 },
 {
+"th": "ตัวอย่าง: ตั้งแต่ 100,000 = 1% · 200,000 = 2% → ยอด 150,000 ได้ 1% ทั้งยอด = 1,500",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ตัวอย่าง: อัตราพื้นฐาน 0.5% · ตั้งแต่ 100,000 = 1% · 200,000 = 2% → ยอด 250,000 = 500 + 1,000 + 1,000 = 2,500",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ตัวอย่างการลงบัญชี —",
 "n": 1,
 "files": [
@@ -34537,6 +35218,20 @@
 ]
 },
 {
+"th": "ตัวแทนภายนอก (นิติบุคคล)",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "ตัวแทนภายนอก (บุคคลธรรมดา)",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
 "th": "ตั้ง BUDDY_TENANT_PASSPHRASE (อย่างน้อย 12 ตัวอักษร) ก่อนรัน",
 "n": 1,
 "files": [
@@ -34646,6 +35341,20 @@
 "n": 1,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
+]
+},
+{
+"th": "ตั้งค้างจ่าย − จ่ายผ่านรอบเงินเดือน (พนักงาน) − จ่ายให้ผู้จำหน่ายที่ผูกไว้ (เดบิตบัญชีค้างจ่าย) · คำนวณสด",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ตั้งค้างจ่ายค่าคอมมิชชั่น {0} งวด {1} ถึง {2}",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
 ]
 },
 {
@@ -34880,10 +35589,10 @@
 ]
 },
 {
-"th": "ตั้งแต่ {0}",
+"th": "ตั้งแต่ ขั้นที่ {0}",
 "n": 1,
 "files": [
-"packages/core/src/list-export.ts"
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -35017,6 +35726,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ตามบิล",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/commission.ts"
 ]
 },
 {
@@ -36070,6 +36786,13 @@
 ]
 },
 {
+"th": "ต้องอยู่ระหว่าง 0–100%",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
 "th": "ต้องอ้างใบกำกับเดิม",
 "n": 1,
 "files": [
@@ -36172,6 +36895,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/journal-import.ts"
+]
+},
+{
+"th": "ต้องไม่ติดลบ",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
 ]
 },
 {
@@ -36676,6 +37406,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ModuleSwitches.tsx"
+]
+},
+{
+"th": "ทั้งยอดได้อัตราของขั้นที่ถึง",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
 ]
 },
 {
@@ -37323,6 +38060,13 @@
 ]
 },
 {
+"th": "ทุกลูกค้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ทุกลูกค้า + ทั้งระบบ",
 "n": 1,
 "files": [
@@ -37341,6 +38085,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/index.ts"
+]
+},
+{
+"th": "ทุกสินค้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -37589,10 +38340,31 @@
 ]
 },
 {
+"th": "นับจาก",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "นับจำนวนเท่านั้น (เอกสาร ใบสำคัญ ไฟล์ AI) — ไม่มีเนื้อหาเอกสารหรือยอดเงิน",
 "n": 1,
 "files": [
 "apps/web/src/pages/provider/ProviderConsole.tsx"
+]
+},
+{
+"th": "นับตามวันที่รับชำระ สัดส่วนยอดรับชำระ ÷ ยอดบิล · ขายสด = วันที่บิล · ลดหนี้ = เมื่อตัดในใบเสร็จ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "นับตามวันที่เอกสาร · ลดหนี้หักคืนในงวดที่ออกใบลดหนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -39430,6 +40202,27 @@
 ]
 },
 {
+"th": "บัญชีค่าคอมมิชชั่น (เดบิต)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "บัญชีค่าคอมมิชชั่นค้างจ่าย (เครดิต)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "บัญชีค่าคอมมิชชั่นและบัญชีค้างจ่ายต้องเป็นคนละบัญชี",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
+]
+},
+{
 "th": "บัญชีค่าใช้จ่าย",
 "n": 1,
 "files": [
@@ -39861,13 +40654,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalForm.tsx"
-]
-},
-{
-"th": "บันทึก (ลงบัญชี)",
-"n": 1,
-"files": [
-"apps/web/src/pages/payroll/Runs.tsx"
 ]
 },
 {
@@ -40354,6 +41140,20 @@
 ]
 },
 {
+"th": "บันทึกรอบ {0} และลงบัญชีตั้งค้างจ่ายแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "บันทึกรอบค่าคอมมิชชั่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "บันทึกรอบเงินเดือน",
 "n": 1,
 "files": [
@@ -40711,6 +41511,13 @@
 ]
 },
 {
+"th": "บันทึกแบบค่าคอมฯ {0} แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "บันทึกแบบงบแล้ว",
 "n": 1,
 "files": [
@@ -40942,6 +41749,13 @@
 ]
 },
 {
+"th": "บาท ลงวันที่",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "บาท และลงบัญชีทันที — ถ้าต้องการแก้ภายหลังให้ยกเลิกทีละฉบับที่หน้า{0}",
 "n": 1,
 "files": [
@@ -40953,6 +41767,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalImport.tsx"
+]
+},
+{
+"th": "บาท/หน่วย",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "บาทต่อหน่วยสินค้า",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
 ]
 },
 {
@@ -41450,6 +42278,13 @@
 "n": 1,
 "files": [
 "packages/core/src/ai-bill.ts"
+]
+},
+{
+"th": "ประเภท (การจ่ายค่าคอมฯ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -42398,6 +43233,13 @@
 ]
 },
 {
+"th": "ป้อนขั้นบันไดอย่างน้อย 1 ขั้น หรือเลือก \"ไม่มีขั้นบันได\"",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
 "th": "ป้อนคำอธิบายไทย",
 "n": 1,
 "files": [
@@ -42598,6 +43440,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/doc-types.ts"
+]
+},
+{
+"th": "ป้อนชื่อแบบ",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
 ]
 },
 {
@@ -42913,6 +43762,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/trade.ts"
+]
+},
+{
+"th": "ป้อนรหัสแบบ",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
 ]
 },
 {
@@ -43490,6 +44346,13 @@
 ]
 },
 {
+"th": "ผูกแล้ว ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือนให้เอง · ไม่ผูก = จ่ายเองด้วยใบสำคัญจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
 "th": "ผู้ขายสินค้า/ผู้ให้บริการ",
 "n": 1,
 "files": [
@@ -43522,6 +44385,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/WhtRegister.tsx"
+]
+},
+{
+"th": "ผู้จำหน่าย (ตัวแทน)",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -44477,6 +45347,13 @@
 ]
 },
 {
+"th": "พนักงานของบริษัท",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
 "th": "พนักงานขาย {0} มีลูกค้าหรือเอกสารแล้ว ลบไม่ได้ — เปลี่ยนสถานะเป็นเลิกใช้แทน",
 "n": 1,
 "files": [
@@ -44491,7 +45368,7 @@
 ]
 },
 {
-"th": "พนักงานขาย อัตราค่าคอมมิชชั่น และเป้าการขาย 24 งวด — ใช้สรุปยอดขายรายพนักงานและเปรียบเทียบกับเป้า",
+"th": "พนักงานขาย แบบ/อัตราค่าคอมมิชชั่น และเป้าการขาย 24 งวด — ใช้สรุปยอดขายรายพนักงาน เปรียบเทียบกับเป้า และคำนวณค่าคอมฯ (ขาย › คำนวณค่าคอมมิชชั่น)",
 "n": 1,
 "files": [
 "apps/web/src/pages/parties/Parties.tsx"
@@ -46822,6 +47699,20 @@
 ]
 },
 {
+"th": "ยกเลิก {0} ไม่ได้ — จ่ายค่าคอมฯ ของ {1} ไปแล้ว (รอบเงินเดือน/ใบสำคัญจ่าย) ต้องยกเลิกการจ่ายนั้นก่อน",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
+]
+},
+{
+"th": "ยกเลิก {0} ไม่ได้ — ต้องยกเลิกรอบ {1} ที่ทำหลังรอบนี้ก่อน",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
+]
+},
+{
 "th": "ยกเลิก {0} ไม่ได้ — มี{1} {2} อ้างถึงอยู่ ต้องแก้ไขหรือยกเลิก/ลบ {3} ก่อน",
 "n": 1,
 "files": [
@@ -47032,10 +47923,24 @@
 ]
 },
 {
-"th": "ยกเลิกรอบ {0} ก่อนจึงลบได้",
+"th": "ยกเลิกรอบ",
 "n": 1,
 "files": [
-"apps/server/src/modules/payroll/runs.ts"
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ยกเลิกรอบค่าคอมมิชชั่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ยกเลิกรอบค่าคอมมิชชั่น {0}: {1}",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
 ]
 },
 {
@@ -47053,10 +47958,10 @@
 ]
 },
 {
-"th": "ยกเลิกรอบแล้ว",
+"th": "ยกเลิกรอบและใบสำคัญตั้งค้างจ่าย — รายการขายกลับไปคิดได้ใหม่",
 "n": 1,
 "files": [
-"apps/web/src/pages/payroll/Runs.tsx"
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -47389,6 +48294,20 @@
 ]
 },
 {
+"th": "ยอดขายก่อน VAT หลังส่วนลด",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ยอดขายก่อน VAT − ต้นทุนที่ตัดสต๊อก",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ยอดขายตามช่วงเวลา",
 "n": 1,
 "files": [
@@ -47561,6 +48480,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/depositrefund.ts"
+]
+},
+{
+"th": "ยอดค่าคอมฯ เปลี่ยนเป็น {0} (มีเอกสารเปลี่ยนระหว่างนั้น) — กดคำนวณใหม่แล้วตรวจอีกครั้งก่อนบันทึก",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
 ]
 },
 {
@@ -47746,6 +48672,13 @@
 ]
 },
 {
+"th": "ยอดตั้งค้างจ่ายเป็น 0 — บันทึกรอบได้โดยไม่มีใบสำคัญ (เก็บยอดติดลบยกไป)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ยอดตั้งแต่",
 "n": 1,
 "files": [
@@ -47806,6 +48739,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankRecon.tsx"
+]
+},
+{
+"th": "ยอดติดลบยกมา",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -48044,6 +48984,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/gl.ts"
+]
+},
+{
+"th": "ยอดยกมา / อัตรา",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/commission.ts"
 ]
 },
 {
@@ -48537,6 +49484,13 @@
 ]
 },
 {
+"th": "ยังไม่บันทึก",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ยังไม่ปิดปี {0} — ปิดตามลำดับปี",
 "n": 1,
 "files": [
@@ -48866,6 +49820,13 @@
 ]
 },
 {
+"th": "ยังไม่มีรอบค่าคอมฯ ในปีนี้ — กด Ins เพื่อคำนวณงวดใหม่",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ยังไม่มีรอบเงินเดือนในปีนี้ — กด Ins เพื่อสร้าง",
 "n": 1,
 "files": [
@@ -49076,6 +50037,13 @@
 ]
 },
 {
+"th": "ยังไม่มีเป้าการขายของงวด — ใช้อัตราพื้นฐาน (ใส่เป้าที่ รายละเอียดพนักงานขาย › เป้าการขาย)",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
 "th": "ยังไม่มีเมนูที่คุณใช้ได้ในบริษัทนี้ — ติดต่อผู้ดูแลระบบของกิจการให้กำหนดกลุ่มผู้ใช้",
 "n": 1,
 "files": [
@@ -49108,6 +50076,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/DepositOpening.tsx"
+]
+},
+{
+"th": "ยังไม่มีแบบค่าคอมฯ — กด Ins เพื่อเพิ่ม (พนักงานขายที่ไม่ได้เลือกแบบ ใช้อัตรา % ของยอดขายเมื่อเก็บเงินได้แล้ว)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -49570,6 +50545,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/SettleDocs.tsx"
+]
+},
+{
+"th": "ยังไม่ได้เลือกแบบค่าคอมฯ และอัตราค่าคอมฯ เป็น 0 — กำหนดที่ รายละเอียดพนักงานขาย",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
 ]
 },
 {
@@ -50119,13 +51101,6 @@
 ]
 },
 {
-"th": "รวม {0} คน",
-"n": 1,
-"files": [
-"apps/web/src/pages/payroll/Runs.tsx"
-]
-},
-{
 "th": "รวม {0} คน · เลขที่บัญชีนายจ้าง {1}",
 "n": 1,
 "files": [
@@ -50287,6 +51262,13 @@
 ]
 },
 {
+"th": "รวมทั้งสิ้น {0} คน",
+"n": 1,
+"files": [
+"apps/server/src/modules/reports/commission.ts"
+]
+},
+{
 "th": "รวมทั้งสิ้น {0} บัญชี",
 "n": 1,
 "files": [
@@ -50382,6 +51364,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "รวมรายการย้อนหลังที่ยังไม่ได้คิดตั้งแต่",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -51757,6 +52746,20 @@
 ]
 },
 {
+"th": "รหัสแบบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "รหัสแบบค่าคอมฯ {0} มีอยู่แล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
+]
+},
+{
 "th": "รหัสแผนก ว่าง = ไม่ระบุ",
 "n": 1,
 "files": [
@@ -51876,6 +52879,20 @@
 ]
 },
 {
+"th": "รอบ {0} และใบสำคัญตั้งค้างจ่ายจะเป็นสถานะยกเลิก (ไม่ลบ) · รายการขาย/รับชำระกลับไปคิดในรอบใหม่ได้",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "รอบค่าคอมฯ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "รอบนี้{0}",
 "n": 1,
 "files": [
@@ -51884,13 +52901,6 @@
 },
 {
 "th": "รอบนี้{0} แก้ไขไม่ได้",
-"n": 1,
-"files": [
-"apps/server/src/modules/payroll/runs.ts"
-]
-},
-{
-"th": "รอบนี้ถูกยกเลิกแล้ว",
 "n": 1,
 "files": [
 "apps/server/src/modules/payroll/runs.ts"
@@ -53066,6 +54076,13 @@
 ]
 },
 {
+"th": "รายการขาย/รับชำระในรอบนี้จะไม่ถูกคิดซ้ำ และแก้/ยกเลิกเอกสารเหล่านั้นไม่ได้จนกว่าจะยกเลิกรอบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "รายการค่าลดหย่อนและเพดานแต่ละรายการใช้ตามกฎหมายในโปรแกรม",
 "n": 1,
 "files": [
@@ -53546,6 +54563,20 @@
 "n": 1,
 "files": [
 "apps/server/src/import/express/migrate.ts"
+]
+},
+{
+"th": "รายงาน 7.7 ค่าคอมมิชชั่นตามพนักงานขาย (แสดงรายการที่คิด)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "รายงาน 7.7 ค่าคอมมิชชั่นตามพนักงานขาย · 7.8 ค้างจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -54298,6 +55329,20 @@
 ]
 },
 {
+"th": "ลงบัญชีตั้งค้างจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ลงบัญชีตั้งค้างจ่าย {0} คน รวม",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ลงบัญชียอดยกมา",
 "n": 1,
 "files": [
@@ -54746,6 +55791,13 @@
 ]
 },
 {
+"th": "ลบขั้น",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ลบข้อมูล",
 "n": 1,
 "files": [
@@ -55117,6 +56169,20 @@
 ]
 },
 {
+"th": "ลบรอบ {0} ที่ยกเลิกแล้ว? เลขที่จะว่างให้ใช้ใหม่ (เก็บประวัติในบันทึกการทำงาน)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ลบรอบค่าคอมมิชชั่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ลบรอบร่างนี้?",
 "n": 1,
 "files": [
@@ -55135,6 +56201,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
+"th": "ลบรอบแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -55327,6 +56400,20 @@
 ]
 },
 {
+"th": "ลบแบบค่าคอมฯ {0}? ลบได้เมื่อไม่มีพนักงานขายใช้แบบนี้ — รอบค่าคอมฯ ที่บันทึกแล้วเก็บแบบ ณ วันคำนวณไว้",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ลบแบบค่าคอมฯ แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ลบแบบฟอร์มของบริษัท {0} หมายเลข {1} ({2})?",
 "n": 1,
 "files": [
@@ -55516,6 +56603,13 @@
 ]
 },
 {
+"th": "ลำดับ: ลูกค้า+สินค้า › สินค้า › หมวดสินค้า › ลูกค้า › ขั้นบันได/อัตราพื้นฐาน · รายการที่มีอัตราพิเศษยังนับรวมในยอดที่ใช้หาขั้นบันได",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ลำดับการหาเลขที่บัญชีเมื่อลงรายวันอัตโนมัติ: 1 บัญชีที่ประเภทเอกสาร (เลขที่เอกสาร) → 2 แฟ้มหลัก (ลูกค้า ผู้จำหน่าย สินค้า→กลุ่มบัญชี บัญชีเงินฝาก) → 3 บัญชีเพื่อลงรายวันในหน้านี้",
 "n": 1,
 "files": [
@@ -55677,6 +56771,13 @@
 ]
 },
 {
+"th": "ลูกค้า + สินค้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ลูกค้า 10 อันดับ (ยอดขาย)",
 "n": 1,
 "files": [
@@ -55758,6 +56859,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/provider/ProviderConsole.tsx"
+]
+},
+{
+"th": "ลูกค้า+สินค้า",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "ลูกค้า+หมวดสินค้า",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
 ]
 },
 {
@@ -56342,6 +57457,13 @@
 ]
 },
 {
+"th": "วัดจาก",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "วัน × อัตรา",
 "n": 1,
 "files": [
@@ -56850,6 +57972,20 @@
 "n": 1,
 "files": [
 "packages/core/src/journal-import.ts"
+]
+},
+{
+"th": "วันที่ใบสำคัญตั้งค้างจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "วันที่ใบสำคัญตั้งค้างจ่ายต้องไม่ก่อนวันเริ่มงวด",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
 ]
 },
 {
@@ -57368,6 +58504,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
+"th": "ว่าง = อัตรา % ของยอดขายก่อน VAT เมื่อเก็บเงินได้แล้ว · สร้างแบบที่ ขาย › แบบค่าคอมมิชชั่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -58274,6 +59417,13 @@
 ]
 },
 {
+"th": "สัดส่วน",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "สั่ง",
 "n": 1,
 "files": [
@@ -58817,6 +59967,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "สินค้า / หมวดสินค้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -61298,6 +62455,20 @@
 ]
 },
 {
+"th": "อัตรา (บาทต่อหน่วย)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "อัตรา / ขั้น",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "อัตรา 0%",
 "n": 1,
 "files": [
@@ -61316,6 +62487,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "อัตรา {0}% ของยอดขาย",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
+]
+},
+{
+"th": "อัตรา ขั้นที่ {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -61414,6 +62599,55 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/PaySetup.tsx"
+]
+},
+{
+"th": "อัตราพิเศษบรรทัดที่ {0}: ซ้ำกับบรรทัดก่อนหน้า",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "อัตราพิเศษบรรทัดที่ {0}: อัตรา{1}",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "อัตราพิเศษบรรทัดที่ {0}: เลือกลูกค้า สินค้า หรือหมวดสินค้าอย่างน้อย 1 อย่าง",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "อัตราพิเศษบรรทัดที่ {0}: เลือกสินค้าหรือหมวดสินค้าอย่างใดอย่างหนึ่ง",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "อัตราพื้นฐาน (%)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "อัตราพื้นฐานต้องเป็นตัวเลขไม่ติดลบ",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "อัตราพื้นฐานต้องไม่เกิน 100%",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
 ]
 },
 {
@@ -62471,6 +63705,13 @@
 "n": 1,
 "files": [
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "เครดิตตอนบันทึกรอบค่าคอมมิชชั่น · เดบิตตอนจ่าย (รอบเงินเดือน/ใบสำคัญจ่าย)",
+"n": 1,
+"files": [
+"packages/core/src/gl-link.ts"
 ]
 },
 {
@@ -64448,6 +65689,13 @@
 ]
 },
 {
+"th": "เดบิตตอนบันทึกรอบค่าคอมมิชชั่น (ขาย › คำนวณค่าคอมมิชชั่น)",
+"n": 1,
+"files": [
+"packages/core/src/gl-link.ts"
+]
+},
+{
 "th": "เดบิตรวม",
 "n": 1,
 "files": [
@@ -64977,6 +66225,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
+]
+},
+{
+"th": "เปลี่ยนงวดแล้ว — กำลังคำนวณใหม่",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -65722,10 +66977,24 @@
 ]
 },
 {
+"th": "เป้า {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "เป้างวด {0}",
 "n": 1,
 "files": [
 "apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "เป้ารายงวดที่ รายละเอียดพนักงานขาย › กำหนดเป้าการขาย",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -66303,6 +67572,20 @@
 ]
 },
 {
+"th": "เพิ่มแบบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "เพิ่มแบบค่าคอมมิชชั่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "เพิ่มแผนก",
 "n": 1,
 "files": [
@@ -66580,6 +67863,20 @@
 "n": 1,
 "files": [
 "apps/server/src/mail/templates.ts"
+]
+},
+{
+"th": "เมื่อออกบิล",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
+"th": "เมื่อเก็บเงินได้แล้ว",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
 ]
 },
 {
@@ -68186,6 +69483,13 @@
 ]
 },
 {
+"th": "เลือก{0}อื่น",
+"n": 1,
+"files": [
+"apps/server/src/modules/parties.ts"
+]
+},
+{
 "th": "เลือก{0}ใหม่",
 "n": 1,
 "files": [
@@ -68722,6 +70026,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/DepositRefunds.tsx"
+]
+},
+{
+"th": "เลือกวันที่ในงวดหรือหลังงวด",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
 ]
 },
 {
@@ -70237,6 +71548,13 @@
 ]
 },
 {
+"th": "แก้ไขแบบค่าคอมฯ {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "แก้ไขแบบงบ {0}",
 "n": 1,
 "files": [
@@ -70657,6 +71975,13 @@
 ]
 },
 {
+"th": "แบบ {0} ใช้อยู่กับพนักงานขาย {1} — เปลี่ยนแบบของพนักงานขายก่อน หรือเปลี่ยนสถานะเป็นเลิกใช้แทน",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
+]
+},
+{
 "th": "แบบ ภ.ง.ด. ที่ลูกค้ายื่น",
 "n": 1,
 "files": [
@@ -70689,6 +72014,13 @@
 "n": 1,
 "files": [
 "packages/core/src/reports.ts"
+]
+},
+{
+"th": "แบบค่าคอมฯ {0} เลิกใช้แล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
 ]
 },
 {
@@ -71756,6 +73088,13 @@
 ]
 },
 {
+"th": "แสดงรายการที่คิด",
+"n": 1,
+"files": [
+"packages/core/src/reports.ts"
+]
+},
+{
 "th": "แสดงรายการยอดศูนย์",
 "n": 1,
 "files": [
@@ -72400,13 +73739,6 @@
 ]
 },
 {
-"th": "ใช้กับ",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
 "th": "ใช้กับ WTS-Living (หอพัก อพาร์ตเมนต์ นิติบุคคล) — สร้างสิ่งที่ WTS-Living ต้องใช้ที่ยังไม่มี จากผังบัญชีของบริษัทนี้: บัญชีเงินประกันผู้เช่า รายได้รับล่วงหน้า เงินกองทุน บัญชีพักยอดยกมา และบัญชีรายได้ · ประเภทเอกสาร IVL REL AIL RDL ADL · สมุดรายวัน LV · วิธีรับชำระหักเงินประกัน · รหัสรายได้ 50-LIVR-… · รายการที่มีอยู่แล้วไม่ถูกแก้ · กดซ้ำได้ · เสร็จแล้วไปที่ WTS-Living › ตั้งค่าสำหรับ Buddy กด",
 "n": 1,
 "files": [
@@ -72530,6 +73862,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Usage.tsx"
+]
+},
+{
+"th": "ใช้ตอนจ่ายค่าคอมฯ ด้วยใบสำคัญจ่าย/บันทึกค่าใช้จ่าย — ยอดที่จ่ายผู้จำหน่ายนี้ (เดบิตค่าคอมฯ ค้างจ่าย) หักจากยอดค้างจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -72768,6 +74107,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ใช้เมื่อยอดยังไม่ถึงขั้นแรก",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -73559,6 +74905,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/import-map.ts"
+]
+},
+{
+"th": "ใบสำคัญ 1 ใบต่อรอบ · เครดิตแยกบรรทัดตามพนักงานขาย · ยอดติดลบไม่ตั้งค้างจ่าย (ยกไปหักรอบหน้า)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -75039,6 +76392,13 @@
 ]
 },
 {
+"th": "ไม่พบสมุดรายวันสำหรับตั้งค้างจ่ายค่าคอมฯ — สร้างสมุดรายวันทั่วไป (00) ก่อน หรือกำหนดที่ เริ่มระบบ › การเชื่อมต่อบัญชี › สมุดรายวัน",
+"n": 1,
+"files": [
+"apps/server/src/modules/commission.ts"
+]
+},
+{
 "th": "ไม่พบสมุดรายวันสำหรับลงค่าเสื่อม — สร้างสมุดรายวันทั่วไปก่อน",
 "n": 1,
 "files": [
@@ -75263,6 +76623,13 @@
 ]
 },
 {
+"th": "ไม่มี (ยอด 0)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
 "th": "ไม่มี (สร้างเอง)",
 "n": 1,
 "files": [
@@ -75354,6 +76721,13 @@
 ]
 },
 {
+"th": "ไม่มีขั้นบันได",
+"n": 1,
+"files": [
+"packages/core/src/commission.ts"
+]
+},
+{
 "th": "ไม่มีข้อมูลตามขอบเขตนี้",
 "n": 1,
 "files": [
@@ -75414,6 +76788,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ไม่มีค่าคอมฯ ค้างจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -75953,6 +77334,13 @@
 "n": 1,
 "files": [
 "packages/core/src/payroll.ts"
+]
+},
+{
+"th": "ไม่มีอัตราพิเศษ — ทุกรายการใช้อัตราพื้นฐาน/ขั้นบันได",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {
@@ -76527,6 +77915,13 @@
 "n": 1,
 "files": [
 "packages/core/src/ai-bill.ts"
+]
+},
+{
+"th": "ไม่ใช้ — ใช้อัตราตามแบบที่เลือก",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -77157,6 +78552,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
+"th": "— ใช้อัตรา % ด้านล่าง —",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -78228,6 +79630,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Counts.tsx"
+]
+},
+{
+"th": "🖨 รายงาน",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx"
 ]
 },
 {

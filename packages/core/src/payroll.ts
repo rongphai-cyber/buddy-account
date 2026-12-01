@@ -396,7 +396,7 @@ export interface PaySettings { hourly_days: number; hourly_hours: number; prorat
 export const PAY_SETTINGS_DEFAULT: PaySettings = { hourly_days: 30, hourly_hours: 8, proration_days: 30 };
 export interface SalaryStep { effective_from: string; wage_type: WageType; rate: MoneyInput }
 /** บรรทัดที่ผู้ใช้ป้อน/รายการประจำ (ไม่รวมเงินเดือนและรายการของโปรแกรม) */
-export interface PayLineInput { item: PayItemDef & { id: string }; qty?: MoneyInput; amount?: MoneyInput; source: 'MANUAL' | 'RECUR' | 'IMPORT'; note?: string | null }
+export interface PayLineInput { item: PayItemDef & { id: string }; qty?: MoneyInput; amount?: MoneyInput; source: 'MANUAL' | 'RECUR' | 'IMPORT' | 'COMMISSION'; note?: string | null }
 export interface PayLineOut { item_id: string; code: string; name_th: string; kind: PayItemKind; qty: string | null; rate: string | null; multiplier: string | null; amount: string; source: string; note: string | null }
 /** ยอดของรอบอื่นในเดือนภาษีเดียวกัน (เช่น รอบโบนัส) — รวมกันแล้วภาษี/ประกันสังคมทั้งเดือนเท่ากับจ่ายรอบเดียว */
 export interface SameMonth { regular: MoneyInput; special: MoneyInput; sso_wage: MoneyInput; sso_ee: MoneyInput; sso_er: MoneyInput; pvd: MoneyInput; tax: MoneyInput; tax_special: MoneyInput }

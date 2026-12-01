@@ -1,10 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, fmt, PARTY_DOC_LANGS } from '@buddy/core';
+import { d, fmt, PARTY_DOC_LANGS, SALESPERSON_KIND, SALESPERSON_KIND_PAY } from '@buddy/core';
 import { api, type FiscalYear } from '../../api';
 import { useCan } from '../../session';
 import { AccountCell } from '../../components/AccountCell';
-import { LkSelect, useLookups } from '../../components/LkSelect';
+import { LkSelect, SearchPick, useLookups } from '../../components/LkSelect';
 import { MasterNotesDialog } from '../../components/Notes';
 import { DocLink } from '../../components/DocLink';
 import { AddressFields } from '../../components/AddressFields';
@@ -164,7 +164,7 @@ function useTabFlow(order: string[], tab: string, setTab: (t: string) => void) {
 }
 
 /** โครงหน้าต่างแก้ไขลูกค้า/ผู้จำหน่าย/พนักงานขาย: บันทึก F9, ลบเมื่อยังไม่มีเอกสาร */
-function MasterModal({ title, menu, isNew, busy, ready, err, onClose, onSave, onDelete, children, delText, notes, onNavEnd }: { title: string; menu: string; isNew: boolean; busy: boolean; ready: boolean; err: unknown; onClose: () => void; onSave: () => void; onDelete: () => Promise<void>; children: ReactNode; delText: string; notes?: { entity: 'customer' | 'supplier'; id: string | null; code: string }; onNavEnd?: () => boolean }) {
+export function MasterModal({ title, menu, isNew, busy, ready, err, onClose, onSave, onDelete, children, delText, notes, onNavEnd }: { title: string; menu: string; isNew: boolean; busy: boolean; ready: boolean; err: unknown; onClose: () => void; onSave: () => void; onDelete: () => Promise<void>; children: ReactNode; delText: string; notes?: { entity: 'customer' | 'supplier'; id: string | null; code: string }; onNavEnd?: () => boolean }) {
   const can = useCan(menu);
   const [ask, setAsk] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
@@ -497,10 +497,13 @@ export function SupplierForm({ id, onClose, onSaved, initial, startTab }: { id: 
 }
 
 /* ---------------------------------------------------------------- พนักงานขาย S-SO-01 */
-interface SlmRow { id: string; code: string; name: string; position: string | null; salesperson_type: string | null; sales_area_code: string | null; commission_rate: string | null; phone: string | null; status: string; customer_count: number }
-interface SlmDetail extends Record<string, unknown> { id: string; fiscal_year: { id: string; code: string } | null; targets: Array<{ seq: number; period_id: string; start_date: string; end_date: string; amount: string }> }
-const SLM_KEYS = ['code', 'name', 'position', 'salesperson_type', 'sales_area_code', 'commission_rate', 'address', 'zip_code', ...ADDR_KEYS, 'phone', 'tax_id', 'social_security_no', 'status'];
+interface SlmRow { id: string; code: string; name: string; position: string | null; salesperson_type: string | null; sales_area_code: string | null; commission_rate: string | null; phone: string | null; status: string; customer_count: number;
+  salesperson_kind: 'E' | 'P' | 'C'; scheme_code: string | null; scheme_name: string | null }
+type Pick = { id: string; code: string; name?: string | null } | null;
+interface SlmDetail extends Record<string, unknown> { id: string; employee: Pick; supplier: Pick; fiscal_year: { id: string; code: string } | null; targets: Array<{ seq: number; period_id: string; start_date: string; end_date: string; amount: string }> }
+const SLM_KEYS = ['code', 'name', 'position', 'salesperson_type', 'sales_area_code', 'commission_rate', 'address', 'zip_code', ...ADDR_KEYS, 'phone', 'tax_id', 'social_security_no', 'status', 'salesperson_kind', 'employee_id', 'supplier_id', 'commission_scheme_id'];
 
+function slmRate(v: string | null) { return v && Number(v) ? `${fmt(v)}% ของยอดขาย` : ''; }
 export function SalespersonsPage() {
   const qc = useQueryClient();
   const can = useCan('SA.SLM');
@@ -511,20 +514,20 @@ export function SalespersonsPage() {
   return (
     <div className="page" data-tone="sales">
       <PageHead eyebrow="ขาย › รายละเอียดพนักงานขาย" title="รายละเอียดพนักงานขาย"
-        lead="พนักงานขาย อัตราค่าคอมมิชชั่น และเป้าการขาย 24 งวด — ใช้สรุปยอดขายรายพนักงานและเปรียบเทียบกับเป้า"
+        lead="พนักงานขาย แบบ/อัตราค่าคอมมิชชั่น และเป้าการขาย 24 งวด — ใช้สรุปยอดขายรายพนักงาน เปรียบเทียบกับเป้า และคำนวณค่าคอมฯ (ขาย › คำนวณค่าคอมมิชชั่น)"
         actions={<ListExportButton api="/api/v1/salespersons" title="รายละเอียดพนักงานขาย" word="ราย"
           cols={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อพนักงานขาย' }, { key: 'position', label: 'ตำแหน่ง', optional: true }, { key: 'salesperson_type', label: 'ประเภท', optional: true }, { key: 'sales_area_code', label: 'เขตการขาย', optional: true },
-            { key: 'commission_rate', label: 'ค่าคอมฯ %', type: 'qty', optional: true }, { key: 'phone', label: 'โทร.', optional: true }, { key: 'customer_count', label: 'ลูกค้า', type: 'int' }, { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'A' ? 'ใช้งาน' : 'เลิกใช้') }]} />} />
+            { key: 'commission_rate', label: 'ค่าคอมฯ %', type: 'qty', optional: true }, { key: 'scheme_code', label: 'แบบค่าคอมฯ', optional: true }, { key: 'salesperson_kind', label: 'ประเภทการจ่ายค่าคอมฯ', optional: true, get: (r) => SALESPERSON_KIND[r.salesperson_kind as 'E'] ?? '' }, { key: 'phone', label: 'โทร.', optional: true }, { key: 'customer_count', label: 'ลูกค้า', type: 'int' }, { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'A' ? 'ใช้งาน' : 'เลิกใช้') }]} />} />
       <ErrorBox error={list.error} />
       <MasterBar rs={rs} word="พนักงานขาย" label={(r) => `${r.code} ${r.name}`} onAdd={() => setEdit('new')} onEdit={(r) => setEdit(r.id)} canAdd={can('add')} onDelete={(r) => api.del(`/api/v1/salespersons/${r.id}`).then(reload)} canDelete={can('delete')} />
       <div className="table-wrap">
         <table className="grid">
-          <thead><tr><th style={{ width: 110 }}>รหัส</th><th>ชื่อพนักงานขาย</th><th>ตำแหน่ง</th><th style={{ width: 80 }}>ประเภท</th><th style={{ width: 90 }}>เขตการขาย</th><th className="r" style={{ width: 90 }}>ค่าคอมฯ %</th><th style={{ width: 140 }}>โทร.</th><th className="r" style={{ width: 80 }}>ลูกค้า</th><th style={{ width: 80 }}>สถานะ</th></tr></thead>
+          <thead><tr><th style={{ width: 110 }}>รหัส</th><th>ชื่อพนักงานขาย</th><th>ตำแหน่ง</th><th style={{ width: 80 }}>ประเภท</th><th style={{ width: 90 }}>เขตการขาย</th><th style={{ width: 170 }}>ค่าคอมฯ</th><th style={{ width: 140 }}>โทร.</th><th className="r" style={{ width: 80 }}>ลูกค้า</th><th style={{ width: 80 }}>สถานะ</th></tr></thead>
           <tbody>
             {list.data?.map((r, i) => (
               <tr key={r.id} className={cx('row-open', rs.cls(i))} onMouseEnter={rs.hover(i)} tabIndex={0} onClick={() => setEdit(r.id)} onKeyDown={(e) => e.key === 'Enter' && setEdit(r.id)}>
                 <td className="mono">{r.code}</td><td>{r.name}</td><td className="small">{r.position}</td><td className="mono">{r.salesperson_type}</td><td className="mono">{r.sales_area_code}</td>
-                <td className="r">{r.commission_rate && Number(r.commission_rate) ? fmt(r.commission_rate) : ''}</td><td className="small">{r.phone}</td><td className="r">{Number(r.customer_count) || ''}</td><td>{statusPill(r.status)}</td>
+                <td className="small" title={SALESPERSON_KIND[r.salesperson_kind]}>{r.scheme_code ? <><span className="mono">{r.scheme_code}</span> {r.scheme_name}</> : slmRate(r.commission_rate)}</td><td className="small">{r.phone}</td><td className="r">{Number(r.customer_count) || ''}</td><td>{statusPill(r.status)}</td>
               </tr>
             ))}
             {list.data && !list.data.length && <tr><td colSpan={9} className="empty">ยังไม่มีพนักงานขาย — กด Ins เพื่อเพิ่ม</td></tr>}
@@ -543,13 +546,16 @@ export function SalespersonForm({ id, onClose, onSaved }: { id: string | null; o
   const years = useQuery({ queryKey: ['periods'], queryFn: () => api.get<FiscalYear[]>('/api/v1/gl/periods') });
   const [fy, setFy] = useState<string | null>(null);
   const cur = useQuery({ enabled: !!id, queryKey: ['salesperson', id, fy], queryFn: () => api.get<SlmDetail>(`/api/v1/salespersons/${id}`, { fiscal_year_id: fy }), staleTime: 0 });
-  const [f, setF] = useState<Form | null>(id ? null : { ...toForm({}, SLM_KEYS), status: 'A' });
+  const [f, setF] = useState<Form | null>(id ? null : { ...toForm({}, SLM_KEYS), status: 'A', salesperson_kind: 'E' });
+  const [emp, setEmp] = useState<Pick>(null);
+  const [sup, setSup] = useState<Pick>(null);
+  const schemes = useQuery({ queryKey: ['commission-schemes'], queryFn: () => api.get<Array<{ id: string; code: string; name: string; status: string }>>('/api/v1/commission/schemes') });
   const [targets, setTargets] = useState<Record<string, string>>({});
   const [loadedFy, setLoadedFy] = useState<string | null | undefined>(undefined);
   const [tab, setTab] = useState('main');
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
-  if (id && cur.data && !f) setF(toForm(cur.data, SLM_KEYS));
+  if (id && cur.data && !f) { setF({ ...toForm(cur.data, SLM_KEYS), salesperson_kind: (cur.data.salesperson_kind as string) || 'E' }); setEmp(cur.data.employee); setSup(cur.data.supplier); }
   // เป้าการขายโหลดใหม่เมื่อเปลี่ยนปี
   const curFy = cur.data?.fiscal_year?.id ?? null;
   if (id && cur.data && loadedFy !== curFy) { setLoadedFy(curFy); setTargets(Object.fromEntries(cur.data.targets.map((x) => [x.period_id, d(x.amount).isZero() ? '' : x.amount]))); }
@@ -589,16 +595,28 @@ export function SalespersonForm({ id, onClose, onSaved }: { id: string | null; o
           <Field label="ชื่อพนักงานขาย" req><input {...t('name', 120)} /></Field>
           <Field label="สถานะ"><select value={val(f, 'status')} onChange={(e) => set({ status: e.target.value })}><option value="A">ใช้งาน</option><option value="I">เลิกใช้</option></select></Field>
         </div>
-        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'main', label: 'รายละเอียดทั่วไป' }, { key: 'target', label: 'กำหนดเป้าการขาย' }]} />
+        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'main', label: 'รายละเอียดทั่วไป' }, { key: 'com', label: 'ค่าคอมมิชชั่น' }, { key: 'target', label: 'กำหนดเป้าการขาย' }]} />
         {tab === 'main' && <div className="form-grid party-grid">
           <Field label="ตำแหน่ง"><LkSelect byName table="71" rows={lk.data?.['71']} value={val(f, 'position')} onChange={(v) => set({ position: v })} /></Field>
           <Field label="ประเภท"><LkSelect table="47" rows={lk.data?.['47']} value={val(f, 'salesperson_type')} onChange={(v) => set({ salesperson_type: v })} /></Field>
           <Field label="เขตการขาย" hint="ว่างได้ถ้าดูแลหลายเขต"><LkSelect table="40" rows={lk.data?.['40']} value={val(f, 'sales_area_code')} onChange={(v) => set({ sales_area_code: v })} /></Field>
-          <Field label="อัตราค่าคอมฯ (%)"><input type="number" min={0} max={100} step="0.01" {...t('commission_rate', 6)} /></Field>
           <AddressFields value={f} onChange={set} target={{ kind: 'text', key: 'address' }} />
           <Field label="โทร."><input {...t('phone', 60)} /></Field>
           <Field label="เลขประจำตัวผู้เสียภาษี"><input className="mono" {...t('tax_id', 20)} inputMode="numeric" /></Field>
           <Field label="เลขที่บัตรประกันสังคม"><input className="mono" {...t('social_security_no', 20)} /></Field>
+        </div>}
+        {tab === 'com' && <div className="form-grid party-grid">
+          <Field label="ประเภท (การจ่ายค่าคอมฯ)" hint={SALESPERSON_KIND_PAY[(val(f, 'salesperson_kind') || 'E') as 'E']}>
+            <select value={val(f, 'salesperson_kind') || 'E'} onChange={(e) => { const k = e.target.value; if (k === 'E') setSup(null); else setEmp(null); set({ salesperson_kind: k, ...(k === 'E' ? { supplier_id: null } : { employee_id: null }) }); }} aria-label="ประเภทการจ่ายค่าคอมฯ">{(['E', 'P', 'C'] as const).map((k) => <option key={k} value={k}>{SALESPERSON_KIND[k]}</option>)}</select></Field>
+          {val(f, 'salesperson_kind') !== 'C' && val(f, 'salesperson_kind') !== 'P'
+            ? <Field label="พนักงาน (ทะเบียนเงินเดือน)" hint="ผูกแล้ว ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือนให้เอง · ไม่ผูก = จ่ายเองด้วยใบสำคัญจ่าย"><SearchPick<{ id: string; code: string; name: string; position?: string | null }> endpoint="/api/v1/payers" value={emp} addNew={false}
+              label={(r: { name: string }) => r.name} describe={(r: { position?: string | null }) => r.position ?? ''} onPick={(r: { id: string; code: string; name: string } | null) => { setEmp(r); set({ employee_id: r?.id ?? null }); }} aria-label="พนักงาน" /></Field>
+            : <Field label="ผู้จำหน่าย (ตัวแทน)" hint="ใช้ตอนจ่ายค่าคอมฯ ด้วยใบสำคัญจ่าย/บันทึกค่าใช้จ่าย — ยอดที่จ่ายผู้จำหน่ายนี้ (เดบิตค่าคอมฯ ค้างจ่าย) หักจากยอดค้างจ่าย"><SearchPick<{ id: string; code: string; name: string }> endpoint="/api/v1/suppliers" value={sup}
+              label={(r: { name: string }) => r.name} onPick={(r: { id: string; code: string; name: string } | null) => { setSup(r); set({ supplier_id: r?.id ?? null }); }} aria-label="ผู้จำหน่าย" /></Field>}
+          <Field label="แบบค่าคอมมิชชั่น" hint="ว่าง = อัตรา % ของยอดขายก่อน VAT เมื่อเก็บเงินได้แล้ว · สร้างแบบที่ ขาย › แบบค่าคอมมิชชั่น">
+            <select value={val(f, 'commission_scheme_id')} onChange={(e) => set({ commission_scheme_id: e.target.value || null })} aria-label="แบบค่าคอมมิชชั่น"><option value="">— ใช้อัตรา % ด้านล่าง —</option>
+              {schemes.data?.filter((x) => x.status === 'A' || x.id === val(f, 'commission_scheme_id')).map((x) => <option key={x.id} value={x.id}>{x.code} {x.name}</option>)}</select></Field>
+          <Field label="อัตราค่าคอมฯ (%)" hint={val(f, 'commission_scheme_id') ? 'ไม่ใช้ — ใช้อัตราตามแบบที่เลือก' : '% ของยอดขายก่อน VAT เมื่อเก็บเงินได้แล้ว'}><input type="number" min={0} max={100} step="0.01" disabled={!!val(f, 'commission_scheme_id')} {...t('commission_rate', 6)} /></Field>
         </div>}
         {tab === 'target' && <>
           <div className="toolbar">

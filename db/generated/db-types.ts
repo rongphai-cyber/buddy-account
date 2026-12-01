@@ -2568,6 +2568,14 @@ export interface MdSalespersonTable {
   social_security_no: Gen<string | null>;
   /** สถานะ */
   status: Gen<string>;
+  /** ค่าคอมมิชชั่น (HANDOFF 230): E=พนักงานของบริษัท (จ่ายผ่านรอบเงินเดือน ภ.ง.ด.1) P=ตัวแทนภายนอก บุคคลธรรมดา (ใบสำคัญจ่าย หักภาษีแบบ ภ.ง.ด.1) C=ตัวแทนภายนอก นิติบุคคล (ใบสำคัญจ่าย หัก 3% ภ.ง.ด.53) */
+  salesperson_kind: Gen<string>;
+  /** พนักงานในทะเบียนเงินเดือน (ไม่บังคับ · พนักงาน 1 คนผูกพนักงานขายได้ 1 รหัส) — ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือน */
+  employee_id: Gen<string | null>;
+  /** ผู้จำหน่ายของตัวแทนภายนอก (จ่ายค่าคอมฯ ด้วยใบสำคัญจ่าย · ผู้จำหน่าย 1 รายผูกพนักงานขายได้ 1 รหัส) */
+  supplier_id: Gen<string | null>;
+  /** แบบค่าคอมมิชชั่น (ว่าง = อัตราค่าคอมฯ % ของยอดขายก่อน VAT เมื่อเก็บเงินได้แล้ว) */
+  commission_scheme_id: Gen<string | null>;
   /** เวลาสร้าง */
   created_at: Gen<string>;
   /** ผู้สร้าง */
@@ -2595,6 +2603,109 @@ export interface MdSalesTargetTable {
   period_id: string;
   /** เป้าการขาย */
   target_amount: string;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** แบบค่าคอมมิชชั่น (HANDOFF 230 · เจ้าของ 01/12/2569) — ฐาน × อัตรา · ขั้นบันไดตามยอด/% ของเป้า · อัตราพิเศษตามสินค้า/หมวด/ลูกค้า */
+export interface MdCommissionSchemeTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** รหัสแบบ */
+  code: string;
+  /** ชื่อแบบ */
+  name: string;
+  /** คิดเมื่อ: C=เก็บเงินได้แล้ว (ตามสัดส่วนยอดรับชำระ) I=ออกบิล (ตามวันที่เอกสาร) */
+  basis: Gen<string>;
+  /** ฐาน: S=% ของยอดขายก่อน VAT G=% ของกำไรขั้นต้น Q=บาทต่อหน่วยสินค้า */
+  measure: Gen<string>;
+  /** อัตราพื้นฐาน (% หรือ บาท/หน่วย) — ใช้เมื่อยังไม่ถึงขั้นแรก/ไม่มีขั้นบันได */
+  rate: Gen<string>;
+  /** ขั้นบันได: N=ไม่มี W=ทั้งยอดได้อัตราของขั้นที่ถึง M=คิดเฉพาะส่วนที่เกินแต่ละขั้น */
+  tier_mode: Gen<string>;
+  /** ขั้นบันไดวัดจาก: A=จำนวนเงินของฐานรวมในงวด T=% ของเป้าการขายของงวด */
+  tier_unit: Gen<string>;
+  /** หมายเหตุ */
+  remark: Gen<string | null>;
+  /** สถานะ */
+  status: Gen<string>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** ขั้นบันไดของแบบค่าคอมมิชชั่น */
+export interface MdCommissionTierTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** แบบค่าคอมมิชชั่น */
+  scheme_id: string;
+  /** ลำดับ */
+  line_no: number;
+  /** ตั้งแต่ (จำนวนเงิน หรือ % ของเป้า) */
+  from_value: string;
+  /** อัตรา % ของขั้นนี้ */
+  rate: string;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** อัตราพิเศษของแบบค่าคอมมิชชั่น — ลูกค้า+สินค้า > สินค้า > หมวดสินค้า > ลูกค้า > ขั้นบันได/อัตราพื้นฐาน */
+export interface MdCommissionRateTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** แบบค่าคอมมิชชั่น */
+  scheme_id: string;
+  /** ลำดับ */
+  line_no: number;
+  /** ลูกค้า (ว่าง = ทุกลูกค้า) */
+  customer_id: Gen<string | null>;
+  /** สินค้า (ว่าง = ทุกสินค้า) */
+  item_id: Gen<string | null>;
+  /** หมวดสินค้า lookup 22 (เมื่อไม่ระบุสินค้า) */
+  item_category_code: Gen<string | null>;
+  /** อัตรา (% หรือ บาท/หน่วย ตามฐานของแบบ) */
+  rate: string;
+  /** หมายเหตุ */
+  remark: Gen<string | null>;
   /** เวลาสร้าง */
   created_at: Gen<string>;
   /** ผู้สร้าง */
@@ -5243,8 +5354,10 @@ export interface PayRunLineTable {
   multiplier: Gen<string | null>;
   /** จำนวนเงิน (บวกเสมอ — ทิศตามรายการ) */
   amount: string;
-  /** WAGE RECUR MANUAL IMPORT SYSTEM */
+  /** WAGE RECUR MANUAL IMPORT SYSTEM COMMISSION (ค่าคอมฯ ค้างจ่ายที่ดึงเข้ารอบ — ลงบัญชีตัดค่าคอมฯ ค้างจ่าย HANDOFF 230) */
   source: string;
+  /** พนักงานขายของค่าคอมฯ ที่จ่ายในบรรทัดนี้ (source COMMISSION) */
+  salesperson_id: Gen<string | null>;
   /** ที่มา เช่น 16 วัน × 30000 ÷ 30 */
   note: Gen<string | null>;
   /** ลำดับ */
@@ -5337,6 +5450,151 @@ export interface PayFilingTable {
   note: Gen<string | null>;
   /** เหตุผลที่ยกเลิก */
   cancel_reason: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** รอบค่าคอมมิชชั่น (HANDOFF 230) — บันทึก = ลงบัญชีตั้งค้างจ่ายทันที (Dr ค่าคอมมิชชั่น / Cr ค่าคอมมิชชั่นค้างจ่าย แยกบรรทัดตามพนักงานขาย) · ยกเลิก = ใบสำคัญถูกยกเลิก รายการขายกลับไปคิดได้ใหม่ */
+export interface DocCommissionRunTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** เลขที่ (CMปปดดนนนน) */
+  doc_no: string;
+  /** งวดตั้งแต่ */
+  date_from: string;
+  /** งวดถึง */
+  date_to: string;
+  /** วันที่ใบสำคัญตั้งค้างจ่าย */
+  accrual_date: string;
+  /** N=บันทึกแล้ว (ลงบัญชี) C=ยกเลิก */
+  status: Gen<string>;
+  /** ใบสำคัญตั้งค้างจ่าย */
+  journal_id: Gen<string | null>;
+  /** บัญชีค่าคอมมิชชั่น (เดบิต) */
+  expense_account_id: Gen<string | null>;
+  /** บัญชีค่าคอมมิชชั่นค้างจ่าย (เครดิต) */
+  payable_account_id: Gen<string | null>;
+  /** จำนวนพนักงานขาย */
+  salesperson_count: Gen<number>;
+  /** รวมค่าคอมฯ ตั้งค้างจ่าย */
+  total_commission: Gen<string>;
+  /** หมายเหตุ */
+  note: Gen<string | null>;
+  /** เหตุผลที่ยกเลิก */
+  cancel_reason: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** ยอดค่าคอมมิชชั่นของพนักงานขายในรอบ */
+export interface DocCommissionRunPersonTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** รอบค่าคอมมิชชั่น */
+  run_id: string;
+  /** พนักงานขาย */
+  salesperson_id: string;
+  /** แบบค่าคอมฯ ณ วันคำนวณ (รหัส ชื่อ ฐาน ขั้นบันได) */
+  scheme: Gen<unknown | null>;
+  /** เป้าการขายของงวด */
+  target_amount: Gen<string | null>;
+  /** ฐานรวม (ยอดขาย/กำไรขั้นต้น/จำนวน) */
+  base_total: Gen<string>;
+  /** อัตราของขั้นที่ถึง (ขั้นบันได) */
+  tier_rate: Gen<string | null>;
+  /** ค่าคอมฯ ของงวด (รวมรายการ) */
+  commission: Gen<string>;
+  /** ยอดติดลบยกมาจากรอบก่อน (ลดหนี้มากกว่าค่าคอมฯ) */
+  carry_in: Gen<string>;
+  /** ตั้งค้างจ่าย (ค่าคอมฯ + ยอดยกมา ถ้าไม่ติดลบ) */
+  accrued: Gen<string>;
+  /** ยอดติดลบยกไปรอบหน้า */
+  carry_out: Gen<string>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** รายการที่คิดค่าคอมมิชชั่นในรอบ — รายการขาย/รับชำระที่อยู่ในรอบที่ยังไม่ยกเลิกไม่ถูกคิดซ้ำ */
+export interface DocCommissionLineTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** รอบค่าคอมมิชชั่น */
+  run_id: string;
+  /** พนักงานขายในรอบ */
+  run_person_id: string;
+  /** พนักงานขาย */
+  salesperson_id: string;
+  /** I=บิล/ลดหนี้ ตามวันที่เอกสาร S=รับชำระ/ตัดหนี้ D=มัดจำที่หักในบิล */
+  source_kind: string;
+  /** เอกสารขาย (IV HS DR CN) */
+  header_id: string;
+  /** บรรทัดเอกสารขาย */
+  doc_line_id: string;
+  /** การตัดชำระ (เกณฑ์เก็บเงินได้) */
+  settlement_id: Gen<string | null>;
+  /** ใบเสร็จ/เอกสารรับชำระ */
+  payment_header_id: Gen<string | null>;
+  /** วันที่ที่นับเข้างวด */
+  event_date: string;
+  /** ลูกค้า */
+  customer_id: Gen<string | null>;
+  /** สินค้า */
+  item_id: Gen<string | null>;
+  /** สัดส่วนของบรรทัดที่นับ (เกณฑ์เก็บเงินได้ = ยอดรับชำระ ÷ ยอดบิล) */
+  share: Gen<string>;
+  /** จำนวน (ติดลบ = ลดหนี้) */
+  qty: Gen<string>;
+  /** ยอดขายก่อน VAT (ติดลบ = ลดหนี้) */
+  sales_amount: Gen<string>;
+  /** ต้นทุนขาย */
+  cost_amount: Gen<string>;
+  /** ฐานที่คิด */
+  base_amount: Gen<string>;
+  /** อัตรา */
+  rate: Gen<string | null>;
+  /** ที่มาของอัตรา (อัตราพื้นฐาน ขั้นที่ n สินค้า หมวด ลูกค้า) */
+  rate_source: Gen<string | null>;
+  /** ค่าคอมฯ */
+  commission: Gen<string>;
   /** เวลาสร้าง */
   created_at: Gen<string>;
   /** ผู้สร้าง */
@@ -5497,6 +5755,9 @@ export interface DB {
   md_supplier_bank: MdSupplierBankTable;
   md_salesperson: MdSalespersonTable;
   md_sales_target: MdSalesTargetTable;
+  md_commission_scheme: MdCommissionSchemeTable;
+  md_commission_tier: MdCommissionTierTable;
+  md_commission_rate: MdCommissionRateTable;
   md_bank_account: MdBankAccountTable;
   md_doc_type: MdDocTypeTable;
   md_doc_type_account: MdDocTypeAccountTable;
@@ -5555,6 +5816,9 @@ export interface DB {
   pay_run_line: PayRunLineTable;
   pay_wht_cert: PayWhtCertTable;
   pay_filing: PayFilingTable;
+  doc_commission_run: DocCommissionRunTable;
+  doc_commission_run_person: DocCommissionRunPersonTable;
+  doc_commission_line: DocCommissionLineTable;
   sync_change_log: SyncChangeLogTable;
   sync_inbox: SyncInboxTable;
   sync_conflict: SyncConflictTable;

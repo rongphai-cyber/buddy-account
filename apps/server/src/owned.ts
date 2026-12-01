@@ -9,6 +9,7 @@ import { badRequest } from './http.js';
 const LABEL = {
   md_department: 'แผนก', md_salesperson: 'พนักงานขาย', md_warehouse: 'คลังสินค้า', md_unit: 'หน่วยนับ', md_customer_ship_to: 'สถานที่ส่งของ',
   md_project: 'โครงการ/งาน', md_bank: 'ธนาคาร', md_bank_account: 'บัญชีธนาคาร', md_payment_method: 'วิธีรับ/จ่ายชำระ', md_customer: 'ลูกค้า', md_supplier: 'ผู้จำหน่าย',
+  md_commission_scheme: 'แบบค่าคอมมิชชั่น', pay_employee: 'พนักงาน (ทะเบียนเงินเดือน)',
   md_item: 'สินค้า', md_item_account_group: 'กลุ่มบัญชีสินค้า', md_asset_account_group: 'กลุ่มบัญชีทรัพย์สิน', md_serial: 'หมายเลขสินค้า', md_doc_type: 'ประเภทเอกสาร',
   gl_account: 'เลขที่บัญชี', gl_journal: 'ใบสำคัญ', gl_journal_book: 'สมุดรายวัน', gl_template: 'แม่แบบใบสำคัญ', fin_cheque: 'เช็ค', doc_header: 'เอกสาร', doc_line: 'บรรทัดเอกสาร',
 } as const;

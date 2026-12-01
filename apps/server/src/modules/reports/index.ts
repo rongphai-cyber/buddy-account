@@ -11,6 +11,7 @@ import { glReports } from './gl.js';
 import { faReports } from './fa.js';
 import { checkReports } from './check.js';
 import { analysisReports } from './analysis.js';
+import { commissionReports } from './commission.js';
 import { taxReports } from './tax.js';
 
 /**
@@ -77,6 +78,7 @@ export function rptRoutes(app: FastifyInstance, db: Db) {
   faReports();
   checkReports();
   analysisReports();
+  commissionReports();
   taxReports();
   app.get('/api/v1/rpt/available', async () => ({ codes: [...RUNNERS.keys()] }));
   app.post('/api/v1/rpt/:code/run', async (req) => {

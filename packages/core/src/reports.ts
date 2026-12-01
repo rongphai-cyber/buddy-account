@@ -177,6 +177,8 @@ export const REPORT_TREE: ReportNode[] = [
     { code: '7.1', title: 'ประวัติการขาย', children: [
       leaf('7.1.1', 'แยกตามลูกค้า', 'RP.SA', [F.date, F.cus, F.item, F.slm], { landscape: true }), leaf('7.1.2', 'แยกตามสินค้า', 'RP.SA', [F.date, F.item, F.cus], { landscape: true }),
       leaf('7.1.3', 'แยกตามพนักงานขาย', 'RP.SA', [F.date, F.slm, F.cus, F.item], { landscape: true })] },
+    leaf('7.7', 'ค่าคอมมิชชั่นตามพนักงานขาย', 'RP.SA', [F.date, F.slm, { key: 'detail', kind: 'check', label: 'แสดงรายการที่คิด', default: false }], { landscape: true }),
+    leaf('7.8', 'ค่าคอมมิชชั่นค้างจ่าย', 'RP.SA', [F.asOf, F.slm]),
     leaf('7.6', 'สรุปยอดขาย', 'RP.SA', [F.date, F.cus, F.item, F.slm, { key: 'by', kind: 'select', label: 'สรุปตาม', options: [['item', 'สินค้า'], ['customer', 'ลูกค้า'], ['salesperson', 'พนักงานขาย'], ['month', 'เดือน']], default: 'item' }], { landscape: true }),
   ] },
   { code: '8', title: 'รายงานวิเคราะห์การซื้อ', children: [

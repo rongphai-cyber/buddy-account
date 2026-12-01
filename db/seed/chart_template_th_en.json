@@ -3160,6 +3160,8 @@
   }
  ],
  "default_roles": {
+  "COMMISSION_EXPENSE": "5300-01",
+  "COMMISSION_PAYABLE": "2131-03",
   "CASH": "1111-01",
   "PETTY_CASH": "1111-02",
   "AR": "1130-01",

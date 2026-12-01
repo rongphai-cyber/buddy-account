@@ -114,7 +114,7 @@ describe('document numbering & GL link (บทที่ 9–10)', () => {
     expect(checkDocNumbering('IV', 0)).toMatch(/ตั้งแต่ 1/);
   });
   it('has all default posting roles (Express 34 + VAT/RL extras + FX + platform PP36/WHT) and slot labels', () => {
-    expect(new Set(GL_ROLES.map((r) => r.role)).size).toBe(56);   // + เงินเดือน 15 + บัญชีพักยอดยกมา (HANDOFF ข้อ 86)
+    expect(new Set(GL_ROLES.map((r) => r.role)).size).toBe(58);   // + เงินเดือน 15 + บัญชีพักยอดยกมา (HANDOFF ข้อ 86) + ค่าคอมมิชชั่น/ค้างจ่าย (HANDOFF 230)
     expect(slotLabel('RR', 3)).toBe('Cr. เจ้าหนี้');
     expect(slotLabel('IV', 4)).toBe('ช่องที่ 4');
   });

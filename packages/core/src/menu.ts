@@ -36,6 +36,9 @@ export const MENU: MenuItem[] = [
     m('SA.CUS', 'รายละเอียดลูกค้า', 'P2', '/ar/customers', ['ch07:S-AR-01']),
     m('SA.INC', 'รายละเอียดรายได้อื่น ๆ', 'P2', '/ar/other-incomes', ['ch07:S-SO-02']),
     m('SA.SLM', 'รายละเอียดพนักงานขาย', 'P2', '/ar/salespersons', ['ch07:S-SO-01']),
+    // ค่าคอมมิชชั่น (HANDOFF 230 — Express มีเพียงอัตรา % ต่อพนักงานขาย)
+    m('SA.COMS', 'แบบค่าคอมมิชชั่น', 'P3', '/sa/commission-schemes'),
+    m('SA.COM', 'คำนวณค่าคอมมิชชั่น / ตั้งค้างจ่าย', 'P3', '/sa/commissions'),
   ]),
   g('FI', 'การเงิน', 'P3', [
     g('FI.AR', 'ลูกหนี้', 'P3', [

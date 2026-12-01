@@ -329,6 +329,8 @@ export async function usedBy(tx: Db, companyId: string, headerId: string): Promi
        AND ((h.doc_class IN ('IV', 'HS') AND r.doc_class IN ('CN', 'DR') AND r.customer_id = h.customer_id) OR (h.doc_class IN ('RR', 'HP') AND r.doc_class IN ('DN', 'CP') AND r.supplier_id = h.supplier_id))
      WHERE h.id = ${headerId} AND r.id <> h.id AND r.doc_status <> 'C' AND r.deleted_at IS NULL
     UNION ALL SELECT a.code, 'ทะเบียนทรัพย์สินที่ขายด้วยเอกสารนี้' FROM fa_asset a WHERE a.company_id = ${companyId} AND a.sold_header_id = ${headerId} AND a.deleted_at IS NULL
+    UNION ALL SELECT r.doc_no, 'รอบค่าคอมมิชชั่น' FROM doc_commission_line cl JOIN doc_commission_run r ON r.id = cl.run_id AND r.status = 'N' AND r.deleted_at IS NULL
+     WHERE cl.company_id = ${companyId} AND (cl.header_id = ${headerId} OR cl.payment_header_id = ${headerId}) AND cl.deleted_at IS NULL
     LIMIT 1`.execute(tx)).rows[0];
   return r ?? null;
 }

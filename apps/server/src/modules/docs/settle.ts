@@ -16,6 +16,7 @@ import { branchOf, checkWht, clearMoneyParts, docBranch, loadMethods, num, payme
 import { partyNameSql } from './party-name.js';
 import { sortedList, sortShape } from '../../list-sort.js';
 import { listLimit } from '../../list-export.js';
+import { commissionUse, commissionUseMessage } from '../commission.js';
 
 type Ctx = AuthContext & { companyId: string };
 const uuid = z.string().uuid();
@@ -201,6 +202,8 @@ export async function saveSettle(db: Db, a: Ctx, K: SettleKind, id: string | nul
       // ใบปรับปรุงการย้ายข้อมูล (MIG-ADJ — ไม่มีคู่ค้าที่หัว) แก้ไขไม่ได้ ยกเลิก/ลบทั้งใบได้ (HANDOFF 224)
       if (!cur.customer_id && !cur.supplier_id) throw badRequest(`${cur.doc_no} เป็นใบปรับปรุงการย้ายข้อมูล แก้ไขไม่ได้ — ถ้ายอดที่ตัดไม่ถูกต้อง ให้ยกเลิกเอกสาร (Alt+C) หรือลบ (Alt+D) ทั้งใบ แล้วบิลที่ตัดจะกลับเป็นค้างชำระ`);
       await periodFor(tx, a.companyId, String(cur.doc_date).slice(0, 10));
+      const com = await commissionUse(tx, id);
+      if (com) throw badRequest(commissionUseMessage(cur.doc_no, com.doc_no));
       await releaseCheques(tx, a, id, cur.doc_no);
       docNo = cur.doc_no;
       await tx.updateTable('doc_header').set(header).where('id', '=', id).execute();

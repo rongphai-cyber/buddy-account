@@ -60,6 +60,7 @@ erDiagram
     md_customer |o--o{ md_customer : "payer_id"
     md_customer |o--o{ md_customer_ship_to : "customer_id"
     gl_account |o--o{ md_supplier : "ap_account_id"
+    md_supplier |o--o{ md_salesperson : "supplier_id"
     md_item_account_group |o--o{ md_item : "account_group_id"
     md_unit |o--o{ md_item : "base_unit_id"
     md_unit |o--o{ md_item : "count_unit_id"

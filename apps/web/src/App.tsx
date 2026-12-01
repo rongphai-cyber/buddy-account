@@ -59,6 +59,7 @@ import { PrintFormsPage } from './pages/settings/PrintForms';
 import { AssetAccountGroupsPage, AssetFormPage, AssetsPage, DepreciationPage } from './pages/fa/Assets';
 import { EmployeeFormPage, EmployeesPage } from './pages/payroll/Employees';
 import { RunPage, RunsPage } from './pages/payroll/Runs';
+import { CommissionNewPage, CommissionRunPage, CommissionSchemesPage, CommissionsPage } from './pages/docs/Commissions';
 import { PayItemsPage, PayLawPage, TaxCalculatorPage } from './pages/payroll/PaySetup';
 import { PayReportsPage, PayTaxPage } from './pages/payroll/Forms';
 import { YearEndPage } from './pages/gl/YearEnd';
@@ -274,6 +275,10 @@ function Shell() {
           <Route path="/ar/customers" element={<CustomersPage />} />
           <Route path="/ap/suppliers" element={<SuppliersPage />} />
           <Route path="/ar/salespersons" element={<SalespersonsPage />} />
+          <Route path="/sa/commission-schemes" element={<CommissionSchemesPage />} />
+          <Route path="/sa/commissions" element={<CommissionsPage />} />
+          <Route path="/sa/commissions/new" element={<CommissionNewPage />} />
+          <Route path="/sa/commissions/:id" element={<CommissionRunPage />} />
           <Route path="/tax/wht50" element={<Wht50Page />} />
           <Route path="/tax/wht" element={<WhtRegisterPage />} />
           <Route path="/ic/stock" element={<StockPage />} />

@@ -9,6 +9,7 @@ import { logActivity } from '../../audit.js';
 import { checkOwned } from '../../owned.js';
 import { companySettings } from '../../company-template.js';
 import { periodFor } from '../gl/journals.js';
+import { commissionUse, commissionUseMessage } from '../commission.js';
 import { lineNoteFields, noteCols, activeSettlement, cancelDocument, postDocument, unpostDocument, docNoFor, docNoInput } from './engine.js';
 import { checkNegative, issueCost, recostAfter, stockSettings } from './stockcost.js';
 import { checkWht, readMoneyParts, saveBranch, whtSchema, writeWht } from './payments.js';
@@ -222,6 +223,8 @@ export async function saveTrade(db: Db, a: Ctx, K: TradeKind, id: string | null,
       if (cur.doc_status === 'C') throw badRequest('เอกสารนี้ถูกยกเลิกแล้ว แก้ไขไม่ได้');
       await periodFor(tx, a.companyId, String(cur.doc_date).slice(0, 10));
       if (K.order && (await orderDelivered(tx, id))) throw badRequest(`${cur.doc_no} มีการ${K.module === 'AR' ? 'ส่งของ' : 'รับของ'}แล้ว แก้ไขไม่ได้ — ยกเลิกยอดค้างรายบรรทัดแทน`);
+      const com = await commissionUse(tx, id);
+      if (com) throw badRequest(commissionUseMessage(cur.doc_no, com.doc_no));
       if (await activeSettlement(tx, a.companyId, id))
         throw badRequest(`${cur.doc_no} มีการรับ/จ่ายชำระแล้ว แก้ไขไม่ได้ — ยกเลิกใบเสร็จ/ใบสำคัญจ่ายที่ตัดเอกสารนี้ก่อน`);
       docNo = cur.doc_no;

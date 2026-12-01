@@ -3215,6 +3215,8 @@
   }
  ],
  "default_roles": {
+  "COMMISSION_EXPENSE": "5200-02",
+  "COMMISSION_PAYABLE": "2131-03",
   "AP": "2120-01",
   "AR": "1130-02",
   "BAD_DEBT": "5390-02",

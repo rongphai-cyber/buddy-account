@@ -10,6 +10,7 @@ import { companySettings } from '../company-template.js';
 import { fiscalYearOf } from './gl/balances.js';
 import { addrShape, ADDR_COLS } from '../address.js';
 import { listLimit } from '../list-export.js';
+import { checkOwned } from '../owned.js';
 
 const uuid = z.string().uuid();
 const str = (max: number) => z.string().trim().max(max).nullable().optional().transform((v) => (v ? v : null));
@@ -396,6 +397,8 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
   const slmBody = z.object({
     code: z.string().trim().min(1, 'ป้อนรหัสพนักงานขาย').max(20), name: z.string().trim().min(1, 'ป้อนชื่อพนักงานขาย').max(120), position: str(60), salesperson_type: str(4),
     sales_area_code: str(10), commission_rate: num, address: str(500), zip_code: str(10), ...addrShape, phone: str(60), tax_id: str(20), social_security_no: str(20), status: z.enum(['A', 'I']).default('A'),
+    // ค่าคอมมิชชั่น (HANDOFF 230)
+    salesperson_kind: z.enum(['E', 'P', 'C']).default('E'), employee_id: uuid.nullable().optional(), supplier_id: uuid.nullable().optional(), commission_scheme_id: uuid.nullable().optional(),
     fiscal_year_id: uuid.optional(), targets: z.array(z.object({ period_id: uuid, amount: num })).max(24).default([]),
   });
   /** เป้าการขาย 24 งวด นับจากต้นปีบัญชี (ปีที่เลือกหรือตามวันทำการ) */
@@ -410,7 +413,8 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
   app.get('/api/v1/salespersons', async (req) => {
     const a = requireCompany(req);
     const q = parse(z.object({ status: z.enum(['A', 'I', 'all']).default('all') }), req.query);
-    let s = db.selectFrom('md_salesperson as s').select(['s.id', 's.code', 's.name', 's.position', 's.salesperson_type', 's.sales_area_code', 's.commission_rate', 's.phone', 's.status',
+    let s = db.selectFrom('md_salesperson as s').leftJoin('md_commission_scheme as cs', 'cs.id', 's.commission_scheme_id').select(['s.id', 's.code', 's.name', 's.position', 's.salesperson_type', 's.sales_area_code', 's.commission_rate', 's.phone', 's.status',
+      's.salesperson_kind', 's.employee_id', 's.supplier_id', 's.commission_scheme_id', 'cs.code as scheme_code', 'cs.name as scheme_name',
       sql<number>`(SELECT count(*) FROM md_customer c WHERE c.salesperson_id = s.id AND c.deleted_at IS NULL)`.as('customer_count')])
       .where('s.company_id', '=', a.companyId).where('s.deleted_at', 'is', null);
     if (q.status !== 'all') s = s.where('s.status', '=', q.status);
@@ -425,18 +429,31 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
     const { fy, periods } = await targetPeriods(a, q.fiscal_year_id);
     const t = periods.length ? await db.selectFrom('md_sales_target').select(['period_id', 'target_amount']).where('company_id', '=', a.companyId).where('salesperson_id', '=', id).where('deleted_at', 'is', null).where('period_id', 'in', periods.map((p) => p.id)).execute() : [];
     const m = new Map(t.map((x) => [x.period_id, x.target_amount]));
-    return { ...s, fiscal_year: fy, targets: periods.map((p, i) => ({ seq: i + 1, period_id: p.id, start_date: p.start_date, end_date: p.end_date, amount: d(m.get(p.id) ?? 0).toFixed(2) })) };
+    // ค่าคอมมิชชั่น (HANDOFF 230): พนักงาน/ผู้จำหน่ายที่ผูกไว้ (แสดงชื่อในช่องค้นหา)
+    const emp = s.employee_id ? await db.selectFrom('pay_employee').select(['id', 'code', 'title', 'first_name', 'last_name']).where('id', '=', s.employee_id).where('company_id', '=', a.companyId).executeTakeFirst() : null;
+    const sup = s.supplier_id ? await db.selectFrom('md_supplier').select(['id', 'code', 'name']).where('id', '=', s.supplier_id).where('company_id', '=', a.companyId).executeTakeFirst() : null;
+    return { ...s, employee: emp ? { id: emp.id, code: emp.code, name: [emp.title, emp.first_name, emp.last_name].filter(Boolean).join(' ') } : null, supplier: sup ?? null,
+      fiscal_year: fy, targets: periods.map((p, i) => ({ seq: i + 1, period_id: p.id, start_date: p.start_date, end_date: p.end_date, amount: d(m.get(p.id) ?? 0).toFixed(2) })) };
   });
   async function saveSlm(a: AuthContext & { companyId: string }, id: string | null, b: z.infer<typeof slmBody>) {
     const dup = await db.selectFrom('md_salesperson').select('id').where('company_id', '=', a.companyId).where('code', '=', b.code).where('deleted_at', 'is', null).executeTakeFirst();
     if (dup && dup.id !== id) throw conflict(`รหัสพนักงานขาย ${b.code} มีอยู่แล้ว`);
     if (b.tax_id) { const c = checkTaxId(b.tax_id); if (!c.ok) throw badRequest(c.error!, [{ field: 'tax_id', message: c.error! }]); }
     if (b.commission_rate !== null && (b.commission_rate < 0 || b.commission_rate > 100)) throw badRequest('อัตราค่าคอมฯ ต้องอยู่ระหว่าง 0–100%');
+    await checkOwned(db, a.companyId, [{ table: 'pay_employee', id: b.employee_id, field: 'employee_id' }, { table: 'md_supplier', id: b.supplier_id, field: 'supplier_id' }, { table: 'md_commission_scheme', id: b.commission_scheme_id, field: 'commission_scheme_id' }]);
+    // พนักงาน 1 คน / ผู้จำหน่าย 1 ราย ผูกพนักงานขายได้ 1 รหัส (ค่าคอมฯ ค้างจ่ายแยกตามคนได้ชัด)
+    for (const [col, label] of [['employee_id', 'พนักงาน'], ['supplier_id', 'ผู้จำหน่าย']] as const) {
+      const v = b[col];
+      if (!v) continue;
+      const other = await db.selectFrom('md_salesperson').select('code').where('company_id', '=', a.companyId).where(col, '=', v).where('deleted_at', 'is', null).where('id', '<>', id ?? '00000000-0000-0000-0000-000000000000').executeTakeFirst();
+      if (other) throw badRequest(`${label}นี้ผูกกับพนักงานขาย ${other.code} อยู่แล้ว — เลือก${label}อื่น หรือเอาออกจาก ${other.code} ก่อน`, [{ field: col, message: `เลือก${label}อื่น` }]);
+    }
     const { periods } = await targetPeriods(a, b.fiscal_year_id);
     const allowed = new Set(periods.map((p) => p.id));
     if (b.targets.some((t) => !allowed.has(t.period_id))) throw badRequest('งวดของเป้าการขายไม่อยู่ใน 24 งวดของปีที่เลือก');
     const { targets, fiscal_year_id: _fy, ...h } = b;
-    const row = { ...h, tax_id: b.tax_id ? b.tax_id.replace(/[\s-]/g, '') : null, commission_rate: b.commission_rate === null ? null : String(b.commission_rate) };
+    const row = { ...h, tax_id: b.tax_id ? b.tax_id.replace(/[\s-]/g, '') : null, commission_rate: b.commission_rate === null ? null : String(b.commission_rate),
+      employee_id: b.employee_id || null, supplier_id: b.supplier_id || null, commission_scheme_id: b.commission_scheme_id || null };
     return db.transaction().execute(async (tx) => {
       let sid = id;
       if (id) {

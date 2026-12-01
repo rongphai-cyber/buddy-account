@@ -544,6 +544,12 @@ export const API_RULES: Record<string, Rule> = {
   'PUT /api/v1/bank-statements/lines/:id': M('FI.BK.REC', 'edit'), 'GET /api/v1/bank-statements/lines/:id/suggest': M('FI.BK.REC', 'read'),
   'POST /api/v1/bank-statements/rules': M('FI.BK.REC', 'edit'), 'PUT /api/v1/bank-statements/rules/:id': M('FI.BK.REC', 'edit'), 'DELETE /api/v1/bank-statements/rules/:id': M('FI.BK.REC', 'edit'),
   'PUT /api/v1/bank-statements/settings': M('FI.BK.REC', 'edit'),
+  // ค่าคอมมิชชั่น (HANDOFF 230): แบบ SA.COMS · คำนวณ/รอบ/ค้างจ่าย SA.COM (รายการแบบใช้ในหน้าพนักงานขาย = ค้นหา)
+  'GET /api/v1/commission/schemes': LOOKUP, 'GET /api/v1/commission/schemes/:id': M('SA.COMS', 'read'), 'POST /api/v1/commission/schemes': M('SA.COMS', 'add'),
+  'PUT /api/v1/commission/schemes/:id': M('SA.COMS', 'edit'), 'DELETE /api/v1/commission/schemes/:id': M('SA.COMS', 'delete'),
+  'GET /api/v1/commission/setup': M('SA.COM', 'read'), 'GET /api/v1/commission/preview': M('SA.COM', 'read'), 'GET /api/v1/commission/runs': M('SA.COM', 'read'),
+  'GET /api/v1/commission/runs/:id': M('SA.COM', 'read'), 'POST /api/v1/commission/runs': M('SA.COM', 'add'), 'POST /api/v1/commission/runs/:id/cancel': M('SA.COM', 'cancel'),
+  'DELETE /api/v1/commission/runs/:id': M('SA.COM', 'delete'), 'GET /api/v1/commission/outstanding': M('SA.COM', 'read'),
   'GET /api/v1/gl/inventory-accounts': M('GL.INV', 'read'), 'GET /api/v1/gl/inventory': M('GL.INV', 'read'), 'PUT /api/v1/gl/inventory': M('GL.INV', 'edit'), 'POST /api/v1/gl/inventory/compute': M('GL.INV', 'edit'),
   // ทะเบียนเช็ค: สิทธิ์ตามทิศทาง เช็ครับ (FI.BK.CR/CL) · เช็คจ่าย (FI.BK.CP/PC)
   'GET /api/v1/cheques': CHQ('FI.BK.CR', 'FI.BK.CP', 'read'), 'GET /api/v1/cheques/:id': CHQ('FI.BK.CR', 'FI.BK.CP', 'read'), 'POST /api/v1/cheques': CHQ('FI.BK.CR', 'FI.BK.CP', 'add'),

@@ -820,7 +820,7 @@ describe('Buddy Account API (PGlite)', () => {
     expect(accs.length).toBeGreaterThan(250);
     expect(accs.find((x) => x.account_no === '1111-01')).toMatchObject({ name_en: 'Cash', is_control: false });
     const roles = (await sql<{ n: number }>`SELECT count(*) AS n FROM gl_default_account WHERE company_id = ${th}`.execute(database.db)).rows[0]!.n;
-    expect(Number(roles)).toBe(54);   // 39 + ระบบเงินเดือน 15
+    expect(Number(roles)).toBe(56);   // + ค่าคอมมิชชั่น/ค้างจ่าย (HANDOFF 230) · 39 + ระบบเงินเดือน 15
     // บริษัทที่ไม่มีผัง: เพิ่มบัญชีจากผังตัวอย่าง (บัญชีคุมเพิ่มให้เอง)
     await call('POST', '/api/v1/auth/select', { company_id: otherCompanyId });
     const before = (await call('GET', '/api/v1/gl/accounts')).body.length;
@@ -915,7 +915,7 @@ describe('Buddy Account API (PGlite)', () => {
     // การเชื่อมต่อบัญชี: บัญชีเพื่อลงรายวันที่ผังของบริษัทกำหนด (34 บทบาท) + สมุดรายวันของรายการ
     const link = (await call('GET', '/api/v1/gl/link')).body;
     expect(link.link_gl).toBe(true);
-    expect(link.defaults.length).toBe(34);
+    expect(link.defaults.length).toBe(36);   // + ค่าคอมมิชชั่น/ค้างจ่าย (HANDOFF 230)
     expect((await call('PUT', '/api/v1/gl/link', { link_gl: true, defaults: [{ role: 'SUSPENSE', account_id: null }] })).body.error.message).toMatch(/บัญชีพัก/);
     expect((await call('PUT', '/api/v1/gl/link', { link_gl: true, defaults: [{ role: 'CASH', account_id: control }] })).body.error.message).toMatch(/บัญชีคุม/);
     expect((await call('PUT', '/api/v1/gl/link', { link_gl: true, routes: [{ txn_kind: 'NOPE', journal_book_id: null }] })).status).toBe(400);
