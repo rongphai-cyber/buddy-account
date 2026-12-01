@@ -146,6 +146,18 @@ export function JournalFormPage() {
     if (!isNew || !copyFrom) return;
     api.get<JournalDoc>(`/api/v1/gl/journals/${copyFrom}`).then((src) => { applyCopy(src); setH((x) => ({ ...x, journal_book_id: src.journal_book_id, description: src.description ?? '', reference: src.reference ?? '' })); toast(`คัดลอกรายการจาก ${src.voucher_no} แล้ว — ตรวจแล้วกด F9 เพื่อบันทึกเป็นใบใหม่`); }).catch(setErr);
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  // เสนอใบสำคัญจากรายการธนาคาร (HANDOFF 229 — ค่าธรรมเนียม ดอกเบี้ย ฯลฯ ที่มีในธนาคารแต่ยังไม่บันทึก): เติมวันที่ คำอธิบาย บรรทัดบัญชี — ผู้ใช้ตรวจแล้วกด F9 เอง (ระบบไม่บันทึกเอง)
+  const bankLine = sp.get('bank_line');
+  useEffect(() => {
+    if (!isNew || !bankLine) return;
+    api.get<{ voucher_date: string; description: string; reference: string; lines: Array<{ account_id: string | null; description: string; debit: string; credit: string }>; type_th: string; missing_account: boolean }>(`/api/v1/bank-statements/lines/${bankLine}/suggest`)
+      .then((s) => {
+        setLines(s.lines.map((l) => ({ key: ++seq, account_id: l.account_id, department_id: null, description: l.description, debit: l.debit, credit: l.credit })));
+        setH((x) => ({ ...x, voucher_date: s.voucher_date, description: s.description, reference: s.reference }));
+        setDirty(true);
+        toast(`เติมรายการ${s.type_th}จากรายการธนาคารแล้ว — ${s.missing_account ? 'เลือกบัญชีในบรรทัดที่ยังว่าง แล้ว' : 'ตรวจบัญชีและจำนวนเงิน แล้ว'}กด F9 เพื่อบันทึก`, s.missing_account ? 'warn' : 'ok');
+      }).catch(setErr);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const applyCopy = (src: JournalDoc) => {
     setLines(src.lines.map((l) => ({ key: ++seq, account_id: l.account_id, department_id: l.department_id, project_id: l.project_id ?? null, description: l.description || h.description || src.description || '', debit: d(l.debit).isZero() ? '' : d(l.debit).toFixed(2), credit: d(l.credit).isZero() ? '' : d(l.credit).toFixed(2) })));
     if (!h.description && src.description) setH((x) => ({ ...x, description: src.description ?? '' }));

@@ -795,6 +795,23 @@ require('fs').mkdirSync(OUT, { recursive: true });
     if (!(await page.locator('.modal[aria-label="เพิ่มบัญชีเงินฝาก"]').count())) throw new Error('Esc closed the parent popup too');
     await page.keyboard.press('Escape');
   });
+  await step('HANDOFF 229: กระทบยอดเงินฝาก › จับคู่กับ Bank statement — แท็บ ยังไม่จับคู่ (ธนาคาร | บัญชี) · คู่ที่ระบบเสนอ · รายงานกระทบยอด · หน้าต่างนำเข้าเปิด/ปิด (อ่านอย่างเดียว ไม่นำเข้า)', async () => {
+    await page.goto(BASE + '/fi/bank/reconcile');
+    await page.getByRole('tab', { name: /จับคู่กับ Bank statement/ }).waitFor();
+    await page.waitForSelector('.bsr-two');
+    for (const t of ['มีในธนาคารแต่ไม่มีในบัญชี', 'มีในบัญชีแต่ไม่มีในธนาคาร']) if (!(await page.getByRole('heading', { name: new RegExp(t) }).count())) throw new Error('missing list ' + t);
+    await page.getByRole('tab', { name: /คู่ที่ระบบเสนอ/ }).click();
+    await page.getByRole('tab', { name: /รายงานกระทบยอด/ }).click();
+    await page.waitForSelector('.bsr-report table');
+    if (!(await page.getByText('ยอดตามธนาคารที่ควรเป็น').count())) throw new Error('report rows missing');
+    await page.keyboard.press('Insert');
+    await page.waitForSelector('.modal[aria-label="นำเข้า Bank statement (Excel / CSV)"]');
+    await shot('15zd-229-bank-statement');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.modal[aria-label="นำเข้า Bank statement (Excel / CSV)"]', { state: 'detached' });
+    await page.getByRole('tab', { name: /ติ๊กเอง/ }).click();
+    await page.waitForSelector('.head-grid');
+  });
   await step('periods', async () => { await page.goto(BASE + '/settings/periods'); await page.waitForSelector('.period-cell'); await shot('16-periods'); });
   await step('HANDOFF 221: รอบบัญชี — ติ๊ก "แสดงปีที่ไม่มีรายการ" แสดงสิ่งที่อยู่ในแต่ละปี · ปีที่มีใบสำคัญไม่มีปุ่มลบปี (ไม่ลบจริง — สำเนา DEMO)', async () => {
     await page.getByLabel('แสดงปีที่ไม่มีรายการ').check();
