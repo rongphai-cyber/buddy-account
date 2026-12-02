@@ -1208,9 +1208,10 @@ await tryOk('แบบฟอร์มพิมพ์ของบริษัท'
 await tryOk('คำขอ PDPA', 'POST', '/api/v1/pdpa/requests', { request_type: 'RECTIFY', subject_type: 'CUSTOMER', subject_id: CUS.C017.id, received_on: '2026-08-12', status: 'D', completed_on: '2026-08-13' });
 await tryOk('คำขอ PDPA', 'POST', '/api/v1/pdpa/requests', { request_type: 'ERASE', subject_type: 'CUSTOMER', subject_id: CUS.C020.id, received_on: '2026-10-05', status: 'R', reason: 'ยังมีภาระภาษี/บัญชีที่ต้องเก็บเอกสาร 5 ปีตามประมวลรัษฎากร', completed_on: '2026-10-07' });
 
-/* ================================================================== 6. ปิดงวด ม.ค.–ก.ย. */
-console.log('▶ ล็อคงวด ม.ค.–ก.ย. 2569');
-for (let m = 1; m <= 9; m++) await tryOk(`ล็อคงวด ${m}`, 'POST', `/api/v1/gl/periods/${periodId(m)}/lock`, { locked: true });
+/* ================================================================== 6. ปิดงวด ม.ค.–ส.ค. + ล็อกงวด ก.ย. (HANDOFF 232: ให้เห็นครบ 3 สถานะ เปิด/ล็อก/ปิดงวด) */
+console.log('▶ ปิดงวด ม.ค.–ส.ค. 2569 · ล็อกงวด ก.ย. 2569');
+await tryOk('ปิดงวด ม.ค.–ส.ค.', 'POST', `/api/v1/gl/periods/${periodId(8)}/close`, {});
+await tryOk('ล็อกงวด ก.ย.', 'POST', `/api/v1/gl/periods/${periodId(9)}/lock`, { locked: true });
 
 /* ================================================================== 6. ตรวจ + สรุป */
 console.log('\n▶ ตรวจความถูกต้อง');

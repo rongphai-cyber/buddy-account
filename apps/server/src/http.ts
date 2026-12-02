@@ -42,7 +42,7 @@ export function pgToAppError(e: unknown): AppError | null {
   if (err.code === '23514') return badRequest(`ข้อมูลไม่ผ่านเงื่อนไข${err.constraint ? ` (${err.constraint})` : ''}`);
   if (err.code === 'P0001') {
     const m = err.message ?? '';
-    if (/Period is locked/i.test(m)) return badRequest('วันที่อยู่ในงวดที่ปิดแล้ว (Message# 1021) — ต้องเปิดงวดก่อนจึงจะบันทึกหรือแก้ไขได้');
+    if (/Period is locked/i.test(m)) return badRequest('วันที่อยู่ในงวดที่ล็อกหรือปิดงวดแล้ว (Message# 1021) — ต้องปลดล็อกงวดก่อน (งวดที่ปิดงวดแล้วต้องเปิดงวดที่ปิดแล้วก่อน) ที่ เริ่มระบบ › รอบบัญชี จึงจะบันทึกหรือแก้ไขได้');
     if (/not balanced/i.test(m)) return badRequest('ใบสำคัญไม่ดุล: ยอดเดบิตไม่เท่ากับเครดิต');
     return badRequest(m);
   }

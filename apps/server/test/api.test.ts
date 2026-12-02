@@ -3153,7 +3153,7 @@ describe('Buddy Account API (PGlite)', () => {
     expect(rep.rows.find((r: { c: { code?: string } }) => r.c.code === 'DEP-A').c).toMatchObject({ cost: '36501.00', before: '0.00', dep: '1180.00', end: '1180.00', nbv: '35321.00' });
     // งวดปิดแล้ว · ข้ามบริษัทไม่ได้
     await sql`UPDATE gl_period SET is_locked = true WHERE id = ${feb}`.execute(database.db);
-    expect((await call('POST', '/api/v1/fa/depreciate', { period_ids: [feb] })).body.error.message).toMatch(/ปิดแล้ว/);
+    expect((await call('POST', '/api/v1/fa/depreciate', { period_ids: [feb] })).body.error.message).toMatch(/ล็อกหรือปิดงวดแล้ว/);
     await sql`UPDATE gl_period SET is_locked = false WHERE id = ${feb}`.execute(database.db);
     await call('POST', '/api/v1/auth/select', { company_id: otherCompanyId });
     expect((await call('POST', '/api/v1/fa/depreciate', { period_ids: [jan] })).body.error.message).toMatch(/ไม่พบงวด/);
@@ -3186,7 +3186,7 @@ describe('Buddy Account API (PGlite)', () => {
     expect([after.fiscal_year.status, after.unlocked_periods, after.next_year.code, !!after.next_year.id]).toEqual(['C', 0, '2570', true]);
     // ปีที่ปิดแล้วลงใบสำคัญไม่ได้
     const jv = await call('POST', '/api/v1/gl/journals', { journal_book_id: bookId, voucher_date: '2026-06-30', lines: [{ account_id: expense, debit: '5' }, { account_id: cash, credit: '5' }] });
-    expect(jv.body.error.message).toMatch(/งวดที่ปิดแล้ว/);
+    expect(jv.body.error.message).toMatch(/งวดที่ล็อกหรือปิดงวดแล้ว/);
     expect((await call('POST', '/api/v1/gl/year-end/close', { fiscal_year_id: y69.id, confirm: 'YES' })).body.error.message).toMatch(/ปิดแล้ว/);
     // เปิดกลับย้อนจากปีล่าสุด
     if (earlier.length) expect((await call('POST', '/api/v1/gl/year-end/reopen', { fiscal_year_id: earlier[0].id })).body.error.message).toMatch(/ต้องเปิดปี 2569 ก่อน/);
@@ -7118,7 +7118,7 @@ describe('นำเข้ารายการขาย/ซื้อจากแ
     expect(p67.every((p) => p.is_locked)).toBe(true);
     const un = await call('POST', `/api/v1/gl/periods/${p67[5]!.id}/lock`, { locked: false });
     expect(un.status).toBe(400);
-    expect(un.body.error.message).toMatch(/ปี 2567 ประมวลผลสิ้นปีแล้ว — เปิดงวดในปีนั้นไม่ได้.*อื่น ๆ › ประมวลผลสิ้นปี/);
+    expect(un.body.error.message).toMatch(/ปี 2567 ประมวลผลสิ้นปีแล้ว — ปลดล็อกงวดในปีนั้นไม่ได้.*อื่น ๆ › ประมวลผลสิ้นปี/);
     expect((await years()).find((y) => y.id === y67.id)!.periods.every((p) => p.is_locked)).toBe(true);
     // ปีที่ยังเปิด: ล็อค/เปิดงวดได้ตามเดิม และไม่แตะปีที่ปิด
     const p68 = ys.find((y) => String(y.start_date).startsWith('2025'))!.periods;

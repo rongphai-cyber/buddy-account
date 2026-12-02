@@ -452,9 +452,12 @@ add(T('gl_period', 'งวดบัญชี (เดือน) และสถ�
   C('period_no', 'smallint', nn=True, th='งวดที่ 1–12 (13 = งวดปรับปรุงปิดบัญชี)', chk='period_no BETWEEN 1 AND 13'),
   C('start_date', 'date', nn=True, th='วันเริ่มงวด', src='ISPRD.BEGn'),
   C('end_date', 'date', nn=True, th='วันสิ้นงวด', src='ISPRD.ENDn'),
-  C('is_locked', 'bool', nn=True, d='false', th='ปิดงวดแล้ว ห้ามบันทึก/แก้ไข', src='ISPRD.LOCKn'),
-  lk('locked_by', 'sys_user', 'ผู้ปิดงวด'),
-  C('locked_at', 'ts', th='เวลาที่ปิดงวด'),
+  C('is_locked', 'bool', nn=True, d='false', th='ล็อกงวด ห้ามบันทึก/แก้ไข (ปลดล็อกได้ · งวดที่ปิดงวดแล้วล็อกเสมอ)', src='ISPRD.LOCKn'),
+  lk('locked_by', 'sys_user', 'ผู้ล็อกงวด'),
+  C('locked_at', 'ts', th='เวลาที่ล็อกงวด'),
+  C('is_closed', 'bool', nn=True, d='false', th='ปิดงวด (ประมวลผล) แล้ว — เปิดกลับได้เฉพาะผู้มีสิทธิ์พร้อมเหตุผล (เจ้าของ 02/12/2569 HANDOFF 232)', chk='NOT is_closed OR is_locked'),
+  lk('closed_by', 'sys_user', 'ผู้ปิดงวด (ประมวลผล)'),
+  C('closed_at', 'ts', th='เวลาที่ปิดงวด (ประมวลผล)'),
 ], uniq=[('company_id','fiscal_year_id','period_no')]))
 
 add(T('gl_account', 'ผังบัญชี', 'gl', express='GLACC', cols=[

@@ -414,6 +414,13 @@ pre { background: var(--surface-2); border: 1px solid var(--line); border-radius
 .year-empty { color: var(--ok, inherit); }
 .period-cell.locked { background: var(--surface-2); color: var(--muted); }
 .period-cell.frozen { cursor: not-allowed; opacity: .75; }
+/* HANDOFF 232: ปิดงวดแล้ว (เข้มกว่าล็อก) · หน้าต่างเลือกทำกับงวด */
+.period-cell.locked:not(.closed) { background: var(--warn-soft); }
+.period-cell.closed { background: var(--bad-soft); border-left: 3px solid var(--bad); font-weight: 600; }
+.stack-actions { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.stack-actions > button { justify-content: flex-start; text-align: left; flex-wrap: wrap; }
+.checklist { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.checklist li[data-ok="false"] { color: var(--bad); }
 .period-cell.open { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
 .vat-card { display: flex; flex-direction: column; align-items: flex-end; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--tone); border-radius: var(--radius); padding: 8px 14px; }
 .vat-card b { font-size: 20px; }

@@ -38,7 +38,7 @@ export function RepostPanel() {
         · กดลงบัญชีใหม่ ระบบจะลงใบสำคัญเดิม (เลขที่เดิม) ใหม่ทีละใบ <b>เฉพาะใบที่ยอดเงินรายบัญชีเท่าเดิม</b> เปลี่ยนแค่แผนกและคำอธิบาย · ใบที่ยอดไม่ตรงหรืองวดปิดแล้วจะข้ามและแจ้ง · ทุกใบบันทึกประวัติการทำงาน</p>
       <ErrorBox error={err ?? q.error} />
       {c && <p>เข้าเงื่อนไข <b>{c.count.toLocaleString()}</b> ใบ{more} · ยอดรวมใบสำคัญทั้งบริษัท เดบิต <b className="num">{fmt(c.totals.debit)}</b> เครดิต <b className="num">{fmt(c.totals.credit)}</b></p>}
-      {c && c.locked_count > 0 && <p className="notebox">อยู่ในงวดที่ปิดแล้ว {c.locked_count.toLocaleString()} ใบ — ลงใหม่ไม่ได้จนกว่าจะเปิดงวด (ไม่จำเป็น ถ้าไม่ต้องการรายงานรายแผนกของงวดนั้น): {lockedList}</p>}
+      {c && c.locked_count > 0 && <p className="notebox">อยู่ในงวดที่ล็อกหรือปิดงวดแล้ว {c.locked_count.toLocaleString()} ใบ — ลงใหม่ไม่ได้จนกว่าจะปลดล็อกงวด (ไม่จำเป็น ถ้าไม่ต้องการรายงานรายแผนกของงวดนั้น): {lockedList}</p>}
       {c && c.rows.length > 0 && <div className="toolbar"><button className="primary" disabled={!can('edit') || busy} onClick={() => setAsk(true)} title={can('edit') ? '' : 'ต้องมีสิทธิ์แก้ไขการเชื่อมต่อบัญชี'}>{busy ? 'กำลังลงบัญชีใหม่…' : `ลงบัญชีใหม่ ${c.rows.length.toLocaleString()} ใบ`}</button></div>}
       {res && <div className={res.same_totals ? 'notebox ok-box' : 'errbox'} role="status">
         <b>ลงบัญชีใหม่แล้ว {res.reposted.toLocaleString()} ใบ{res.skipped.length ? ` · ข้าม ${res.skipped.length} ใบ` : ''}</b><br />

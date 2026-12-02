@@ -1243,12 +1243,18 @@ export interface GlPeriodTable {
   start_date: string;
   /** วันสิ้นงวด */
   end_date: string;
-  /** ปิดงวดแล้ว ห้ามบันทึก/แก้ไข */
+  /** ล็อกงวด ห้ามบันทึก/แก้ไข (ปลดล็อกได้ · งวดที่ปิดงวดแล้วล็อกเสมอ) */
   is_locked: Gen<boolean>;
-  /** ผู้ปิดงวด */
+  /** ผู้ล็อกงวด */
   locked_by: Gen<string | null>;
-  /** เวลาที่ปิดงวด */
+  /** เวลาที่ล็อกงวด */
   locked_at: Gen<string | null>;
+  /** ปิดงวด (ประมวลผล) แล้ว — เปิดกลับได้เฉพาะผู้มีสิทธิ์พร้อมเหตุผล (เจ้าของ 02/12/2569 HANDOFF 232) */
+  is_closed: Gen<boolean>;
+  /** ผู้ปิดงวด (ประมวลผล) */
+  closed_by: Gen<string | null>;
+  /** เวลาที่ปิดงวด (ประมวลผล) */
+  closed_at: Gen<string | null>;
   /** เวลาสร้าง */
   created_at: Gen<string>;
   /** ผู้สร้าง */

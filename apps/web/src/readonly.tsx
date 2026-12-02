@@ -60,7 +60,7 @@ export function useReadOnly() { const { me } = useSession(); return readOnlyFor(
 /** ช่องค้นหา/เงื่อนไขของรายการ แถบบน แถบเมนู หน้าต่างค้นหา — ใช้ได้เสมอ */
 const FREE = '.toolbar, .filters, .rpt-filters, .dash-filters, .search-box, [role=search], .topbar, .sidebar, .menu-search, .lookup, [data-ro-ok]';
 /** ปุ่มที่เปลี่ยนข้อมูล (ไทย/อังกฤษ — โหมด EN แปลข้อความบนปุ่ม) */
-const WRITE_BTN = /^\s*(\+|บันทึก|สร้าง|เพิ่ม|ลบ|ยกเลิกเอกสาร|นำเข้า|นำข้อมูล|นำกลับ|ปิดงวด|เปิดงวด|ล็อค|ปลดล็อค|ประมวลผล|คิดค่าเสื่อม|ลงบัญชี|อนุมัติ|รับรอง|อัปโหลด|เลิกใช้$|ใช้งาน$|แก้ไข\s*(Alt|$)|Save|Create|Add|Delete|Void|Import|Restore|Close Period|Lock|Unlock|Process|Post|Approve|Upload|Inactive$|Active$|Edit\s*(Alt|$))/i;
+const WRITE_BTN = /^\s*(\+|บันทึก|สร้าง|เพิ่ม|ลบ|ยกเลิกเอกสาร|นำเข้า|นำข้อมูล|นำกลับ|ปิดงวด|เปิดงวด|ล็อค|ปลดล็อค|ล็อก|ปลดล็อก|ประมวลผล|คิดค่าเสื่อม|ลงบัญชี|อนุมัติ|รับรอง|อัปโหลด|เลิกใช้$|ใช้งาน$|แก้ไข\s*(Alt|$)|Save|Create|Add|Delete|Void|Import|Restore|Close Period|Lock|Unlock|Process|Post|Approve|Upload|Inactive$|Active$|Edit\s*(Alt|$))/i;
 const MSG = 'ดูอย่างเดียว — บัญชีนี้ไม่มีสิทธิ์เพิ่มหรือแก้ไขในเมนูนี้ (ขอสิทธิ์จากผู้ดูแลระบบ)';
 let lastTip = 0;
 const tip = (el?: Element | null) => { if (Date.now() - lastTip > 1500) { lastTip = Date.now(); toast(MSG, 'warn', el); } };

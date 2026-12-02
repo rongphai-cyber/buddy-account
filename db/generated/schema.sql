@@ -1368,6 +1368,9 @@ CREATE TABLE gl_period (
   is_locked boolean DEFAULT false NOT NULL,
   locked_by uuid,
   locked_at timestamptz,
+  is_closed boolean DEFAULT false NOT NULL CHECK (NOT is_closed OR is_locked),
+  closed_by uuid,
+  closed_at timestamptz,
   created_at timestamptz DEFAULT now() NOT NULL,
   created_by uuid,
   updated_at timestamptz DEFAULT now() NOT NULL,
@@ -1384,9 +1387,12 @@ COMMENT ON COLUMN gl_period.fiscal_year_id IS 'ปีบัญชี';
 COMMENT ON COLUMN gl_period.period_no IS 'งวดที่ 1–12 (13 = งวดปรับปรุงปิดบัญชี)';
 COMMENT ON COLUMN gl_period.start_date IS 'วันเริ่มงวด [Express: ISPRD.BEGn]';
 COMMENT ON COLUMN gl_period.end_date IS 'วันสิ้นงวด [Express: ISPRD.ENDn]';
-COMMENT ON COLUMN gl_period.is_locked IS 'ปิดงวดแล้ว ห้ามบันทึก/แก้ไข [Express: ISPRD.LOCKn]';
-COMMENT ON COLUMN gl_period.locked_by IS 'ผู้ปิดงวด';
-COMMENT ON COLUMN gl_period.locked_at IS 'เวลาที่ปิดงวด';
+COMMENT ON COLUMN gl_period.is_locked IS 'ล็อกงวด ห้ามบันทึก/แก้ไข (ปลดล็อกได้ · งวดที่ปิดงวดแล้วล็อกเสมอ) [Express: ISPRD.LOCKn]';
+COMMENT ON COLUMN gl_period.locked_by IS 'ผู้ล็อกงวด';
+COMMENT ON COLUMN gl_period.locked_at IS 'เวลาที่ล็อกงวด';
+COMMENT ON COLUMN gl_period.is_closed IS 'ปิดงวด (ประมวลผล) แล้ว — เปิดกลับได้เฉพาะผู้มีสิทธิ์พร้อมเหตุผล (เจ้าของ 02/12/2569 HANDOFF 232)';
+COMMENT ON COLUMN gl_period.closed_by IS 'ผู้ปิดงวด (ประมวลผล)';
+COMMENT ON COLUMN gl_period.closed_at IS 'เวลาที่ปิดงวด (ประมวลผล)';
 COMMENT ON COLUMN gl_period.created_at IS 'เวลาสร้าง';
 COMMENT ON COLUMN gl_period.created_by IS 'ผู้สร้าง [Express: CREBY]';
 COMMENT ON COLUMN gl_period.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
@@ -6502,6 +6508,8 @@ ALTER TABLE gl_period ADD CONSTRAINT fk_gl_period_fiscal_year_id FOREIGN KEY (fi
 CREATE INDEX IF NOT EXISTS ix_fk_gl_period_fiscal_year_id ON gl_period (fiscal_year_id);
 ALTER TABLE gl_period ADD CONSTRAINT fk_gl_period_locked_by FOREIGN KEY (locked_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_gl_period_locked_by ON gl_period (locked_by);
+ALTER TABLE gl_period ADD CONSTRAINT fk_gl_period_closed_by FOREIGN KEY (closed_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_gl_period_closed_by ON gl_period (closed_by);
 ALTER TABLE gl_period ADD CONSTRAINT fk_gl_period_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_gl_period_created_by ON gl_period (created_by);
 ALTER TABLE gl_period ADD CONSTRAINT fk_gl_period_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;

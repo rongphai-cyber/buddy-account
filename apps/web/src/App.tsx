@@ -4,6 +4,7 @@ import { PrintPage } from './components/DocPrint';
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { adminOnlyMenu, MENU, flattenMenu, fiscalYearLabel, formatDate, menuForPath, providerOnly, staleOpenYears, todayIso, workDateForYear, type MenuItem } from '@buddy/core';
 import { OpenYearsWarning } from './components/OpenYearsWarning';
+import { WorkYearScope } from './components/PeriodPicker';
 import { useWorkYear } from './workRange';
 import { menuState, ReadOnlyGuard } from './readonly';
 import { useSession } from './session';
@@ -370,15 +371,15 @@ function Shell() {
           <Route path="/provider/online" element={<ProviderOnlinePage />} />
           <Route path="/admin/packages" element={<PackagesPage />} />
           <Route path="/settings/usage" element={<UsagePage />} />
-          <Route path="/reports/trial-balance" element={<TrialBalancePage />} />
-          <Route path="/reports/ledger" element={<LedgerPage />} />
+          <Route path="/reports/trial-balance" element={<WorkYearScope><TrialBalancePage /></WorkYearScope>} />
+          <Route path="/reports/ledger" element={<WorkYearScope><LedgerPage /></WorkYearScope>} />
           <Route path="/reports/jobs" element={<JobCostPage />} />
-          <Route path="/reports/account-detail" element={<AccountDetailPage />} />
-          <Route path="/reports/journal-book" element={<JournalBookPage />} />
-          <Route path="/reports/center" element={<ReportCenterPage />} />
-          <Route path="/reports/dashboard" element={<DashboardPage />} />
+          <Route path="/reports/account-detail" element={<WorkYearScope><AccountDetailPage /></WorkYearScope>} />
+          <Route path="/reports/journal-book" element={<WorkYearScope><JournalBookPage /></WorkYearScope>} />
+          <Route path="/reports/center" element={<WorkYearScope><ReportCenterPage /></WorkYearScope>} />
+          <Route path="/reports/dashboard" element={<WorkYearScope><DashboardPage /></WorkYearScope>} />
           <Route path="/doc/:id" element={<DocLocatePage />} />
-          <Route path="/fs/statements" element={<StatementsPage />} />
+          <Route path="/fs/statements" element={<WorkYearScope><StatementsPage /></WorkYearScope>} />
           <Route path="/fs/layouts" element={<FsLayoutsPage />} />
           <Route path="/planned/:code" element={<PlannedPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

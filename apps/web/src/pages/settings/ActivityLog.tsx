@@ -10,7 +10,7 @@ type Kind = 'all' | 'audit' | 'password' | 'restore';
 const KINDS: Array<[Kind, string]> = [['all', 'บันทึกการทำงานทั้งหมด'], ['audit', 'การแก้ไขปรับปรุงรายการ (Audit Trail)'], ['password', 'การใช้รหัสผ่าน (Password)'], ['restore', 'การสำรอง/ดึงข้อมูลสำรองมาใช้']];
 const ACT_TH: Record<string, string> = { LOGIN: 'เข้าระบบ', LOGIN_FAIL: 'ป้อนรหัสผ่านผิด', LOGOUT: 'ออกจากระบบ', PASSWORD: 'เปลี่ยนรหัสผ่าน', RESET_PASSWORD: 'ตั้งรหัสผ่านให้ผู้ใช้', EDIT_USER: 'แก้ไขผู้ใช้',
   ADD: 'เพิ่ม', EDIT: 'แก้ไข', CANCEL: 'ยกเลิก', DELETE: 'ลบ', PRINT: 'พิมพ์', REPRINT: 'พิมพ์ซ้ำ', APPROVE: 'รับรอง', UNAPPROVE: 'ยกเลิกรับรอง', BACKUP: 'สำรองข้อมูล', RESTORE: 'นำข้อมูลสำรองมาใช้',
-  BACKUP_USERS: 'สำรองข้อมูลผู้ใช้', RESTORE_USERS: 'นำข้อมูลผู้ใช้กลับ', LOCK: 'ปิดงวด', UNLOCK: 'เปิดงวด', YEAR_END: 'ประมวลผลสิ้นปี', YEAR_REOPEN: 'เปิดปีกลับ', DEPRECIATE: 'คิดค่าเสื่อม' };
+  BACKUP_USERS: 'สำรองข้อมูลผู้ใช้', RESTORE_USERS: 'นำข้อมูลผู้ใช้กลับ', LOCK: 'ล็อกงวด', UNLOCK: 'ปลดล็อกงวด', PERIOD_CLOSE: 'ปิดงวด (ประมวลผล)', PERIOD_REOPEN: 'เปิดงวดที่ปิดแล้ว', YEAR_END: 'ประมวลผลสิ้นปี', YEAR_REOPEN: 'เปิดปีกลับ', DEPRECIATE: 'คิดค่าเสื่อม' };
 const detailText = (v: unknown) => (v === null || v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 160);
 
 /**

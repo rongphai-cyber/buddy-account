@@ -82,7 +82,7 @@ describe('HANDOFF 222: old Express documents in a closed year can be cancelled a
     for (const n of ['2', '3']) {
       const r = await call('POST', `/api/v1/sales-invoices/${ids[n]}/cancel`, { reason: 'ทดสอบ' });
       expect(r.status).toBe(400);
-      expect(r.body.error.message).toMatch(/งวดที่ปิดแล้ว \(Message# 1021\)/);
+      expect(r.body.error.message).toMatch(/งวดที่ล็อกหรือปิดงวดแล้ว \(Message# 1021\)/);
     }
   });
 

@@ -256,7 +256,7 @@ export async function postDepreciation(db: Db, a: Ctx, periodIds: string[], mode
   const targets = all.filter((p) => periodIds.includes(p.id)).sort((x, y) => x.start.localeCompare(y.start));
   if (targets.length !== new Set(periodIds).size) throw badRequest('ไม่พบงวดบัญชีที่เลือก');
   const locked = targets.find((p) => p.locked);
-  if (locked) throw badRequest(`งวดที่ ${locked.no} ปี ${locked.fy.code} ปิดแล้ว (Message# 1021) — เปิดงวดก่อนคิดค่าเสื่อม`);
+  if (locked) throw badRequest(`งวดที่ ${locked.no} ปี ${locked.fy.code} ล็อกหรือปิดงวดแล้ว (Message# 1021) — ปลดล็อกงวดก่อนคิดค่าเสื่อม`);
   const co = await db.selectFrom('sys_company').select('year_system').where('id', '=', a.companyId).executeTakeFirstOrThrow();
   const book = opt.bookId ? await db.selectFrom('gl_journal_book').select('id').where('id', '=', opt.bookId).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst()
     : await db.selectFrom('gl_journal_book').select('id').where('company_id', '=', a.companyId).where('deleted_at', 'is', null).orderBy('code').executeTakeFirst();

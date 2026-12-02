@@ -370,6 +370,9 @@ CREATE TABLE IF NOT EXISTS gl_period (
   is_locked INTEGER NOT NULL DEFAULT 0,
   locked_by TEXT REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED,
   locked_at TEXT,
+  is_closed INTEGER NOT NULL DEFAULT 0 CHECK (NOT is_closed OR is_locked),
+  closed_by TEXT REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED,
+  closed_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   created_by TEXT REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED,
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
@@ -2988,7 +2991,7 @@ BEGIN
   INSERT INTO sync_outbox(id, seq, table_name, row_id, op, base_version, payload, tx_id, created_at)
   VALUES (lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-7'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))), (SELECT IFNULL(MAX(seq),0)+1 FROM sync_outbox), 'gl_period', NEW.id,
           CASE WHEN NEW.deleted_at IS NULL THEN 'U' ELSE 'D' END,
-          NULL, json_object('id', NEW.id, 'company_id', NEW.company_id, 'fiscal_year_id', NEW.fiscal_year_id, 'period_no', NEW.period_no, 'start_date', NEW.start_date, 'end_date', NEW.end_date, 'is_locked', NEW.is_locked, 'locked_by', NEW.locked_by, 'locked_at', NEW.locked_at, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
+          NULL, json_object('id', NEW.id, 'company_id', NEW.company_id, 'fiscal_year_id', NEW.fiscal_year_id, 'period_no', NEW.period_no, 'start_date', NEW.start_date, 'end_date', NEW.end_date, 'is_locked', NEW.is_locked, 'locked_by', NEW.locked_by, 'locked_at', NEW.locked_at, 'is_closed', NEW.is_closed, 'closed_by', NEW.closed_by, 'closed_at', NEW.closed_at, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
           IFNULL((SELECT value FROM sync_state WHERE key='current_tx'), NEW.id), strftime('%Y-%m-%dT%H:%M:%fZ','now'));
 END;
 CREATE TRIGGER IF NOT EXISTS trg_gl_period_update_outbox AFTER UPDATE ON gl_period
@@ -2997,7 +3000,7 @@ BEGIN
   INSERT INTO sync_outbox(id, seq, table_name, row_id, op, base_version, payload, tx_id, created_at)
   VALUES (lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-7'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))), (SELECT IFNULL(MAX(seq),0)+1 FROM sync_outbox), 'gl_period', NEW.id,
           CASE WHEN NEW.deleted_at IS NULL THEN 'U' ELSE 'D' END,
-          OLD.row_version, json_object('id', NEW.id, 'company_id', NEW.company_id, 'fiscal_year_id', NEW.fiscal_year_id, 'period_no', NEW.period_no, 'start_date', NEW.start_date, 'end_date', NEW.end_date, 'is_locked', NEW.is_locked, 'locked_by', NEW.locked_by, 'locked_at', NEW.locked_at, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
+          OLD.row_version, json_object('id', NEW.id, 'company_id', NEW.company_id, 'fiscal_year_id', NEW.fiscal_year_id, 'period_no', NEW.period_no, 'start_date', NEW.start_date, 'end_date', NEW.end_date, 'is_locked', NEW.is_locked, 'locked_by', NEW.locked_by, 'locked_at', NEW.locked_at, 'is_closed', NEW.is_closed, 'closed_by', NEW.closed_by, 'closed_at', NEW.closed_at, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
           IFNULL((SELECT value FROM sync_state WHERE key='current_tx'), NEW.id), strftime('%Y-%m-%dT%H:%M:%fZ','now'));
 END;
 CREATE TRIGGER IF NOT EXISTS trg_gl_period_ver AFTER UPDATE ON gl_period

@@ -707,8 +707,53 @@
 ]
 },
 {
-"th": "ปิด",
+"th": "เลขที่",
 "n": 58,
+"files": [
+"apps/web/src/components/AddressFields.tsx",
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/components/JournalPicker.tsx",
+"apps/web/src/components/Movements.tsx",
+"apps/web/src/components/VatHistory.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/reports/JournalBook.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/tax/Etax.tsx",
+"apps/web/src/pages/tax/Wht50.tsx",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/commission.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/register.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/geo-th.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/payroll-forms.ts",
+"packages/core/src/payroll-import.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "ปิด",
+"n": 57,
 "files": [
 "apps/web/src/ui.tsx",
 "apps/web/src/components/AiBill.tsx",
@@ -752,51 +797,6 @@
 "apps/web/src/pages/settings/Users.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx"
-]
-},
-{
-"th": "เลขที่",
-"n": 58,
-"files": [
-"apps/web/src/components/AddressFields.tsx",
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/components/JournalPicker.tsx",
-"apps/web/src/components/Movements.tsx",
-"apps/web/src/components/VatHistory.tsx",
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/reports/JournalBook.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/tax/Etax.tsx",
-"apps/web/src/pages/tax/Wht50.tsx",
-"apps/server/src/modules/reports/analysis.ts",
-"apps/server/src/modules/reports/commission.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/register.ts",
-"apps/server/src/modules/reports/settle-detail.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/geo-th.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/payroll-forms.ts",
-"packages/core/src/payroll-import.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -3103,23 +3103,6 @@
 ]
 },
 {
-"th": "เปิด",
-"n": 12,
-"files": [
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/gl/YearEnd.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/provider/ProviderConsole.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/settings/Users.tsx"
-]
-},
-{
 "th": "เลือกลูกค้า/ผู้จำหน่าย",
 "n": 12,
 "files": [
@@ -3385,6 +3368,23 @@
 ]
 },
 {
+"th": "เปิด",
+"n": 11,
+"files": [
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/gl/YearEnd.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
 "th": "เพิ่ม{0}",
 "n": 11,
 "files": [
@@ -3441,6 +3441,22 @@
 "apps/web/src/pages/payroll/Filing.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "กำลังตรวจ…",
+"n": 10,
+"files": [
+"apps/web/src/components/StarterFill.tsx",
+"apps/web/src/pages/Login.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/settings/AiSettings.tsx",
+"apps/web/src/pages/settings/Backup.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/YearFix.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx"
 ]
 },
 {
@@ -3623,21 +3639,6 @@
 "apps/server/src/modules/company.ts",
 "apps/server/src/modules/permissions.ts",
 "apps/server/src/modules/tenant-move.ts"
-]
-},
-{
-"th": "กำลังตรวจ…",
-"n": 9,
-"files": [
-"apps/web/src/components/StarterFill.tsx",
-"apps/web/src/pages/Login.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/settings/AiSettings.tsx",
-"apps/web/src/pages/settings/Backup.tsx",
-"apps/web/src/pages/settings/YearFix.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx"
 ]
 },
 {
@@ -4846,6 +4847,16 @@
 "apps/web/src/pages/settings/ApiKeys.tsx",
 "apps/web/src/pages/tools/MasterImport.tsx",
 "apps/server/src/modules/reports/stock.ts"
+]
+},
+{
+"th": "กลับ",
+"n": 6,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/inventory/Counts.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/YearFix.tsx"
 ]
 },
 {
@@ -6252,6 +6263,16 @@
 ]
 },
 {
+"th": "เปิดงวดที่ปิดแล้ว",
+"n": 5,
+"files": [
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/server/src/modules/gl/period-close.ts",
+"packages/core/src/activity-actions.ts"
+]
+},
+{
 "th": "เปิดรายการ",
 "n": 5,
 "files": [
@@ -6520,15 +6541,6 @@
 ]
 },
 {
-"th": "กลับ",
-"n": 4,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/inventory/Counts.tsx",
-"apps/web/src/pages/settings/YearFix.tsx"
-]
-},
-{
 "th": "กลับไปแก้",
 "n": 4,
 "files": [
@@ -6685,6 +6697,15 @@
 "apps/web/src/pages/Home.tsx",
 "apps/web/src/pages/reports/TrialBalance.tsx",
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "งวดบัญชี",
+"n": 4,
+"files": [
+"apps/web/src/pages/gl/InventoryAccount.tsx",
+"apps/server/src/modules/gl/period-close.ts",
+"apps/server/src/modules/gl/routes.ts"
 ]
 },
 {
@@ -8530,14 +8551,6 @@
 ]
 },
 {
-"th": "งวดบัญชี",
-"n": 3,
-"files": [
-"apps/web/src/pages/gl/InventoryAccount.tsx",
-"apps/server/src/modules/gl/routes.ts"
-]
-},
-{
 "th": "จดทะเบียน VAT",
 "n": 3,
 "files": [
@@ -9073,21 +9086,21 @@
 ]
 },
 {
+"th": "ปลดล็อกงวด",
+"n": 3,
+"files": [
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/server/src/modules/gl/period-close.ts",
+"packages/core/src/activity-actions.ts"
+]
+},
+{
 "th": "ปัจจุบัน",
 "n": 3,
 "files": [
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/VatHistory.tsx",
 "apps/web/src/pages/reports/JobCost.tsx"
-]
-},
-{
-"th": "ปิดงวด",
-"n": 3,
-"files": [
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"packages/core/src/activity-actions.ts"
 ]
 },
 {
@@ -10446,15 +10459,6 @@
 ]
 },
 {
-"th": "เปิดงวด",
-"n": 3,
-"files": [
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"packages/core/src/activity-actions.ts"
-]
-},
-{
 "th": "เปิดปีกลับ",
 "n": 3,
 "files": [
@@ -11446,6 +11450,14 @@
 "files": [
 "apps/web/src/pages/tools/DocImport.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
+"th": "{0} งวดยังไม่มีใบสำคัญค่าเสื่อม (บัญชี › คิดค่าเสื่อม-ลงบัญชี)",
+"n": 2,
+"files": [
+"apps/server/src/modules/gl/period-close.ts",
+"apps/server/src/modules/gl/yearend.ts"
 ]
 },
 {
@@ -13951,6 +13963,14 @@
 ]
 },
 {
+"th": "ปลดล็อก",
+"n": 2,
+"files": [
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "ปลดล็อก {0} แล้ว",
 "n": 2,
 "files": [
@@ -13971,6 +13991,22 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/payroll/Employees.tsx"
+]
+},
+{
+"th": "ปิดงวด (ประมวลผล)",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "ปิดงวดแล้ว",
+"n": 2,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -16000,6 +16036,14 @@
 ]
 },
 {
+"th": "ล็อกงวด",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"packages/core/src/activity-actions.ts"
+]
+},
+{
 "th": "ล็อต",
 "n": 2,
 "files": [
@@ -17196,6 +17240,14 @@
 ]
 },
 {
+"th": "เดบิต {0} · เครดิต {1}{2}",
+"n": 2,
+"files": [
+"apps/server/src/modules/gl/period-close.ts",
+"apps/server/src/modules/gl/yearend.ts"
+]
+},
+{
 "th": "เดิม",
 "n": 2,
 "files": [
@@ -17334,6 +17386,14 @@
 "files": [
 "apps/web/src/components/CompanyImages.tsx",
 "apps/web/src/components/ItemImages.tsx"
+]
+},
+{
+"th": "เปิดอยู่",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/YearFix.tsx"
 ]
 },
 {
@@ -17832,6 +17892,14 @@
 ]
 },
 {
+"th": "เอกสาร {0} ใบยังไม่ลงบัญชี (ตรวจที่รายงาน 1.H / 2.G)",
+"n": 2,
+"files": [
+"apps/server/src/modules/gl/period-close.ts",
+"apps/server/src/modules/gl/yearend.ts"
+]
+},
+{
 "th": "เอกสาร/เดือน",
 "n": 2,
 "files": [
@@ -17859,6 +17927,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/tax/VatRegister.tsx"
+]
+},
+{
+"th": "เอกสารลงบัญชีครบ",
+"n": 2,
+"files": [
+"apps/server/src/modules/gl/period-close.ts",
+"apps/server/src/modules/gl/yearend.ts"
 ]
 },
 {
@@ -19342,6 +19418,13 @@
 ]
 },
 {
+"th": "(ปิดโดย {0}{1}",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "(ปิดได้ แต่ควรตรวจ)",
 "n": 1,
 "files": [
@@ -19528,6 +19611,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
+"th": "(ล็อกโดย {0})",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -23206,13 +23296,6 @@
 ]
 },
 {
-"th": "{0} งวดยังไม่มีใบสำคัญค่าเสื่อม (บัญชี › คิดค่าเสื่อม-ลงบัญชี)",
-"n": 1,
-"files": [
-"apps/server/src/modules/gl/yearend.ts"
-]
-},
-{
 "th": "{0} จะตั้งรหัสผ่านใหม่เองจากลิงก์ (ใช้ได้ครั้งเดียว ภายใน 72 ชั่วโมง){1}{2}",
 "n": 1,
 "files": [
@@ -23332,6 +23415,13 @@
 ]
 },
 {
+"th": "{0} ปิดงวดแล้ว — ปลดล็อกไม่ได้ ต้องกด \"เปิดงวดที่ปิดแล้ว\" (ผู้มีสิทธิ์ยกเลิกของเมนูปิดงวด พร้อมเหตุผล) ก่อน แล้วจึงปลดล็อก",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/period-close.ts"
+]
+},
+{
 "th": "{0} ป้อนในแฟ้มภาษีแล้ว {1}{2}",
 "n": 1,
 "files": [
@@ -23385,6 +23475,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/hub.ts"
+]
+},
+{
+"th": "{0} ยังไม่ได้ปิดงวด",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/period-close.ts"
 ]
 },
 {
@@ -23588,6 +23685,27 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "{0} และงวดก่อนหน้าปิดงวดแล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/period-close.ts"
+]
+},
+{
+"th": "{0} แล้วจึงปลดล็อก",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/period-close.ts"
+]
+},
+{
+"th": "{0} แล้วจึงเปิดงวด",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/period-close.ts"
 ]
 },
 {
@@ -24736,6 +24854,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
+"th": "} — งวดก่อนหน้าที่ยังไม่ปิดจะปิดด้วย หลังปิดแล้วบันทึกหรือแก้เอกสารในงวดเหล่านี้ไม่ได้ จนกว่าผู้มีสิทธิ์จะเปิดงวดที่ปิดแล้ว (ต้องใส่เหตุผล)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -27882,6 +28007,13 @@
 ]
 },
 {
+"th": "ข้อ ⚠ เป็นคำเตือน — ปิดงวดได้ แต่ควรตรวจก่อน (ระบบบันทึกคำเตือนไว้ในประวัติการปิดงวด)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "ข้อความ (@) — กันเลข 0 นำหน้าหาย",
 "n": 1,
 "files": [
@@ -28813,6 +28945,13 @@
 ]
 },
 {
+"th": "คลิกช่องเดือนเพื่อเลือก: 🔐 ล็อกงวด = ห้ามบันทึก/แก้เอกสารในงวดชั่วคราว ปลดล็อกได้ · 🔒 ปิดงวด = ตรวจแล้วปิด เปิดกลับได้เฉพาะผู้มีสิทธิ์พร้อมเหตุผล · ยอดยกไปงวดถัดไปเอง (Message# 1021)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "คลิกดูรายละเอียดรายบัญชี",
 "n": 1,
 "files": [
@@ -28883,7 +29022,7 @@
 ]
 },
 {
-"th": "คลิกเพื่อปิดงวดถึงงวดนี้",
+"th": "คลิกเพื่อล็อกหรือปิดงวดถึงงวดนี้",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Periods.tsx"
@@ -29748,6 +29887,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/yearend.ts"
+]
+},
+{
+"th": "คิดค่าเสื่อม-ลงบัญชีครบทุกงวดที่จะปิด",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/period-close.ts"
 ]
 },
 {
@@ -31571,7 +31717,14 @@
 ]
 },
 {
-"th": "งวดที่ {0} ปี {1} ปิดแล้ว (Message# 1021) — เปิดงวดก่อนคิดค่าเสื่อม",
+"th": "งวดที่ {0} ปี {1}",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/period-close.ts"
+]
+},
+{
+"th": "งวดที่ {0} ปี {1} ล็อกหรือปิดงวดแล้ว (Message# 1021) — ปลดล็อกงวดก่อนคิดค่าเสื่อม",
 "n": 1,
 "files": [
 "apps/server/src/modules/fa.ts"
@@ -38179,6 +38332,13 @@
 ]
 },
 {
+"th": "ท่านไม่มีสิทธิ์เปลี่ยนสถานะงวดนี้ — ติดต่อผู้ดูแลระบบ (สิทธิ์เมนู อื่น ๆ › ปิดงวด / ล็อกงวด)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "ธนาคาร (บัญชีเงินฝาก)",
 "n": 1,
 "files": [
@@ -42624,13 +42784,6 @@
 ]
 },
 {
-"th": "ปลดล็อก",
-"n": 1,
-"files": [
-"apps/web/src/pages/provider/ProviderConsole.tsx"
-]
-},
-{
 "th": "ปลดล็อก (ใส่รหัสผิดเกิน 5 ครั้ง)",
 "n": 1,
 "files": [
@@ -42729,24 +42882,38 @@
 ]
 },
 {
-"th": "ปิดงวดถึง {0} (รวมงวดก่อนหน้าที่ยังเปิด)?",
+"th": "ปิดงวด {0} งวด{1}",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
-"th": "ปิดงวดแล้ว",
-"n": 1,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx"
-]
-},
-{
-"th": "ปิดงวดแล้วจะบันทึกหรือแก้ไขเอกสารที่ลงวันที่ในงวดนั้นไม่ได้ (Message# 1021) — ปิดงวดใดจะปิดงวดก่อนหน้าทั้งหมดด้วย",
+"th": "ปิดงวดถึง{0}",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "ปิดงวดแล้ว {0} งวด",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "ปิดงวดโดย {0} — คลิกเพื่อดู/เปิดงวดที่ปิดแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "ปิดงวดไม่ได้: {0} — แก้ให้ผ่านก่อนแล้วปิดงวดอีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/period-close.ts"
 ]
 },
 {
@@ -42876,6 +43043,13 @@
 ]
 },
 {
+"th": "ปิดหน้าต่าง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "ปิดอยู่",
 "n": 1,
 "files": [
@@ -42918,13 +43092,6 @@
 ]
 },
 {
-"th": "ปิดโดย {0} — คลิกเพื่อเปิดงวด",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Periods.tsx"
-]
-},
-{
 "th": "ปิดไว้ที่การตั้งค่าเซิร์ฟเวอร์ — เปิดจากหน้าจอนี้ไม่ได้",
 "n": 1,
 "files": [
@@ -42946,14 +43113,14 @@
 ]
 },
 {
-"th": "ปี {0} ประมวลผลสิ้นปีแล้ว — เปิดงวดในปีนั้นไม่ได้ ถ้าต้องแก้ไขให้เปิดปีกลับก่อนที่ อื่น ๆ › ประมวลผลสิ้นปี (เปิดปีกลับย้อนจากปีล่าสุด) แล้วจึงเปิดงวด",
+"th": "ปี {0} ประมวลผลสิ้นปีแล้ว — {1}ในปีนั้นไม่ได้ ถ้าต้องแก้ไขให้เปิดปีกลับก่อนที่ อื่น ๆ › ประมวลผลสิ้นปี (เปิดปีกลับย้อนจากปีล่าสุด)",
 "n": 1,
 "files": [
-"apps/server/src/modules/gl/routes.ts"
+"apps/server/src/modules/gl/period-close.ts"
 ]
 },
 {
-"th": "ปี {0} ประมวลผลสิ้นปีแล้ว — เปิดงวดไม่ได้ ถ้าต้องแก้ไขให้เปิดปีกลับที่ อื่น ๆ › ประมวลผลสิ้นปี ก่อน",
+"th": "ปี {0} ประมวลผลสิ้นปีแล้ว — เปลี่ยนสถานะงวดไม่ได้ ถ้าต้องแก้ไขให้เปิดปีกลับที่ อื่น ๆ › ประมวลผลสิ้นปี ก่อน",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Periods.tsx"
@@ -43044,7 +43211,7 @@
 ]
 },
 {
-"th": "ปีนี้ประมวลผลสิ้นปีแล้ว — เปิดปีกลับก่อนจึงเปิดงวดได้",
+"th": "ปีนี้ประมวลผลสิ้นปีแล้ว — เปิดปีกลับก่อนจึงเปลี่ยนสถานะงวดได้",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Periods.tsx"
@@ -47115,6 +47282,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "มีข้อที่ต้องผ่านก่อน (✗) — แก้ให้ผ่านแล้วกลับมาปิดงวดอีกครั้ง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -52928,6 +53102,13 @@
 ]
 },
 {
+"th": "รอบบัญชี ล็อกงวด และปิดงวด",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "รอบบัญชีปีใหม่ต้องเริ่มหลังวันสิ้นปีที่ปิด",
 "n": 1,
 "files": [
@@ -52946,13 +53127,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Signups.tsx"
-]
-},
-{
-"th": "รอบบัญชีและการปิดงวด",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -57247,6 +57421,13 @@
 ]
 },
 {
+"th": "ล็อก",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "ล็อก ({0} ครั้ง)",
 "n": 1,
 "files": [
@@ -57258,6 +57439,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "ล็อกอยู่",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "ล็อกโดย {0} — คลิกเพื่อปลดล็อกหรือปิดงวด",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -57835,14 +58030,14 @@
 ]
 },
 {
-"th": "วันที่อยู่ในงวดที่ปิดแล้ว (Message# 1021) — งวดที่ {0} ปี {1}",
+"th": "วันที่อยู่ในงวดที่ล็อกหรือปิดงวดแล้ว (Message# 1021) — งวดที่ {0} ปี {1} · ปลดล็อกงวดก่อนที่ เริ่มระบบ › รอบบัญชี",
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/journals.ts"
 ]
 },
 {
-"th": "วันที่อยู่ในงวดที่ปิดแล้ว (Message# 1021) — ต้องเปิดงวดก่อนจึงจะบันทึกหรือแก้ไขได้",
+"th": "วันที่อยู่ในงวดที่ล็อกหรือปิดงวดแล้ว (Message# 1021) — ต้องปลดล็อกงวดก่อน (งวดที่ปิดงวดแล้วต้องเปิดงวดที่ปิดแล้วก่อน) ที่ เริ่มระบบ › รอบบัญชี จึงจะบันทึกหรือแก้ไขได้",
 "n": 1,
 "files": [
 "apps/server/src/http.ts"
@@ -58777,6 +58972,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/provider/ProviderActions.tsx"
+]
+},
+{
+"th": "สถานะตอนนี้:",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -62210,7 +62412,7 @@
 ]
 },
 {
-"th": "อยู่ในงวดที่ปิดแล้ว {0} ใบ — ลงใหม่ไม่ได้จนกว่าจะเปิดงวด (ไม่จำเป็น ถ้าไม่ต้องการรายงานรายแผนกของงวดนั้น): {1}",
+"th": "อยู่ในงวดที่ล็อกหรือปิดงวดแล้ว {0} ใบ — ลงใหม่ไม่ได้จนกว่าจะปลดล็อกงวด (ไม่จำเป็น ถ้าไม่ต้องการรายงานรายแผนกของงวดนั้น): {1}",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/RepostPanel.tsx"
@@ -65521,6 +65723,20 @@
 ]
 },
 {
+"th": "เช่น พบเอกสารลงผิดงวด ต้องแก้ไข",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "เช่น พบใบกำกับลงผิดเดือน ต้องแก้ไข",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "เช่น มาตรการรัฐประจำปี — ใส่ยอดที่หักได้จริง",
 "n": 1,
 "files": [
@@ -65665,13 +65881,6 @@
 "n": 1,
 "files": [
 "packages/core/src/journal-import.ts"
-]
-},
-{
-"th": "เดบิต {0} · เครดิต {1}{2}",
-"n": 1,
-"files": [
-"apps/server/src/modules/gl/yearend.ts"
 ]
 },
 {
@@ -66466,13 +66675,6 @@
 ]
 },
 {
-"th": "เปิด {0} และงวดหลังจากนั้นที่ปิดอยู่?",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Periods.tsx"
-]
-},
-{
 "th": "เปิด {0} แล้วเข้าระบบด้วยรหัสผู้ใช้ {1} และรหัสผ่านที่ตั้งไว้ตอนสมัคร",
 "n": 1,
 "files": [
@@ -66501,6 +66703,13 @@
 ]
 },
 {
+"th": "เปิด{0}และงวดหลังจากนั้นที่ปิดอยู่ — สถานะจะกลับเป็น 🔐 ล็อก (ยังแก้ไม่ได้จนกว่าจะปลดล็อก) · ระบบบันทึกผู้เปิดและเหตุผลไว้ในประวัติ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "เปิดกลับเป็นร่าง — ใบสำคัญเดิมเป็นสถานะยกเลิกจนกว่าจะบันทึกใหม่ (เลขที่เดิม)",
 "n": 1,
 "files": [
@@ -66526,6 +66735,27 @@
 "n": 1,
 "files": [
 "packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "เปิดงวดที่ปิดแล้ว {0} งวด — สถานะกลับเป็นล็อก (ปลดล็อกได้ถ้าต้องแก้ไข)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "เปิดงวดที่ปิดแล้ว — {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "เปิดงวดที่ปิดแล้ว…",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -66736,13 +66966,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
-"th": "เปิดอยู่",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/YearFix.tsx"
 ]
 },
 {
@@ -70512,6 +70735,13 @@
 ]
 },
 {
+"th": "เหตุผลที่เปิดงวด",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "เหตุผลที่แก้เงินเดือน",
 "n": 1,
 "files": [
@@ -70621,13 +70851,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/engine.ts"
-]
-},
-{
-"th": "เอกสาร {0} ใบยังไม่ลงบัญชี (ตรวจที่รายงาน 1.H / 2.G)",
-"n": 1,
-"files": [
-"apps/server/src/modules/gl/yearend.ts"
 ]
 },
 {
@@ -70964,13 +71187,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Sync.tsx"
-]
-},
-{
-"th": "เอกสารลงบัญชีครบ",
-"n": 1,
-"files": [
-"apps/server/src/modules/gl/yearend.ts"
 ]
 },
 {
@@ -75097,6 +75313,13 @@
 ]
 },
 {
+"th": "ใบสำคัญในช่วงที่จะปิด เดบิตเท่ากับเครดิต",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/period-close.ts"
+]
+},
+{
 "th": "ใบสำคัญไม่ดุล",
 "n": 1,
 "files": [
@@ -75493,6 +75716,13 @@
 "n": 1,
 "files": [
 "packages/core/src/doc-import.ts"
+]
+},
+{
+"th": "ใส่เหตุผลที่เปิดงวดที่ปิดแล้ว (อย่างน้อย 3 ตัวอักษร)",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/routes.ts"
 ]
 },
 {
@@ -78170,6 +78400,13 @@
 ]
 },
 {
+"th": "— งวดนี้และงวดหลังจากนั้นที่ล็อกอยู่",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "— ดูทุกสาขาให้เลือก \"ทุกสาขา\" ที่แถบด้านบน",
 "n": 1,
 "files": [
@@ -78195,6 +78432,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/Movements.tsx"
+]
+},
+{
+"th": "— ตรวจก่อนปิด แก้ไม่ได้จนกว่าจะเปิดงวดที่ปิดแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -78230,6 +78474,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "— ต้องใส่เหตุผล",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -78391,6 +78642,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "— ห้ามบันทึก/แก้ชั่วคราว (รวมงวดก่อนหน้า)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
@@ -79479,6 +79737,20 @@
 ]
 },
 {
+"th": "🔐 ล็อก",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "🔐 ล็อกงวดถึงงวดนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
 "th": "🔑 AI ที่ WTS จ่ายให้…",
 "n": 1,
 "files": [
@@ -79514,14 +79786,28 @@
 ]
 },
 {
-"th": "🔒 ปิดปีแล้ว",
+"th": "🔒 ปิดงวด",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {
-"th": "🔒 ปิดแล้ว",
+"th": "🔒 ปิดงวดถึงงวดนี้…",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "🔒 ปิดงวดแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "🔒 ปิดปีแล้ว",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Periods.tsx"
@@ -79539,6 +79825,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/MenuSearch.tsx"
+]
+},
+{
+"th": "🔓 ปลดล็อก",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Periods.tsx"
 ]
 },
 {

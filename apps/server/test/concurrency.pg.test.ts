@@ -138,6 +138,6 @@ describe.skipIf(!PG)('saving at the same time from two devices (HANDOFF 158 · r
     const lock = () => call('POST', `/api/v1/gl/periods/${apr!.id}/lock`, { locked: true });
     const [s, l] = await both(save, lock);
     expect(l.status).toBe(200);
-    if (s.status !== 200) expect(s.body.error.message).toMatch(/งวดที่ปิดแล้ว/);
+    if (s.status !== 200) expect(s.body.error.message).toMatch(/งวดที่ล็อกหรือปิดงวดแล้ว/);
   });
 });

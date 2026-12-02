@@ -15,6 +15,7 @@ import { saveWht, whtEntryBody } from '../wht.js';
 import { cancelJournal, createJournal, getJournal, nextVoucherNo, updateJournal } from './journals.js';
 import { listLimit } from '../../list-export.js';
 import { deleteFiscalYear, whyNotDeletable, yearDocuments, yearUsage } from './fiscal-years.js';
+import { assertUnlockable, closeCheck, closePeriods, reopenPeriods } from './period-close.js';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'รูปแบบวันที่ไม่ถูกต้อง');
 const uuid = z.string().uuid();
@@ -184,8 +185,9 @@ export function glRoutes(app: FastifyInstance, db: Db) {
       .select(['y.id', 'y.code', 'y.start_date', 'y.end_date', 'y.status',
         sql<number>`(SELECT count(*) FROM gl_journal j WHERE j.company_id = y.company_id AND j.voucher_date BETWEEN y.start_date AND y.end_date AND j.deleted_at IS NULL)`.as('journal_count')])
       .where('y.company_id', '=', a.companyId).where('y.deleted_at', 'is', null).orderBy('y.start_date').execute();
-    const periods = await db.selectFrom('gl_period as p').leftJoin('sys_user as u', 'u.id', 'p.locked_by')
-      .select(['p.id', 'p.fiscal_year_id', 'p.period_no', 'p.start_date', 'p.end_date', 'p.is_locked', 'p.locked_at', 'u.display_name as locked_by_name'])
+    const periods = await db.selectFrom('gl_period as p').leftJoin('sys_user as u', 'u.id', 'p.locked_by').leftJoin('sys_user as cu', 'cu.id', 'p.closed_by')
+      .select(['p.id', 'p.fiscal_year_id', 'p.period_no', 'p.start_date', 'p.end_date', 'p.is_locked', 'p.locked_at', 'u.display_name as locked_by_name',
+        'p.is_closed', 'p.closed_at', 'cu.display_name as closed_by_name'])
       .where('p.company_id', '=', a.companyId).where('p.deleted_at', 'is', null).orderBy('p.start_date').execute();
     // HANDOFF 221: ปีนี้มีอะไรอยู่ (ใบสำคัญ เอกสาร ภาษีซื้อ/ขาย หัก ณ ที่จ่าย ยอดยกมา …) และลบได้ไหม (ไม่ได้ = เหตุผล)
     const usage = await yearUsage(db, a.companyId);
@@ -220,26 +222,38 @@ export function glRoutes(app: FastifyInstance, db: Db) {
     return { id };
   });
 
-  /** ปิด/เปิดงวด — ล็อคถึงงวดที่เลือก (ล็อคงวดก่อนหน้าทั้งหมดด้วย) หรือเปิดเฉพาะงวดนั้นและงวดหลังจากนั้น */
+  /** ล็อก/ปลดล็อกงวด (HANDOFF 232) — ล็อกถึงงวดที่เลือก (ล็อกงวดก่อนหน้าทั้งหมดด้วย) หรือปลดล็อกงวดนั้นและงวดหลังจากนั้น */
   app.post('/api/v1/gl/periods/:id/lock', async (req) => {
     const a = requireCompany(req);
     const { id } = parse(z.object({ id: uuid }), req.params);
     const { locked } = parse(z.object({ locked: z.boolean() }), req.body);
     const p = await db.selectFrom('gl_period').select(['id', 'start_date', 'end_date']).where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst();
     if (!p) throw notFound('งวดบัญชี');
-    // เปิดงวด = เปิดงวดนี้และงวดหลังจากนั้นที่ปิดอยู่ — ห้ามเปิดงวดในปีที่ประมวลผลสิ้นปีแล้ว (HANDOFF 176: ยอดยกมาปีถัดไปต้องต่อเนื่อง)
-    if (!locked) {
-      const closed = await db.selectFrom('gl_period as gp').innerJoin('gl_fiscal_year as y', 'y.id', 'gp.fiscal_year_id').select('y.code').distinct()
-        .where('gp.company_id', '=', a.companyId).where('gp.deleted_at', 'is', null).where('y.deleted_at', 'is', null).where('y.status', '=', 'C')
-        .where('gp.start_date', '>=', p.start_date).where('gp.is_locked', '=', true).orderBy('y.code').execute();
-      if (closed.length) throw badRequest(`ปี ${closed.map((x) => x.code).join(', ')} ประมวลผลสิ้นปีแล้ว — เปิดงวดในปีนั้นไม่ได้ ถ้าต้องแก้ไขให้เปิดปีกลับก่อนที่ อื่น ๆ › ประมวลผลสิ้นปี (เปิดปีกลับย้อนจากปีล่าสุด) แล้วจึงเปิดงวด`);
-    }
+    // ปลดล็อก: ห้ามในปีที่ประมวลผลสิ้นปีแล้ว (HANDOFF 176) และงวดที่ปิดงวดแล้ว (ต้องเปิดงวดที่ปิดแล้วก่อน — HANDOFF 232)
+    if (!locked) await assertUnlockable(db, a.companyId, String(p.start_date as unknown instanceof Date ? (p.start_date as unknown as Date).toISOString() : p.start_date).slice(0, 10));
     const q = db.updateTable('gl_period').where('company_id', '=', a.companyId).where('deleted_at', 'is', null);
     const r = locked
       ? await q.set({ is_locked: true, locked_by: a.userId, locked_at: sql`now()` as never }).where('end_date', '<=', p.end_date).where('is_locked', '=', false).executeTakeFirst()
       : await q.set({ is_locked: false, locked_by: null, locked_at: null }).where('start_date', '>=', p.start_date).where('is_locked', '=', true).executeTakeFirst();
     await logActivity(db, a, { module: 'GL', action: locked ? 'LOCK' : 'UNLOCK', table: 'gl_period', rowId: id, detail: { until: p.end_date } });
     return { changed: Number(r.numUpdatedRows) };
+  });
+  /** ปิดงวด (ประมวลผล) — ตรวจก่อน / ปิด / เปิดงวดที่ปิดแล้ว (HANDOFF 232 · period-close.ts) */
+  app.get('/api/v1/gl/periods/:id/close-check', async (req) => {
+    const a = requireCompany(req);
+    const { id } = parse(z.object({ id: uuid }), req.params);
+    return closeCheck(db, a, id);
+  });
+  app.post('/api/v1/gl/periods/:id/close', async (req) => {
+    const a = requireCompany(req);
+    const { id } = parse(z.object({ id: uuid }), req.params);
+    return closePeriods(db, a, id);
+  });
+  app.post('/api/v1/gl/periods/:id/reopen', async (req) => {
+    const a = requireCompany(req);
+    const { id } = parse(z.object({ id: uuid }), req.params);
+    const { reason } = parse(z.object({ reason: z.string().trim().min(3, 'ใส่เหตุผลที่เปิดงวดที่ปิดแล้ว (อย่างน้อย 3 ตัวอักษร)').max(200) }), req.body);
+    return reopenPeriods(db, a, id, reason);
   });
 
   /* ---------------------------------------------------------------- ใบสำคัญ (บทที่ 15 S-GL-02) */
