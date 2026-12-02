@@ -5222,5 +5222,8 @@
  "— คัดลอกสิทธิ์ให้บริษัทที่ยังไม่เคยตั้ง: {0} · แก้เฉพาะบริษัทได้ที่สิทธิ์รายเมนู": "— rights copied to companies that had none: {0} · adjust per company in Menu rights",
  "ผู้ใช้ถูกระงับ": "Suspended users",
  "ผู้ใช้ที่ระงับแล้วเข้าระบบไม่ได้ — คลิกแถวเพื่อเปิดแฟ้มผู้ใช้ แล้วเปลี่ยนสถานะเป็น \"ใช้งาน\" ถ้าต้องการให้กลับมาใช้": "Suspended users cannot sign in — click a row to open the user and set the status to \"Active\" to bring them back",
- "ไม่มีผู้ใช้ที่ถูกระงับ": "No suspended users"
+ "ไม่มีผู้ใช้ที่ถูกระงับ": "No suspended users",
+ "กุญแจที่ยกเลิก": "Revoked keys",
+ "กุญแจที่ยกเลิกแล้วใช้เชื่อมต่อไม่ได้ และเปิดใช้ใหม่ไม่ได้ — เก็บไว้ดูประวัติเท่านั้น ถ้าต้องการเชื่อมอีกให้สร้างกุญแจใหม่ที่แท็บ \"กุญแจ\"": "Revoked keys cannot connect and cannot be re-enabled — they are kept for history only. To connect again, create a new key on the \"Key\" tab",
+ "ไม่มีกุญแจที่ยกเลิก": "No revoked keys"
 }

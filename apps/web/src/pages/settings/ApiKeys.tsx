@@ -39,6 +39,10 @@ export function ApiKeysPage() {
   const [revoke, setRevoke] = useState<Key | null>(null);
   const [scope, setScope] = useState<Key | null>(null);
   const [err, setErr] = useState<unknown>(null);
+  // เจ้าของ 02/12/2569: กุญแจที่ยกเลิกแยกไปแท็บ "กุญแจที่ยกเลิก" — แท็บกุญแจแสดงเฉพาะที่ใช้งาน (docs/18 ข้อ 7)
+  const active = useMemo(() => (keys.data ?? []).filter((k) => k.status === 'A'), [keys.data]);
+  const off = useMemo(() => (keys.data ?? []).filter((k) => k.status !== 'A'), [keys.data]);
+  const shownKeys = tab === 'off' ? off : active;
   useHotkeys({ Insert: can('add') && tab === 'keys' ? () => setAdding(true) : undefined }, [tab]);
   const doRevoke = async () => {
     if (!revoke) return;
@@ -50,14 +54,15 @@ export function ApiKeysPage() {
       <PageHead eyebrow="เริ่มระบบ › ความปลอดภัย" title="กุญแจ API (เชื่อมต่อระบบอื่น)"
         lead={<>ให้ระบบอื่น (หน้าร้าน เว็บขายของ โปรแกรมเงินเดือน ฯลฯ) อ่าน/บันทึกข้อมูลของ <b>{me?.company?.name_th}</b> ผ่าน API — กุญแจทำงานในนามผู้ใช้ที่เลือก ด้วยสิทธิ์ของผู้ใช้นั้น</>}
         actions={tab === 'keys' && can('add') && <button className="primary" onClick={() => setAdding(true)}>+ สร้างกุญแจ <kbd>Ins</kbd></button>} />
-      <Tabs active={tab} onChange={setTab} tabs={[{ key: 'keys', label: 'กุญแจ', badge: keys.data?.filter((k) => k.status === 'A').length || undefined }, { key: 'docs', label: 'รายการ API และตัวอย่าง' }]} />
+      <Tabs active={tab} onChange={setTab} tabs={[{ key: 'keys', label: 'กุญแจ', badge: active.length || undefined }, { key: 'off', label: 'กุญแจที่ยกเลิก', badge: off.length || undefined }, { key: 'docs', label: 'รายการ API และตัวอย่าง' }]} />
       <ErrorBox error={err ?? keys.error} />
-      {tab === 'keys' ? <>
+      {tab !== 'docs' ? <>
+        {tab === 'off' && <p className="hint">กุญแจที่ยกเลิกแล้วใช้เชื่อมต่อไม่ได้ และเปิดใช้ใหม่ไม่ได้ — เก็บไว้ดูประวัติเท่านั้น ถ้าต้องการเชื่อมอีกให้สร้างกุญแจใหม่ที่แท็บ "กุญแจ"</p>}
         <div className="table-wrap">
           <table className="grid">
             <thead><tr><th>ชื่อ</th><th style={{ width: 170 }}>กุญแจ</th><th>ทำงานในนาม</th><th style={{ width: 110 }}>สิทธิ์</th><th style={{ width: 150 }}>ระบบ · พิมพ์เอกสาร</th><th style={{ width: 110 }}>หมดอายุ</th><th style={{ width: 170 }}>ใช้ล่าสุด</th><th style={{ width: 90 }}>สถานะ</th><th style={{ width: 90 }} /></tr></thead>
             <tbody>
-              {keys.data?.map((k) => (
+              {shownKeys.map((k) => (
                 <tr key={k.id} className={cx(k.status !== 'A' && 'cancelled')}>
                   <td>{k.name}<div className="muted small">สร้าง <DateText v={k.created_at} /> {k.created_by_name ? `โดย ${k.created_by_name}` : ''}</div></td>
                   <td className="mono">bk_{k.key_prefix}_…</td>
@@ -70,12 +75,12 @@ export function ApiKeysPage() {
                   <td>{k.status === 'A' && can('edit') && <button onClick={() => setScope(k)} title="ระบบที่ใช้กุญแจ + เอกสารที่อ่าน/พิมพ์ได้">ระบบ</button>}{k.status === 'A' && can('cancel') && <button onClick={() => setRevoke(k)}>ยกเลิก</button>}</td>
                 </tr>
               ))}
-              {keys.data && !keys.data.length && <tr><td colSpan={9} className="empty">ยังไม่มีกุญแจ — กด Ins เพื่อสร้าง</td></tr>}
+              {keys.data && !shownKeys.length && <tr><td colSpan={9} className="empty">{tab === 'off' ? 'ไม่มีกุญแจที่ยกเลิก' : 'ยังไม่มีกุญแจ — กด Ins เพื่อสร้าง'}</td></tr>}
             </tbody>
           </table>
         </div>
         <p className="hint">ความปลอดภัย: ส่งกุญแจทางช่องทางที่ปลอดภัยเท่านั้น · ระบบเก็บเฉพาะรหัสตรวจสอบ (ดูกุญแจซ้ำไม่ได้ — หายให้ยกเลิกแล้วสร้างใหม่) · ทุกการสร้าง/ยกเลิก และการบันทึกผ่านกุญแจ อยู่ในแฟ้มบันทึกเหตุการณ์ในนามผู้ใช้ของกุญแจ</p>
-        <KeyHints keys={[['Ins', 'สร้างกุญแจ']]} />
+        {tab === 'keys' && <KeyHints keys={[['Ins', 'สร้างกุญแจ']]} />}
       </> : <ApiDocs />}
       {adding && <AddKey onClose={() => setAdding(false)} onDone={(name, key) => { setAdding(false); setShown({ name, key }); qc.invalidateQueries({ queryKey: ['api-keys'] }); }} />}
       {shown && <Modal title={`กุญแจ API: ${shown.name}`} size="confirm" onClose={() => setShown(null)} footer={<><button onClick={() => { void navigator.clipboard?.writeText(shown.key); toast('คัดลอกกุญแจแล้ว'); }}>คัดลอก</button><button className="primary" onClick={() => setShown(null)}>เก็บแล้ว ปิด</button></>}>

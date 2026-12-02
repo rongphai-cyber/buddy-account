@@ -6569,6 +6569,14 @@
 ]
 },
 {
+"th": "กุญแจ",
+"n": 4,
+"files": [
+"apps/web/src/pages/settings/ApiKeys.tsx",
+"apps/web/src/pages/settings/TwoFactor.tsx"
+]
+},
+{
 "th": "ขอคืนไม่ได้",
 "n": 4,
 "files": [
@@ -8303,14 +8311,6 @@
 "n": 3,
 "files": [
 "packages/core/src/master-import.ts"
-]
-},
-{
-"th": "กุญแจ",
-"n": 3,
-"files": [
-"apps/web/src/pages/settings/ApiKeys.tsx",
-"apps/web/src/pages/settings/TwoFactor.tsx"
 ]
 },
 {
@@ -27327,6 +27327,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/provider/ProviderActions.tsx"
+]
+},
+{
+"th": "กุญแจที่ยกเลิก",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/ApiKeys.tsx"
+]
+},
+{
+"th": "กุญแจที่ยกเลิกแล้วใช้เชื่อมต่อไม่ได้ และเปิดใช้ใหม่ไม่ได้ — เก็บไว้ดูประวัติเท่านั้น ถ้าต้องการเชื่อมอีกให้สร้างกุญแจใหม่ที่แท็บ \"กุญแจ\"",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/ApiKeys.tsx"
 ]
 },
 {
@@ -76971,6 +76985,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "ไม่มีกุญแจที่ยกเลิก",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/ApiKeys.tsx"
 ]
 },
 {
