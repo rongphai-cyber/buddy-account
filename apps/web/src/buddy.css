@@ -398,3 +398,37 @@ td .lk-add:not(:focus-within):not(:hover) > .icon-btn { display: none; }
 .bsr-report tr.rpt-total td { border-top: 2px solid var(--line); }
 @media print { .bsr-report .table-wrap { border: 0; } .bsr-report tr.rpt-sub td { background: none; } }
 .bsr-kpis .kpi { display: flex; border: 1px solid var(--line); border-top: 3px solid var(--tone); border-radius: var(--radius); background: var(--surface); }
+
+/* ---- Depth: tabs, headings, cards, side menu (owner 02/12/2569, docs/18 sec 6 + 8, HANDOFF 236) ----
+   Tabs look like raised folder tabs on a soft track; the selected tab lifts and joins the content.
+   Group headings are bold, larger and in the tone colour so they stand apart from field labels.
+   Cards / boxes / side-menu buttons get a light shadow. Uses theme variables only, so every style preset follows. */
+:root { --depth-1: 0 1px 2px rgba(45, 35, 90, 0.07), 0 2px 6px rgba(45, 35, 90, 0.05); --depth-2: 0 2px 4px rgba(45, 35, 90, 0.08), 0 6px 16px rgba(45, 35, 90, 0.08); }
+.tabs { gap: 4px; padding: 5px 6px 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--tone) 9%, var(--surface-2)), color-mix(in srgb, var(--tone) 4%, var(--surface))); border-bottom: 2px solid color-mix(in srgb, var(--tone) 40%, var(--line)); border-radius: var(--radius) var(--radius) 0 0; }
+.tab { border: 1px solid color-mix(in srgb, var(--tone) 18%, var(--line)); border-bottom: 0; border-radius: 8px 8px 0 0; background: linear-gradient(to bottom, var(--surface), color-mix(in srgb, var(--tone) 6%, var(--surface-2))); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(45, 35, 90, 0.06); color: var(--muted); transition: background 0.12s, color 0.12s, transform 0.12s; }
+.tab:hover { background: var(--surface); color: var(--ink); }
+.tab.on { position: relative; z-index: 1; margin-bottom: -2px; background: var(--surface); color: color-mix(in srgb, var(--tone) 65%, var(--ink)); font-weight: 700; border-color: color-mix(in srgb, var(--tone) 45%, var(--line)); box-shadow: inset 0 3px 0 var(--tone), 0 -3px 8px rgba(45, 35, 90, 0.10); }
+.tab.colored { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -3px 0 color-mix(in srgb, var(--tab-c) 30%, transparent); }
+.tab.colored.on { background: var(--tab-c); color: #fff; border-color: var(--tab-c); box-shadow: 0 -3px 8px rgba(45, 35, 90, 0.14); }
+.tabs.book-tabs { padding: 4px; border-bottom: 0; border-radius: var(--radius); }
+.book-tabs .tab { border-bottom: 1px solid color-mix(in srgb, var(--tone) 18%, var(--line)); }
+.book-tabs .tab.on { margin-bottom: 0; }
+.doc-sticky .tabs { padding-top: 3px; }
+@media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
+
+.page h2:not([style]), .page h3:not([style]), .section-title, .modal h3:not([style]), .addr-title { color: color-mix(in srgb, var(--tone) 62%, var(--ink)); font-weight: 700; letter-spacing: 0.1px; }
+.addr-title { font-size: 14.5px; }
+.page > h2:not([style]), .page > h3:not([style]), .page .section-title, .page .card > h3:first-child:not([style]), .page .card > h2:first-child:not([style]) { font-size: 16px; padding: 1px 0 1px 10px; border-left: 4px solid var(--tone); line-height: 1.35; }
+.page legend, fieldset.box legend, .w50-editor legend, .bsr-map legend { color: color-mix(in srgb, var(--tone) 65%, var(--ink)); font-size: 15px; font-weight: 700; background: color-mix(in srgb, var(--tone) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--line)); border-radius: 6px; padding: 1px 10px; box-shadow: var(--depth-1); }
+
+.card, fieldset.box, .w50-editor fieldset, .addr-box { box-shadow: var(--depth-1); }
+.addr-box { border-style: solid; background: var(--surface); }
+.table-wrap { box-shadow: var(--depth-1); }
+
+.menu-head, .menu-home { border-color: color-mix(in srgb, var(--tone) 22%, transparent); background: linear-gradient(to bottom, color-mix(in srgb, var(--tone) 8%, var(--surface)), color-mix(in srgb, var(--tone) 16%, var(--surface))); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), var(--depth-1); }
+.menu-head:hover, .menu-home:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), var(--depth-2); }
+.menu.open .menu-head, .menu-home.on { background: linear-gradient(to bottom, color-mix(in srgb, var(--tone) 82%, #fff), var(--tone)); border-color: var(--tone); box-shadow: var(--depth-2); }
+@media print {
+  .tabs, .tab, .card, fieldset.box, .table-wrap, .addr-box { box-shadow: none !important; background: none !important; }
+  .page h2, .page h3, .page legend, .section-title, .addr-title { color: inherit !important; border-left: 0 !important; padding-left: 0 !important; background: none !important; box-shadow: none !important; }
+}
