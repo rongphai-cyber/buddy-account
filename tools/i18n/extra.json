@@ -5215,5 +5215,9 @@
  "🔒 ปิดงวด": "🔒 Close period",
  "🔒 ปิดงวดถึงงวดนี้…": "🔒 Close up to this period…",
  "🔒 ปิดงวดแล้ว": "🔒 Closed",
- "🔓 ปลดล็อก": "🔓 Unlock"
+ "🔓 ปลดล็อก": "🔓 Unlock",
+ "บริษัทที่ติ๊กและยังไม่เคยตั้งสิทธิ์ จะได้สิทธิ์ของกลุ่ม (และสิทธิ์เพิ่มเติมของผู้ใช้) เหมือนบริษัท {0} ให้เองเมื่อบันทึก — แก้เฉพาะบริษัทได้ภายหลัง (เปลี่ยนบริษัทที่แถบบน › ดู/แก้สิทธิ์)": "Ticked companies with no rights set yet get the same group rights (and the user's extra rights) as company {0} when you save — you can adjust each company later (switch company in the top bar › View/edit rights)",
+ "บันทึกผู้ใช้แล้ว{0}": "User saved{0}",
+ "ยังไม่มีสิทธิ์ในบริษัทนี้ — กดบันทึกผู้ใช้ ระบบจะคัดลอกสิทธิ์ของกลุ่มจากบริษัทอื่นที่ตั้งไว้แล้วให้เอง (ถ้ายังไม่เคยตั้งที่ไหนเลย ผู้ใช้ใช้ได้ตามระดับอนุมัติ)": "No rights in this company yet — save the user and the group's rights are copied from another company where they are set (if none is set anywhere, the user follows the approval level)",
+ "— คัดลอกสิทธิ์ให้บริษัทที่ยังไม่เคยตั้ง: {0} · แก้เฉพาะบริษัทได้ที่สิทธิ์รายเมนู": "— rights copied to companies that had none: {0} · adjust per company in Menu rights"
 }

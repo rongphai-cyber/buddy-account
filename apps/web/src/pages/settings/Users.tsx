@@ -362,11 +362,14 @@ function UserForm({ u, groups, staff, tenantOne, onClose, onSaved, onLink }: { u
     if (k === 'revoke') { api.del(`/api/v1/users/${u!.id}/invite`).then(() => { toast('ยกเลิกลิงก์เชิญแล้ว — ลิงก์เดิมใช้ไม่ได้'); onSaved(); }).catch(setErr); return; }
     api.post(`/api/v1/users/${u!.id}/${k}`).then(() => { toast(k === 'unlock' ? 'ปลดล็อกแล้ว' : 'ล้างยืนยันตัวตนสองขั้นแล้ว — ผู้ใช้ต้องเข้าระบบใหม่และตั้งใหม่'); onSaved(); }).catch(setErr);
   };
-  const send = (body: typeof f) => (u ? api.put<{ id: string }>(`/api/v1/users/${u.id}`, { ...body, password: body.password || undefined, user_group_id: body.user_group_id || null })
-    : api.post<{ id: string }>('/api/v1/users', { ...body, password: invite ? undefined : body.password, invite, user_group_id: body.user_group_id || null, ...(staff ? { tenant_id: null, companies: [] } : {}) }));
-  const done = (r?: { id: string }) => {
+  type Saved = { id: string; rights_copied?: Array<{ company: string; from: string; subject: string }> };
+  const send = (body: typeof f) => (u ? api.put<Saved>(`/api/v1/users/${u.id}`, { ...body, password: body.password || undefined, user_group_id: body.user_group_id || null })
+    : api.post<Saved>('/api/v1/users', { ...body, password: invite ? undefined : body.password, invite, user_group_id: body.user_group_id || null, ...(staff ? { tenant_id: null, companies: [] } : {}) }));
+  /** HANDOFF 233: บริษัทที่ติ๊กใหม่ได้สิทธิ์ของกลุ่ม/ผู้ใช้เหมือนบริษัทต้นแบบให้เอง — แจ้งว่าคัดลอกอะไรจากไหน */
+  const copiedNote = (r?: Saved) => (r?.rights_copied?.length ? ` — คัดลอกสิทธิ์ให้บริษัทที่ยังไม่เคยตั้ง: ${r.rights_copied.map((c) => `${c.company} (${c.subject} จาก ${c.from})`).join(' · ')} · แก้เฉพาะบริษัทได้ที่สิทธิ์รายเมนู` : '');
+  const done = (r?: Saved) => {
     if (!u && invite && r?.id) { api.post<InviteLink>(`/api/v1/users/${r.id}/invite`).then((l) => { toast('เพิ่มผู้ใช้แล้ว — ส่งลิงก์เชิญให้ผู้ใช้'); onLink(l); }).catch((e) => { setErr(e); onSaved(); }); return; }
-    toast('บันทึกผู้ใช้แล้ว'); onSaved();
+    toast(`บันทึกผู้ใช้แล้ว${copiedNote(r)}`); onSaved();
   };
   /** มีแถวสิทธิ์รายเมนู (ของผู้ใช้หรือกลุ่ม) ในบริษัทที่ติ๊กอย่างน้อย 1 บริษัท */
   const hasRights = () => { const g = groups.find((x) => x.id === f.user_group_id); const inCo = [...(u?.rights_in ?? []), ...(g?.rights_in ?? [])]; return f.companies.some((c) => inCo.includes(c)); };
@@ -432,6 +435,7 @@ function UserForm({ u, groups, staff, tenantOne, onClose, onSaved, onLink }: { u
             return <label key={c.id} className={cx('inline chk', other && 'muted')} title={other ? `เป็นบริษัทของ ${tenantName(c.tenant_id ?? null)} — ผู้ใช้นี้อยู่กับ ${tenantName(formTenant ?? null)}` : undefined}>
               <input type="checkbox" disabled={other} checked={f.companies.includes(c.id)} onChange={(e) => tickCompany(c.id, e.target.checked)} /> {c.code} {c.name_th}{multiTenant && <span className="muted small"> ({tenantName(c.tenant_id ?? null)})</span>}</label>;
           })}
+          {!isAdminGroup && f.companies.length > 0 && <p className="small muted">บริษัทที่ติ๊กและยังไม่เคยตั้งสิทธิ์ จะได้สิทธิ์ของกลุ่ม (และสิทธิ์เพิ่มเติมของผู้ใช้) เหมือนบริษัท {me?.company?.code} ให้เองเมื่อบันทึก — แก้เฉพาะบริษัทได้ภายหลัง (เปลี่ยนบริษัทที่แถบบน › ดู/แก้สิทธิ์)</p>}
           {isAdminGroup ? <p className="small muted">กลุ่ม ADMIN เข้าได้ทุกบริษัทของกิจการ</p>
             : noCompany && !f.companies.length && <p className="bad small" role="alert">ยังไม่ได้เลือกบริษัทที่เข้าได้ — ผู้ใช้นี้จะเข้าบริษัทใดไม่ได้ ติ๊กบริษัทอย่างน้อย 1 บริษัท</p>}
         </fieldset>}
@@ -493,7 +497,7 @@ function GroupSummary({ g, level, onOpen, onLevel }: { g: Group; level: number; 
   const need = groupNeedsLevel(rights);
   return (
     <div className="wide group-summary" role="note">
-      <div><b>กลุ่ม {g.code} ทำได้</b> <span className="muted small">(บริษัท {me?.company?.code})</span>: {text || <span className="bad">ยังไม่มีสิทธิ์ในบริษัทนี้ — ผู้ใช้ใช้ได้ตามระดับอนุมัติ หรือกำหนดสิทธิ์ของกลุ่มก่อน</span>}
+      <div><b>กลุ่ม {g.code} ทำได้</b> <span className="muted small">(บริษัท {me?.company?.code})</span>: {text || <span className="bad">ยังไม่มีสิทธิ์ในบริษัทนี้ — กดบันทึกผู้ใช้ ระบบจะคัดลอกสิทธิ์ของกลุ่มจากบริษัทอื่นที่ตั้งไว้แล้วให้เอง (ถ้ายังไม่เคยตั้งที่ไหนเลย ผู้ใช้ใช้ได้ตามระดับอนุมัติ)</span>}
         {' '}<button type="button" className="linklike" onClick={onOpen}>ดู/แก้สิทธิ์ของกลุ่ม ›</button></div>
       {need.pay && level < 5 && <div className="warn-line small">⚠ ระบบเงินเดือนต้องระดับอนุมัติ 5 ขึ้นไป — ระดับ {level} จะเปิดเมนูเงินเดือนไม่ได้ <button type="button" className="linklike" onClick={() => onLevel(5)}>ตั้งระดับ 5</button></div>}
       {!need.pay && need.high && level < 5 && <div className="muted small">ยกเลิก/ลบ/รับรอง ที่กลุ่มให้ไว้ ใช้ได้เมื่อระดับอนุมัติ 5 ขึ้นไป</div>}

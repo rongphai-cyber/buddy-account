@@ -8151,12 +8151,13 @@ describe('สมัครใช้งานเอง (ข้อกำหนด�
 
     // คัดลอกสิทธิ์ของผู้ใช้ไปบริษัทที่สอง: ดูตัวอย่างก่อน (ไม่บันทึก) แล้วคัดลอก
     const pv = await call('POST', '/api/v1/permissions/copy/preview', { scope: 'subject', subject_type: 'U', subject_id: sale, company_ids: [c2] });
-    expect([pv.status, pv.body.companies.map((c: { code: string; changed: number }) => [c.code, c.changed]), pv.body.companies[0].subjects]).toEqual([200, [['H197A2', 2]],
-      [{ subject_type: 'U', subject_id: sale, code: 'h197.sale', before: 0, after: 2, changed: 2 }]]);
-    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_permission WHERE subject_id = ${sale} AND company_id = ${c2} AND deleted_at IS NULL`.execute(database.db)).rows[0]!.n).toBe(0);
+    // HANDOFF 233: บันทึกผู้ใช้ที่เข้า c2 ได้ = สิทธิ์เพิ่มเติมของผู้ใช้ถูกคัดลอกไป c2 ให้เองแล้ว (c2 ยังไม่เคยตั้ง) → ดูตัวอย่าง = ไม่มีอะไรเปลี่ยน
+    expect([pv.status, pv.body.companies.map((c: { code: string; changed: number }) => [c.code, c.changed]), pv.body.companies[0].subjects]).toEqual([200, [['H197A2', 0]],
+      [{ subject_type: 'U', subject_id: sale, code: 'h197.sale', before: 2, after: 2, changed: 0 }]]);
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_permission WHERE subject_id = ${sale} AND company_id = ${c2} AND deleted_at IS NULL`.execute(database.db)).rows[0]!.n).toBe(2);
     expect((await call('POST', '/api/v1/permissions/copy', { scope: 'subject', subject_type: 'U', subject_id: sale, company_ids: [c2] })).body).toEqual({ companies: 1, rows: 2 });
     expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_permission WHERE subject_id = ${sale} AND company_id = ${c2} AND deleted_at IS NULL AND can_read IS NULL AND can_add = 'N'`.execute(database.db)).rows[0]!.n).toBe(1);
-    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_activity_log WHERE action = 'PERMISSION_COPY' AND company_id = ${c2}`.execute(database.db)).rows[0]!.n).toBe(1);
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_activity_log WHERE action = 'PERMISSION_COPY' AND company_id = ${c2} AND detail->>'auto' IS NULL`.execute(database.db)).rows[0]!.n).toBe(1);
     // ทั้งบริษัท: บริษัทปลายทางเหมือนบริษัทนี้ทุกช่อง → ดูตัวอย่างซ้ำ = ไม่มีอะไรเปลี่ยน
     expect((await call('POST', '/api/v1/permissions/copy', { scope: 'all', company_ids: [c2] })).status).toBe(200);
     expect((await call('POST', '/api/v1/permissions/copy/preview', { scope: 'all', company_ids: [c2] })).body.companies[0].changed).toBe(0);

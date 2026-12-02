@@ -13,6 +13,7 @@ import { confirmSecondFactor, markPasswordChanged, mfaForAll, setSec } from './s
 import { addrShape, ADDR_COLS } from '../address.js';
 import { purgeTenant } from './pdpa.js';
 import { allowedFor, companyTenantOff, modulesOffRaw } from './permissions.js';
+import { seedRightsForCompanies } from './permission-seed.js';
 import { payrollSource } from './wts.js';
 import { createTenantWithAdmin } from './signup.js';
 import { emailInvite, maskEmail, maskPhone, noticeCustomer, publicBase } from './provider.js';
@@ -510,9 +511,10 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
       await lockGroup(tx, b.user_group_id);
       const u = await tx.insertInto('sys_user').values({ tenant_id: tenantId, username: b.username, display_name: b.display_name, password_hash: b.password ? await bcrypt.hash(b.password, 10) : null, user_group_id: b.user_group_id ?? null, approval_level: b.approval_level, check_rights: b.check_rights, single_session: b.single_session ?? false, app_access: appAccessValue(b.app_access), status: b.status, created_by: a.userId }).returning('id').executeTakeFirstOrThrow();
       for (const c of b.companies) await tx.insertInto('sys_user_company').values({ company_id: c, user_id: u.id, created_by: a.userId }).execute();
+      const rights_copied = await seedRightsForCompanies(tx, a, { id: u.id, groupId: b.user_group_id ?? null }, b.companies);   // HANDOFF 233
       if (b.password) await markPasswordChanged(tx, u.id);
       await logActivity(tx, a, { module: 'SYS', action: 'ADD_USER', table: 'sys_user', rowId: u.id, detail: { username: b.username, tenant_id: tenantId, invite: !b.password, app_access: normalizeAppAccess(b.app_access ?? null) } });
-      return u;
+      return { ...u, rights_copied };
     });
   });
   app.put('/api/v1/users/:id', async (req) => {
@@ -525,7 +527,7 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
     if (cur.tenant_id) await requireDemoForProvider(db, a, cur.tenant_id);
     if (id === a.userId && b.status === 'I') throw badRequest('ปิดการใช้งานบัญชีของตัวเองไม่ได้');
     await checkUserScope(cur.tenant_id, b);
-    await db.transaction().execute(async (tx) => {
+    const rights_copied = await db.transaction().execute(async (tx) => {
       await lockGroup(tx, b.user_group_id);
       const patch: Record<string, unknown> = { username: b.username, display_name: b.display_name, user_group_id: b.user_group_id ?? null, approval_level: b.approval_level, check_rights: b.check_rights, status: b.status, updated_by: a.userId };
       if (b.password) patch.password_hash = await bcrypt.hash(b.password, 10);
@@ -535,12 +537,14 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
       if (b.password) await setSec(tx, id, { password_changed_at: new Date().toISOString(), failed_logins: 0, locked_until: null }); // ตั้งรหัสใหม่ = ปลดล็อกด้วย
       await tx.deleteFrom('sys_user_company').where('user_id', '=', id).execute();
       for (const c of b.companies) await tx.insertInto('sys_user_company').values({ company_id: c, user_id: id, created_by: a.userId }).execute();
+      const copied = await seedRightsForCompanies(tx, a, { id, groupId: b.user_group_id ?? null }, b.companies);   // HANDOFF 233
       if (b.status === 'I' || b.password) await tx.updateTable('sys_session').set({ ended_at: sql`now()` as never }).where('user_id', '=', id).where('ended_at', 'is', null).where('id', '<>', a.sessionId).execute();
       await logActivity(tx, a, { module: 'SYS', action: 'EDIT_USER', table: 'sys_user', rowId: id, detail: { password_changed: !!b.password, ...(b.app_access !== undefined ? { app_access: { before: normalizeAppAccess(cur.app_access), after: normalizeAppAccess(b.app_access) } } : {}) } });
       // ตั้งรหัสผ่านให้ผู้ใช้อื่น (S-SEC-06 กรณีลืมรหัสผ่าน) — แยกเหตุการณ์ไว้ในรายงานการใช้รหัสผ่าน
       if (b.password && id !== a.userId) await logActivity(tx, a, { module: 'SYS', action: 'RESET_PASSWORD', docNo: b.username, table: 'sys_user', rowId: id });
+      return copied;
     });
-    return { id };
+    return { id, rights_copied };
   });
   app.post('/api/v1/user-groups', async (req) => {
     const a = requireAdmin(req);
