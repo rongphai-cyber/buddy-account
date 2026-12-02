@@ -939,6 +939,34 @@
 ]
 },
 {
+"th": "ใช้งาน",
+"n": 47,
+"files": [
+"apps/web/src/components/MasterBar.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/Jobs.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/provider/ProviderActions.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/ApiKeys.tsx",
+"apps/web/src/pages/settings/Branches.tsx",
+"apps/web/src/pages/settings/DataTables.tsx",
+"apps/web/src/pages/settings/Departments.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/settings/Sync.tsx",
+"apps/web/src/pages/settings/Tenants.tsx",
+"apps/web/src/pages/settings/Users.tsx",
+"apps/server/src/modules/company-move.ts",
+"apps/server/src/modules/invite.ts",
+"packages/core/src/master-import.ts"
+]
+},
+{
 "th": "เลิกใช้",
 "n": 46,
 "files": [
@@ -965,34 +993,6 @@
 "apps/server/src/modules/reports/gl.ts",
 "apps/server/src/modules/reports/parties.ts",
 "apps/server/src/modules/reports/stock.ts",
-"packages/core/src/master-import.ts"
-]
-},
-{
-"th": "ใช้งาน",
-"n": 46,
-"files": [
-"apps/web/src/components/MasterBar.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/Jobs.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/provider/ProviderActions.tsx",
-"apps/web/src/pages/provider/ProviderConsole.tsx",
-"apps/web/src/pages/settings/ApiKeys.tsx",
-"apps/web/src/pages/settings/Branches.tsx",
-"apps/web/src/pages/settings/DataTables.tsx",
-"apps/web/src/pages/settings/Departments.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/web/src/pages/settings/Sync.tsx",
-"apps/web/src/pages/settings/Tenants.tsx",
-"apps/web/src/pages/settings/Users.tsx",
-"apps/server/src/modules/company-move.ts",
-"apps/server/src/modules/invite.ts",
 "packages/core/src/master-import.ts"
 ]
 },
@@ -45124,6 +45124,13 @@
 ]
 },
 {
+"th": "ผู้ใช้ถูกระงับ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
 "th": "ผู้ใช้ถูกระงับ — เปลี่ยนสถานะเป็น \"ใช้งาน\" ก่อนส่งลิงก์ตั้งรหัสผ่าน",
 "n": 1,
 "files": [
@@ -45149,6 +45156,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/MoveCompanies.tsx"
+]
+},
+{
+"th": "ผู้ใช้ที่ระงับแล้วเข้าระบบไม่ได้ — คลิกแถวเพื่อเปิดแฟ้มผู้ใช้ แล้วเปลี่ยนสถานะเป็น \"ใช้งาน\" ถ้าต้องการให้กลับมาใช้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Users.tsx"
 ]
 },
 {
@@ -77174,6 +77188,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/MoveCompanies.tsx"
+]
+},
+{
+"th": "ไม่มีผู้ใช้ที่ถูกระงับ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Users.tsx"
 ]
 },
 {

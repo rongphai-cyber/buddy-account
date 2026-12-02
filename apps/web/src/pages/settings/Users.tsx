@@ -202,14 +202,18 @@ export function UsersPage({ staff = false }: { staff?: boolean } = {}) {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
   const urlTab = sp.get('tab');
-  const [tab, setTabState] = useState(urlTab === 'groups' || urlTab === 'users' ? urlTab : readTab() === 'users' ? 'users' : 'groups');
-  const setTab = (t: string) => { setTabState(t); keepTab(t); setSp((x) => { x.set('tab', t); x.delete('edit'); return x; }, { replace: true }); };
+  const [tab, setTabState] = useState(urlTab === 'groups' || urlTab === 'users' || urlTab === 'off' ? urlTab : readTab() === 'users' ? 'users' : 'groups');
+  const setTab = (t: string) => { setTabState(t); if (t !== 'off') keepTab(t); setSp((x) => { x.set('tab', t); x.delete('edit'); return x; }, { replace: true }); };
   const [edit, setEdit] = useState<User | 'new' | null>(null);
   // ?edit=<ผู้ใช้> — กลับจากตารางสิทธิ์เพิ่มเติมของผู้ใช้ เปิดแฟ้มผู้ใช้นั้นต่อ
   const editId = sp.get('edit');
-  useEffect(() => { if (editId && q.data) { const u = q.data.users.find((x) => x.id === editId); if (u) { setTabState('users'); setEdit(u); } setSp((x) => { x.delete('edit'); return x; }, { replace: true }); } }, [editId, q.data, setSp]);
+  useEffect(() => { if (editId && q.data) { const u = q.data.users.find((x) => x.id === editId); if (u) { setTabState(u.status === 'I' ? 'off' : 'users'); setEdit(u); } setSp((x) => { x.delete('edit'); return x; }, { replace: true }); } }, [editId, q.data, setSp]);
   const [link, setLink] = useState<InviteLink | null>(null);
-  const rs = useRowSelect(q.data?.users);
+  // HANDOFF 234 (เจ้าของ 02/12/2569): ผู้ใช้ที่ระงับแยกไปแท็บ "ผู้ใช้ถูกระงับ" — แท็บผู้ใช้แสดงเฉพาะที่ใช้งาน (หน้าเจ้าหน้าที่ผู้ให้บริการแสดงทั้งหมดเหมือนเดิม)
+  const active = q.data?.users.filter((u) => u.status !== 'I') ?? [];
+  const off = q.data?.users.filter((u) => u.status === 'I') ?? [];
+  const shown = staff ? q.data?.users : tab === 'off' ? off : active;
+  const rs = useRowSelect(shown);
   // HANDOFF 208: ผู้ให้บริการในบริษัทข้อมูลตัวอย่าง (ผู้ให้บริการเลือกได้เฉพาะบริษัทข้อมูลตัวอย่าง) เห็นกล่องเดียวกับผู้ดูแลของลูกค้า
   const tenantBoxes = !staff && !!me?.user.is_admin && (!!me.user.tenant_id || (!!me.user.is_platform && !!me.company));
   const sec = useQuery({ enabled: tenantBoxes, queryKey: ['tenant-security', me?.company?.id], queryFn: () => api.get<TenantSecurity>('/api/v1/tenant/security') });
@@ -221,17 +225,19 @@ export function UsersPage({ staff = false }: { staff?: boolean } = {}) {
       : <PageHead eyebrow="เริ่มระบบ › ผู้ใช้งานและสิทธิ์" title="ผู้ใช้งานระบบ" lead="กลุ่มผู้ใช้กำหนดสิทธิ์ตั้งต้น — ผู้ใช้ได้สิทธิ์ของกลุ่ม แล้วปรับเพิ่มเฉพาะคนได้จากแฟ้มผู้ใช้ (ไม่มีกลุ่ม = ตามระดับอนุมัติ) · กลุ่ม ADMIN เข้าได้ทุกบริษัทและทุกเมนู · สิทธิ์แยกแต่ละบริษัท"
         actions={<button onClick={() => nav('/settings/permissions?menu=1')} title="ดูว่ากลุ่ม/ผู้ใช้ใดได้สิทธิ์อะไรในแต่ละเมนู">สิทธิ์ตามเมนู</button>} />}
       <ErrorBox error={q.error} />
-      {!staff && <Tabs active={tab} onChange={setTab} tabs={[{ key: 'groups', label: 'กลุ่มผู้ใช้', badge: q.data ? groupsHere(q.data.groups, me).length : undefined }, { key: 'users', label: 'ผู้ใช้', badge: q.data?.users.length }]} />}
+      {!staff && <Tabs active={tab} onChange={setTab} tabs={[{ key: 'groups', label: 'กลุ่มผู้ใช้', badge: q.data ? groupsHere(q.data.groups, me).length : undefined }, { key: 'users', label: 'ผู้ใช้', badge: q.data ? active.length : undefined }, { key: 'off', label: 'ผู้ใช้ถูกระงับ', badge: q.data ? off.length : undefined }]} />}
       {!staff && tab === 'groups' && q.data && <GroupsTab groups={q.data.groups} users={q.data.users} onChanged={() => qc.invalidateQueries({ queryKey: ['users'] })} />}
-      {(staff || tab === 'users') && <>
-      {tenantBoxes && <TenantMfaBox />}
-      {tenantBoxes && <TenantContactBox />}
+      {(staff || tab === 'users' || tab === 'off') && <>
+      {tenantBoxes && tab !== 'off' && <TenantMfaBox />}
+      {tenantBoxes && tab !== 'off' && <TenantContactBox />}
+      {!staff && tab === 'off' && <p className="hint">ผู้ใช้ที่ระงับแล้วเข้าระบบไม่ได้ — คลิกแถวเพื่อเปิดแฟ้มผู้ใช้ แล้วเปลี่ยนสถานะเป็น "ใช้งาน" ถ้าต้องการให้กลับมาใช้</p>}
       <MasterBar rs={rs} word="ผู้ใช้" label={(u) => `${u.username} ${u.display_name}`} onAdd={() => setEdit('new')} onEdit={(u) => setEdit(u)} />
       <div className="table-wrap">
         <table className="grid">
           <thead><tr><th>รหัสผู้ใช้</th><th>ชื่อ</th><th>กลุ่ม</th><th className="c">ระดับอนุมัติ</th><th>สิทธิ์รายเมนู</th><th>บริษัทที่เข้าได้</th><th>โปรแกรมที่เปิดได้</th><th>เข้าระบบล่าสุด</th><th>ยืนยันสองขั้น</th><th>สถานะ</th></tr></thead>
           <tbody>
-            {q.data?.users.map((u, i) => (
+            {!staff && tab === 'off' && q.data && !off.length && <tr><td colSpan={10} className="empty">ไม่มีผู้ใช้ที่ถูกระงับ</td></tr>}
+            {shown?.map((u, i) => (
               <tr key={u.id} className={cx('row-open', u.status === 'I' && 'void', rs.cls(i))} onClick={() => { rs.setSel(i); setEdit(u); }} onMouseEnter={rs.hover(i)}>
                 <td className="mono">{u.username}</td><td>{u.display_name}</td><td>{u.group_code ? <Pill tone={u.group_code === 'ADMIN' ? 'n' : 'x'}>{u.group_name}</Pill> : ''}</td><td className="c">{u.approval_level}</td><td>{u.group_code === 'ADMIN' ? '' : <RightsCell u={u} onOpen={() => nav(`/settings/permissions?user=${u.id}`)} />}</td>
                 <td className="small">{u.group_code === 'ADMIN' ? 'ทุกบริษัท' : u.companies.map((c) => me.companies.find((x) => x.id === c)?.code ?? '?').join(', ')}</td>
