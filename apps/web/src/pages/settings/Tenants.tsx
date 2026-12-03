@@ -94,7 +94,7 @@ function TenantForm({ t, onClose, onSaved }: { t: Tenant | null; onClose: () => 
     </Modal>
   );
   return (
-    <Modal title={t ? `แก้ไขลูกค้า ${t.code}` : 'เพิ่มลูกค้าผู้ใช้บริการ'} onClose={onClose} footer={<><button onClick={onClose}>ยกเลิก</button><button className="primary" onClick={save}>บันทึก <kbd>F9</kbd></button></>}>
+    <Modal title={t ? `แก้ไขลูกค้า ${t.code}` : 'เพิ่มลูกค้าผู้ใช้บริการ'} size={t ? 'wide' : 'form'} onClose={onClose} footer={<><button onClick={onClose}>ยกเลิก</button><button className="primary" onClick={save}>บันทึก <kbd>F9</kbd></button></>}>
       <ErrorBox error={err} />
       <div className="form-grid">
         <Field label="รหัสลูกค้า" req><input value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} readOnly={!!t} /></Field>
@@ -358,10 +358,11 @@ export function TenantModules({ tenantId }: { tenantId: string }) {
           <td><DateInput value={x.valid_to ?? ''} onChange={(v) => set(x.key, { valid_to: v || null })} /></td>
           <td><input className="num" value={x.seats ?? ''} placeholder="ไม่จำกัด" onChange={(e) => set(x.key, { seats: e.target.value.replace(/\D/g, '') ? Number(e.target.value.replace(/\D/g, '')) : null })} aria-label="จำนวนผู้ใช้/เครื่อง" /></td>
           <td><input value={x.remark ?? ''} maxLength={200} onChange={(e) => set(x.key, { remark: e.target.value })} aria-label="หมายเหตุ" /></td>
-          <td>{x.key === 'buddy' ? <span className="muted small">โปรแกรมนี้</span> : <input value={x.app_url ?? ''} maxLength={200} placeholder="https://wtspos.example.com/office/" onChange={(e) => set(x.key, { app_url: e.target.value })} aria-label={`ที่อยู่โปรแกรม ${x.label}`} />}</td>
-          <td>{x.active ? <Pill tone="n">ใช้ได้</Pill> : x.expired ? <Pill tone="d">หมดอายุ</Pill> : <Pill tone="x">ปิด</Pill>}</td>
+          <td>{x.key === 'buddy' ? <span className="muted small">โปรแกรมนี้</span> : <input value={x.app_url ?? ''} maxLength={200} placeholder="ยังไม่ได้ตั้งที่อยู่" onChange={(e) => set(x.key, { app_url: e.target.value })} aria-label={`ที่อยู่โปรแกรม ${x.label}`} />}</td>
+          <td>{x.active && x.key !== 'buddy' && !q.data?.find((d) => d.key === x.key)?.app_url ? <Pill tone="d">ยังไม่ตั้งที่อยู่</Pill> : x.active ? <Pill tone="n">ใช้ได้</Pill> : x.expired ? <Pill tone="d">หมดอายุ</Pill> : <Pill tone="x">ปิด</Pill>}</td>
         </tr>)}</tbody>
       </table>
+      <p className="small muted">ที่อยู่โปรแกรม = หน้าเว็บของโปรแกรมนั้น เช่น https://spa.worktruesolution.net/office/ · เปิดใช้แต่ยังไม่ตั้งที่อยู่ = กดไทล์ใน Hub แล้วเปิดไม่ได้</p>
       <div className="theme-acts"><button type="button" onClick={save} disabled={!q.data}>บันทึกโปรแกรมที่ใช้ได้</button></div>
     </div>
   );

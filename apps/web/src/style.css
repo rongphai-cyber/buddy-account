@@ -1161,6 +1161,9 @@ tr.sel > td { background: color-mix(in srgb, var(--tone) 10%, transparent); }
 .tenant-mods td:nth-child(1) { min-width: 150px; }
 .tenant-mods td:nth-child(3) { min-width: 175px; }
 .tenant-mods td:nth-child(4) { width: 110px; }
+.tenant-mods td:nth-child(6) { min-width: 260px; }
+.tenant-mods td:nth-child(6) input { width: 100%; }
+.tenant-mods td:nth-child(7) { white-space: nowrap; }
 /* HANDOFF 200: เมนูที่เปิดให้รายลูกค้า (คอลัมน์ไม่เหมือนตารางโปรแกรม) */
 .tenant-feats td:nth-child(1) { min-width: 240px; }
 .tenant-feats td:nth-child(3) { min-width: 150px; }

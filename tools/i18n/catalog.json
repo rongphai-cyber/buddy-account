@@ -15114,6 +15114,14 @@
 ]
 },
 {
+"th": "ยังไม่ตั้งที่อยู่",
+"n": 2,
+"files": [
+"apps/web/src/pages/Hub.tsx",
+"apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
 "th": "ยังไม่ถึงกำหนด",
 "n": 2,
 "files": [
@@ -38081,6 +38089,13 @@
 ]
 },
 {
+"th": "ที่อยู่โปรแกรม = หน้าเว็บของโปรแกรมนั้น เช่น https://spa.worktruesolution.net/office/ · เปิดใช้แต่ยังไม่ตั้งที่อยู่ = กดไทล์ใน Hub แล้วเปิดไม่ได้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
 "th": "ที่อยู่โปรแกรม {0}",
 "n": 1,
 "files": [
@@ -49771,13 +49786,6 @@
 ]
 },
 {
-"th": "ยังไม่ตั้งที่อยู่",
-"n": 1,
-"files": [
-"apps/web/src/pages/Hub.tsx"
-]
-},
-{
 "th": "ยังไม่ตั้งรหัสผ่าน — ออกลิงก์เชิญ",
 "n": 1,
 "files": [
@@ -50671,6 +50679,13 @@
 "n": 1,
 "files": [
 "packages/core/src/payroll-files.ts"
+]
+},
+{
+"th": "ยังไม่ได้ตั้งที่อยู่",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
 ]
 },
 {

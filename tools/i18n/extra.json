@@ -5248,5 +5248,7 @@
  "เลือกสมุดรายวัน": "Choose the journal book",
  "เลื่อน · พิมพ์ตัวย่อ เช่น": "move · type the prefix, e.g.",
  "ใบสำคัญนี้บันทึกลงสมุดไหน — เลขที่ใบสำคัญและต้นแบบรายการเป็นไปตามสมุดที่เลือก": "Which book does this voucher go in? The voucher number and the entry template follow the book you choose",
- "เติมชื่อ เลขผู้เสียภาษี ที่อยู่ แบบ ประเภทเงินได้ อัตรา เงื่อนไข จากทะเบียน — แก้ได้ในใบนี้ (ไม่แก้ทะเบียน)": "Fills the name, tax ID, address, form, income type, rate and condition from the register — editable here (the register is not changed)"
+ "เติมชื่อ เลขผู้เสียภาษี ที่อยู่ แบบ ประเภทเงินได้ อัตรา เงื่อนไข จากทะเบียน — แก้ได้ในใบนี้ (ไม่แก้ทะเบียน)": "Fills the name, tax ID, address, form, income type, rate and condition from the register — editable here (the register is not changed)",
+ "ยังไม่ได้ตั้งที่อยู่": "Address not set yet",
+ "ที่อยู่โปรแกรม = หน้าเว็บของโปรแกรมนั้น เช่น https://spa.worktruesolution.net/office/ · เปิดใช้แต่ยังไม่ตั้งที่อยู่ = กดไทล์ใน Hub แล้วเปิดไม่ได้": "Program address = the web page of that program, e.g. https://spa.worktruesolution.net/office/ · switched on but no address = its Hub tile cannot open"
 }
