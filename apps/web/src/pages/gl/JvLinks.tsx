@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, fmt, refillFromParty, type PartyWhtFill } from '@buddy/core';
+import { d, fmt, paidFromTax, refillFromParty, whtWithRate, type PartyWhtFill } from '@buddy/core';
 import { api } from '../../api';
 import { AddCheque, ChequeDetail } from '../docs/Cheques';
 import { VatEditor, type VatRow } from '../tax/VatRegister';
@@ -20,10 +20,12 @@ type Link = { id: string | null; no: string; date: string };
 const blankVat = (date: string, vat: string) => ({ tax_invoice_no: '', tax_invoice_date: date, month: date.slice(0, 7), is_late: false, party_name: '', party_tax_id: '', party_tax_branch_no: '', description: '',
   base_amount: vat ? d(vat).div('0.07').toDecimalPlaces(2).toFixed(2) : '', vat_amount: vat, nonclaim_base: '0', nonclaim_vat: '0', zero_rate_amount: '0', remark: '' });
 const blankWht = (date: string, tax: string) => ({ form_type: 'S53', certificate_no: '', certificate_date: date, supplier_id: '', payee_name: '', payee_tax_id: '', payee_tax_branch_no: '', payee_address: '', income_type: 'ค่าบริการ', condition: '1',
-  paid_amount: tax ? d(tax).div('0.03').toDecimalPlaces(2).toFixed(2) : '', rate: '3', tax_amount: tax });
+  // ยอดภาษีจากบรรทัดใบสำคัญ → จำนวนเงินที่จ่าย = ภาษี ÷ อัตรา (derived) · เปลี่ยนอัตรา (เลือกผู้จำหน่าย/คีย์) = ภาษีคงเดิม คิดจำนวนเงินใหม่
+  // จนกว่าผู้ใช้คีย์จำนวนเงินหรือภาษีเอง (เจ้าของ 03/12/2569 ข้อ ก · packages/core party-wht whtWithRate)
+  paid_amount: paidFromTax(tax, '3'), rate: '3', tax_amount: tax, derived: !!tax });
 const nulls = <T extends Record<string, unknown>>(o: T, keys: Array<keyof T>) => ({ ...o, ...Object.fromEntries(keys.map((k) => [k, o[k] || null])) });
 export const vatPayload = (v: VatDraft) => nulls(v, ['party_name', 'party_tax_id', 'party_tax_branch_no', 'description', 'remark']);
-export const whtPayload = (w: WhtDraft) => nulls(w, ['certificate_no', 'supplier_id', 'payee_tax_id', 'payee_tax_branch_no', 'payee_address']);
+export const whtPayload = ({ derived: _derived, ...w }: WhtDraft) => nulls(w, ['certificate_no', 'supplier_id', 'payee_tax_id', 'payee_tax_branch_no', 'payee_address']);
 /** ค่าเริ่มต้นของหน้าต่าง — เลือกผู้จำหน่ายใหม่แล้วค่าที่รายเดิมเติมไว้ (ที่รายใหม่ไม่มี) กลับเป็นค่านี้ */
 const WHT_BLANK: Partial<WhtDraft> = { form_type: 'S53', income_type: WHT_DEFAULTS.income_type, rate: WHT_DEFAULTS.rate, condition: WHT_DEFAULTS.condition, payee_tax_branch_no: '', payee_address: '', payee_tax_id: '' };
 
@@ -159,8 +161,15 @@ export function WhtTab({ field, link, editable, lineTax, drafts, onDrafts, autoO
   const reg = useRef<Partial<WhtDraft> | null>(null);
   const openNew = () => { setParty(null); reg.current = null; setErr(null); setF(blankWht(link.date, left.gt(0) ? left.toFixed(2) : '')); };
   useEffect(() => { if (autoOpen && editable) openNew(); }, [autoOpen]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const set = (p: Partial<WhtDraft>) => setF((x) => { const n = { ...x!, ...p }; if ('paid_amount' in p || 'rate' in p) n.tax_amount = whtTaxOf(n.paid_amount, n.rate) || '0.00'; return n; });
-  /** เลือกผู้จำหน่าย (รายการค้นหา 🔍 / F4) → เติมทุกช่องที่ทะเบียนมี · จำนวนเงินที่จ่ายไม่แตะ · อัตราเปลี่ยน = คำนวณภาษีใหม่ */
+  // คีย์จำนวนเงินที่จ่าย/ภาษีเอง = derived false (ไม่ปรับจำนวนเงินตามอัตราอีก) · เปลี่ยนอัตรา = whtWithRate
+  const set = (p: Partial<WhtDraft>) => setF((x) => {
+    if ('rate' in p) return whtWithRate({ ...x!, ...p }, p.rate ?? '');
+    const n = { ...x!, ...p };
+    if ('paid_amount' in p) { n.derived = false; n.tax_amount = whtTaxOf(n.paid_amount, n.rate) || '0.00'; }
+    if ('tax_amount' in p) n.derived = false;
+    return n;
+  });
+  /** เลือกผู้จำหน่าย (รายการค้นหา 🔍 / F4) → เติมทุกช่องที่ทะเบียนมี · จำนวนเงินที่คีย์เองไม่แตะ · อัตราเปลี่ยน = whtWithRate */
   const pickParty = async (r: Party | null) => {
     setParty(r);
     if (!r) { setF((x) => x && { ...x, supplier_id: '' }); reg.current = null; return; }
@@ -170,7 +179,7 @@ export function WhtTab({ field, link, editable, lineTax, drafts, onDrafts, autoO
       setF((cur) => {
         if (!cur) return cur;
         const n = refillFromParty(cur, reg.current, next, WHT_BLANK);
-        return n.rate !== cur.rate ? { ...n, tax_amount: whtTaxOf(n.paid_amount, n.rate) || '0.00' } : n;
+        return n.rate !== cur.rate ? whtWithRate(n, n.rate) : n;
       });
       reg.current = next;
     } catch (e) { setErr(e); }
@@ -213,7 +222,7 @@ export function WhtTab({ field, link, editable, lineTax, drafts, onDrafts, autoO
           <Field label="ประเภทเงินได้" req><input value={f.income_type} maxLength={60} onChange={(e) => set({ income_type: e.target.value })} /></Field>
           <Field label="ที่อยู่" wide><input value={f.payee_address} maxLength={500} onChange={(e) => set({ payee_address: e.target.value })} /></Field>
           <Field label="จำนวนเงินที่จ่าย / อัตรา (%) / ภาษี"><div className="pair three"><input className="r" inputMode="decimal" value={f.paid_amount} onChange={(e) => set({ paid_amount: e.target.value.replace(/[^\d.]/g, '') })} aria-label="จ่าย" />
-            <input className="r" inputMode="decimal" value={f.rate} onChange={(e) => set({ rate: e.target.value.replace(/[^\d.]/g, '') })} aria-label="อัตรา" /><input className="r" inputMode="decimal" value={f.tax_amount} onChange={(e) => setF({ ...f, tax_amount: e.target.value.replace(/[^\d.]/g, '') })} aria-label="ภาษี" /></div></Field>
+            <input className="r" inputMode="decimal" value={f.rate} onChange={(e) => set({ rate: e.target.value.replace(/[^\d.]/g, '') })} aria-label="อัตรา" /><input className="r" inputMode="decimal" value={f.tax_amount} onChange={(e) => set({ tax_amount: e.target.value.replace(/[^\d.]/g, '') })} aria-label="ภาษี" /></div></Field>
           <Field label="เงื่อนไข"><select value={f.condition} onChange={(e) => set({ condition: e.target.value })}><option value="1">1 หัก ณ ที่จ่าย</option><option value="2">2 ออกให้ตลอดไป</option><option value="3">3 ออกให้ครั้งเดียว</option></select></Field>
         </div>
       </Modal>}

@@ -176,6 +176,43 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await shot('08a-wht-vendor-filled');
     } finally { await page.locator('.modal .modal-foot button', { hasText: 'ยกเลิก' }).click().catch(() => undefined); }
   });
+  await step('WHT dialog: amount derived from the voucher WHT line — a new rate keeps the tax, keyed amount is never rescaled (owner option ก, not saved)', async () => {
+    const roles = await (await page.request.get(BASE + '/api/v1/gl/default-accounts')).json();
+    const whtAcc = roles.find((r) => r.role === 'WHT_PAYABLE')?.account_id;
+    const accts = await (await page.request.get(BASE + '/api/v1/gl/accounts')).json();
+    const accNo = (Array.isArray(accts) ? accts : accts.rows ?? []).find((a) => a.id === whtAcc)?.account_no;
+    const sups = (await (await page.request.get(BASE + '/api/v1/suppliers?limit=100')).json()).rows;
+    let v = null;
+    for (const s of sups) { const x = await (await page.request.get(BASE + '/api/v1/suppliers/' + s.id)).json(); if (x.wht_rate && Number(x.wht_rate) !== 3 && Number(x.wht_rate) > 0) { v = x; break; } }
+    if (!accNo || !v) return;   // no WHT payable account or no vendor with a non-3% rate in this database
+    const rate = Number(v.wht_rate);
+    await page.goto(await jvNew());
+    await page.waitForSelector('.lines tbody tr');
+    const acc = page.locator('.lines tbody tr').nth(0).locator('.lk-in input');
+    await acc.click(); await acc.fill(accNo); await acc.press('Enter'); await page.waitForTimeout(300);
+    const cr = page.locator('.lines tbody tr').nth(0).locator('input.num').nth(1);
+    await cr.fill('1579'); await cr.press('Tab'); await page.waitForTimeout(300);
+    await page.locator('.tabs button, [role=tab]', { hasText: 'ภาษีหัก ณ ที่จ่าย' }).first().click();
+    await page.locator('button', { hasText: '+ ป้อนภาษีหัก ณ ที่จ่าย' }).click();
+    await page.waitForSelector('.modal .form-grid');
+    const amounts = () => page.evaluate(() => { const m = document.querySelector('.modal'); const v = (l) => m.querySelector(`input[aria-label="${l}"]`)?.value; return { paid: v('จ่าย'), rate: v('อัตรา'), tax: v('ภาษี') }; });
+    try {
+      const a0 = await amounts();
+      if (a0.tax !== '1579.00' || a0.paid !== '52633.33') throw new Error('opening amounts ' + JSON.stringify(a0));
+      const box = page.locator('.modal .field', { hasText: 'เลือกผู้จำหน่ายจากทะเบียน' }).locator('input').first();
+      await box.click(); await box.fill(v.code); await page.waitForTimeout(700); await box.press('Enter');
+      await page.waitForFunction((r) => Number(document.querySelector('.modal input[aria-label="อัตรา"]')?.value) === r, rate, { timeout: 5000 });
+      const a1 = await amounts();
+      const want = (1579 * 100 / rate).toFixed(2);
+      if (a1.tax !== '1579.00' || a1.paid !== want) throw new Error(`after vendor ${v.code} (${rate}%): ${JSON.stringify(a1)}, want paid ${want} tax 1579.00`);
+      await shot('08b-wht-derived-amount');
+      // the user keys the amount: from now on a rate change recomputes the tax, the amount stays
+      await page.locator('.modal input[aria-label="จ่าย"]').fill('2000');
+      await page.locator('.modal input[aria-label="อัตรา"]').fill('3');
+      const a2 = await amounts();
+      if (a2.paid !== '2000' || a2.tax !== '60.00') throw new Error('keyed amount was rescaled: ' + JSON.stringify(a2));
+    } finally { await page.locator('.modal .modal-foot button', { hasText: 'ยกเลิก' }).click().catch(() => undefined); }
+  });
   await step('trial balance', async () => {
     await page.goto(BASE + '/reports/trial-balance?from=2026-01-01&to=2026-12-31');
     await page.waitForSelector('table.report tfoot', { timeout: 20000 });

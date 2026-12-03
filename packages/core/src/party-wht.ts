@@ -79,3 +79,30 @@ export function refillFromParty<T extends object>(current: T, prev: Partial<T> |
   }
   return out as T;
 }
+
+/**
+ * Amount paid vs tax when the rate changes (owner 03/12/2569, option ก).
+ * derived = the amount paid was worked out from a known tax amount (the voucher's WHT line) and the user has not keyed
+ * the amount or the tax since. Then a new rate keeps the tax and recomputes amount paid = tax / rate.
+ * Once the user keys the amount paid or the tax (derived = false), a new rate recomputes tax = amount x rate, as before.
+ */
+export interface WhtAmounts { paid_amount: string; rate: string; tax_amount: string; derived: boolean }
+
+const dec = (v: string) => { try { const x = d(s(v).replace(/,/g, '') || 0); return x.isFinite() ? x : null; } catch { return null; } };
+
+/** amount paid that gives this tax at this rate (2 decimals) · '' when the rate or tax is empty/zero */
+export function paidFromTax(tax: string, rate: string): string {
+  const t = dec(tax), r = dec(rate);
+  return t && r && !t.isZero() && r.gt(0) ? t.times(100).div(r).toDecimalPlaces(2).toFixed(2) : '';
+}
+
+/** set a new rate on a WHT entry following the derived-vs-keyed rule */
+export function whtWithRate<T extends WhtAmounts>(w: T, rate: string): T {
+  const r = dec(rate);
+  if (w.derived) {
+    const paid = paidFromTax(w.tax_amount, rate);
+    return paid ? { ...w, rate, paid_amount: paid } : { ...w, rate };   // rate empty/0 while typing: leave the amounts alone
+  }
+  const p = dec(w.paid_amount);
+  return { ...w, rate, tax_amount: p && r && !p.isZero() ? p.times(r).div(100).toDecimalPlaces(2).toFixed(2) : w.tax_amount };
+}

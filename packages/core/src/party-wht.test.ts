@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { partyWhtFill, refillFromParty, whtFormOfParty } from './party-wht.js';
+import { paidFromTax, partyWhtFill, refillFromParty, whtFormOfParty, whtWithRate } from './party-wht.js';
 
 // เลือกผู้จำหน่ายจากทะเบียนในหน้าต่างภาษีหัก ณ ที่จ่าย → เติมทุกช่องที่ทะเบียนมี (เจ้าของ 03/12/2569)
 const COMPANY = {
@@ -52,5 +52,27 @@ describe('vendor register → WHT certificate fields', () => {
     const edited = { ...afterA, income_type: 'ค่าขนส่งสินค้า' };
     const b = { payee_name: 'นาย ข' };
     expect(refillFromParty(edited, a, b, defaults)).toEqual({ payee_name: 'นาย ข', income_type: 'ค่าขนส่งสินค้า', rate: '3', condition: '1', paid_amount: '1000.00' });
+  });
+});
+
+describe('amount paid vs tax when the rate changes (owner option a, 03/12/2569)', () => {
+  it('amount derived from the voucher tax: a new rate keeps the tax and recomputes the amount', () => {
+    const w = { paid_amount: paidFromTax('1579.00', '3'), rate: '3', tax_amount: '1579.00', derived: true };
+    expect(w.paid_amount).toBe('52633.33');
+    expect(whtWithRate(w, '5')).toEqual({ paid_amount: '31580.00', rate: '5', tax_amount: '1579.00', derived: true });
+  });
+
+  it('amount or tax keyed by the user: never rescaled, tax = amount x rate as before', () => {
+    const keyed = { paid_amount: '52633.33', rate: '3', tax_amount: '1579.00', derived: false };
+    expect(whtWithRate(keyed, '5')).toEqual({ paid_amount: '52633.33', rate: '5', tax_amount: '2631.67', derived: false });
+  });
+
+  it('rate empty or 0 while typing leaves the amounts alone; no tax = nothing to derive', () => {
+    const w = { paid_amount: '31580.00', rate: '5', tax_amount: '1579.00', derived: true };
+    expect(whtWithRate(w, '')).toEqual({ ...w, rate: '' });
+    expect(whtWithRate(w, '0')).toEqual({ ...w, rate: '0' });
+    expect(whtWithRate(w, '.')).toEqual({ ...w, rate: '.' });
+    expect(paidFromTax('', '5')).toBe('');
+    expect(paidFromTax('1579', '1.5')).toBe('105266.67');
   });
 });
