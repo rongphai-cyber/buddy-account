@@ -3862,7 +3862,7 @@ describe('Buddy Account API (PGlite)', () => {
     expect(by((await call('PUT', `/api/v1/tenants/${tid0}/modules`, { modules: [{ key: 'pos', enabled: false }, { key: 'hr', enabled: false }] })).body).pos!.active).toBe(false);
   });
   it('Hub + single sign-on (docs/17 B6.1/B6.2): JWKS open, tiles follow tenant modules, token signed/short/audience-bound, status reports per company, other customers isolated', async () => {
-    type App = { key: string; status: string; reason: string | null; url: string | null; launch: string; metric: { label: string; value: string } | null; sync: { state: string; pending: number; failed: number; text: string } | null };
+    type App = { key: string; name: string; status: string; reason: string | null; url: string | null; launch: string; metric: { label: string; value: string } | null; sync: { state: string; pending: number; failed: number; text: string } | null };
     const tiles = (b: { apps: App[] }) => Object.fromEntries(b.apps.map((x) => [x.key, x]));
     // กุญแจสาธารณะ: ไม่ต้องเข้าระบบ
     const anon = await app.inject({ method: 'GET', url: '/.well-known/jwks.json' });
@@ -3873,11 +3873,11 @@ describe('Buddy Account API (PGlite)', () => {
     await call('POST', '/api/v1/auth/select', { company_id: companyId });
     const me = (await call('GET', '/api/v1/auth/me')).body;
     const tid0 = (await call('GET', '/api/v1/tenants')).body.find((t: { code: string }) => t.code === 'DEFAULT').id as string;
-    // ค่าเริ่มต้น: Buddy เปิด · POS/Living ยังไม่เปิด · Hotel/Spa กำลังพัฒนา
+    // ค่าเริ่มต้น: Buddy เปิด · POS/Living/Spa ยังไม่เปิด · Hotel กำลังพัฒนา
     let hub = (await call('GET', '/api/v1/hub')).body;
     expect(hub.apps.map((x: App) => x.key)).toEqual(['buddy', 'pos', 'hotel', 'hr', 'spa', 'living']);
     let t = tiles(hub);
-    expect([t.buddy!.status, t.pos!.status, t.hotel!.status, t.living!.status, hub.sync]).toEqual(['active', 'locked', 'soon', 'locked', null]);
+    expect([t.buddy!.status, t.pos!.status, t.hotel!.status, t.living!.status, t.spa!.status, t.spa!.launch, t.spa!.name, hub.sync]).toEqual(['active', 'locked', 'soon', 'locked', 'locked', 'sso', 'WTS-Spa', null]);
     expect(t.buddy!.metric!.label).toMatch(/ยอดขายเดือนนี้/);
     expect(t.buddy!.metric!.value).toMatch(/^-?\d+\.\d{2}$/);
     const locked = await call('POST', '/api/v1/hub/launch', { module: 'pos' });
@@ -3918,6 +3918,16 @@ describe('Buddy Account API (PGlite)', () => {
     const lvc = verifySsoToken((lv.body.url as string).split('#buddy_sso=')[1]!, set, 'wts-living');
     expect([lvc.aud, lvc.sub]).toEqual(['wts-living', me.user.id]);
     expect(() => verifySsoToken((lv.body.url as string).split('#buddy_sso=')[1]!, set, 'wts-pos')).toThrow(/โปรแกรมอื่น/);
+    // WTS-Spa: รับบัตรผ่านแล้ว (Spa B6.1) · ยังไม่เปิดใช้ = 403 · เปิดใช้ + ที่อยู่ → บัตรผ่าน audience wts-spa ใช้กับ POS/Living ไม่ได้
+    expect((await call('POST', '/api/v1/hub/launch', { module: 'spa' })).status).toBe(403);
+    await call('PUT', `/api/v1/tenants/${tid0}/modules`, { modules: [{ key: 'spa', enabled: true, app_url: 'https://spa.example.test/office/' }] });
+    const sp = await call('POST', '/api/v1/hub/launch', { module: 'spa' });
+    expect(sp.body.url).toMatch(/^https:\/\/spa\.example\.test\/office\/#buddy_sso=/);
+    const spc = verifySsoToken((sp.body.url as string).split('#buddy_sso=')[1]!, set, 'wts-spa');
+    expect([spc.aud, spc.sub]).toEqual(['wts-spa', me.user.id]);
+    expect(() => verifySsoToken((sp.body.url as string).split('#buddy_sso=')[1]!, set, 'wts-pos')).toThrow(/โปรแกรมอื่น/);
+    expect(() => verifySsoToken((sp.body.url as string).split('#buddy_sso=')[1]!, set, 'wts-living')).toThrow(/โปรแกรมอื่น/);
+    await call('PUT', `/api/v1/tenants/${tid0}/modules`, { modules: [{ key: 'spa', enabled: false }] });
     expect((await call('POST', '/api/v1/hub/launch', { module: 'erp' })).status).toBe(400);
     // โปรแกรมรายงานคิวส่งเอกสารด้วยกุญแจ API ของบริษัท (หน้าจอส่งไม่ได้ · กุญแจอ่านอย่างเดียวส่งไม่ได้)
     const report = { system: 'wts-pos', pending: 3, failed: 0, last_sent_at: '2026-11-05T14:02:00+07:00', metric: { label: 'ยอดขายวันนี้', value: '12345.00' } };

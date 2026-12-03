@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const BASE = process.env.BASE || 'http://localhost:4101';
 const OUT = process.env.OUT || 'hub-shots';
 const POS = 'https://pos.example.test/office/';
+const SPA = 'https://spa.example.test/office/';
 require('fs').mkdirSync(OUT, { recursive: true });
 
 (async () => {
@@ -13,24 +14,27 @@ require('fs').mkdirSync(OUT, { recursive: true });
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await ctx.route('https://pos.example.test/**', (r) => r.fulfill({ contentType: 'text/html', body: '<html><body><h1>WTS-POS (จำลอง)</h1></body></html>' }));
+  await ctx.route('https://spa.example.test/**', (r) => r.fulfill({ contentType: 'text/html', body: '<html><body><h1>WTS-Spa (จำลอง)</h1></body></html>' }));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   await page.goto(BASE + '/');
   await page.fill('input[autocomplete=username]', process.env.USER_NAME || 'admin');
   await page.fill('input[type=password]', process.env.PASS || '');
   await page.keyboard.press('Enter');
-  await page.waitForSelector('.kpis', { timeout: 30000 });
+  // เปิดได้ ≥ 2 โปรแกรม → หลังเข้าระบบไปหน้าเปิดโปรแกรมเลย (HANDOFF 99) · ใช้ Buddy อย่างเดียว = หน้าแรก แล้วกดปุ่ม ▦ WTS
+  await page.waitForSelector('.kpis, .landing', { timeout: 30000 });
   const api = (method, url, body) => page.evaluate(async ([m, u, b]) => {
     const r = await fetch(u, { method: m, headers: b ? { 'content-type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined });
     return { status: r.status, body: await r.json().catch(() => null) };
   }, [method, url, body]);
 
-  // 1) ค่าเริ่มต้น: POS ยังไม่เปิด
-  await page.click('button.hub-btn');
+  // 1) ค่าเริ่มต้น
+  if (!(await page.locator('.landing').count())) await page.click('button.hub-btn');
   await page.waitForSelector('.landing-card[data-app=buddy]', { timeout: 20000 });
   const keys = await page.locator('.landing-card').evaluateAll((xs) => xs.map((x) => x.getAttribute('data-app')));
   // การ์ด: Buddy ก่อน · ที่ลูกค้ายังไม่เปิดใช้ ผู้ดูแลเห็นแบบจาง · Hotel/Spa (เร็ว ๆ นี้) อยู่บรรทัดท้าย ไม่ใช่การ์ด (09/11/2569)
-  if (keys.join() !== 'buddy,pos,hr,living') errors.push(`tile order ${keys.join()}`);
+  // WTS-Spa รับบัตรผ่านแล้ว (03/12/2569) → เป็นการ์ด ไม่อยู่บรรทัด "เร็ว ๆ นี้" แล้ว
+  if (keys.join() !== 'buddy,pos,hr,spa,living') errors.push(`tile order ${keys.join()}`);
   await page.screenshot({ path: `${OUT}/desktop-1-default.png` });
 
   // 2) เปิด POS + HR ให้ลูกค้าของบริษัทนี้ · ตั้งที่อยู่ · รายงานสถานะด้วยกุญแจ API
@@ -68,6 +72,27 @@ require('fs').mkdirSync(OUT, { recursive: true });
     if (!ok || c.aud !== 'wts-pos' || c.sub !== me.user.id || c.buddy.company.id !== me.company.id || c.exp - c.iat !== 120) errors.push('token check failed');
   }
   await tab.close();
+
+  // 3b) WTS-Spa: เปิดใช้ + ที่อยู่ → กดไทล์ได้บัตรผ่าน audience wts-spa
+  const putSpa = await api('PUT', `/api/v1/tenants/${tenant.id}/modules`, { modules: [{ key: 'spa', enabled: true, app_url: SPA }] });
+  if (putSpa.status !== 200) errors.push(`set spa ${putSpa.status} ${JSON.stringify(putSpa.body)}`);
+  await page.reload();
+  await page.waitForSelector('.landing-card[data-app=spa]', { timeout: 20000 });
+  const spaText = await page.locator('.landing-card[data-app=spa]').innerText();
+  if (!spaText.includes('WTS-Spa') || /กำลังพัฒนา|ยังไม่ได้เปิดใช้/.test(spaText)) errors.push(`spa tile: ${spaText}`);
+  await page.screenshot({ path: `${OUT}/desktop-3-spa-on.png` });
+  const [spaTab] = await Promise.all([ctx.waitForEvent('page'), page.click('.landing-card[data-app=spa]')]);
+  await spaTab.waitForLoadState();
+  await spaTab.waitForFunction(() => location.hash.includes('buddy_sso='), null, { timeout: 10000 }).catch(() => {});
+  const spaUrl = spaTab.url();
+  const spaToken = spaUrl.split('#buddy_sso=')[1];
+  if (!spaUrl.startsWith(SPA) || !spaToken) errors.push(`spa launch url ${spaUrl.slice(0, 80)}`);
+  else {
+    const c = JSON.parse(Buffer.from(spaToken.split('.')[1], 'base64url'));
+    console.log('spa token', { aud: c.aud, sub: c.sub === me.user.id, company: c.buddy.company.code });
+    if (c.aud !== 'wts-spa' || c.sub !== me.user.id || c.buddy.company.id !== me.company.id) errors.push('spa token check failed');
+  }
+  await spaTab.close();
 
   // 4) ขนาดจออื่น
   for (const [w, h, tag] of [[768, 1024, 'tablet'], [390, 844, 'phone']]) {

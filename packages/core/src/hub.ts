@@ -14,7 +14,7 @@ export const HUB_APPS: Record<TenantModuleKey, { name: string; description: stri
   pos: { name: 'WTS-POS', description: 'หน้าร้าน ครัวกลาง แฟรนไชส์', mark: 'POS', tone: 'pos', launch: 'sso', source: 'wts-pos', audience: 'wts-pos' },
   hotel: { name: 'Hotel', description: 'โรงแรม ห้องพัก เช็คอิน', mark: 'PMS', tone: 'hotel', launch: 'soon', source: 'wts-hotel', audience: 'wts-hotel' },
   hr: { name: 'WTS-HR', description: 'ระบบบุคคล (HR) ทั้งระบบ และเงินเดือน', mark: 'HR', tone: 'hr', launch: 'link', source: 'wts-sop', audience: 'wts-sop' },
-  spa: { name: 'Spa', description: 'สปา นัดหมาย คอร์ส', mark: 'SPA', tone: 'spa', launch: 'soon', source: 'wts-spa', audience: 'wts-spa' },
+  spa: { name: 'WTS-Spa', description: 'สปา นัดหมาย คอร์ส', mark: 'SPA', tone: 'spa', launch: 'sso', source: 'wts-spa', audience: 'wts-spa' },
   living: { name: 'WTS-Living', description: 'หอพัก อพาร์ตเมนต์ นิติบุคคล', mark: 'LIV', tone: 'living', launch: 'sso', source: 'wts-living', audience: 'wts-living' },
 };
 /** ลำดับไทล์: Buddy ใหญ่ซ้าย แล้ว POS Hotel HR Spa Living (ผังใน Design System) */
