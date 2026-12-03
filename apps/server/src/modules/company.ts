@@ -94,9 +94,10 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
   /** ธีมของบริษัท (ข้อกำหนดเจ้าของ 30/10/2569) — เลือกจากชุดสีพาสเทลและแบบอักษรที่กำหนดเท่านั้น · ทุกคนในบริษัทเห็นเหมือนกัน */
   app.put('/api/v1/company/ui-theme', async (req) => {
     const a = requireCompany(req);
-    const b = parse(z.object({ theme: z.string().max(20), font: z.string().max(20) }), req.body);
+    // look (รูปแบบปุ่มและแท็บ เจ้าของ 03/12/2569) ไม่ส่งมา = เรียบ — หน้าจอรุ่นเก่ายังบันทึกได้
+    const b = parse(z.object({ theme: z.string().max(20), font: z.string().max(20), look: z.string().max(20).optional() }), req.body);
     const v = normalizeUiTheme(b);
-    if (v.theme !== b.theme || v.font !== b.font) throw badRequest('เลือกธีมและแบบอักษรจากรายการ');
+    if (v.theme !== b.theme || v.font !== b.font || (b.look !== undefined && v.look !== b.look)) throw badRequest('เลือกธีม แบบอักษร และรูปแบบปุ่มจากรายการ');
     await setSetting(db, a.companyId, 'ui.theme', v, a.userId);
     await logActivity(db, a, { module: 'SYS', action: 'SET_THEME', table: 'sys_company', rowId: a.companyId, detail: v });
     return v;

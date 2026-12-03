@@ -5394,6 +5394,17 @@
 ]
 },
 {
+"th": "ใช้อยู่",
+"n": 6,
+"files": [
+"apps/web/src/components/AddressHistory.tsx",
+"apps/web/src/components/ThemePicker.tsx",
+"apps/web/src/components/VatHistory.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx"
+]
+},
+{
 "th": "+ เพิ่มรายการ",
 "n": 5,
 "files": [
@@ -6425,17 +6436,6 @@
 "apps/web/src/components/VatHistory.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/docs/StockDocs.tsx"
-]
-},
-{
-"th": "ใช้อยู่",
-"n": 5,
-"files": [
-"apps/web/src/components/AddressHistory.tsx",
-"apps/web/src/components/ThemePicker.tsx",
-"apps/web/src/components/VatHistory.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx"
 ]
 },
 {
@@ -18058,6 +18058,13 @@
 "files": [
 "apps/web/src/components/ImportMapping.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "แท็บ",
+"n": 2,
+"files": [
+"apps/web/src/components/ThemePicker.tsx"
 ]
 },
 {
@@ -43367,6 +43374,13 @@
 ]
 },
 {
+"th": "ปุ่ม",
+"n": 1,
+"files": [
+"apps/web/src/components/ThemePicker.tsx"
+]
+},
+{
 "th": "ปุ่มลัด",
 "n": 1,
 "files": [
@@ -43378,6 +43392,13 @@
 "n": 1,
 "files": [
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "ปุ่มและแท็บนูน",
+"n": 1,
+"files": [
+"packages/core/src/theme.ts"
 ]
 },
 {
@@ -47431,6 +47452,13 @@
 "n": 1,
 "files": [
 "apps/server/src/mail/templates.ts"
+]
+},
+{
+"th": "มีมิติ",
+"n": 1,
+"files": [
+"packages/core/src/theme.ts"
 ]
 },
 {
@@ -55355,6 +55383,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/journal-import.ts"
+]
+},
+{
+"th": "รูปแบบปุ่มและแท็บ",
+"n": 1,
+"files": [
+"apps/web/src/components/ThemePicker.tsx"
 ]
 },
 {
@@ -68420,6 +68455,13 @@
 ]
 },
 {
+"th": "เรียบ",
+"n": 1,
+"files": [
+"packages/core/src/theme.ts"
+]
+},
+{
 "th": "เรื่อง",
 "n": 1,
 "files": [
@@ -69897,7 +69939,7 @@
 ]
 },
 {
-"th": "เลือกธีมและแบบอักษรจากรายการ",
+"th": "เลือกธีม แบบอักษร และรูปแบบปุ่มจากรายการ",
 "n": 1,
 "files": [
 "apps/server/src/modules/company.ts"
@@ -72295,6 +72337,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/WhtRegister.tsx"
+]
+},
+{
+"th": "แบบปัจจุบัน",
+"n": 1,
+"files": [
+"packages/core/src/theme.ts"
 ]
 },
 {

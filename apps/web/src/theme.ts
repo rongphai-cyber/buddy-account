@@ -6,4 +6,6 @@ export function applyTheme(v: UiTheme | null | undefined) {
   const root = document.documentElement;
   for (const [k, x] of Object.entries(themeVars(t))) root.style.setProperty(k, x);
   root.dataset.theme = t.theme;
+  // รูปแบบปุ่มและแท็บ (เจ้าของ 03/12/2569) — buddy.css [data-look="raised"] แต่งที่เดียวทุกหน้า
+  root.dataset.look = t.look;
 }

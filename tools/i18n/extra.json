@@ -5225,5 +5225,13 @@
  "ไม่มีผู้ใช้ที่ถูกระงับ": "No suspended users",
  "กุญแจที่ยกเลิก": "Revoked keys",
  "กุญแจที่ยกเลิกแล้วใช้เชื่อมต่อไม่ได้ และเปิดใช้ใหม่ไม่ได้ — เก็บไว้ดูประวัติเท่านั้น ถ้าต้องการเชื่อมอีกให้สร้างกุญแจใหม่ที่แท็บ \"กุญแจ\"": "Revoked keys cannot connect and cannot be re-enabled — they are kept for history only. To connect again, create a new key on the \"Key\" tab",
- "ไม่มีกุญแจที่ยกเลิก": "No revoked keys"
+ "ไม่มีกุญแจที่ยกเลิก": "No revoked keys",
+ "รูปแบบปุ่มและแท็บ": "Button and tab style",
+ "เรียบ": "Flat",
+ "แบบปัจจุบัน": "current look",
+ "มีมิติ": "Raised",
+ "ปุ่มและแท็บนูน": "raised buttons and tabs",
+ "ปุ่ม": "Button",
+ "แท็บ": "Tab",
+ "เลือกธีม แบบอักษร และรูปแบบปุ่มจากรายการ": "Select the theme, font and button style from the list"
 }

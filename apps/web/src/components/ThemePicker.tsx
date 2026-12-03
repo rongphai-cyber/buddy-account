@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { normalizeUiTheme, THEME_FONTS, THEMES, type UiTheme } from '@buddy/core';
+import { normalizeUiTheme, THEME_FONTS, THEMES, UI_LOOKS, type UiTheme } from '@buddy/core';
 import { api } from '../api';
 import { applyTheme } from '../theme';
 import { useCan, useSession } from '../session';
@@ -16,11 +16,11 @@ export function ThemePicker() {
   const [v, setV] = useState<UiTheme>(saved);
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
-  const dirty = v.theme !== saved.theme || v.font !== saved.font;
+  const dirty = v.theme !== saved.theme || v.font !== saved.font || v.look !== saved.look;
   // ดูตัวอย่างทันที · ออกจากหน้านี้โดยไม่บันทึก = กลับเป็นธีมที่บันทึกไว้
   useEffect(() => { applyTheme(v); }, [v]);
   // เปลี่ยนบริษัท/บันทึกแล้ว → เริ่มจากธีมที่บันทึกของบริษัทนั้น
-  useEffect(() => { setV(saved); }, [saved.theme, saved.font]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setV(saved); }, [saved.theme, saved.font, saved.look]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => applyTheme(normalizeUiTheme(me?.ui_theme)), [me?.ui_theme]);
   const save = async () => {
     setErr(null); setBusy(true);
@@ -46,6 +46,17 @@ export function ThemePicker() {
             <select value={v.font} disabled={!edit} onChange={(e) => setV({ ...v, font: e.target.value })}>{THEME_FONTS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}</select></label>
           <div className="field theme-sample" style={{ fontFamily: THEME_FONTS.find((f) => f.key === v.font)?.css }}><span className="lbl">ตัวอย่าง</span>
             <span>บริษัท ตัวอย่าง จำกัด · ยอดรวม ๑๒๓ 1,234,567.89 บาท</span></div>
+        </div>
+        <div className="look-pick">
+          <span className="lbl" id="look-lbl">รูปแบบปุ่มและแท็บ</span>
+          <div className="look-grid" role="radiogroup" aria-labelledby="look-lbl">
+            {UI_LOOKS.map((l) => <button key={l.key} type="button" role="radio" aria-checked={v.look === l.key} disabled={!edit} className={`look-opt${v.look === l.key ? ' on' : ''}`}
+              onClick={() => setV({ ...v, look: l.key })}>
+              <span className="lo-sample" data-look={l.key} aria-hidden="true"><span className="lo-btn">ปุ่ม</span><span className="lo-tab on">แท็บ</span><span className="lo-tab">แท็บ</span></span>
+              <span className="ts-name">{l.label} <span className="muted small">({l.hint})</span></span>
+              {saved.look === l.key && <span className="ts-cur">ใช้อยู่</span>}
+            </button>)}
+          </div>
         </div>
         {edit && <div className="theme-acts">
           <button type="button" className="primary" disabled={!dirty || busy} onClick={save}>บันทึกธีม</button>

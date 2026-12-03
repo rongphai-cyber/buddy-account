@@ -26,13 +26,27 @@ export const THEME_FONTS: ThemeFont[] = [
   { key: 'sarabun', label: 'สารบรรณ (Sarabun) — แบบหนังสือราชการ', css: "'Sarabun', 'Leelawadee UI', Tahoma, system-ui, sans-serif" },
   { key: 'system', label: 'แบบอักษรในเครื่อง (Leelawadee / Tahoma) — ใช้ได้แม้ไม่มีอินเทอร์เน็ต', css: "'Leelawadee UI', Tahoma, 'Noto Sans Thai', system-ui, sans-serif" },
 ];
-export interface UiTheme { theme: string; font: string }
-export const DEFAULT_UI_THEME: UiTheme = { theme: 'lavender', font: 'plex' };
+/**
+ * รูปแบบปุ่มและแท็บ (เจ้าของ 03/12/2569 docs/18 §8 "สไตล์มีมิติเป็นทางเลือกหนึ่ง")
+ * flat = เรียบ แบบเดิม (ค่าเริ่มต้น) · raised = ปุ่ม/แท็บ/เมนูนูน — ใส่ data-look ที่ <html> แล้ว buddy.css แต่งที่เดียว
+ */
+export type UiLook = 'flat' | 'raised';
+export const UI_LOOKS: { key: UiLook; label: string; hint: string }[] = [
+  { key: 'flat', label: 'เรียบ', hint: 'แบบปัจจุบัน' },
+  { key: 'raised', label: 'มีมิติ', hint: 'ปุ่มและแท็บนูน' },
+];
+export interface UiTheme { theme: string; font: string; look: UiLook }
+export const DEFAULT_UI_THEME: UiTheme = { theme: 'lavender', font: 'plex', look: 'flat' };
 
 /** ค่าที่เก็บไว้ (อาจเก่า/ผิด) → ค่าที่ใช้ได้เสมอ */
 export function normalizeUiTheme(v: unknown): UiTheme {
   const o = (v && typeof v === 'object' ? v : {}) as Partial<UiTheme>;
-  return { theme: THEMES.some((t) => t.key === o.theme) ? o.theme! : DEFAULT_UI_THEME.theme, font: THEME_FONTS.some((f) => f.key === o.font) ? o.font! : DEFAULT_UI_THEME.font };
+  return {
+    theme: THEMES.some((t) => t.key === o.theme) ? o.theme! : DEFAULT_UI_THEME.theme,
+    font: THEME_FONTS.some((f) => f.key === o.font) ? o.font! : DEFAULT_UI_THEME.font,
+    // ค่าที่บันทึกก่อนมีตัวเลือกนี้ไม่มี look → เรียบ (หน้าตาเดิม)
+    look: UI_LOOKS.some((l) => l.key === o.look) ? o.look! : DEFAULT_UI_THEME.look,
+  };
 }
 
 /** ตัวแปร CSS ของธีม (ใส่ที่ :root) — ตรงกับชื่อใน style.css */
