@@ -457,7 +457,7 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
    Focus rings are not touched (outline stays from :focus-visible). Contrast checked in packages/core/src/theme.test.ts. */
 @media screen {
   /* shared depth recipe — declared on each control (not on :root) so --tone follows the section colour of that control */
-  [data-look="raised"] :where(button, .btn, .tab, .wintab, .menu-head, .menu-home, .sub-item, .kpi, .seg) {
+  [data-look="raised"] :where(button, .btn, .tab, .wintab, .menu-head, .menu-home, .sub-item, .kpi, .seg, .landing-card) {
     --rz-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95);
     --rz-ledge: color-mix(in srgb, var(--tone) 34%, var(--line));
     --rz-drop: 0 2px 0 var(--rz-ledge), 0 4px 8px -2px rgba(45, 35, 90, 0.28);
@@ -503,6 +503,22 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
   [data-look="raised"] button.kpi { background: linear-gradient(to bottom, #ffffff 0%, color-mix(in srgb, var(--tone) 7%, var(--surface-2)) 100%); box-shadow: var(--rz-hi), var(--rz-drop); transition: transform 0.1s ease, box-shadow 0.1s ease; }
   [data-look="raised"] button.kpi:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--rz-hi), var(--rz-drop-up); }
   [data-look="raised"] button.kpi:active:not(:disabled) { transform: translateY(2px); box-shadow: var(--rz-sunk); }
+  /* program cards on the hub page (owner 04/12/2569 "Hub show raised too"): a big keycap, WTS orange edge on hover stays;
+     programs not opened for this user stay flat and sunk-in so they never look pressable */
+  [data-look="raised"] .landing { background: linear-gradient(to bottom, color-mix(in srgb, var(--tone) 7%, #f9fafc), #f9fafc 320px); }
+  [data-look="raised"] .landing-card {
+    background: var(--rz-face-up);
+    border: 1px solid var(--rz-edge); border-bottom-color: var(--rz-edge-low);
+    box-shadow: var(--rz-hi), var(--rz-drop);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.1s ease;
+  }
+  [data-look="raised"] .landing-card:not(.off):hover { transform: translateY(-2px); border-color: #F1592A; box-shadow: var(--rz-hi), 0 3px 0 color-mix(in srgb, #F1592A 45%, var(--rz-ledge)), 0 10px 18px -4px rgba(241, 89, 42, 0.30); }
+  [data-look="raised"] .landing-card:not(.off):active { transform: translateY(2px); background: var(--rz-face-down); box-shadow: var(--rz-sunk); }
+  [data-look="raised"] .landing-card.off { background: color-mix(in srgb, var(--tone) 4%, #f1f2f6); border-color: var(--line); box-shadow: inset 0 1px 3px rgba(45, 35, 90, 0.12); }
+  [data-look="raised"] .landing-card.off:hover { transform: none; }
+  [data-look="raised"] .landing-card .ic { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; background: linear-gradient(to bottom, #ffffff, color-mix(in srgb, var(--tone) 12%, var(--surface-2))); border: 1px solid var(--rz-edge); box-shadow: var(--rz-hi), 0 2px 0 var(--rz-ledge); }
+  [data-look="raised"] .landing-card.off .ic { box-shadow: none; filter: grayscale(0.6); }
+  [data-look="raised"] .landing-note { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 6px -2px rgba(45, 35, 90, 0.16); }
 
   /* coloured buttons: own colour on top, a little darker below (white text never on a lighter colour than flat) */
   [data-look="raised"] button.primary:not(table button) { --rz-c: var(--tone); }
