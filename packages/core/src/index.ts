@@ -2,6 +2,7 @@ export * from './money.js';
 export * from './date.js';
 export * from './taxid.js';
 export * from './journal.js';
+export * from './line-department.js';
 export * from './menu.js';
 export * from './activity-actions.js';
 export * from './starter-data.js';

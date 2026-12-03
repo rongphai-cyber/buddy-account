@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, fillRowCount, fmt, settlementTotals, todayIso, docHeadCols } from '@buddy/core';
+import { d, departmentForBranch, fillLineDepartments, fillRowCount, fmt, settlementTotals, todayIso, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { useCan, useSession } from '../../session';
 import { AccountCell, useAccounts } from '../../components/AccountCell';
@@ -101,7 +101,7 @@ export function PettyListPage({ kind }: { kind: Kind }) {
   );
 }
 
-interface Line { key: number; account_id: string | null; department_id: string; project_id?: string | null; description: string; amount: string; line_note?: string; line_note_print?: boolean }
+interface Line { key: number; account_id: string | null; department_id: string; dept_auto?: boolean; project_id?: string | null; description: string; amount: string; line_note?: string; line_note_print?: boolean }
 export function PettyFormPage({ kind }: { kind: Kind }) {
   const K = KINDS[kind];
   const { id: routeId } = useParams();
@@ -112,7 +112,7 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
   const denyWhy = useDenyText('GL.PC');
   const { me } = useSession();
   const accts = useAccounts();
-  const defs = useQuery({ queryKey: ['trade-defaults', K.cls], queryFn: () => api.get<{ types: Array<{ id: string; code: string; name_th: string }> }>(`/api/v1/trade-defaults/${K.cls}`) });
+  const defs = useQuery({ queryKey: ['trade-defaults', K.cls], queryFn: () => api.get<{ types: Array<{ id: string; code: string; name_th: string; department_id?: string | null }> }>(`/api/v1/trade-defaults/${K.cls}`) });
   const depts = useQuery({ queryKey: ['departments'], queryFn: () => api.get<Array<{ id: string; code: string; name_th: string; status: string }>>('/api/v1/departments') });
   const cur = useQuery({ enabled: !!id, queryKey: [K.api, 'one', id], queryFn: () => api.get<Record<string, string | null> & { doc_no: string; doc_status: string; editable: boolean; vr_no?: string | null; vr_id?: string | null;
     lines: Array<{ account_id: string; account_no: string; account_name: string; department_id: string | null; project_id?: string | null; description: string | null; amount: string; line_note?: string | null; line_note_print?: boolean }>; dps?: Array<{ id: string }>; payments?: Parameters<typeof paysFrom>[0] }>(`/api/v1/${K.api}/${id}`), staleTime: 0 });
@@ -135,7 +135,7 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
   if (!h && id && cur.data) {
     const c = cur.data;
     setH({ doc_type_id: c.doc_type_id!, doc_date: String(c.doc_date).slice(0, 10), remark: c.remark ?? '', cash: kind === 'vr' ? d(c.cash_amount ?? 0).toString() : '' });
-    setLines(c.lines.map((l) => ({ key: nextKey(), account_id: l.account_id, department_id: l.department_id ?? '', project_id: l.project_id ?? null, description: l.description ?? '', line_note: String(l.line_note ?? ''), line_note_print: !!l.line_note_print, amount: d(l.amount).toString() })));
+    setLines(c.lines.map((l) => ({ key: nextKey(), account_id: l.account_id, department_id: l.department_id ?? '', dept_auto: false, project_id: l.project_id ?? null, description: l.description ?? '', line_note: String(l.line_note ?? ''), line_note_print: !!l.line_note_print, amount: d(l.amount).toString() })));
     if (kind === 'vr') { setPick(new Set((c.dps ?? []).map((x) => x.id))); setPays(paysFrom(c.payments ?? [])); }
   }
   const roBase = !!id && (!cur.data?.editable || !can('edit'));
@@ -232,6 +232,16 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
   const cancelled = cur.data?.doc_status === 'C';
   const dtCode = defs.data?.types.find((x) => x.id === h?.doc_type_id);
   const acctName = (aid: string | null) => accts.data?.find((a) => a.id === aid)?.name_th ?? '';
+  // แผนกรายบรรทัดเติมให้เอง (owner 03/12/2569, docs/18 sec 3): branch above -> previous line -> doc type default; only rows that have an account (empty filler rows stay blank)
+  const settings = useQuery({ queryKey: ['settings'], queryFn: () => api.get<{ values: Record<string, unknown> }>('/api/v1/settings'), staleTime: 60_000 });
+  const usesDept = settings.data?.values['gen.use_department'] !== false;
+  const branchDept = useMemo(() => departmentForBranch(me?.branches.find((b) => b.id === br.value), depts.data), [me?.branches, br.value, depts.data]);
+  const typeDept = defs.data?.types.find((t) => t.id === h?.doc_type_id)?.department_id ?? null;
+  useEffect(() => {
+    if (ro || !h || !settings.data || !depts.data || !accts.data) return;
+    setLines((ls) => fillLineDepartments(ls, { branchDept, defaultDept: typeDept, companyUsesDept: false,
+      needsDept: (l) => !!l.account_id && (usesDept || !!accts.data?.find((a) => a.id === l.account_id)?.use_department) }));
+  }, [lines, branchDept, typeDept, usesDept, ro, !!h, settings.data, depts.data, accts.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={cx('page', 'doc-fit', tColor && 'book-colored', cancelled && 'doc-cancelled')} data-tone="gl" style={bookStyle(tColor)}>
       <div className="doc-sticky">
@@ -275,9 +285,9 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
                 {lines.map((l, i) => (
                   <tr key={l.key}>
                     <td className="muted">{i + 1}</td>
-                    <td><AccountCell value={l.account_id} disabled={ro} emptyOpensList onEmptyEscape={le.onEmptyEscape} required={!!l.amount || !lines.some((x) => x.account_id && x.key !== l.key)} onChange={(a) => setLine(l.key, { account_id: a?.id ?? null })} aria-label={`เลขที่บัญชี ${i + 1}`} /></td>
+                    <td><AccountCell value={l.account_id} disabled={ro} emptyOpensList onEmptyEscape={le.onEmptyEscape} required={!!l.amount || !lines.some((x) => x.account_id && x.key !== l.key)} onChange={(a) => setLine(l.key, { account_id: a?.id ?? null, ...(!l.department_id ? { dept_auto: undefined } : {}) })} aria-label={`เลขที่บัญชี ${i + 1}`} /></td>
                     <td className="small">{acctName(l.account_id)}</td>
-                    <td><AddWrap kind="dept"><select value={l.department_id} disabled={ro} onChange={(e) => setLine(l.key, { department_id: e.target.value })} aria-label="แผนก"><option value="">—</option>{depts.data?.filter((x) => x.status === 'A' || x.id === l.department_id).map((x) => <option key={x.id} value={x.id}>{x.code} {x.name_th}</option>)}</select></AddWrap></td>
+                    <td><AddWrap kind="dept"><select value={l.department_id} disabled={ro} onChange={(e) => setLine(l.key, { department_id: e.target.value, dept_auto: false })} data-navskip="" title={l.dept_auto ? 'เติมให้ตามสาขาที่เลือกด้านบน — เลือกใหม่ได้' : undefined} aria-label="แผนก"><option value="">—</option>{depts.data?.filter((x) => x.status === 'A' || x.id === l.department_id).map((x) => <option key={x.id} value={x.id}>{x.code} {x.name_th}</option>)}</select></AddWrap></td>
                     {jobOn && <td><JobSelect value={l.project_id} disabled={ro} label={`Job บรรทัด ${i + 1}`} onChange={(v) => setLine(l.key, { project_id: v })} /></td>}
                     <td><div className="desc-cell"><input value={l.description} maxLength={200} disabled={ro} onChange={(e) => setLine(l.key, { description: e.target.value })} aria-label="รายละเอียด" /><LineNoteButton note={l.line_note} print={l.line_note_print} disabled={ro} label={l.description} onChange={(v) => setLine(l.key, v)} /></div><LineNotePreview note={l.line_note} print={l.line_note_print} /></td>
                     <td className={cx(!!l.account_id && !Number(l.amount || 0) && !ro && 'cell-err')}><MoneyInput value={l.amount} disabled={ro} onChange={(v) => setLine(l.key, { amount: v })} aria-label="จำนวนเงิน" data-required={l.account_id ? 'จำนวนเงิน' : undefined} /></td>

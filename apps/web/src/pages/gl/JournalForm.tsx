@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { d, fmt, journalTotals, todayIso } from '@buddy/core';
+import { d, departmentForBranch, fillLineDepartments, fmt, journalTotals, todayIso, userPickedDept } from '@buddy/core';
 import { api, type Book, type Department, type Template, type TemplateDetail } from '../../api';
 import { bookColor, bookStyle } from '../../bookColor';
 import { useCan, useSession } from '../../session';
@@ -23,7 +23,8 @@ import { JobSelect, showJob, useJobs } from '../../components/JobSelect';
 import { accountNoOf, AiBillButton, type AiBillResult } from '../../components/AiBill';
 
 const FIX_AT_SOURCE = ' — แก้ที่เอกสารต้นทาง';
-interface Line { key: number; account_id: string | null; department_id: string | null; project_id?: string | null; description: string; debit: string; credit: string; line_note?: string; line_note_print?: boolean }
+/** dept_auto: แผนกที่ระบบเติมให้ (true) / ผู้ใช้เลือกเองหรือบันทึกไว้แล้ว (false) / บรรทัดใหม่ยังไม่เติม (ไม่มี) — packages/core line-department.ts */
+interface Line { key: number; account_id: string | null; department_id: string | null; dept_auto?: boolean; project_id?: string | null; description: string; debit: string; credit: string; line_note?: string; line_note_print?: boolean }
 interface JournalDoc {
   id: string; voucher_no: string; voucher_date: string; description: string | null; reference: string | null; journal_book_id: string; doc_status: string; editable: boolean;
   source_module: string | null; source_header_id: string | null; source_doc_no: string | null; source_doc_class: string | null; created_at: string; updated_at: string; created_by_name: string | null;
@@ -76,6 +77,7 @@ export function JournalFormPage() {
   // ค่าเริ่มต้นระบบบัญชี ข้อ 2: ลำดับเลขที่แบบ 0 = ผู้ใช้ป้อนเลขที่ใบสำคัญเอง
   const settings = useQuery({ queryKey: ['settings'], queryFn: () => api.get<{ values: Record<string, unknown> }>('/api/v1/settings'), staleTime: 60_000 });
   const manualNo = isNew && settings.data?.values['gl.voucher_numbering'] === '0';
+  const usesDept = settings.data?.values['gen.use_department'] !== false;   // ค่าเริ่มต้นของบริษัท "ใช้แผนก" (ไม่ตั้ง = ใช้)
   const [typedNo, setTypedNo] = useState('');
   const [noShown, setNoShown] = useState(true);   // ยังไม่แตะช่อง = แสดงเลขอัตโนมัติถัดไป (สีจาง)
   const [lines, setLines] = useState<Line[]>([blank(), blank()]);
@@ -185,7 +187,7 @@ export function JournalFormPage() {
   useEffect(() => {
     if (!doc.data) return;
     setH({ journal_book_id: doc.data.journal_book_id, voucher_date: doc.data.voucher_date, description: doc.data.description ?? '', reference: doc.data.reference ?? '' });
-    setLines(doc.data.lines.map((l) => ({ key: ++seq, account_id: l.account_id, department_id: l.department_id, project_id: l.project_id ?? null, description: l.description ?? '', line_note: String(l.line_note ?? ''), line_note_print: !!l.line_note_print, debit: d(l.debit).isZero() ? '' : l.debit, credit: d(l.credit).isZero() ? '' : l.credit })));
+    setLines(doc.data.lines.map((l) => ({ key: ++seq, account_id: l.account_id, department_id: l.department_id, dept_auto: false, project_id: l.project_id ?? null, description: l.description ?? '', line_note: String(l.line_note ?? ''), line_note_print: !!l.line_note_print, debit: d(l.debit).isZero() ? '' : l.debit, credit: d(l.credit).isZero() ? '' : l.credit })));
     setDirty(false);
   }, [doc.data]);
   useEffect(() => {
@@ -206,7 +208,8 @@ export function JournalFormPage() {
         const diff = journalTotals(ls).diff;
         if (!diff.isZero()) { if (diff.isPositive()) n.credit = diff.toFixed(2); else n.debit = diff.neg().toFixed(2); }
         n.description = h.description || (ls.at(-1)?.description ?? '');   // คำอธิบายหัวก่อน (เจ้าของ 17/11/2569) · ไม่มีคำอธิบายหัว = ตามบรรทัดก่อน
-        n.department_id = ls.at(-1)?.department_id ?? null;   // แผนกตามบรรทัดก่อน (ข้อกำหนดเจ้าของ 01/11/2569)
+        // แผนก: บริษัทใช้แผนก = ตัวเติมด้านล่างเติมให้ (สาขาด้านบน → บรรทัดก่อน — เจ้าของ 03/12/2569) · ไม่ใช้แผนก = ตามบรรทัดก่อน (01/11/2569)
+        if (!usesDept) n.department_id = ls.at(-1)?.department_id ?? null;
         n.project_id = ls.at(-1)?.project_id ?? null;   // Job ตามบรรทัดก่อน (เจ้าของ 17/11/2569)
         return [...ls, n];
       });
@@ -270,6 +273,12 @@ export function JournalFormPage() {
   }, [h, lines, editable, editBase, dirty, busy, drafts], { inFields: ['Escape'] });   // Esc ในช่องก็ปิดใบสำคัญได้ (HANDOFF 211)
 
   const acctOf = (aid: string | null) => accts.data?.find((a) => a.id === aid);
+  // แผนกรายบรรทัดเติมให้เอง (เจ้าของ 03/12/2569 docs/18 ข้อ 3): แผนกของสาขาด้านบน → บรรทัดก่อน · ไม่ทับที่เลือกเอง · เปลี่ยนสาขา = ค่าที่เติมให้ตาม
+  const branchDept = useMemo(() => departmentForBranch(me?.branches.find((b) => b.id === br.value), depts.data), [me?.branches, br.value, depts.data]);
+  useEffect(() => {
+    if (!editable || !settings.data || !depts.data || !accts.data) return;
+    setLines((ls) => fillLineDepartments(ls, { branchDept, companyUsesDept: usesDept, needsDept: (l) => !!acctOf(l.account_id)?.use_department }));
+  }, [lines, branchDept, usesDept, editable, settings.data, depts.data, accts.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   // บรรทัดบัญชีภาษีซื้อ/ภาษีขาย/เช็คจ่าย/เช็ครับล่วงหน้า → แท็บป้อนรายละเอียด (S-GL-03 / S-GL-04)
   const roles = useQuery({ queryKey: ['default-accounts'], queryFn: () => api.get<Array<{ role: string; account_id: string }>>('/api/v1/gl/default-accounts') });
   const roleSum = (role: string, side: 1 | -1) => { const acc = roles.data?.find((r) => r.role === role)?.account_id; return acc ? lines.filter((l) => l.account_id === acc).reduce((t, l) => t.plus(d(l.debit || 0).minus(d(l.credit || 0)).times(side)), d(0)) : d(0); };
@@ -395,11 +404,11 @@ export function JournalFormPage() {
                   return (
                     <tr key={l.key} data-k={l.key} className={cx(issueLines.has(i) && 'has-err')}>
                       <td className="muted">{i + 1}</td>
-                      <td><AccountCell required value={l.account_id} invalid={issueLines.has(i) && !l.account_id} onChange={(acc) => setLine(l.key, { account_id: acc?.id ?? null, department_id: acc?.use_department ? l.department_id : l.department_id })} /></td>
+                      <td><AccountCell required value={l.account_id} invalid={issueLines.has(i) && !l.account_id} onChange={(acc) => setLine(l.key, { account_id: acc?.id ?? null, ...(acc?.use_department && !l.department_id ? { dept_auto: undefined } : {}) })} /></td>
                       <td className="small">{a ? a.name_th : <span className="muted">—</span>}</td>
                       {jobOn && <td><JobSelect value={l.project_id} label={`Job บรรทัด ${i + 1}`} onChange={(v) => setLine(l.key, { project_id: v })} /></td>}
                       <td>
-                        <select value={l.department_id ?? ''} onChange={(e) => setLine(l.key, { department_id: e.target.value || null })} aria-invalid={(a?.use_department && !l.department_id) || undefined} data-required={a?.use_department ? 'แผนก' : undefined}>
+                        <select value={l.department_id ?? ''} onChange={(e) => setLine(l.key, userPickedDept(e.target.value || null))} data-navskip="" aria-label={`แผนก บรรทัด ${i + 1}`} title={l.dept_auto ? 'เติมให้ตามสาขาที่เลือกด้านบน — เลือกใหม่ได้' : undefined} aria-invalid={(a?.use_department && !l.department_id) || undefined} data-required={a?.use_department ? 'แผนก' : undefined}>
                           <option value="">{a?.use_department ? 'ต้องเลือก' : 'ไม่ระบุ'}</option>
                           {depts.data?.filter((x) => x.status === 'A').map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}
                         </select>
