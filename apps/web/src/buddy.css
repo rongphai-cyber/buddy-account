@@ -437,52 +437,79 @@ td .lk-add:not(:focus-within):not(:hover) > .icon-btn { display: none; }
    Company theme -> "button and tab style": flat (default, everything above) / raised. applyTheme() puts data-look on <html>.
    Every button, the left menu (groups + items), page tabs (journal/document-type tabs keep their own colours), sub tabs and
    segmented controls become raised pastel buttons: light-top/dark-bottom gradient from the theme variables, rounded corners,
-   a bright 1px top edge and a soft shadow below. Hover lifts 1px, :active sinks. The selected tab joins the content
+   a bright 1px top edge, a coloured ledge and a soft shadow below (a keycap). Hover lifts 1px, :active sinks.
+   Owner 03/12/2569 follow-up (docs/18 sec 8): every clickable control that looks like a button is raised, incl. top bar,
+   page-header actions, segmented toggles, labels/links styled as .btn, KPI tiles. Not: text links, table rows, inputs, status chips. The selected tab joins the content
    (tab strips) or sinks in (segmented groups / book tabs / menu items); the open menu group is the tone colour.
    Screen only (print keeps the flat sheet). Inputs, tables, calendars, printed-form previews are left alone.
    Focus rings are not touched (outline stays from :focus-visible). Contrast checked in packages/core/src/theme.test.ts. */
 @media screen {
-  [data-look="raised"] {
+  /* shared depth recipe — declared on each control (not on :root) so --tone follows the section colour of that control */
+  [data-look="raised"] :where(button, .btn, .tab, .wintab, .menu-head, .menu-home, .sub-item, .kpi, .seg) {
     --rz-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    --rz-drop: 0 1px 1px rgba(45, 35, 90, 0.12), 0 3px 6px -1px rgba(45, 35, 90, 0.20);
-    --rz-drop-up: 0 2px 2px rgba(45, 35, 90, 0.12), 0 7px 14px -3px rgba(45, 35, 90, 0.26);
-    --rz-sunk: inset 0 2px 4px rgba(45, 35, 90, 0.20), inset 0 0 0 1px rgba(45, 35, 90, 0.06);
-    --rz-edge: color-mix(in srgb, var(--tone) 20%, var(--line));
-    --rz-edge-low: color-mix(in srgb, var(--tone) 34%, var(--line));
+    --rz-ledge: color-mix(in srgb, var(--tone) 34%, var(--line));
+    --rz-drop: 0 2px 0 var(--rz-ledge), 0 4px 8px -2px rgba(45, 35, 90, 0.28);
+    --rz-drop-up: 0 3px 0 var(--rz-ledge), 0 8px 14px -4px rgba(45, 35, 90, 0.32);
+    --rz-sunk: inset 0 2px 5px rgba(45, 35, 90, 0.26), inset 0 0 0 1px rgba(45, 35, 90, 0.08);
+    --rz-edge: color-mix(in srgb, var(--tone) 30%, var(--line));
+    --rz-edge-low: color-mix(in srgb, var(--tone) 50%, var(--line));
+    --rz-face: linear-gradient(to bottom, #ffffff 0%, color-mix(in srgb, var(--tone) 6%, var(--surface-2)) 50%, color-mix(in srgb, var(--tone) 15%, var(--surface-2)) 100%);
+    --rz-face-up: linear-gradient(to bottom, #ffffff 0%, color-mix(in srgb, var(--tone) 4%, #ffffff) 50%, color-mix(in srgb, var(--tone) 10%, var(--surface-2)) 100%);
+    --rz-face-down: linear-gradient(to bottom, color-mix(in srgb, var(--tone) 15%, var(--surface-2)) 0%, color-mix(in srgb, var(--tone) 5%, #ffffff) 100%);
   }
-  /* plain buttons (toolbar, forms, dialogs, segmented, chips) */
-  [data-look="raised"] :where(button:not(.primary, .danger, .linklike, .link, .link-btn, .tab, .menu-head, .menu-home, .icon-btn.sm, .kpi, .node, .theme-swatch, .look-opt, .aging-seg, .pw-eye, .brand, .landing-card, .ii-img, .cal-btn, .pick-btn, .line-note-btn, .rpt-node, .rpt-leaf):not(table button, .calendar button, .rpt-tree button, .pop-menu button, .wintab button, .sub button, .menu-search-list button, .doc-sheet button, .pick button, .date-in button)) {
-    background: linear-gradient(to bottom, #ffffff 0%, var(--surface-2) 100%);
+  /* plain buttons and button-styled labels/links (top bar, page-header actions, toolbars, dialogs, side panels,
+     segmented toggles, chips, pagination, bordered icon buttons): a keycap with a coloured ledge underneath */
+  [data-look="raised"] :where(button:not(.primary, .danger, .linklike, .link, .link-btn, .tab, .menu-head, .menu-home, .icon-btn.sm, .kpi, .node, .theme-swatch, .look-opt, .aging-seg, .pw-eye, .brand, .landing-card, .ii-img, .cal-btn, .pick-btn, .line-note-btn, .rpt-node, .rpt-leaf):not(table button, .calendar button, .rpt-tree button, .pop-menu button, .wintab button, .sub button, .menu-search-list button, .doc-sheet button, .pick button, .date-in button)), [data-look="raised"] .btn:not(.invite-link .btn) {
+    background: var(--rz-face);
     border: 1px solid var(--rz-edge); border-bottom-color: var(--rz-edge-low); border-radius: 8px;
     box-shadow: var(--rz-hi), var(--rz-drop);
     transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
   }
-  [data-look="raised"] :where(button:not(.primary, .danger, .linklike, .link, .link-btn, .tab, .menu-head, .menu-home, .icon-btn.sm, .kpi, .node, .theme-swatch, .look-opt, .aging-seg, .pw-eye, .brand, .landing-card, .ii-img, .cal-btn, .pick-btn, .line-note-btn, .rpt-node, .rpt-leaf):not(table button, .calendar button, .rpt-tree button, .pop-menu button, .wintab button, .sub button, .menu-search-list button, .doc-sheet button, .pick button, .date-in button)):hover:not(:disabled) {
+  [data-look="raised"] :where(button:not(.primary, .danger, .linklike, .link, .link-btn, .tab, .menu-head, .menu-home, .icon-btn.sm, .kpi, .node, .theme-swatch, .look-opt, .aging-seg, .pw-eye, .brand, .landing-card, .ii-img, .cal-btn, .pick-btn, .line-note-btn, .rpt-node, .rpt-leaf):not(table button, .calendar button, .rpt-tree button, .pop-menu button, .wintab button, .sub button, .menu-search-list button, .doc-sheet button, .pick button, .date-in button)):hover:not(:disabled), [data-look="raised"] .btn:not(.invite-link .btn):hover {
     transform: translateY(-1px);
-    background: linear-gradient(to bottom, #ffffff 0%, color-mix(in srgb, var(--surface-2) 60%, #ffffff) 100%);
+    background: var(--rz-face-up);
     box-shadow: var(--rz-hi), var(--rz-drop-up);
   }
-  [data-look="raised"] :where(button:not(.primary, .danger, .linklike, .link, .link-btn, .tab, .menu-head, .menu-home, .icon-btn.sm, .kpi, .node, .theme-swatch, .look-opt, .aging-seg, .pw-eye, .brand, .landing-card, .ii-img, .cal-btn, .pick-btn, .line-note-btn, .rpt-node, .rpt-leaf):not(table button, .calendar button, .rpt-tree button, .pop-menu button, .wintab button, .sub button, .menu-search-list button, .doc-sheet button, .pick button, .date-in button)):active:not(:disabled) {
-    transform: translateY(1px);
-    background: linear-gradient(to bottom, var(--surface-2) 0%, #ffffff 100%);
+  [data-look="raised"] :where(button:not(.primary, .danger, .linklike, .link, .link-btn, .tab, .menu-head, .menu-home, .icon-btn.sm, .kpi, .node, .theme-swatch, .look-opt, .aging-seg, .pw-eye, .brand, .landing-card, .ii-img, .cal-btn, .pick-btn, .line-note-btn, .rpt-node, .rpt-leaf):not(table button, .calendar button, .rpt-tree button, .pop-menu button, .wintab button, .sub button, .menu-search-list button, .doc-sheet button, .pick button, .date-in button)):active:not(:disabled), [data-look="raised"] .btn:not(.invite-link .btn):active {
+    transform: translateY(2px);
+    background: var(--rz-face-down);
     box-shadow: var(--rz-sunk);
   }
-  [data-look="raised"] :where(button:not(.primary, .danger, .linklike, .link, .link-btn, .tab, .menu-head, .menu-home, .icon-btn.sm, .kpi, .node, .theme-swatch, .look-opt, .aging-seg, .pw-eye, .brand, .landing-card, .ii-img, .cal-btn, .pick-btn, .line-note-btn, .rpt-node, .rpt-leaf):not(table button, .calendar button, .rpt-tree button, .pop-menu button, .wintab button, .sub button, .menu-search-list button, .doc-sheet button, .pick button, .date-in button)):disabled { box-shadow: var(--rz-hi); }
+  [data-look="raised"] :where(button:not(.primary, .danger, .linklike, .link, .link-btn, .tab, .menu-head, .menu-home, .icon-btn.sm, .kpi, .node, .theme-swatch, .look-opt, .aging-seg, .pw-eye, .brand, .landing-card, .ii-img, .cal-btn, .pick-btn, .line-note-btn, .rpt-node, .rpt-leaf):not(table button, .calendar button, .rpt-tree button, .pop-menu button, .wintab button, .sub button, .menu-search-list button, .doc-sheet button, .pick button, .date-in button)):disabled { box-shadow: var(--rz-hi), 0 1px 0 var(--rz-ledge); }
+  /* the working-year chip in the top bar keeps its pill shape */
+  [data-look="raised"] button.period { border-radius: 20px; }
+  /* "choose file" labels styled as the soft primary action keep their accent tint */
+  [data-look="raised"] .btn.primary-soft:not(.invite-link .btn) {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--accent-soft) 40%, #ffffff) 0%, var(--accent-soft) 55%, color-mix(in srgb, var(--accent) 16%, var(--accent-soft)) 100%);
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); --rz-ledge: color-mix(in srgb, var(--accent) 45%, var(--line));
+  }
+  /* LINE share button keeps its green */
+  [data-look="raised"] .invite-link .btn { --rz-ledge: color-mix(in srgb, #06c755 70%, #000000); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--rz-drop); transition: transform 0.1s ease, box-shadow 0.1s ease; }
+  [data-look="raised"] .invite-link .btn:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--rz-drop-up); }
+  [data-look="raised"] .invite-link .btn:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28); }
+  /* dashboard KPI tiles are clickable cards: a light lift, colour strip on top stays */
+  [data-look="raised"] button.kpi { background: linear-gradient(to bottom, #ffffff 0%, color-mix(in srgb, var(--tone) 7%, var(--surface-2)) 100%); box-shadow: var(--rz-hi), var(--rz-drop); transition: transform 0.1s ease, box-shadow 0.1s ease; }
+  [data-look="raised"] button.kpi:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--rz-hi), var(--rz-drop-up); }
+  [data-look="raised"] button.kpi:active:not(:disabled) { transform: translateY(2px); box-shadow: var(--rz-sunk); }
 
   /* coloured buttons: own colour on top, a little darker below (white text never on a lighter colour than flat) */
   [data-look="raised"] button.primary:not(table button) { --rz-c: var(--tone); }
   [data-look="raised"] button.primary.book-btn:not(table button) { --rz-c: var(--book-c); }
   [data-look="raised"] button.danger:not(table button) { --rz-c: var(--bad); }
   [data-look="raised"] button.primary:not(table button), [data-look="raised"] button.danger:not(table button) {
+    --rz-ledge: color-mix(in srgb, var(--rz-c) 58%, #000000);
     background: linear-gradient(to bottom, var(--rz-c) 0%, color-mix(in srgb, var(--rz-c) 82%, #000000) 100%);
-    border: 1px solid color-mix(in srgb, var(--rz-c) 78%, #000000); border-radius: 8px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--rz-drop);
+    border: 1px solid color-mix(in srgb, var(--rz-c) 72%, #000000); border-radius: 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40), inset 0 -2px 0 rgba(0, 0, 0, 0.10), var(--rz-drop);
     transition: transform 0.1s ease, box-shadow 0.1s ease;
   }
-  [data-look="raised"] button.primary:not(table button):hover:not(:disabled), [data-look="raised"] button.danger:not(table button):hover:not(:disabled) { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), var(--rz-drop-up); }
+  [data-look="raised"] button.primary:not(table button):hover:not(:disabled), [data-look="raised"] button.danger:not(table button):hover:not(:disabled) { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(0, 0, 0, 0.10), var(--rz-drop-up); }
   [data-look="raised"] button.primary:not(table button):active:not(:disabled), [data-look="raised"] button.danger:not(table button):active:not(:disabled) {
-    transform: translateY(1px); background: linear-gradient(to bottom, color-mix(in srgb, var(--rz-c) 82%, #000000) 0%, var(--rz-c) 100%); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28);
+    transform: translateY(2px); background: linear-gradient(to bottom, color-mix(in srgb, var(--rz-c) 82%, #000000) 0%, var(--rz-c) 100%); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.32);
   }
+
+  /* segmented toggles: the group sits in a shallow well, the options are keys, the chosen one is pressed in (tone colour) */
+  [data-look="raised"] .seg { width: fit-content; max-width: 100%; gap: 4px; padding: 3px; border-radius: 11px; background: color-mix(in srgb, var(--tone) 9%, var(--surface-2)); box-shadow: inset 0 1px 3px rgba(45, 35, 90, 0.18); }
 
   /* selected in a segmented group / chips / settings list: sunk in, tone colour */
   [data-look="raised"] .seg button.on, [data-look="raised"] .seg button[aria-checked="true"], [data-look="raised"] button.chip.on {

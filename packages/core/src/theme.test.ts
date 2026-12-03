@@ -51,6 +51,10 @@ describe('ธีมของแต่ละบริษัท', () => {
       expect([t.key, contrastRatio(mix(t.accent, '#2b2840', 0.65), '#ffffff') >= 4.5]).toEqual([t.key, true]);
       expect([t.key, contrastRatio('#2b2840', mix(t.accent, '#ffffff', 0.24)) >= 4.5]).toEqual([t.key, true]);
       expect([t.key, contrastRatio('#2b2840', mix(t.accent, t.surface2, 0.2)) >= 4.5]).toEqual([t.key, true]);   // กลุ่มเมนู (ล่าง) ตัวอักษร --ink
+      // ปุ่มนูนแบบปุ่มกด (เจ้าของ 03/12/2569 รอบสอง): ล่างสุดของหน้าปุ่ม --accent 15% บน --surface-2 · ป้ายเลือกแฟ้ม --accent 16% บน --accent-soft
+      expect([t.key, contrastRatio('#2b2840', mix(t.accent, t.surface2, 0.15)) >= 7]).toEqual([t.key, true]);
+      expect([t.key, contrastRatio('#2b2840', mix(t.accent, t.accentSoft, 0.16)) >= 4.5]).toEqual([t.key, true]);
+      expect([t.key, contrastRatio('#69657f', mix(t.accent, t.surface2, 0.15)) >= 3]).toEqual([t.key, true]);   // ตัวอักษรรองบนปุ่ม (ขนาดเล็ก ใช้คู่กับตัวหลัก)
     }
   });
 
