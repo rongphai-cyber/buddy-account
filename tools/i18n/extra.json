@@ -5290,5 +5290,9 @@
  "ไม่มีสิทธิ์พิมพ์ของเมนูนี้ — ขอสิทธิ์จากผู้ดูแลระบบ": "You do not have print rights for this menu — ask your administrator",
  "⏳ กำลังคำนวณ…": "⏳ Calculating…",
  "📊 ส่งออก Excel (ทุกแท็บ)": "📊 Export to Excel (all tabs)",
- "🔄 ปิดและปรับปรุงการกระทบยอด": "🔄 Close and update reconciliation"
+ "🔄 ปิดและปรับปรุงการกระทบยอด": "🔄 Close and update reconciliation",
+ "ยอดตามธนาคาร": "Bank amount",
+ "รายการตามธนาคาร": "Bank description",
+ "วันที่ (ธนาคาร)": "Date (bank)",
+ "วันที่ (บัญชี)": "Date (books)"
 }

@@ -392,6 +392,7 @@ function reconWorkbook(x: Recon, company: string, ys: YearSystem, at: Date, by: 
   const D = (v: string | null | undefined) => formatDate(v, ys);
   const M = (v: string | null | undefined, blankZero = false): XlsxCell => (v === null || v === undefined || v === '' || (blankZero && d(v).isZero()) ? null : { v: null, dec: d(v).toFixed(2) });
   const B = (v: string): XlsxCell => ({ v, bold: true });
+  const N = (v: number): XlsxCell => ({ v, int: true });
   const cond = `บัญชี ${x.bank.code} ${x.bank.name}${x.bank.account_number ? ` เลขที่ ${x.bank.account_number}` : ''} · งวด ${D(x.from)} – ${D(x.to)} · รายการค้างตั้งแต่ ${D(x.carry_from)}`;
   const stamp = `คำนวณเมื่อ ${D(`${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`)} ${at.toLocaleTimeString('th-TH')}${by ? ` · ผู้ส่งออก ${by}` : ''}`;
   const sheet = (name: string, title: string, head: string[], body: XlsxCell[][], widths: number[]): XlsxOutSheet => {
@@ -412,10 +413,10 @@ function reconWorkbook(x: Recon, company: string, ys: YearSystem, at: Date, by: 
     [B('ผลต่าง (ควรเป็น 0)'), M(rep.difference)],
     [],
     [B('จำนวนรายการ'), null],
-    ['จับคู่แล้ว (คู่)', x.matched.length],
-    ['คู่ที่ระบบเสนอ (คู่)', x.proposals.length],
-    ['ธนาคารยังไม่จับคู่ (รายการ)', x.bank_only.length],
-    ['บัญชียังไม่จับคู่ (รายการ)', x.book_only.length],
+    ['จับคู่แล้ว (คู่)', N(x.matched.length)],
+    ['คู่ที่ระบบเสนอ (คู่)', N(x.proposals.length)],
+    ['ธนาคารยังไม่จับคู่ (รายการ)', N(x.bank_only.length)],
+    ['บัญชียังไม่จับคู่ (รายการ)', N(x.book_only.length)],
   ];
   const stmtNote = (s: StmtLine) => [s.earlier ? 'ค้างจากงวดก่อน' : '', s.booked_later ? 'จับคู่กับใบสำคัญที่ลงวันที่หลังวันสิ้นงวด' : ''].filter(Boolean).join(' · ');
   const bookNote = (b: BookLine) => [b.cleared_later ? 'ธนาคารตัดหลังวันสิ้นงวด' : '', b.voucher_date < x.carry_from ? 'ก่อนช่วง' : ''].filter(Boolean).join(' · ');
@@ -426,20 +427,30 @@ function reconWorkbook(x: Recon, company: string, ys: YearSystem, at: Date, by: 
   bookRows.push([B('รวม'), null, null, null, null, null, { v: null, dec: sumBy(x.book_only, (b) => b.debit), bold: true }, { v: null, dec: sumBy(x.book_only, (b) => b.credit), bold: true }, null]);
   const stmtById = new Map([...x.bank_only, ...x.matched.flatMap((m) => m.stmt)].map((s) => [s.id, s]));
   const bookById = new Map([...x.book_only, ...x.book_candidates, ...x.matched.flatMap((m) => m.book)].map((b) => [b.id, b]));
-  const side = (no: number, lead: XlsxCell[], ss: StmtLine[], bs: BookLine[], tail: (first: boolean) => XlsxCell[]) => [
-    ...ss.map((s, i): XlsxCell[] => [no, ...lead, 'ธนาคาร', D(s.txn_date), s.type_th, [s.description, s.counterparty].filter(Boolean).join(' · '), M(s.amount), ...tail(i === 0)]),
-    ...bs.map((b): XlsxCell[] => [no, ...lead, 'บัญชี', D(b.voucher_date), b.voucher_no, b.description ?? '', M(b.amount), ...tail(false)]),
-  ];
-  const propRows = x.proposals.flatMap((p, i) => side(i + 1, [MATCH_KIND_TH[p.kind], MATCH_CONFIDENCE_TH[p.confidence], p.date_gap || ''],
-    p.stmt_ids.map((id) => stmtById.get(id)).filter((s): s is StmtLine => !!s), p.book_ids.map((id) => bookById.get(id)).filter((b): b is BookLine => !!b), (f) => [f ? p.note : '']));
-  const matchRows = x.matched.flatMap((m, i) => side(i + 1, [D(m.cleared_date), MATCH_KIND_TH[m.kind as keyof typeof MATCH_KIND_TH] ?? m.kind, m.auto ? 'ระบบยืนยันให้' : m.created_by_name ?? ''], m.stmt, m.book,
+  // คู่ที่จับ: ธนาคาร | บัญชี อยู่แถวเดียวกันคนละคอลัมน์ ตรวจยันได้ทีละแถว (เจ้าของ 04/12/2569 "ยอดธนาคารและบัญชีคนละ column") · 1 ต่อหลายรายการ = หลายแถวในคู่เดียวกัน
+  const pairRows = (no: number, lead: XlsxCell[], ss: StmtLine[], bs: BookLine[], tail: (first: boolean) => XlsxCell[]) =>
+    Array.from({ length: Math.max(ss.length, bs.length, 1) }, (_, i): XlsxCell[] => {
+      const st = ss[i], b = bs[i];
+      return [N(no), ...lead,
+        st ? D(st.txn_date) : '', st?.type_th ?? '', st ? [st.description, st.counterparty].filter(Boolean).join(' · ') : '', st ? M(st.amount) : null,
+        b ? D(b.voucher_date) : '', b?.voucher_no ?? '', b?.description ?? '', b ? M(b.amount) : null, ...tail(i === 0)];
+    });
+  const totalRow = (lead: number, ss: StmtLine[], bs: BookLine[], tail: XlsxCell[]): XlsxCell[] =>
+    [B('รวม'), ...Array.from({ length: lead + 3 }, () => null), { v: null, dec: sumOf(ss).toFixed(2), bold: true }, null, null, null, { v: null, dec: sumOf(bs).toFixed(2), bold: true }, ...tail];
+  const props = x.proposals.map((p) => ({ p, ss: p.stmt_ids.map((id) => stmtById.get(id)).filter((y): y is StmtLine => !!y), bs: p.book_ids.map((id) => bookById.get(id)).filter((y): y is BookLine => !!y) }));
+  const propRows = props.flatMap(({ p, ss, bs }, i) => pairRows(i + 1, [MATCH_KIND_TH[p.kind], MATCH_CONFIDENCE_TH[p.confidence], p.date_gap ? N(p.date_gap) : ''], ss, bs, (f) => [f ? p.note : '']));
+  propRows.push(totalRow(3, props.flatMap((y) => y.ss), props.flatMap((y) => y.bs), [null]));
+  const matchRows = x.matched.flatMap((m, i) => pairRows(i + 1, [D(m.cleared_date), MATCH_KIND_TH[m.kind as keyof typeof MATCH_KIND_TH] ?? m.kind, m.auto ? 'ระบบยืนยันให้' : m.created_by_name ?? ''], m.stmt, m.book,
     (f) => (f ? [M(m.difference, true), m.reason ?? ''] : [null, ''])));
+  matchRows.push(totalRow(3, x.matched.flatMap((m) => m.stmt), x.matched.flatMap((m) => m.book), [{ v: null, dec: x.matched.reduce((t, m) => t.plus(d(m.difference)), d(0)).toFixed(2), bold: true }, null]));
+  const pairHead = ['วันที่ (ธนาคาร)', 'ประเภท', 'รายการตามธนาคาร', 'ยอดตามธนาคาร', 'วันที่ (บัญชี)', 'ใบสำคัญ', 'รายการในบัญชี', 'ยอดตามบัญชี'];
+  const pairW = [12, 18, 44, 15, 12, 16, 36, 15];
   return [
     sheet('สรุปกระทบยอด', 'รายงานกระทบยอดเงินฝากธนาคาร', ['รายการ', 'จำนวนเงิน'], summary, [62, 18]),
     sheet('ธนาคารยังไม่จับคู่', 'มีในธนาคารแต่ไม่มีในบัญชี', ['วันที่', 'เวลา', 'รายการ (ตามธนาคาร)', 'คู่ค้า', 'อ้างอิง', 'ประเภท', 'เงินเข้า', 'เงินออก', 'ยอดคงเหลือ', 'หมายเหตุ'], bankRows, [12, 8, 40, 24, 16, 18, 15, 15, 15, 30]),
     sheet('บัญชียังไม่จับคู่', 'มีในบัญชีแต่ไม่มีในธนาคาร', ['วันที่', 'ใบสำคัญ', 'เลขที่เอกสาร', 'รายการ', 'อ้างอิง', 'เช็ค', 'เดบิต (เงินเข้า)', 'เครดิต (เงินออก)', 'หมายเหตุ'], bookRows, [12, 16, 16, 40, 16, 14, 15, 15, 26]),
-    sheet('คู่ที่ระบบเสนอ', 'คู่ที่ระบบเสนอ (ยังไม่ยืนยัน)', ['คู่ที่', 'วิธีจับคู่', 'ความมั่นใจ', 'ห่าง (วัน)', 'ฝั่ง', 'วันที่', 'เลขที่/ประเภท', 'รายการ', 'จำนวนเงิน', 'หมายเหตุ'], propRows, [7, 26, 24, 9, 9, 12, 18, 40, 15, 30]),
-    sheet('จับคู่แล้ว', 'รายการที่จับคู่แล้ว', ['คู่ที่', 'วันที่กระทบ', 'วิธีจับคู่', 'ยืนยันโดย', 'ฝั่ง', 'วันที่', 'เลขที่/ประเภท', 'รายการ', 'จำนวนเงิน', 'ผลต่าง', 'เหตุผล'], matchRows, [7, 12, 26, 18, 9, 12, 18, 40, 15, 12, 30]),
+    sheet('คู่ที่ระบบเสนอ', 'คู่ที่ระบบเสนอ (ยังไม่ยืนยัน)', ['คู่ที่', 'วิธีจับคู่', 'ความมั่นใจ', 'ห่าง (วัน)', ...pairHead, 'หมายเหตุ'], propRows, [7, 22, 20, 9, ...pairW, 30]),
+    sheet('จับคู่แล้ว', 'รายการที่จับคู่แล้ว', ['คู่ที่', 'วันที่กระทบ', 'วิธีจับคู่', 'ยืนยันโดย', ...pairHead, 'ผลต่าง', 'เหตุผล'], matchRows, [7, 12, 18, 20, ...pairW, 12, 30]),
   ];
 }
 
