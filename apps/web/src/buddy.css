@@ -250,6 +250,10 @@ td .lk-add:not(:focus-within):not(:hover) > .icon-btn { display: none; }
 .jv-lines tfoot td { position: sticky; bottom: 0; z-index: 1; background: var(--surface-2); }
 .jv-foot { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
 .jv-foot .totals { width: auto; border: 0; background: transparent; padding: 0; margin-left: auto; align-self: center; }
+/* "F2 ใส่ยอดให้ดุล" next to the out-of-balance amount (owner 03/12/2569, docs/18 sec 3) */
+.bal-hint { font-size: 12.5px; color: var(--muted); white-space: nowrap; cursor: help; }
+.bal-hint kbd { margin-right: 3px; }
+@media print { .bal-hint { display: none; } }
 .jv-sum { display: none; }
 @media (max-width: 900px) {
   .jv-sum { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding: 8px 10px; margin-top: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); font-size: 13.5px; }

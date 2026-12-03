@@ -10012,6 +10012,15 @@
 ]
 },
 {
+"th": "วางเคอร์เซอร์ที่บรรทัดที่ต้องการ แล้วกด F2 — ใส่ยอดส่วนต่างฝั่งที่ทำให้ดุล",
+"n": 3,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/Templates.tsx"
+]
+},
+{
 "th": "วิธี",
 "n": 3,
 "files": [
@@ -10888,6 +10897,15 @@
 "apps/server/src/modules/print.ts",
 "packages/core/src/etax.ts",
 "packages/core/src/printforms.ts"
+]
+},
+{
+"th": "ใส่ยอดให้ดุล",
+"n": 3,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/Templates.tsx"
 ]
 },
 {
@@ -17305,6 +17323,14 @@
 ]
 },
 {
+"th": "เติมให้ตามสาขาที่เลือกด้านบน — เลือกใหม่ได้",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
 "th": "เตือนและคิดเงินส่วนเกิน",
 "n": 2,
 "files": [
@@ -18579,6 +18605,14 @@
 "files": [
 "apps/web/src/pages/provider/ProviderActions.tsx",
 "packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "ใส่ยอดให้ดุล (บรรทัดที่เคอร์เซอร์อยู่)",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/Opening.tsx"
 ]
 },
 {
@@ -39636,6 +39670,13 @@
 ]
 },
 {
+"th": "บรรทัดอื่นดุลกันแล้ว — ไม่มียอดส่วนต่างให้ใส่",
+"n": 1,
+"files": [
+"apps/web/src/components/BalanceFill.tsx"
+]
+},
+{
 "th": "บรรทัดเป็นคำอธิบายและจำนวนเงินตามเอกสาร — ตรวจยอดก่อนบันทึก",
 "n": 1,
 "files": [
@@ -58424,6 +58465,13 @@
 ]
 },
 {
+"th": "วางเคอร์เซอร์ที่บรรทัดที่ต้องการก่อน แล้วกด F2 — ระบบใส่ยอดส่วนต่างให้ดุล",
+"n": 1,
+"files": [
+"apps/web/src/components/BalanceFill.tsx"
+]
+},
+{
 "th": "วิธี/อัตรา",
 "n": 1,
 "files": [
@@ -63982,6 +64030,13 @@
 ]
 },
 {
+"th": "เครดิต บรรทัด {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
 "th": "เครดิตตอนบันทึกรอบค่าคอมมิชชั่น · เดบิตตอนจ่าย (รอบเงินเดือน/ใบสำคัญจ่าย)",
 "n": 1,
 "files": [
@@ -65953,6 +66008,13 @@
 "n": 1,
 "files": [
 "packages/core/src/journal-import.ts"
+]
+},
+{
+"th": "เดบิต บรรทัด {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
 ]
 },
 {
@@ -72477,6 +72539,13 @@
 "n": 1,
 "files": [
 "packages/core/src/baht.ts"
+]
+},
+{
+"th": "แผนก บรรทัด {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
 ]
 },
 {

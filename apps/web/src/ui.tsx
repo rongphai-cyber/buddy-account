@@ -492,10 +492,20 @@ function Calendar({ value, ys, onPick, onClose }: { value: string | null; ys: Ye
 export function MoneyInput({ value, onChange, disabled, invalid, className, ...rest }: { value: string | null | undefined; onChange: (v: string) => void; disabled?: boolean; invalid?: boolean; className?: string; [k: string]: unknown }) {
   const [focus, setFocus] = useState(false);
   const [draft, setDraft] = useState('');
+  const box = useRef<HTMLInputElement>(null);
+  // ค่าเปลี่ยนจากภายนอกขณะเคอร์เซอร์อยู่ในช่อง (เช่น เติมยอดให้ดุล / F2) — ไม่ใช่ค่าที่เพิ่งพิมพ์เอง → แสดงค่าใหม่และเลือกข้อความไว้ พิมพ์ทับได้
+  // select() ของเบราว์เซอร์ดึงเคอร์เซอร์กลับมาที่ช่อง → เลือกข้อความเฉพาะเมื่อเคอร์เซอร์ยังอยู่ช่องนี้ (ไม่แย่งกับช่องที่ย้ายไป)
+  useEffect(() => {
+    if (!focus) return;
+    const mine = draft.trim() ? parseInput(draft) : d(0);
+    if (mine !== null && mine.eq(d(value || 0))) return;
+    setDraft(value && !d(value).isZero() ? value : '');
+    setTimeout(() => { if (document.activeElement === box.current) box.current?.select(); }, 0);
+  }, [value]);   // eslint-disable-line react-hooks/exhaustive-deps
   const shown = focus ? draft : value ? fmt(value, { blankZero: true }) : '';
   return (
-    <input {...rest} className={cx('num', className)} inputMode="decimal" value={shown} disabled={disabled} aria-invalid={invalid || undefined}
-      onFocus={(e) => { setFocus(true); setDraft(value && parseFloat(value) !== 0 ? value : ''); setTimeout(() => e.target.select(), 0); }}
+    <input {...rest} ref={box} className={cx('num', className)} inputMode="decimal" value={shown} disabled={disabled} aria-invalid={invalid || undefined}
+      onFocus={(e) => { setFocus(true); setDraft(value && parseFloat(value) !== 0 ? value : ''); const el = e.target; setTimeout(() => { if (document.activeElement === el) el.select(); }, 0); }}
       onBlur={() => { setFocus(false); const v = parseInput(draft); onChange(v === null ? (value ?? '') : v.isZero() ? '' : v.toFixed(2)); }}
       onChange={(e) => {
         // ส่งค่าทันทีที่พิมพ์ (ไม่รอออกจากช่อง) — กด F9 ขณะอยู่ในช่องแล้วบันทึกค่าที่เพิ่งพิมพ์

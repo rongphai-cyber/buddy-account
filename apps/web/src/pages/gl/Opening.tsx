@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useRef, useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { d, fmt } from '@buddy/core';
 import { api, type Department, type FiscalYear } from '../../api';
+import { useBalanceFill } from '../../components/BalanceFill';
 import { AccountCell, useAccounts } from '../../components/AccountCell';
 import { cx, DateText, ErrorBox, KeyHints, MoneyInput, navKey, PageHead, toast, useHotkeys } from '../../ui';
 import { useSession } from '../../session';
@@ -38,6 +39,10 @@ export function OpeningPage() {
   const save = () => api.put('/api/v1/gl/opening', { period_start: start, rows: rows.filter((r) => r.account_id).map((r) => ({ account_id: r.account_id, department_id: r.department_id, branch_id: r.branch_id, debit: r.debit || '0', credit: r.credit || '0' })) })
     .then((r) => { setTouched(false); toast('บันทึกยอดยกมาแล้ว'); for (const w of (r as { warnings?: string[] }).warnings ?? []) toast(w, 'warn'); qc.invalidateQueries(); }).catch(setErr);
   useHotkeys({ F9: save, 'Ctrl+S': save }, [rows, start]);
+  // F2 = balancing amount on the row under the cursor (owner 03/12/2569, docs/18 sec 3) — no auto-fill here: rows are keyed one by one and stay out of balance until the last
+  const gridRef = useRef<HTMLDivElement>(null);
+  const bal = useBalanceFill({ gridRef, rows, enabled: true, auto: false,
+    apply: (key, side, amt) => set(Number(key), side === 'debit' ? { debit: amt, credit: '' } : { credit: amt, debit: '' }) });
   // ถามก่อนออกจากหน้าเมื่อยังไม่บันทึก (HANDOFF 149)
   useUnsaved(touched, { word: 'ยอดยกมา', save: () => void save() });
   const name = (id: string | null) => accts.data?.find((a) => a.id === id)?.name_th ?? '';
@@ -49,26 +54,26 @@ export function OpeningPage() {
         actions={<button className="primary" onClick={save}>บันทึก <kbd>F9</kbd></button>} />
       <label className="inline">งวดที่เริ่มใช้ <select value={start} onChange={(e) => { setStart(e.target.value); setTouched(true); }}>{years.data?.flatMap((y) => y.periods.slice(0, 1).map((p) => <option key={p.id} value={p.start_date}>ปี {y.code} (เริ่ม {p.start_date})</option>))}</select></label>
       <ErrorBox error={err} />
-      <div className="table-wrap lines tall" onKeyDown={navKey}>
+      <div className="table-wrap lines tall" ref={gridRef} onKeyDown={navKey} onKeyDownCapture={bal.onKeyDownCapture} onFocusCapture={bal.onFocusCapture}>
         <table className="grid">
           <thead><tr><th style={{ width: 180 }}>เลขที่บัญชี</th><th>ชื่อบัญชี</th><th style={{ width: 120 }}>แผนก</th>{multi && <th style={{ width: 170 }}>สาขา</th>}<th className="r" style={{ width: 160 }}>เดบิต</th><th className="r" style={{ width: 160 }}>เครดิต</th></tr></thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.key}>
+              <tr key={r.key} data-k={r.key}>
                 <td><AccountCell value={r.account_id} onChange={(a) => set(r.key, { account_id: a?.id ?? null })} /></td>
                 <td className="small">{name(r.account_id)}</td>
                 <td><AddWrap kind="dept"><select value={r.department_id ?? ''} onChange={(e) => set(r.key, { department_id: e.target.value || null })}><option value="">—</option>{depts.data?.map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}</select></AddWrap></td>
                 {multi && <td><select value={r.branch_id ?? ''} aria-label="สาขา" onChange={(e) => set(r.key, { branch_id: e.target.value || null })}>{branches.map((x) => <option key={x.id} value={x.is_head_office ? '' : x.id}>{x.code} {x.name}</option>)}</select></td>}
-                <td><MoneyInput value={r.debit} onChange={(v) => set(r.key, { debit: v, credit: v ? '' : r.credit })} /></td>
-                <td><MoneyInput value={r.credit} onChange={(v) => set(r.key, { credit: v, debit: v ? '' : r.debit })} /></td>
+                <td><MoneyInput value={r.debit} onChange={(v) => set(r.key, { debit: v, credit: v ? '' : r.credit })} data-side="debit" /></td>
+                <td><MoneyInput value={r.credit} onChange={(v) => set(r.key, { credit: v, debit: v ? '' : r.debit })} data-side="credit" /></td>
               </tr>
             ))}
           </tbody>
-          <tfoot><tr><td colSpan={multi ? 4 : 3}>รวม {rows.filter((r) => r.account_id).length} บัญชี · <span className={cx(!diff.isZero() && 'bad')}>{diff.isZero() ? 'ดุล ✓' : `ต่างกัน ${fmt(diff.abs())}`}</span></td><td className="r num">{fmt(tot.dr)}</td><td className="r num">{fmt(tot.cr)}</td></tr></tfoot>
+          <tfoot><tr><td colSpan={multi ? 4 : 3}>รวม {rows.filter((r) => r.account_id).length} บัญชี · <span className={cx(!diff.isZero() && 'bad')}>{diff.isZero() ? 'ดุล ✓' : `ต่างกัน ${fmt(diff.abs())}`}</span>{!diff.isZero() && <> <span className="bal-hint" title="วางเคอร์เซอร์ที่บรรทัดที่ต้องการ แล้วกด F2 — ใส่ยอดส่วนต่างฝั่งที่ทำให้ดุล"><kbd>F2</kbd> ใส่ยอดให้ดุล</span></>}</td><td className="r num">{fmt(tot.dr)}</td><td className="r num">{fmt(tot.cr)}</td></tr></tfoot>
         </table>
       </div>
       {multi && <p className="hint">ยอดยกมาแยกสาขา: {brTot.map(({ x, v }) => <span key={x.id} className={cx(!v.isZero() && 'bad')}>{x.code} {v.isZero() ? 'ดุล ✓' : `ต่าง ${fmt(v.abs())}`} · </span>)}{BR_NOTE}</p>}
-      <KeyHints keys={[['Enter', 'ช่องถัดไป'], ['F4', 'ค้นหาบัญชี'], ['F9', 'บันทึก']]} />
+      <KeyHints keys={[['Enter', 'ช่องถัดไป'], ['F4', 'ค้นหาบัญชี'], ['F2', 'ใส่ยอดให้ดุล (บรรทัดที่เคอร์เซอร์อยู่)'], ['F9', 'บันทึก']]} />
     </div>
   );
 }

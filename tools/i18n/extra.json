@@ -5233,5 +5233,14 @@
  "ปุ่มและแท็บนูน": "raised buttons and tabs",
  "ปุ่ม": "Button",
  "แท็บ": "Tab",
- "เลือกธีม แบบอักษร และรูปแบบปุ่มจากรายการ": "Select the theme, font and button style from the list"
+ "เลือกธีม แบบอักษร และรูปแบบปุ่มจากรายการ": "Select the theme, font and button style from the list",
+ "วางเคอร์เซอร์ที่บรรทัดที่ต้องการ แล้วกด F2 — ใส่ยอดส่วนต่างฝั่งที่ทำให้ดุล": "Put the cursor on the line you want, then press F2 to put the difference on the side that balances",
+ "ใส่ยอดให้ดุล": "balance it",
+ "ใส่ยอดให้ดุล (บรรทัดที่เคอร์เซอร์อยู่)": "Put the balancing amount (line under the cursor)",
+ "บรรทัดอื่นดุลกันแล้ว — ไม่มียอดส่วนต่างให้ใส่": "The other lines already balance — there is no difference to put",
+ "วางเคอร์เซอร์ที่บรรทัดที่ต้องการก่อน แล้วกด F2 — ระบบใส่ยอดส่วนต่างให้ดุล": "Put the cursor on the line you want first, then press F2 — the difference is filled in to balance",
+ "เติมให้ตามสาขาที่เลือกด้านบน — เลือกใหม่ได้": "Filled in from the branch chosen above — you can pick another",
+ "เครดิต บรรทัด {0}": "Credit, line {0}",
+ "เดบิต บรรทัด {0}": "Debit, line {0}",
+ "แผนก บรรทัด {0}": "Department, line {0}"
 }

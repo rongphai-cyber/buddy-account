@@ -23,6 +23,28 @@ export function journalTotals(lines: JournalLineInput[]): JournalTotals {
 }
 
 /**
+ * ยอดที่ทำให้ดุลของบรรทัดที่ index (เจ้าของ 03/12/2569 · docs/18 ข้อ 3 "ยอดที่ทำให้ดุล เติมให้เอง / กด F2")
+ * = ส่วนต่างของบรรทัดอื่นทั้งหมด (ไม่นับยอดเดิมของบรรทัดนี้) · เดบิตเกิน → ใส่ฝั่งเครดิต · เครดิตเกิน → ใส่ฝั่งเดบิต
+ * บรรทัดอื่นดุลกันแล้ว = null (ไม่มียอดให้ใส่)
+ */
+export function balancingAmount(lines: readonly Pick<JournalLineInput, 'debit' | 'credit'>[], index: number): { side: 'debit' | 'credit'; amount: Decimal } | null {
+  const others = lines.filter((_, i) => i !== index);
+  const diff = round2(sum(others.map((l) => l.debit))).minus(round2(sum(others.map((l) => l.credit))));
+  if (diff.isZero()) return null;
+  return diff.isPositive() ? { side: 'credit', amount: diff } : { side: 'debit', amount: diff.neg() };
+}
+
+/**
+ * เติมให้เองเมื่อเคอร์เซอร์มาถึงช่องเงินของบรรทัด: มีบัญชีแล้ว ยังไม่มียอดทั้งสองฝั่ง และใบยังไม่ดุล
+ * (ไม่ทับยอดที่ผู้ใช้คีย์ไว้ · ใบดุลแล้วไม่เติม)
+ */
+export function autoBalanceFor(lines: readonly Pick<JournalLineInput, 'account_id' | 'debit' | 'credit'>[], index: number): { side: 'debit' | 'credit'; amount: Decimal } | null {
+  const l = lines[index];
+  if (!l?.account_id || !d(l.debit || 0).isZero() || !d(l.credit || 0).isZero()) return null;
+  return balancingAmount(lines, index);
+}
+
+/**
  * ตรวจใบสำคัญก่อนบันทึก (คู่มือบทที่ 15)
  * - ต้องมีอย่างน้อย 2 บรรทัดที่มียอด
  * - แต่ละบรรทัดต้องมีบัญชี และมียอดด้านเดียว ไม่ติดลบ

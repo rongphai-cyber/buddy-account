@@ -5,6 +5,7 @@ import { api, type Department, type Template, type TemplateDetail } from '../../
 import { AccountCell, useAccounts } from '../../components/AccountCell';
 import { Confirm, cx, ErrorBox, Field, KeyHints, Modal, MoneyInput, navKey, PageHead, toast, toastError, useHotkeys } from '../../ui';
 import { MasterBar, useRowSelect } from '../../components/MasterBar';
+import { useBalanceFill } from '../../components/BalanceFill';
 
 interface TLine { key: number; account_id: string | null; department_id: string | null; description: string; side: 'D' | 'C'; amount: string }
 let seq = 0;
@@ -90,6 +91,10 @@ export function TemplateForm({ id, initialCode = '', onClose, onSaved }: { id: s
   };
   const remove = () => api.del(`/api/v1/gl/templates/${id}`).then(() => { toast('ลบต้นแบบแล้ว'); setDelAsk(false); qc.invalidateQueries({ queryKey: ['templates'] }); onClose(); }).catch((e) => { setDelAsk(false); toastError(e); });
   useHotkeys({ F9: save, 'Ctrl+S': save, 'Ctrl+Insert': addLine }, [h, lines, busy]);
+  // balancing amount auto-fill / F2 (owner 03/12/2569, docs/18 sec 3) — one amount cell + Dr/Cr side
+  const bal = useBalanceFill({ gridRef, enabled: !!h,
+    rows: lines.map((l) => ({ key: l.key, account_id: l.account_id, debit: l.side === 'D' ? l.amount : '', credit: l.side === 'C' ? l.amount : '', side: l.side === 'D' ? 'debit' as const : 'credit' as const })),
+    apply: (k, side, amt) => setLine(Number(k), { side: side === 'debit' ? 'D' : 'C', amount: amt }) });
 
   const issueLines = new Set(((err as { issues?: Array<{ line?: number }> })?.issues ?? []).map((i) => i.line).filter((x) => x !== undefined));
   const acctOf = (aid: string | null) => accts.data?.find((a) => a.id === aid);
@@ -104,7 +109,7 @@ export function TemplateForm({ id, initialCode = '', onClose, onSaved }: { id: s
             <Field label="รายละเอียด" req><input value={h.name} maxLength={120} onChange={(e) => setH({ ...h, name: e.target.value })} placeholder="เช่น ต้นแบบ บันทึกค่าใช้จ่ายประจำเดือน" /></Field>
             <Field label="รายละเอียด (อังกฤษ)" wide><input value={h.name_en} maxLength={120} onChange={(e) => setH({ ...h, name_en: e.target.value })} /></Field>
           </div>
-          <div className="table-wrap lines" ref={gridRef} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).dataset.last != null && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); addLine(); } }}>
+          <div className="table-wrap lines" ref={gridRef} onKeyDownCapture={bal.onKeyDownCapture} onFocusCapture={bal.onFocusCapture} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).dataset.last != null && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); addLine(); } }}>
             <table className="grid">
               <thead><tr><th style={{ width: 36 }}>#</th><th style={{ width: 170 }}>เลขที่บัญชี</th><th>ชื่อบัญชี</th><th style={{ width: 100 }}>แผนก</th><th>คำอธิบาย</th><th style={{ width: 124 }}>Dr/Cr</th><th className="r" style={{ width: 140 }}>จำนวนเงิน</th><th style={{ width: 40 }} /></tr></thead>
               <tbody>
@@ -127,7 +132,7 @@ export function TemplateForm({ id, initialCode = '', onClose, onSaved }: { id: s
                           <option value="D">Dr. เดบิต</option><option value="C">Cr. เครดิต</option>
                         </select>
                       </td>
-                      <td><MoneyInput value={l.amount} onChange={(v) => setLine(l.key, { amount: v })} placeholder="ป้อนตอนใช้" {...(i === lines.length - 1 ? { 'data-last': '' } : {})} /></td>
+                      <td><MoneyInput value={l.amount} onChange={(v) => setLine(l.key, { amount: v })} data-side="amount" placeholder="ป้อนตอนใช้" {...(i === lines.length - 1 ? { 'data-last': '' } : {})} /></td>
                       <td><button type="button" className="icon-btn" tabIndex={-1} onClick={() => delLine(l.key)} title="ลบบรรทัด">✕</button></td>
                     </tr>
                   );
@@ -135,7 +140,7 @@ export function TemplateForm({ id, initialCode = '', onClose, onSaved }: { id: s
               </tbody>
               <tfoot><tr>
                 <td colSpan={6}><button type="button" onClick={addLine}>+ เพิ่มบรรทัด <kbd>Ctrl+Ins</kbd></button> <span className="hint">จำนวนเงินว่างไว้ได้ ผู้ใช้ป้อนตอนนำต้นแบบไปใช้</span></td>
-                <td className="r small">{totals.hasAmount && <>Dr <b className="num">{fmt(totals.dr)}</b><br />Cr <b className="num">{fmt(totals.cr)}</b>{!totals.dr.eq(totals.cr) && <><br /><span className="bad">ยังไม่ดุล</span></>}</>}</td>
+                <td className="r small">{totals.hasAmount && <>Dr <b className="num">{fmt(totals.dr)}</b><br />Cr <b className="num">{fmt(totals.cr)}</b>{!totals.dr.eq(totals.cr) && <><br /><span className="bad">ยังไม่ดุล</span><br /><span className="bal-hint" title="วางเคอร์เซอร์ที่บรรทัดที่ต้องการ แล้วกด F2 — ใส่ยอดส่วนต่างฝั่งที่ทำให้ดุล"><kbd>F2</kbd> ใส่ยอดให้ดุล</span></>}</>}</td>
                 <td />
               </tr></tfoot>
             </table>
