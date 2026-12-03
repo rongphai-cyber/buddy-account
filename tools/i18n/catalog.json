@@ -2208,6 +2208,29 @@
 ]
 },
 {
+"th": "กลับรายการ",
+"n": 18,
+"files": [
+"apps/web/src/components/BookChooser.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/payroll/Employees.tsx"
+]
+},
+{
 "th": "ชนิด",
 "n": 18,
 "files": [
@@ -2258,28 +2281,6 @@
 "apps/web/src/pages/settings/Packages.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "packages/core/src/journal-import.ts"
-]
-},
-{
-"th": "กลับรายการ",
-"n": 17,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/payroll/Employees.tsx"
 ]
 },
 {
@@ -23084,6 +23085,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/commission.ts"
+]
+},
+{
+"th": "{0} {1} — Enter เพื่อเลือก",
+"n": 1,
+"files": [
+"apps/web/src/components/BookChooser.tsx"
 ]
 },
 {
@@ -69812,6 +69820,13 @@
 ]
 },
 {
+"th": "เลือก ·",
+"n": 1,
+"files": [
+"apps/web/src/components/BookChooser.tsx"
+]
+},
+{
 "th": "เลือก/ไม่เลือกเอกสารโดยคลิกแถว · ทุนต่อหน่วยกระจายตามจำนวนหน่วยย่อยของบรรทัดที่รับเข้า (จำนวนบวก) — แก้รายบรรทัดได้หลังกด \"ใช้\"",
 "n": 1,
 "files": [
@@ -70414,14 +70429,14 @@
 ]
 },
 {
-"th": "เลือกสมุดรายวัน (แถบด้านบน) ก่อนบันทึก",
+"th": "เลือกสมุดรายวัน",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalForm.tsx"
 ]
 },
 {
-"th": "เลือกสมุดรายวันจากแถบด้านบนก่อน — เลขที่ใบสำคัญและต้นแบบรายการตามสมุดที่เลือก",
+"th": "เลือกสมุดรายวัน (แถบด้านบน) ก่อนบันทึก",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalForm.tsx"
@@ -70705,6 +70720,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "เลื่อน · พิมพ์ตัวย่อ เช่น",
+"n": 1,
+"files": [
+"apps/web/src/components/BookChooser.tsx"
 ]
 },
 {
@@ -75423,6 +75445,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/journals.ts"
+]
+},
+{
+"th": "ใบสำคัญนี้บันทึกลงสมุดไหน — เลขที่ใบสำคัญและต้นแบบรายการเป็นไปตามสมุดที่เลือก",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
 ]
 },
 {

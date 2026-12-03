@@ -5242,5 +5242,10 @@
  "เติมให้ตามสาขาที่เลือกด้านบน — เลือกใหม่ได้": "Filled in from the branch chosen above — you can pick another",
  "เครดิต บรรทัด {0}": "Credit, line {0}",
  "เดบิต บรรทัด {0}": "Debit, line {0}",
- "แผนก บรรทัด {0}": "Department, line {0}"
+ "แผนก บรรทัด {0}": "Department, line {0}",
+ "{0} {1} — Enter เพื่อเลือก": "{0} {1} — press Enter to choose",
+ "เลือก ·": "choose ·",
+ "เลือกสมุดรายวัน": "Choose the journal book",
+ "เลื่อน · พิมพ์ตัวย่อ เช่น": "move · type the prefix, e.g.",
+ "ใบสำคัญนี้บันทึกลงสมุดไหน — เลขที่ใบสำคัญและต้นแบบรายการเป็นไปตามสมุดที่เลือก": "Which book does this voucher go in? The voucher number and the entry template follow the book you choose"
 }

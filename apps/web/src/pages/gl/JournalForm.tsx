@@ -6,6 +6,7 @@ import { api, type Book, type Department, type Template, type TemplateDetail } f
 import { bookColor, bookStyle } from '../../bookColor';
 import { useCan, useSession } from '../../session';
 import { DocLink } from '../../components/DocLink';
+import { BookChooser } from '../../components/BookChooser';
 import { CancelStamp, SourceStamp } from '../../components/DocDelete';
 import { withPrefix } from '../../components/DocNo';
 import { AccountCell, useAccounts } from '../../components/AccountCell';
@@ -104,7 +105,9 @@ export function JournalFormPage() {
   const editBase = (isNew ? can('add') : can('edit')) && (isNew || !!doc.data?.editable);
   // ใบสำคัญที่บันทึกแล้ว: ดูอย่างเดียวจนกด แก้ไข (Alt+E) · Enter ช่องสุดท้าย = ถามบันทึก (ข้อกำหนดเจ้าของ)
   const ed = useDocEdit({ id, allowed: !isNew && editBase, dirty, word: 'ใบสำคัญ', onSave: (n) => void save(!!n), onDiscard: () => { void qc.refetchQueries({ queryKey: ['journal', id] }); setDirty(false); } });
-  const editable = editBase && !ed.locked;
+  // ใบใหม่ที่ยังไม่รู้สมุด (เปิดจากแถบ "ทุกสมุดรายวัน"): เลือกสมุดก่อน — ฟอร์มล็อกทั้งใบจนกว่าจะเลือก (เจ้าของ 03/12/2569 · docs/18 ข้อ 3)
+  const needBook = isNew && !h.journal_book_id && (books.data?.length ?? 0) > 1;
+  const editable = editBase && !ed.locked && !needBook;
   // ต้นแบบวิธีการบันทึก (S-GL-05): เลือกจาก 🔍/F4 ที่ช่องเลขที่ใบสำคัญ หรือขึ้นอัตโนมัติตามต้นแบบของสมุด (S-GL-09)
   const templates = useTemplates();
   const [tplPick, setTplPick] = useState<string | null>(null);
@@ -362,7 +365,10 @@ export function JournalFormPage() {
         <div className="tb-group">{editable && <AiBillButton target="journal" party="none" onApply={applyBill} />}<button onClick={() => leave(`/gl/journals${h.journal_book_id ? `?book=${h.journal_book_id}` : ''}`)} title="กลับไปรายการ (Esc)">รายการ <kbd>Esc</kbd></button>
           {can('add') && <button onClick={() => leave('/gl/journals/import')} title="นำเข้าใบสำคัญหลายใบจากแฟ้ม Excel (สมุดรายวันทุกเล่ม)">⬆ นำเข้า Excel</button>}</div>
       </div>
-      {isNew && !h.journal_book_id && books.data && <p className="notebox">เลือกสมุดรายวันจากแถบด้านบนก่อน — เลขที่ใบสำคัญและต้นแบบรายการตามสมุดที่เลือก</p>}
+      {needBook && <BookChooser title="เลือกสมุดรายวัน" hint="ใบสำคัญนี้บันทึกลงสมุดไหน — เลขที่ใบสำคัญและต้นแบบรายการเป็นไปตามสมุดที่เลือก"
+        items={books.data!.map((b) => ({ id: b.id, code: b.prefix, name: b.name_th, color: bookColor(b) }))}
+        onPick={(k) => { setH((x) => ({ ...x, journal_book_id: k })); setTimeout(() => document.querySelector<HTMLInputElement>('.jv-head .date-in input')?.focus(), 80); }}
+        onCancel={() => nav('/gl/journals')} />}
       {ed.dialog}
       <ErrorBox error={err ?? doc.error} />
       {/* Enter ช่องสุดท้ายของหัว (คำอธิบาย) → ไปคีย์รายการบัญชี — ถามบันทึกเมื่อคีย์รายการครบและดุลแล้ว (ข้อกำหนดเจ้าของ 01/11/2569) */}

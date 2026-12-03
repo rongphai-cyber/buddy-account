@@ -254,6 +254,14 @@ td .lk-add:not(:focus-within):not(:hover) > .icon-btn { display: none; }
 .bal-hint { font-size: 12.5px; color: var(--muted); white-space: nowrap; cursor: help; }
 .bal-hint kbd { margin-right: 3px; }
 @media print { .bal-hint { display: none; } }
+/* Choose the book / document type before keying (owner 03/12/2569, docs/18 sec 3): big buttons, one colour per book */
+.book-chooser-hint { margin: 0 0 10px; color: var(--muted); }
+.book-chooser { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+button.book-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 76px; padding: 10px 8px; white-space: normal; text-align: center; line-height: 1.25; }
+button.book-pick b { font-size: 22px; letter-spacing: 1px; font-family: var(--mono, ui-monospace, monospace); }
+button.book-pick span { font-size: 13px; }
+button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid color-mix(in srgb, var(--book-c) 45%, transparent); outline-offset: 3px; }
+.book-chooser-keys { margin: 12px 0 0; }
 .jv-sum { display: none; }
 @media (max-width: 900px) {
   .jv-sum { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding: 8px 10px; margin-top: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); font-size: 13.5px; }

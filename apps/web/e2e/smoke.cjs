@@ -66,6 +66,34 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.waitForSelector('.lines tbody tr');
     await shot('05-journal-view');
   });
+  await step('new voucher from "all books": choose the book first, form locked until then (owner 03/12/2569)', async () => {
+    const bs = await (await page.request.get(BASE + '/api/v1/gl/books')).json();
+    if (bs.length < 2) return;
+    const want = bs[1];
+    await page.goto(BASE + '/gl/journals');
+    await page.waitForSelector('table.grid');
+    await page.keyboard.press('Insert');
+    await page.waitForSelector('.modal .book-chooser button.book-pick', { timeout: 10000 });
+    const locked = await page.evaluate(() => { const f = document.querySelector('.jv-head')?.closest('fieldset'); const l = document.querySelector('.lines')?.closest('fieldset'); return !!f?.disabled && !!l?.disabled; });
+    if (!locked) throw new Error('form not locked while no book is chosen');
+    await page.keyboard.press('F9'); await page.waitForTimeout(200);
+    if (await page.locator('.errbox').count()) throw new Error('F9 reached the form behind the chooser');
+    await shot('07a-book-chooser');
+    for (const ch of want.prefix) await page.keyboard.press(ch);
+    const focused = await page.evaluate(() => document.activeElement?.querySelector('b')?.textContent);
+    if (focused !== want.prefix) throw new Error(`typing ${want.prefix} focused ${focused}`);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.modal .book-chooser', { state: 'detached', timeout: 5000 });
+    await page.waitForFunction((p) => document.querySelector('.doc-title h1')?.textContent?.startsWith(p), want.prefix, { timeout: 10000 });
+    await page.waitForFunction(() => document.activeElement?.closest('.date-in') && !document.activeElement.disabled, null, { timeout: 5000 });
+    if (await page.locator('.notebox').count()) throw new Error('choose-a-book hint still shown');
+    await shot('07b-book-chosen');
+    // Esc on the chooser = back to the list (nothing keyed)
+    await page.goto(BASE + '/gl/journals/new');
+    await page.waitForSelector('.modal .book-chooser button.book-pick', { timeout: 10000 });
+    await page.keyboard.press('Escape');
+    await page.waitForURL(/\/gl\/journals(\?.*)?$/, { timeout: 5000 });
+  });
   let newNo = '';
   await step('new journal (keyboard)', async () => {
     await page.goto(await jvNew());
