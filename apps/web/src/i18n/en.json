@@ -8742,6 +8742,7 @@
 "เติมจากเอกสารแล้ว{0}{1} · ตรวจยอดกับบิลก่อนบันทึก": "Filled from the document{0}{1} · check the amounts against the bill before saving",
 "เติมจากเอกสารแล้ว{0}{1}{2} · ตรวจยอดกับเอกสารก่อนบันทึก": "Filled from the document{0}{1}{2} · check the amounts against the document before saving",
 "เติมจากใบเสร็จแล้ว{0} · ตรวจยอดก่อนบันทึก": "Filled from the receipt{0} · check the amounts before saving",
+"เติมชื่อ เลขผู้เสียภาษี ที่อยู่ แบบ ประเภทเงินได้ อัตรา เงื่อนไข จากทะเบียน — แก้ได้ในใบนี้ (ไม่แก้ทะเบียน)": "Fills the name, tax ID, address, form, income type, rate and condition from the register — editable here (the register is not changed)",
 "เติมชื่อ เลขผู้เสียภาษี ที่อยู่ — หรือพิมพ์เองด้านล่าง": "Fill in name, Tax ID, address — or type them below",
 "เติมชื่อภาษาอังกฤษให้บัญชีที่ชื่อไทยตรงกันและยังไม่มีชื่ออังกฤษ ({0} บัญชี)": "Fill in English names for accounts whose Thai names match and have no English name yet ({0} accounts)",
 "เติมชื่อและเลขผู้เสียภาษีให้ — หรือพิมพ์เองด้านล่าง": "Fills in the name and Tax ID — or type them below",

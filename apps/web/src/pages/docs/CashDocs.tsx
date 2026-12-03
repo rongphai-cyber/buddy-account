@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { billAsExpense, billWhtRow, CASH_KINDS, type CashKind, computeDoc, d, descriptionAfterPick, DEPOSIT_REFUND, DOC_CLASSES, dueDate, fillRowCount, fmt, isBlankTextLine, isCompleteTextLine, settlementTotals, textLineIssues, todayIso, wht50FormOf, docHeadCols } from '@buddy/core';
+import { billAsExpense, billWhtRow, CASH_KINDS, type CashKind, computeDoc, d, descriptionAfterPick, DEPOSIT_REFUND, DOC_CLASSES, dueDate, fillRowCount, fmt, isBlankTextLine, isCompleteTextLine, settlementTotals, textLineIssues, todayIso, partyWhtFill, type PartyRecord, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { HoldNote, holdTag } from './HoldNote';
 import { WhtCert } from './WhtCert';
 import { useCan, useSession } from '../../session';
 import { focusAfterTable, SearchPick } from '../../components/LkSelect';
+import { WHT_DEFAULTS, whtDefaultsOf, type WhtDefaults } from '../../components/partyWht';
 import { useLineEnd } from '../../components/LineEndPrompt';
 import { PartyAddress, savedPartyOf } from '../../components/PartyAddress';
 import { BranchPick } from '../../components/BranchPick';
@@ -111,7 +112,7 @@ export function CashListPage({ path }: { path: string }) {
 /* ---------------------------------------------------------------- หน้าเอกสาร */
 interface Line { key: number; item_id: string; item_code: string; /** ชื่อของรหัสที่เลือกอยู่ (ดู descriptionAfterPick) */ item_name?: string | null; description: string; amount: string; line_note?: string; line_note_print?: boolean; project_id?: string | null }
 interface Head { doc_type_id: string; doc_date: string; party: { id: string; code: string; name?: string | null } | null; party_name: string; party_tax_branch_no: string; your_ref: string; ref_no: string; ref_date: string;
-  department_id: string; project_id: string; salesperson_id: string; credit_days: string; price_type: '0' | '1' | '2'; vat_rate: string; remark: string; wht: string; cash: string; whtForm: 'S03' | 'S53'; whtRate: string }
+  department_id: string; project_id: string; salesperson_id: string; credit_days: string; price_type: '0' | '1' | '2'; vat_rate: string; remark: string; wht: string; cash: string }
 interface Detail extends Record<string, unknown> { doc_no: string; doc_status: string; editable: boolean; remaining: string | null;
   lines: Array<{ item_id: string | null; item_code: string | null; description: string | null; line_note?: string | null; line_note_print?: boolean; amount: string; project_id?: string | null }>; used_by: Array<{ id: string; doc_no: string; doc_date: string; doc_class: string; amount: string }>;
   payments: Parameters<typeof paysFrom>[0]; wht: Parameters<typeof whtsFrom>[0] }
@@ -135,6 +136,7 @@ export function CashFormPage({ path }: { path: string }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [pays, setPays] = useState<Pay[]>([]);
   const [whts, setWhts] = useState<Wht[]>([]);
+  const [whtDef, setWhtDef] = useState<WhtDefaults>(WHT_DEFAULTS);
   const [tab, setTab] = useState('lines');
   useLineNoteHotkey();
   const [vatCheck, setVatCheck] = useState<string | null>(null);
@@ -166,7 +168,7 @@ export function CashFormPage({ path }: { path: string }) {
   if (!h && !id && defs.data) {
     const t = initialType(defs.data.types);
     setH({ doc_type_id: t?.id ?? '', doc_date: date0, party: null, party_name: '', party_tax_branch_no: '', your_ref: '', ref_no: '', ref_date: '', department_id: '', project_id: '', salesperson_id: '', credit_days: '',
-      price_type: (t?.price_type || defs.data.price_type || '2') as Head['price_type'], vat_rate: num(t?.vat_rate ?? defs.data.vat_rate), remark: '', wht: '', cash: '', whtForm: 'S53', whtRate: '3' });
+      price_type: (t?.price_type || defs.data.price_type || '2') as Head['price_type'], vat_rate: num(t?.vat_rate ?? defs.data.vat_rate), remark: '', wht: '', cash: '' });
     setLines([blankLine()]);
   }
   if (!h && id && cur.data) {
@@ -176,7 +178,7 @@ export function CashFormPage({ path }: { path: string }) {
       your_ref: c.your_ref ?? '', ref_no: c.ref_no ?? '', ref_date: c.ref_date ? String(c.ref_date).slice(0, 10) : '', department_id: c.department_id ?? '', project_id: c.project_id ?? '', salesperson_id: c.salesperson_id ?? '',
       credit_days: c.credit_days === null || c.credit_days === undefined ? '' : String(c.credit_days), price_type: (c.price_type ?? '2') as Head['price_type'], vat_rate: num(c.vat_rate), remark: c.remark ?? '',
       // เงินสด = ส่วนที่เหลือคำนวณเอง (เดิมโหลดยอดเดิมมาเป็นค่าคงที่ → เพิ่มเงินโอนแล้วยอดเกิน · ข้อกำหนดเจ้าของ 01/11/2569)
-      wht: K.whtEntries ? '' : num(c.wht_amount), cash: '', whtForm: 'S53', whtRate: '3' });
+      wht: K.whtEntries ? '' : num(c.wht_amount), cash: '' });
     setLines(cur.data.lines.map((l) => ({ key: nextKey(), item_id: l.item_id ?? '', item_code: l.item_code ?? '', item_name: (l as { item_name?: string | null }).item_name ?? null, description: l.description ?? '', line_note: String(l.line_note ?? ''), line_note_print: !!l.line_note_print, amount: num(l.amount), project_id: l.project_id ?? null })));
     setPays(paysFrom(cur.data.payments));
     setWhts(whtsFrom(cur.data.wht));
@@ -210,10 +212,11 @@ export function CashFormPage({ path }: { path: string }) {
 
   const branches = useQuery({ enabled: !!h?.party?.id, queryKey: ['party-branches', K.party, h?.party?.id], queryFn: () => api.get<{ tax_branches: string[] }>(`${partyEndpoint(K)}/${h!.party!.id}`) });
   const pickParty = async (p: { id: string; code: string; name: string } | null) => {
-    if (!p) return set({ party: null });
+    if (!p) { setWhtDef(WHT_DEFAULTS); return set({ party: null }); }
     const x = await api.get<Record<string, string | null>>(`${partyEndpoint(K)}/${p.id}`);
-    set({ party: p, party_name: '', party_tax_branch_no: x.tax_branch_no || '00000', ...(K.module === 'AR' ? { salesperson_id: x.salesperson_id ?? '' } : {}), ...(K.deposit && x.credit_days ? { credit_days: String(x.credit_days) } : {}),
-      whtForm: wht50FormOf(x.wht_form, x.tax_id) === '3' ? 'S03' : 'S53', whtRate: x.wht_rate && !d(x.wht_rate).isZero() ? d(x.wht_rate).toString() : '3' });
+    set({ party: p, party_name: '', party_tax_branch_no: x.tax_branch_no || '00000', ...(K.module === 'AR' ? { salesperson_id: x.salesperson_id ?? '' } : {}), ...(K.deposit && x.credit_days ? { credit_days: String(x.credit_days) } : {}) });
+    // ภาษีหัก ณ ที่จ่าย: แบบ ประเภทเงินได้ อัตรา เงื่อนไข จากทะเบียนผู้จำหน่าย (เจ้าของ 03/12/2569 · components/partyWht)
+    setWhtDef(whtDefaultsOf(partyWhtFill(x as unknown as PartyRecord)));
   };
   /** เติมร่างจากบิลที่ AI อ่าน (T7.7): ไม่พบผู้จำหน่าย = ใส่เป็นชื่อ · รายการไม่พบรหัสค่าใช้จ่าย = เลือกเอง */
   const applyBill = async (r: AiBillResult) => {
@@ -411,7 +414,7 @@ export function CashFormPage({ path }: { path: string }) {
           </table>
         </div>}
         {tab === 'pay' && <PaymentsTable pays={pays} setPays={setPays} direction={K.direction} partyId={h.party?.id ?? null} readOnly={ro} payDate={h.doc_date} rest={!h.cash ? t.cash : ''} onDirty={() => setDirty(true)} />}
-        {tab === 'wht' && K.whtEntries && <WhtTable whts={whts} setWhts={setWhts} readOnly={ro} base={base} defaults={{ form: h.party ? h.whtForm : 'S03', rate: h.whtRate }} canAdd={used.length > 0} dirty={dirty} onDirty={() => setDirty(true)} />}
+        {tab === 'wht' && K.whtEntries && <WhtTable whts={whts} setWhts={setWhts} readOnly={ro} base={base} defaults={h.party ? whtDef : { ...whtDef, form: 'S03' }} canAdd={used.length > 0} dirty={dirty} onDirty={() => setDirty(true)} />}
         {tab === 'used' && cur.data && <div className="table-wrap"><table className="grid"><thead><tr><th>เอกสาร</th><th>ชนิด</th><th>วันที่</th><th className="r">ยอดที่หัก/คืน</th></tr></thead>
           <tbody>{cur.data.used_by.map((u) => <tr key={u.id} className="row-open" onClick={() => nav(`/doc/${u.id}`)}><td><DocLink id={u.id} no={u.doc_no} cls={u.doc_class} /></td><td>{u.doc_class === 'RE' ? 'ใบเสร็จ (หักมัดจำ)' : DOC_CLASSES[u.doc_class]?.label ?? u.doc_class}</td><td><DateText v={u.doc_date} /></td><td className="r"><Money v={u.amount} /></td></tr>)}
             {!cur.data.used_by.length && <tr><td colSpan={4} className="empty">ยังไม่ได้ใช้มัดจำนี้ — คงเหลือ <Money v={cur.data.remaining} /></td></tr>}</tbody>

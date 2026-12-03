@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, Decimal, fmt, formatDate, SETTLE_KINDS, settlementTotals, todayIso, wht50FormOf, type SettleKind, docHeadCols } from '@buddy/core';
+import { d, Decimal, fmt, formatDate, SETTLE_KINDS, settlementTotals, todayIso, partyWhtFill, type PartyRecord, type SettleKind, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
 import { HoldNote, holdTag } from './HoldNote';
 import { WhtCert } from './WhtCert';
 import { useCan, useSession } from '../../session';
 import { SearchPick } from '../../components/LkSelect';
+import { WHT_DEFAULTS, whtDefaultsOf, type WhtDefaults } from '../../components/partyWht';
 import { PartyAddress, savedPartyOf } from '../../components/PartyAddress';
 import { Confirm, cx, DateInput, DateText, ErrorBox, Field, KeyHints, Modal, Money, MoneyInput, navKey, PageHead, Pill, Tabs, toast, useHotkeys, useYearSystem } from '../../ui';
 import { BranchScope, useShowBranchCol } from '../../components/BranchCol';
@@ -107,7 +108,7 @@ export function SettleListPage({ path }: { path: string }) {
 /* ---------------------------------------------------------------- หน้าเอกสาร */
 interface Open { header_id: string; doc_class: string; doc_no: string; doc_date: string; due_date: string | null; amount: string; outstanding: string; own: string; vat_basis: string | null; net_amount: string; vat_amount: string; ref_no: string | null; bill_no: string | null; bill_id: string | null; is_opening: boolean }
 interface Head { doc_type_id: string; doc_date: string; payment_date: string; party: { id: string; code: string; name?: string | null } | null; department_id: string; salesperson_id: string; your_ref: string; remark: string;
-  interest: string; discount: string; wht: string; fx: string; cash: string; whtForm: 'S03' | 'S53'; whtRate: string }
+  interest: string; discount: string; wht: string; fx: string; cash: string }
 interface Detail extends Record<string, unknown> { doc_no: string; doc_status: string; editable: boolean;
   settlements: Array<{ invoice_header_id: string; amount: string; line_note?: string | null; line_note_print?: boolean; doc_class?: string; doc_no?: string; doc_date?: string; invoice_amount?: string; outstanding?: string; is_opening?: boolean; party_code?: string | null; party_name?: string | null }>;
   /** ใบปรับปรุงการย้ายข้อมูลจาก Express (MIG-ADJ — ไม่มีคู่ค้าที่หัว ตัดบิลหลายราย · HANDOFF 223) */
@@ -140,6 +141,7 @@ export function SettleFormPage({ path }: { path: string }) {
   const [billRef, setBillRef] = useState('');
   const [pays, setPays] = useState<Pay[]>([]);
   const [whts, setWhts] = useState<Wht[]>([]);
+  const [whtDef, setWhtDef] = useState<WhtDefaults>(WHT_DEFAULTS);
   /** หักโดยแพลตฟอร์ม (ใบเสร็จ — ข้อกำหนดเจ้าของ 31/10/2569) */
   const [chHead, setChHead] = useState<ChargeHead>(emptyChargeHead);
   const [charges, setCharges] = useState<ChargeLine[]>([]);
@@ -161,12 +163,12 @@ export function SettleFormPage({ path }: { path: string }) {
   const bills = useQuery({ enabled: !!h?.party, queryKey: [K.path, 'bills', h?.party?.id], queryFn: () => api.get<{ rows: Array<{ id: string; doc_no: string; invoice_ids: string[]; total: string }> }>(`/api/v1/${K.path}/bills`, { party_id: h!.party!.id }) });
   const open = useQuery({ enabled: !!h?.party, queryKey: [K.path, 'open', h?.party?.id, id], queryFn: () => api.get<{ rows: Open[] }>(`/api/v1/${K.path}/open-items`, { party_id: h!.party!.id, ...(id ? { receipt_id: id } : {}) }), staleTime: 0 });
   const date0 = me?.work_date ?? todayIso();
-  if (!h && !id && defs.data) setH({ doc_type_id: initialType(defs.data.types)?.id ?? '', doc_date: date0, payment_date: date0, party: null, department_id: '', salesperson_id: '', your_ref: '', remark: '', interest: '', discount: '', wht: '', fx: '', cash: '', whtForm: 'S53', whtRate: '3' });
+  if (!h && !id && defs.data) setH({ doc_type_id: initialType(defs.data.types)?.id ?? '', doc_date: date0, payment_date: date0, party: null, department_id: '', salesperson_id: '', your_ref: '', remark: '', interest: '', discount: '', wht: '', fx: '', cash: '' });
   if (!h && id && cur.data) {
     const c = cur.data as Record<string, string | null>;
     const pid = c.customer_id ?? c.supplier_id;
     setH({ doc_type_id: c.doc_type_id!, doc_date: String(c.doc_date).slice(0, 10), payment_date: String(c.payment_date ?? c.doc_date).slice(0, 10), party: pid ? { id: pid, code: c.party_code ?? '', name: c.party_name } : null,
-      department_id: c.department_id ?? '', salesperson_id: c.salesperson_id ?? '', your_ref: c.your_ref ?? '', remark: c.remark ?? '', interest: num(c.interest_amount), discount: num(c.cash_discount_amount), wht: num(c.wht_amount), fx: num(c.fx_amount), cash: num(c.cash_amount), whtForm: 'S53', whtRate: '3' });
+      department_id: c.department_id ?? '', salesperson_id: c.salesperson_id ?? '', your_ref: c.your_ref ?? '', remark: c.remark ?? '', interest: num(c.interest_amount), discount: num(c.cash_discount_amount), wht: num(c.wht_amount), fx: num(c.fx_amount), cash: num(c.cash_amount) });
     setPick(Object.fromEntries(cur.data.settlements.map((s) => [s.invoice_header_id, num(s.amount)])));
     setNotes(Object.fromEntries(cur.data.settlements.filter((s) => s.line_note).map((s) => [s.invoice_header_id, { line_note: s.line_note ?? '', line_note_print: !!s.line_note_print }])));
     setPays(paysFrom(cur.data.payments));
@@ -226,12 +228,13 @@ export function SettleFormPage({ path }: { path: string }) {
 
   const pickParty = async (p: { id: string; code: string; name: string } | null) => {
     setPick({}); setNotes({}); setWhts([]); setChHead(emptyChargeHead()); setCharges([]); setDeps({});
-    if (!p) { setPicking(false); return set({ party: null }); }
+    if (!p) { setPicking(false); setWhtDef(WHT_DEFAULTS); return set({ party: null }); }
     setPicking(!id);   // ใบใหม่: เลือกลูกค้า/ผู้จำหน่ายแล้วเปิดหน้าต่างเลือกบิลค้างให้ทันที
     const x = await api.get<Record<string, string | null>>(`${partyEndpoint(K)}/${p.id}`);
     if (isRe) await loadChargeTemplate(p.id, h?.doc_type_id);
-    set({ party: p, ...(K.module === 'AR' ? { salesperson_id: x.salesperson_id ?? '' } : {}),
-      whtForm: wht50FormOf(x.wht_form, x.tax_id) === '3' ? 'S03' : 'S53', whtRate: x.wht_rate && !d(x.wht_rate).isZero() ? d(x.wht_rate).toString() : '3' });
+    set({ party: p, ...(K.module === 'AR' ? { salesperson_id: x.salesperson_id ?? '' } : {}) });
+    // ภาษีหัก ณ ที่จ่าย: แบบ ประเภทเงินได้ อัตรา เงื่อนไข จากทะเบียนผู้จำหน่าย (เจ้าของ 03/12/2569 · components/partyWht)
+    setWhtDef(whtDefaultsOf(partyWhtFill(x as unknown as PartyRecord)));
   };
   /**
    * ค่าเริ่มต้นรายการที่แพลตฟอร์มหัก (ใบใหม่): รายการที่ตั้งที่ประเภทเอกสาร (ค่า GP ค่าการตลาด ค่าโฆษณา … + บัญชี + ผู้ให้บริการ)
@@ -390,7 +393,7 @@ export function SettleFormPage({ path }: { path: string }) {
           onOk={(sel) => { setPick(sel); setDirty(true); setPicking(false); setTab('bills');
  }} />}
         {tab === 'pay' && <PaymentsTable pays={pays} setPays={setPays} direction={K.direction} partyId={h.party?.id ?? null} readOnly={ro} payDate={h.payment_date} rest={!h.cash ? t.cash : ''} onDirty={() => setDirty(true)} />}
-        {tab === 'wht' && K.cls === 'PS' && <WhtTable whts={whts} setWhts={setWhts} readOnly={ro} base={baseOfChosen} defaults={{ form: h.whtForm, rate: h.whtRate }} canAdd={chosen.length > 0} dirty={dirty} onDirty={() => setDirty(true)} />}
+        {tab === 'wht' && K.cls === 'PS' && <WhtTable whts={whts} setWhts={setWhts} readOnly={ro} base={baseOfChosen} defaults={whtDef} canAdd={chosen.length > 0} dirty={dirty} onDirty={() => setDirty(true)} />}
         {tab === 'deposit' && isRe && <>
           <p className="hint">ลูกค้าจ่ายด้วยเงินมัดจำที่รับไว้ (เช่น เงินประกันตอนย้ายออก) — ติ๊กใบมัดจำแล้วป้อนยอดที่หัก (ไม่เกินคงเหลือ) · ยอดชำระจริง = เงินสด + ชำระโดยอื่น + มัดจำที่หัก · ภาษีเกณฑ์เงินสดของบิลถึงกำหนดเหมือนรับเงิน · มัดจำที่มี VAT หักในบิลขายเท่านั้น</p>
           <DepositPickTable partyId={h.party?.id} ownId={id} picks={deps} setPicks={setDeps} readOnly={ro} verb="หัก" keep={dirty} onDirty={() => setDirty(true)}

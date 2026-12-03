@@ -528,7 +528,7 @@
 },
 {
 "th": "ผู้จำหน่าย",
-"n": 70,
+"n": 71,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -663,7 +663,7 @@
 },
 {
 "th": "สาขา",
-"n": 59,
+"n": 60,
 "files": [
 "apps/web/src/App.tsx",
 "apps/web/src/components/AuxTools.tsx",
@@ -2091,6 +2091,7 @@
 "th": "ค่าบริการ",
 "n": 19,
 "files": [
+"apps/web/src/components/partyWht.ts",
 "apps/web/src/pages/docs/MoneyParts.tsx",
 "apps/web/src/pages/gl/JvLinks.tsx",
 "apps/web/src/pages/parties/Parties.tsx",
@@ -3538,6 +3539,19 @@
 ]
 },
 {
+"th": "เงื่อนไข",
+"n": 10,
+"files": [
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/provider/ProviderActions.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/list-export.ts"
+]
+},
+{
 "th": "เลือก {0}",
 "n": 10,
 "files": [
@@ -3856,18 +3870,6 @@
 "packages/core/src/payroll-import.ts",
 "packages/core/src/payroll.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "เงื่อนไข",
-"n": 9,
-"files": [
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/provider/ProviderActions.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/list-export.ts"
 ]
 },
 {
@@ -6257,6 +6259,16 @@
 ]
 },
 {
+"th": "เงื่อนไขการหักภาษี",
+"n": 5,
+"files": [
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"packages/core/src/master-import.ts"
+]
+},
+{
 "th": "เช็คผ่าน",
 "n": 5,
 "files": [
@@ -7777,15 +7789,6 @@
 "files": [
 "apps/web/src/pages/finance/Banking.tsx",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "เงื่อนไขการหักภาษี",
-"n": 4,
-"files": [
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"packages/core/src/master-import.ts"
 ]
 },
 {
@@ -11273,6 +11276,14 @@
 ]
 },
 {
+"th": "1 หัก ณ ที่จ่าย",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx"
+]
+},
+{
 "th": "1 อัตราปกติ (มี VAT)",
 "n": 2,
 "files": [
@@ -11311,6 +11322,14 @@
 ]
 },
 {
+"th": "2 ออกให้ตลอดไป",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx"
+]
+},
+{
 "th": "2 อัตรา 0% (เช่น ส่งออก)",
 "n": 2,
 "files": [
@@ -11339,6 +11358,14 @@
 "files": [
 "apps/web/src/pages/docs/MoneyParts.tsx",
 "apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "3 ออกให้ครั้งเดียว",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx"
 ]
 },
 {
@@ -17768,6 +17795,13 @@
 ]
 },
 {
+"th": "เลขประจำตัวผู้เสียภาษี / สาขา",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/JvLinks.tsx"
+]
+},
+{
 "th": "เลขผู้เสียภาษี / สาขา",
 "n": 2,
 "files": [
@@ -20673,13 +20707,6 @@
 ]
 },
 {
-"th": "1 หัก ณ ที่จ่าย",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JvLinks.tsx"
-]
-},
-{
 "th": "1 หัก ณ ที่จ่าย (เรียกคืนจากแพลตฟอร์ม)",
 "n": 1,
 "files": [
@@ -20932,13 +20959,6 @@
 ]
 },
 {
-"th": "2 ออกให้ตลอดไป",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JvLinks.tsx"
-]
-},
-{
 "th": "2 เก็บไว้หักตอนจ่ายเงิน",
 "n": 1,
 "files": [
@@ -21076,13 +21096,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/finance/Banking.tsx"
-]
-},
-{
-"th": "3 ออกให้ครั้งเดียว",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JvLinks.tsx"
 ]
 },
 {
@@ -66320,7 +66333,7 @@
 ]
 },
 {
-"th": "เติมชื่อ เลขผู้เสียภาษี ที่อยู่ — หรือพิมพ์เองด้านล่าง",
+"th": "เติมชื่อ เลขผู้เสียภาษี ที่อยู่ แบบ ประเภทเงินได้ อัตรา เงื่อนไข จากทะเบียน — แก้ได้ในใบนี้ (ไม่แก้ทะเบียน)",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JvLinks.tsx"
@@ -69425,13 +69438,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/payroll/master.ts"
-]
-},
-{
-"th": "เลขประจำตัวผู้เสียภาษี / สาขา",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JvLinks.tsx"
 ]
 },
 {

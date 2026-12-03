@@ -150,6 +150,32 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.waitForSelector('.errbox', { timeout: 5000 });
     await shot('09-journal-error');
   });
+  await step('WHT dialog: choosing a vendor fills name, tax id/branch, address, form, income type, rate, condition (owner 03/12/2569, not saved)', async () => {
+    const sups = (await (await page.request.get(BASE + '/api/v1/suppliers?limit=100')).json()).rows;
+    let v = null;
+    for (const s of sups) { const x = await (await page.request.get(BASE + '/api/v1/suppliers/' + s.id)).json(); if (x.wht_income_desc && x.address_1) { v = x; break; } }
+    if (!v) return;   // no vendor with WHT defaults in this database
+    await page.goto(await jvNew());
+    await page.waitForSelector('.lines tbody tr');
+    await page.locator('.tabs button, [role=tab]', { hasText: 'ภาษีหัก ณ ที่จ่าย' }).first().click();
+    await page.locator('button', { hasText: '+ ป้อนภาษีหัก ณ ที่จ่าย' }).click();
+    await page.waitForSelector('.modal .form-grid');
+    await page.locator('.modal input[aria-label="จ่าย"]').fill('2000');
+    try {
+    const box = page.locator('.modal .field', { hasText: 'เลือกผู้จำหน่ายจากทะเบียน' }).locator('input').first();
+    await box.click(); await box.fill(v.code); await page.waitForTimeout(700); await box.press('Enter');
+    await page.waitForFunction((n) => [...document.querySelectorAll('.modal .field')].find((x) => x.querySelector('.lbl')?.textContent?.includes('ชื่อผู้ถูกหักภาษี'))?.querySelector('input')?.value.includes(n), v.name, { timeout: 5000 });
+    const got = await page.evaluate(() => { const m = document.querySelector('.modal'); const f = (t, i = 0) => [...m.querySelectorAll('.field')].find((x) => x.querySelector('.lbl')?.textContent?.includes(t))?.querySelectorAll('input, select')[i]?.value;
+      return { income: f('ประเภทเงินได้'), address: f('ที่อยู่'), tax: f('เลขประจำตัวผู้เสียภาษี'), branch: f('เลขประจำตัวผู้เสียภาษี', 1), paid: m.querySelector('input[aria-label="จ่าย"]').value, rate: m.querySelector('input[aria-label="อัตรา"]').value, cond: f('เงื่อนไข') }; });
+    if (got.income !== v.wht_income_desc) throw new Error(`income ${got.income} ≠ ${v.wht_income_desc}`);
+    if (!got.address || !got.address.includes(v.address_1)) throw new Error('address not filled: ' + got.address);
+    if (got.tax !== (v.tax_id ?? '') || got.branch !== (v.tax_branch_no ?? '')) throw new Error(`tax id ${got.tax}/${got.branch}`);
+    if (v.wht_rate && Number(v.wht_rate) && Number(got.rate) !== Number(v.wht_rate)) throw new Error(`rate ${got.rate} ≠ ${v.wht_rate}`);
+    if (v.wht_condition && got.cond !== v.wht_condition) throw new Error(`condition ${got.cond} ≠ ${v.wht_condition}`);
+    if (got.paid !== '2000') throw new Error('amount paid was overwritten: ' + got.paid);
+    await shot('08a-wht-vendor-filled');
+    } finally { await page.locator('.modal .modal-foot button', { hasText: 'ยกเลิก' }).click().catch(() => undefined); }
+  });
   await step('trial balance', async () => {
     await page.goto(BASE + '/reports/trial-balance?from=2026-01-01&to=2026-12-31');
     await page.waitForSelector('table.report tfoot', { timeout: 20000 });

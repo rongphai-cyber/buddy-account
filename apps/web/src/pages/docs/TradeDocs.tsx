@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { billAsExpense, billWhtRow, computeDoc, d, descriptionAfterPick, docHeadCols, dueDate, fillRowCount, fmt, isStockItemType, lineUnitMissing, requiredLineIssues, TRADE_KINDS, todayIso, UNIT_ENTER_HINT, wht50FormOf, type TradeKind } from '@buddy/core';
+import { billAsExpense, billWhtRow, computeDoc, d, descriptionAfterPick, docHeadCols, dueDate, fillRowCount, fmt, isStockItemType, lineUnitMissing, requiredLineIssues, TRADE_KINDS, todayIso, UNIT_ENTER_HINT, partyWhtFill, type PartyRecord, type TradeKind } from '@buddy/core';
 import { PartyAddress, savedPartyOf, usePartyDetail } from '../../components/PartyAddress';
 import { api } from '../../api';
 import { HoldNote, holdTag } from './HoldNote';
@@ -10,6 +10,7 @@ import { WhtCert } from './WhtCert';
 import { PostingTab } from './PostingTab';
 import { useCan, useSession } from '../../session';
 import { focusAfterTable, LkSelect, SearchPick, useLookups } from '../../components/LkSelect';
+import { WHT_DEFAULTS, whtDefaultsOf, type WhtDefaults } from '../../components/partyWht';
 import { useLineEnd } from '../../components/LineEndPrompt';
 import { useDocNo } from '../../components/DocNo';
 import { NumInput, Confirm, cx, DateInput, DateText, ErrorBox, Field, focusNext, KeyHints, Modal, Money, MoneyInput, navKey, PageHead, Pill, Tabs, toast, useHotkeys, useYearSystem } from '../../ui';
@@ -293,7 +294,7 @@ export function TradeFormPage({ path }: { path: string }) {
   /** ซื้อเงินสด: ภาษีหัก ณ ที่จ่าย (รายละเอียด) · ขายเงินสด: ยอดที่ลูกค้าหักไว้ · หลังบันทึก: เปิดรายการภาษีซื้อให้ตรวจ */
   const [whts, setWhts] = useState<Wht[]>([]);
   const [whtAmt, setWhtAmt] = useState('');
-  const [whtDef, setWhtDef] = useState<{ form: 'S03' | 'S53'; rate: string }>({ form: 'S53', rate: '3' });
+  const [whtDef, setWhtDef] = useState<WhtDefaults>(WHT_DEFAULTS);
   const [vatCheck, setVatCheck] = useState<string | null>(null);
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
@@ -385,7 +386,8 @@ export function TradeFormPage({ path }: { path: string }) {
     setDeps({});
     if (!p) return set({ party: null });
     const x = await api.get<Record<string, string | null>>(`${partyEndpoint(K)}/${p.id}`);
-    if (K.cls === 'HP') setWhtDef({ form: wht50FormOf(x.wht_form, x.tax_id) === '3' ? 'S03' : 'S53', rate: x.wht_rate && !d(x.wht_rate).isZero() ? d(x.wht_rate).toString() : '3' });
+    // ภาษีหัก ณ ที่จ่าย: แบบ ประเภทเงินได้ อัตรา เงื่อนไข จากทะเบียนผู้จำหน่าย (เจ้าของ 03/12/2569 · components/partyWht)
+    if (K.cls === 'HP') setWhtDef(whtDefaultsOf(partyWhtFill(x as unknown as PartyRecord)));
     const ships = (x as unknown as { ship_tos?: Array<{ id: string; code: string }> }).ship_tos ?? [];
     set({ party: p, bill_to: null, ship_to_id: K.party === 'customer' ? ships.find((s) => s.code === x.default_ship_to)?.id ?? '' : '', credit_days: x.credit_days === null || x.credit_days === undefined ? '' : String(x.credit_days), discount_text: x.discount_text ?? '', party_tax_branch_no: x.tax_branch_no || '00000',
       ...(K.party === 'customer' ? { salesperson_id: x.salesperson_id ?? '', sales_area_code: x.sales_area_code ?? '', ship_via_code: x.ship_via_code ?? '', price_level: x.price_level && x.price_level !== '0' ? x.price_level : '1', ...(x.price_type ? { price_type: x.price_type as Head['price_type'] } : {}) }

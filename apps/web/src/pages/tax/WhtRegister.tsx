@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, docPath, endOfMonth, todayIso, WHT_INCOME_TYPES } from '@buddy/core';
+import { d, docPath, endOfMonth, refillFromParty, todayIso, WHT_INCOME_TYPES } from '@buddy/core';
 import { ListExportButton } from '../../components/ListExport';
 import { api } from '../../api';
 import { useCan, useSession } from '../../session';
 import { SearchPick } from '../../components/LkSelect';
+import { fetchPartyWht, WHT_DEFAULTS, whtTaxOf } from '../../components/partyWht';
 import { Confirm, cx, DateInput, DateText, ErrorBox, Field, KeyHints, Modal, Money, MoneyInput, navKey, PageHead, Pill, toast, useHotkeys, useYearSystem } from '../../ui';
 
 const MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
@@ -116,11 +117,18 @@ function WhtEditor({ entry, onClose, onSaved }: { entry: Entry; onClose: () => v
     if ((p.paid_amount !== undefined || p.rate !== undefined) && !fromDoc) n.tax_amount = n.paid_amount ? d(n.paid_amount).times(d(n.rate || 0)).div(100).toDecimalPlaces(2).toFixed(2) : '';
     return n;
   });
+  // เลือกผู้จำหน่าย → เติมทุกช่องที่ทะเบียนมี (components/partyWht) · เลือกรายใหม่ = เติมทับค่าที่มาจากรายเดิม · จำนวนเงินไม่แตะ
+  const reg = useRef<Partial<Entry> | null>(null);
   const pickSupplier = async (s: { id: string; code: string; name: string } | null) => {
     if (!s) return set({ supplier: null });
-    const x = await api.get<Record<string, string | null>>(`/api/v1/suppliers/${s.id}`);
-    set({ supplier: s, payee_name: [x.title, x.name].filter(Boolean).join(' '), payee_address: [x.address_1, x.address_2, x.address_3, x.zip_code].filter(Boolean).join(' '), payee_tax_id: x.tax_id ?? '', payee_tax_branch_no: x.tax_branch_no ?? '',
-      ...(x.wht_rate && !d(x.wht_rate).isZero() ? { rate: d(x.wht_rate).toString() } : {}), ...(x.wht_form ? { form_type: /53/.test(x.wht_form) ? 'S53' as const : 'S03' as const } : {}) });
+    try {
+      const next: Partial<Entry> = { ...(await fetchPartyWht('supplier', s.id)), supplier: s };
+      setE((cur) => {
+        const n = refillFromParty(cur, reg.current, next, { income_type: WHT_DEFAULTS.income_type, rate: WHT_DEFAULTS.rate, condition: WHT_DEFAULTS.condition, payee_address: '', payee_tax_id: '', payee_tax_branch_no: '' });
+        return n.rate !== cur.rate && !fromDoc ? { ...n, tax_amount: whtTaxOf(n.paid_amount, n.rate) } : n;
+      });
+      reg.current = next;
+    } catch (x) { setErr(x); }
   };
   const save = async () => {
     if (ro) return;

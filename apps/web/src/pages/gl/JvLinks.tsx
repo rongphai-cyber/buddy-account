@@ -1,16 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, fmt } from '@buddy/core';
+import { d, fmt, refillFromParty, type PartyWhtFill } from '@buddy/core';
 import { api } from '../../api';
 import { AddCheque, ChequeDetail } from '../docs/Cheques';
 import { VatEditor, type VatRow } from '../tax/VatRegister';
 import { WhtEntryModal } from '../tax/WhtRegister';
 import { SearchPick } from '../../components/LkSelect';
+import { fetchPartyWht, WHT_DEFAULTS, whtTaxOf } from '../../components/partyWht';
 import { DateInput, DateText, ErrorBox, Field, Modal, navKey, Pill, toast } from '../../ui';
 
 /** คู่ค้าที่เลือกจากทะเบียนเพื่อเติมชื่อ/เลขผู้เสียภาษี/ที่อยู่ */
 type Party = { id: string; code: string; name: string; tax_id?: string | null; tax_branch_no?: string | null; address_1?: string | null; address_2?: string | null; address_3?: string | null; zip_code?: string | null };
-const addressOf = (p: Party) => [p.address_1, p.address_2, p.address_3, p.zip_code].filter(Boolean).join(' ');
 
 type Vat = { id: string; tax_invoice_no: string; tax_invoice_date: string; month: string; is_late: boolean; party_name: string | null; base_amount: string; vat_amount: string; nonclaim_vat: string; doc_status: string };
 /** รายละเอียดภาษีที่ป้อนในใบสำคัญใหม่ (ยังไม่บันทึก) — ส่งไปพร้อมใบสำคัญ บันทึกในทรานแซกชันเดียวกัน */
@@ -19,11 +19,13 @@ export type WhtDraft = ReturnType<typeof blankWht>;
 type Link = { id: string | null; no: string; date: string };
 const blankVat = (date: string, vat: string) => ({ tax_invoice_no: '', tax_invoice_date: date, month: date.slice(0, 7), is_late: false, party_name: '', party_tax_id: '', party_tax_branch_no: '', description: '',
   base_amount: vat ? d(vat).div('0.07').toDecimalPlaces(2).toFixed(2) : '', vat_amount: vat, nonclaim_base: '0', nonclaim_vat: '0', zero_rate_amount: '0', remark: '' });
-const blankWht = (date: string, tax: string) => ({ form_type: 'S53', certificate_no: '', certificate_date: date, payee_name: '', payee_tax_id: '', payee_address: '', income_type: 'ค่าบริการ', condition: '1',
+const blankWht = (date: string, tax: string) => ({ form_type: 'S53', certificate_no: '', certificate_date: date, supplier_id: '', payee_name: '', payee_tax_id: '', payee_tax_branch_no: '', payee_address: '', income_type: 'ค่าบริการ', condition: '1',
   paid_amount: tax ? d(tax).div('0.03').toDecimalPlaces(2).toFixed(2) : '', rate: '3', tax_amount: tax });
 const nulls = <T extends Record<string, unknown>>(o: T, keys: Array<keyof T>) => ({ ...o, ...Object.fromEntries(keys.map((k) => [k, o[k] || null])) });
 export const vatPayload = (v: VatDraft) => nulls(v, ['party_name', 'party_tax_id', 'party_tax_branch_no', 'description', 'remark']);
-export const whtPayload = (w: WhtDraft) => nulls(w, ['certificate_no', 'payee_tax_id', 'payee_address']);
+export const whtPayload = (w: WhtDraft) => nulls(w, ['certificate_no', 'supplier_id', 'payee_tax_id', 'payee_tax_branch_no', 'payee_address']);
+/** ค่าเริ่มต้นของหน้าต่าง — เลือกผู้จำหน่ายใหม่แล้วค่าที่รายเดิมเติมไว้ (ที่รายใหม่ไม่มี) กลับเป็นค่านี้ */
+const WHT_BLANK: Partial<WhtDraft> = { form_type: 'S53', income_type: WHT_DEFAULTS.income_type, rate: WHT_DEFAULTS.rate, condition: WHT_DEFAULTS.condition, payee_tax_branch_no: '', payee_address: '', payee_tax_id: '' };
 
 /**
  * รายละเอียดภาษีซื้อ/ภาษีขายของใบสำคัญ (คู่มือ S-GL-03) — ป้อนเข้าแฟ้มภาษีจากสมุดรายวัน
@@ -152,8 +154,27 @@ export function WhtTab({ field, link, editable, lineTax, drafts, onDrafts, autoO
   const [f, setF] = useState<WhtDraft | null>(null);
   const [open, setOpen] = useState<string | null>(null);   // คลิกแถว = รายการในแฟ้มภาษีหัก ณ ที่จ่าย (พิมพ์ 50 ทวิ ได้)
   const [err, setErr] = useState<unknown>(null);
-  useEffect(() => { if (autoOpen && editable) setF(blankWht(link.date, left.gt(0) ? left.toFixed(2) : '')); }, [autoOpen]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const set = (p: Partial<WhtDraft>) => setF((x) => { const n = { ...x!, ...p }; if ('paid_amount' in p || 'rate' in p) n.tax_amount = d(n.paid_amount || 0).times(n.rate || 0).div(100).toDecimalPlaces(2).toFixed(2); return n; });
+  // ผู้จำหน่ายที่เลือกจากทะเบียน + ค่าที่เติมจากทะเบียนครั้งล่าสุด (เลือกรายใหม่ = เติมทับค่าที่มาจากรายเดิม — เจ้าของ 03/12/2569)
+  const [party, setParty] = useState<Party | null>(null);
+  const reg = useRef<Partial<WhtDraft> | null>(null);
+  const openNew = () => { setParty(null); reg.current = null; setErr(null); setF(blankWht(link.date, left.gt(0) ? left.toFixed(2) : '')); };
+  useEffect(() => { if (autoOpen && editable) openNew(); }, [autoOpen]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (p: Partial<WhtDraft>) => setF((x) => { const n = { ...x!, ...p }; if ('paid_amount' in p || 'rate' in p) n.tax_amount = whtTaxOf(n.paid_amount, n.rate) || '0.00'; return n; });
+  /** เลือกผู้จำหน่าย (รายการค้นหา 🔍 / F4) → เติมทุกช่องที่ทะเบียนมี · จำนวนเงินที่จ่ายไม่แตะ · อัตราเปลี่ยน = คำนวณภาษีใหม่ */
+  const pickParty = async (r: Party | null) => {
+    setParty(r);
+    if (!r) { setF((x) => x && { ...x, supplier_id: '' }); reg.current = null; return; }
+    try {
+      const fill: PartyWhtFill = await fetchPartyWht('supplier', r.id);
+      const next: Partial<WhtDraft> = { ...fill, supplier_id: r.id };
+      setF((cur) => {
+        if (!cur) return cur;
+        const n = refillFromParty(cur, reg.current, next, WHT_BLANK);
+        return n.rate !== cur.rate ? { ...n, tax_amount: whtTaxOf(n.paid_amount, n.rate) || '0.00' } : n;
+      });
+      reg.current = next;
+    } catch (e) { setErr(e); }
+  };
   const ok = async () => {
     if (!f) return;
     setErr(null);
@@ -177,18 +198,18 @@ export function WhtTab({ field, link, editable, lineTax, drafts, onDrafts, autoO
           {(link.id ? q.data : true) && !rows.length && <tr><td colSpan={9} className="empty">ยังไม่มีรายการภาษีหัก ณ ที่จ่าย</td></tr>}
         </tbody>
       </table>
-      {editable && <div className="toolbar"><button className="primary" onClick={() => setF(blankWht(link.date, left.gt(0) ? left.toFixed(2) : ''))}>+ ป้อนภาษีหัก ณ ที่จ่าย</button></div>}
+      {editable && <div className="toolbar"><button className="primary" onClick={openNew}>+ ป้อนภาษีหัก ณ ที่จ่าย</button></div>}
       {open && <WhtEntryModal id={open} onClose={() => setOpen(null)} />}
       {f && <Modal title={`ภาษีหัก ณ ที่จ่าย — ${link.no || 'ใบสำคัญใหม่'}`} onClose={() => { setF(null); onCancel?.(); }} footer={<><button onClick={() => { setF(null); onCancel?.(); }}>ยกเลิก <kbd>Esc</kbd></button>{onSkip && <button onClick={() => { setF(null); onSkip(); }} title="บันทึกใบสำคัญโดยไม่ป้อนรายละเอียดเข้าแฟ้มภาษี (ป้อนภายหลังได้ที่แท็บนี้)">บันทึกโดยไม่เข้าแฟ้มภาษี</button>}<button className="primary" onClick={ok}>ตกลง</button></>}>
         <ErrorBox error={err} />
         <div className="form-grid" onKeyDown={navKey}>
           <Field label="แบบ" req><select value={f.form_type} onChange={(e) => set({ form_type: e.target.value })}><option value="S53">ภ.ง.ด.53 (นิติบุคคล)</option><option value="S03">ภ.ง.ด.3 (บุคคลธรรมดา)</option></select></Field>
           <Field label="เลขที่ / วันที่หนังสือรับรอง"><div className="pair"><input className="mono" value={f.certificate_no} maxLength={30} onChange={(e) => set({ certificate_no: e.target.value })} aria-label="เลขที่" /><DateInput value={f.certificate_date} onChange={(v) => set({ certificate_date: v })} /></div></Field>
-          <Field label="เลือกผู้จำหน่ายจากทะเบียน" hint="เติมชื่อ เลขผู้เสียภาษี ที่อยู่ — หรือพิมพ์เองด้านล่าง" wide>
-            <SearchPick<Party> endpoint="/api/v1/suppliers" value={null} label={(r) => r.name} describe={(r) => r.tax_id ?? ''}
-              onPick={(r) => r && set({ payee_name: r.name, payee_tax_id: r.tax_id ?? '', payee_address: addressOf(r), form_type: (r.tax_id ?? '').startsWith('0') ? 'S53' : 'S03' })} /></Field>
+          <Field label="เลือกผู้จำหน่ายจากทะเบียน" hint="เติมชื่อ เลขผู้เสียภาษี ที่อยู่ แบบ ประเภทเงินได้ อัตรา เงื่อนไข จากทะเบียน — แก้ได้ในใบนี้ (ไม่แก้ทะเบียน)" wide>
+            <SearchPick<Party> endpoint="/api/v1/suppliers" value={party} label={(r) => r.name} describe={(r) => r.tax_id ?? ''} onPick={(r) => void pickParty(r)} aria-label="ผู้จำหน่าย" /></Field>
           <Field label="ชื่อผู้ถูกหักภาษี" req wide><input autoFocus value={f.payee_name} maxLength={200} onChange={(e) => set({ payee_name: e.target.value })} /></Field>
-          <Field label="เลขประจำตัวผู้เสียภาษี"><input className="mono" value={f.payee_tax_id} maxLength={13} onChange={(e) => set({ payee_tax_id: e.target.value.replace(/\D/g, '') })} /></Field>
+          <Field label="เลขประจำตัวผู้เสียภาษี / สาขา"><div className="pair"><input className="mono" value={f.payee_tax_id} maxLength={13} onChange={(e) => set({ payee_tax_id: e.target.value.replace(/\D/g, '') })} aria-label="เลขประจำตัวผู้เสียภาษี" />
+            <input className="mono" value={f.payee_tax_branch_no} maxLength={5} placeholder="00000" onChange={(e) => set({ payee_tax_branch_no: e.target.value.replace(/\D/g, '') })} aria-label="สาขา" /></div></Field>
           <Field label="ประเภทเงินได้" req><input value={f.income_type} maxLength={60} onChange={(e) => set({ income_type: e.target.value })} /></Field>
           <Field label="ที่อยู่" wide><input value={f.payee_address} maxLength={500} onChange={(e) => set({ payee_address: e.target.value })} /></Field>
           <Field label="จำนวนเงินที่จ่าย / อัตรา (%) / ภาษี"><div className="pair three"><input className="r" inputMode="decimal" value={f.paid_amount} onChange={(e) => set({ paid_amount: e.target.value.replace(/[^\d.]/g, '') })} aria-label="จ่าย" />
