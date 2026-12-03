@@ -9,6 +9,8 @@ import { useBalanceFill } from '../../components/BalanceFill';
 
 interface TLine { key: number; account_id: string | null; department_id: string | null; description: string; side: 'D' | 'C'; amount: string }
 let seq = 0;
+/** minus sign = wrong side (owner 04/12/2569): amount -100 on Dr = Cr 100 */
+const flipT = (l: TLine): TLine => (d(l.amount || 0).isNegative() ? { ...l, side: l.side === 'D' ? 'C' : 'D', amount: d(l.amount).neg().toFixed(2) } : l);
 const blank = (side: 'D' | 'C' = 'D'): TLine => ({ key: ++seq, account_id: null, department_id: null, description: '', side, amount: '' });
 
 export function useTemplates() {
@@ -72,16 +74,17 @@ export function TemplateForm({ id, initialCode = '', onClose, onSaved }: { id: s
     setTimeout(() => gridRef.current?.querySelector<HTMLInputElement>(`tr[data-k="${n.key}"] input`)?.focus(), 0);
   };
   const delLine = (k: number) => setLines((ls) => (ls.length > 1 ? ls.filter((l) => l.key !== k) : [blank()]));
+  const eff = useMemo(() => lines.map(flipT), [lines]);
   const totals = useMemo(() => {
-    const dr = lines.filter((l) => l.side === 'D').reduce((s, l) => s.plus(d(l.amount)), d(0));
-    const cr = lines.filter((l) => l.side === 'C').reduce((s, l) => s.plus(d(l.amount)), d(0));
-    return { dr, cr, hasAmount: lines.some((l) => !d(l.amount).isZero()) };
-  }, [lines]);
+    const dr = eff.filter((l) => l.side === 'D').reduce((s, l) => s.plus(d(l.amount)), d(0));
+    const cr = eff.filter((l) => l.side === 'C').reduce((s, l) => s.plus(d(l.amount)), d(0));
+    return { dr, cr, hasAmount: eff.some((l) => !d(l.amount).isZero()) };
+  }, [eff]);
 
   const save = async () => {
     if (!h || busy) return;
     setErr(null); setBusy(true);
-    const body = { code: h.code, name: h.name, name_en: h.name_en || null, lines: lines.filter((l) => l.account_id || l.description || l.amount).map((l) => ({ account_id: l.account_id, department_id: l.department_id, description: l.description || null, side: l.side, amount: l.amount || null })) };
+    const body = { code: h.code, name: h.name, name_en: h.name_en || null, lines: eff.filter((l) => l.account_id || l.description || l.amount).map((l) => ({ account_id: l.account_id, department_id: l.department_id, description: l.description || null, side: l.side, amount: l.amount || null })) };
     try {
       const r = id ? await api.put<{ id: string }>(`/api/v1/gl/templates/${id}`, body) : await api.post<{ id: string }>('/api/v1/gl/templates', body);
       toast(`บันทึกต้นแบบ ${h.code} แล้ว`);
@@ -91,9 +94,9 @@ export function TemplateForm({ id, initialCode = '', onClose, onSaved }: { id: s
   };
   const remove = () => api.del(`/api/v1/gl/templates/${id}`).then(() => { toast('ลบต้นแบบแล้ว'); setDelAsk(false); qc.invalidateQueries({ queryKey: ['templates'] }); onClose(); }).catch((e) => { setDelAsk(false); toastError(e); });
   useHotkeys({ F9: save, 'Ctrl+S': save, 'Ctrl+Insert': addLine }, [h, lines, busy]);
-  // balancing amount auto-fill / F2 (owner 03/12/2569, docs/18 sec 3) — one amount cell + Dr/Cr side
-  const bal = useBalanceFill({ gridRef, enabled: !!h,
-    rows: lines.map((l) => ({ key: l.key, account_id: l.account_id, debit: l.side === 'D' ? l.amount : '', credit: l.side === 'C' ? l.amount : '', side: l.side === 'D' ? 'debit' as const : 'credit' as const })),
+  // balancing amount F2 only (owner 03/12/2569 · no auto-fill 04/12/2569, docs/18 sec 3) — one amount cell + Dr/Cr side
+  useBalanceFill({ gridRef, enabled: !!h,
+    rows: eff.map((l) => ({ key: l.key, account_id: l.account_id, debit: l.side === 'D' ? l.amount : '', credit: l.side === 'C' ? l.amount : '' })),
     apply: (k, side, amt) => setLine(Number(k), { side: side === 'debit' ? 'D' : 'C', amount: amt }) });
 
   const issueLines = new Set(((err as { issues?: Array<{ line?: number }> })?.issues ?? []).map((i) => i.line).filter((x) => x !== undefined));
@@ -109,7 +112,7 @@ export function TemplateForm({ id, initialCode = '', onClose, onSaved }: { id: s
             <Field label="รายละเอียด" req><input value={h.name} maxLength={120} onChange={(e) => setH({ ...h, name: e.target.value })} placeholder="เช่น ต้นแบบ บันทึกค่าใช้จ่ายประจำเดือน" /></Field>
             <Field label="รายละเอียด (อังกฤษ)" wide><input value={h.name_en} maxLength={120} onChange={(e) => setH({ ...h, name_en: e.target.value })} /></Field>
           </div>
-          <div className="table-wrap lines" ref={gridRef} onKeyDownCapture={bal.onKeyDownCapture} onFocusCapture={bal.onFocusCapture} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).dataset.last != null && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); addLine(); } }}>
+          <div className="table-wrap lines" ref={gridRef} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).dataset.last != null && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); addLine(); } }}>
             <table className="grid">
               <thead><tr><th style={{ width: 36 }}>#</th><th style={{ width: 170 }}>เลขที่บัญชี</th><th>ชื่อบัญชี</th><th style={{ width: 100 }}>แผนก</th><th>คำอธิบาย</th><th style={{ width: 124 }}>Dr/Cr</th><th className="r" style={{ width: 140 }}>จำนวนเงิน</th><th style={{ width: 40 }} /></tr></thead>
               <tbody>
@@ -132,7 +135,7 @@ export function TemplateForm({ id, initialCode = '', onClose, onSaved }: { id: s
                           <option value="D">Dr. เดบิต</option><option value="C">Cr. เครดิต</option>
                         </select>
                       </td>
-                      <td><MoneyInput value={l.amount} onChange={(v) => setLine(l.key, { amount: v })} data-side="amount" placeholder="ป้อนตอนใช้" {...(i === lines.length - 1 ? { 'data-last': '' } : {})} /></td>
+                      <td><MoneyInput value={l.amount} onChange={(v) => setLine(l.key, { amount: v })} onNegative={() => setLines((ls) => ls.map((x) => (x.key === l.key ? flipT(x) : x)))} data-side="amount" placeholder="ป้อนตอนใช้" {...(i === lines.length - 1 ? { 'data-last': '' } : {})} /></td>
                       <td><button type="button" className="icon-btn" tabIndex={-1} onClick={() => delLine(l.key)} title="ลบบรรทัด">✕</button></td>
                     </tr>
                   );

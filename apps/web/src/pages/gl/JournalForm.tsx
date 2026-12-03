@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { d, departmentForBranch, fillLineDepartments, fmt, journalTotals, todayIso, userPickedDept } from '@buddy/core';
+import { d, departmentForBranch, fillLineDepartments, fmt, journalTotals, normalizeDrCr, todayIso, userPickedDept } from '@buddy/core';
 import { api, type Book, type Department, type Template, type TemplateDetail } from '../../api';
 import { bookColor, bookStyle } from '../../bookColor';
 import { useCan, useSession } from '../../session';
@@ -199,18 +199,19 @@ export function JournalFormPage() {
     api.get<{ voucher_no: string }>('/api/v1/gl/journals-next-no', { book_id: h.journal_book_id, date: h.voucher_date }).then((r) => setNextNo(r.voucher_no)).catch(() => setNextNo(''));
   }, [isNew, h.journal_book_id, h.voucher_date, saves]);
 
-  const totals = useMemo(() => journalTotals(lines), [lines]);
+  // minus sign = wrong side: totals/F2/save read the moved amount at once; the cell moves when the cursor leaves it (owner 04/12/2569)
+  const effLines = useMemo(() => lines.map(normalizeDrCr), [lines]);
+  const totals = useMemo(() => journalTotals(effLines), [effLines]);
   const setLine = (k: number, p: Partial<Line>) => { setDirty(true); setLines((ls) => ls.map((l) => (l.key === k ? { ...l, ...p } : l))); };
+  const flipLine = (k: number) => setLines((ls) => ls.map((l) => (l.key === k ? normalizeDrCr(l) : l)));
   const jobs = useJobs();
   const jobOn = showJob(jobs.enabled, ...lines.map((l) => l.project_id));
   const addLine = () => {
-    // บรรทัดใหม่: ใส่ยอดต่างให้อัตโนมัติด้านตรงข้าม และคำอธิบายเดิม (เหมือนเขียนใบสำคัญด้วยมือ)
+    // บรรทัดใหม่: คำอธิบายเดิม · ไม่ใส่ยอดต่างให้เอง (เจ้าของ 04/12/2569 — ยังคีย์ไม่หมด · ต้องการยอดให้ดุลกด F2)
     (document.activeElement as HTMLElement | null)?.blur?.();
     setTimeout(() => {
       const n = blank();
       setLines((ls) => {
-        const diff = journalTotals(ls).diff;
-        if (!diff.isZero()) { if (diff.isPositive()) n.credit = diff.toFixed(2); else n.debit = diff.neg().toFixed(2); }
         n.description = h.description || (ls.at(-1)?.description ?? '');   // คำอธิบายหัวก่อน (เจ้าของ 17/11/2569) · ไม่มีคำอธิบายหัว = ตามบรรทัดก่อน
         // แผนก: บริษัทใช้แผนก = ตัวเติมด้านล่างเติมให้ (สาขาด้านบน → บรรทัดก่อน — เจ้าของ 03/12/2569) · ไม่ใช้แผนก = ตามบรรทัดก่อน (01/11/2569)
         if (!usesDept) n.department_id = ls.at(-1)?.department_id ?? null;
@@ -225,14 +226,14 @@ export function JournalFormPage() {
     if (t.dataset.credit == null) return false;
     const tr = t.closest<HTMLTableRowElement>('tr[data-k]');
     const l = lines.find((x) => String(x.key) === tr?.dataset.k);
-    if (!l?.account_id || d(l.debit || 0).gt(0) || d(l.credit || 0).gt(0)) return false;
+    if (!l?.account_id || !d(l.debit || 0).isZero() || !d(l.credit || 0).isZero()) return false;
     const dr = tr?.querySelectorAll<HTMLInputElement>('input[inputmode=decimal]')[0];
     toast('ป้อนยอดเดบิตหรือเครดิตของบรรทัดนี้ก่อน', 'warn', dr ?? t);
     dr?.focus();
     return true;
   };
   /** รายการครบ: มีบัญชีทุกบรรทัดที่มียอด อย่างน้อย 2 บรรทัด และเดบิต = เครดิต */
-  const complete = () => { const used = lines.filter((l) => d(l.debit || 0).gt(0) || d(l.credit || 0).gt(0)); return used.length >= 2 && used.every((l) => l.account_id) && totals.balanced; };
+  const complete = () => { const used = effLines.filter((l) => d(l.debit || 0).gt(0) || d(l.credit || 0).gt(0)); return used.length >= 2 && used.every((l) => l.account_id) && totals.balanced; };
   /** จากหัวใบสำคัญไปช่องเลขที่บัญชีบรรทัดแรกที่ยังว่าง (หรือบรรทัดแรก) */
   const toLines = () => {
     if (tab !== 'lines') setTab('lines');
@@ -258,7 +259,7 @@ export function JournalFormPage() {
       if (gaps.length) { setTaxFlow({ andNew }); setTab(gaps[0]!.key); setAutoOpen((n) => n + 1); return; }
     }
     setErr(null); setBusy(true);
-    const body = { ...h, branch_id: br.body, voucher_no: ownNo || (manualNo ? null : undefined), description: h.description || null, reference: h.reference || null, lines: lines.map((l) => ({ account_id: l.account_id, department_id: l.department_id, project_id: l.project_id ?? null, description: l.description || null, debit: l.debit || '0', credit: l.credit || '0', line_note: l.line_note || null, line_note_print: !!l.line_note_print })),
+    const body = { ...h, branch_id: br.body, voucher_no: ownNo || (manualNo ? null : undefined), description: h.description || null, reference: h.reference || null, lines: effLines.map((l) => ({ account_id: l.account_id, department_id: l.department_id, project_id: l.project_id ?? null, description: l.description || null, debit: l.debit || '0', credit: l.credit || '0', line_note: l.line_note || null, line_note_print: !!l.line_note_print })),
       ...(isNew ? { vat: drafts.vat.map(vatPayload), wht: drafts.wht.map(whtPayload) } : {}) };
     try {
       const r = isNew ? await api.post<{ id: string; voucher_no: string }>('/api/v1/gl/journals', body) : await api.put<{ id: string; voucher_no: string }>(`/api/v1/gl/journals/${id}`, body);
@@ -283,8 +284,8 @@ export function JournalFormPage() {
     if (!editable || !settings.data || !depts.data || !accts.data) return;
     setLines((ls) => fillLineDepartments(ls, { branchDept, companyUsesDept: usesDept, needsDept: (l) => !!acctOf(l.account_id)?.use_department }));
   }, [lines, branchDept, usesDept, editable, settings.data, depts.data, accts.data]);   // eslint-disable-line react-hooks/exhaustive-deps
-  // ยอดที่ทำให้ดุล เติมให้เอง / F2 (owner 03/12/2569, docs/18 sec 3)
-  const bal = useBalanceFill({ gridRef, rows: lines, enabled: editable && tab === 'lines',
+  // ยอดที่ทำให้ดุล กด F2 เท่านั้น (owner 03/12/2569 + no auto-fill 04/12/2569, docs/18 sec 3)
+  useBalanceFill({ gridRef, rows: effLines, enabled: editable && tab === 'lines',
     apply: (k, side, amt) => setLine(Number(k), side === 'debit' ? { debit: amt, credit: '' } : { credit: amt, debit: '' }) });
   // บรรทัดบัญชีภาษีซื้อ/ภาษีขาย/เช็คจ่าย/เช็ครับล่วงหน้า → แท็บป้อนรายละเอียด (S-GL-03 / S-GL-04)
   const roles = useQuery({ queryKey: ['default-accounts'], queryFn: () => api.get<Array<{ role: string; account_id: string }>>('/api/v1/gl/default-accounts') });
@@ -405,7 +406,7 @@ export function JournalFormPage() {
         ...TAX_TABS.map(([key, label]) => ({ key, label, badge: sums[key].isZero() ? undefined : fmt(sums[key].abs().toFixed(2)) })), ...(!isNew ? [{ key: 'history', label: 'ประวัติการแก้ไข' }] : [])]} />
       <fieldset disabled={!editable} onKeyDown={(e) => navKey(e, ed.end)} className={cx(tab === 'lines' && 'jv-lines')}>
         {tab === 'lines' && (
-          <div className="table-wrap lines" ref={gridRef} onKeyDownCapture={bal.onKeyDownCapture} onFocusCapture={bal.onFocusCapture} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && amountMissing(e.target as HTMLElement)) { e.preventDefault(); e.stopPropagation(); return; } if (e.key === 'Enter' && (e.target as HTMLElement).dataset.last != null && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); if (complete()) ed.end(); else addLine(); } }}>
+          <div className="table-wrap lines" ref={gridRef} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && amountMissing(e.target as HTMLElement)) { e.preventDefault(); e.stopPropagation(); return; } if (e.key === 'Enter' && (e.target as HTMLElement).dataset.last != null && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); if (complete()) ed.end(); else addLine(); } }}>
             <table className="grid">
               <thead><tr><th style={{ width: 36 }}>#</th><th style={{ width: 170 }}>เลขที่บัญชี</th><th>ชื่อบัญชี</th>{jobOn && <th style={{ width: 84 }} title="Job/โครงการ (ไม่บังคับ) — บรรทัดใหม่ใช้ Job ของบรรทัดก่อน">Job</th>}<th style={{ width: 110 }}>แผนก</th><th>คำอธิบายรายการ</th><th className="r" style={{ width: 140 }}>เดบิต</th><th className="r" style={{ width: 140 }}>เครดิต</th><th style={{ width: 40 }} /></tr></thead>
               <tbody>
@@ -424,8 +425,8 @@ export function JournalFormPage() {
                         </select>
                       </td>
                       <td><div className="desc-cell"><input value={l.description} maxLength={200} onChange={(e) => setLine(l.key, { description: e.target.value })} aria-label="คำอธิบายรายการ" placeholder={h.description || undefined} /><LineNoteButton note={l.line_note} print={l.line_note_print} disabled={!editable} label={l.description} onChange={(v) => setLine(l.key, v)} /></div><LineNotePreview note={l.line_note} print={l.line_note_print} /></td>
-                      <td><MoneyInput value={l.debit} onChange={(v) => setLine(l.key, { debit: v, credit: v ? '' : l.credit })} data-side="debit" aria-label={`เดบิต บรรทัด ${i + 1}`} /></td>
-                      <td><MoneyInput value={l.credit} onChange={(v) => setLine(l.key, { credit: v, debit: v ? '' : l.debit })} data-credit="" data-side="credit" aria-label={`เครดิต บรรทัด ${i + 1}`} {...(i === lines.length - 1 ? { 'data-last': '' } : {})} /></td>
+                      <td><MoneyInput value={l.debit} onChange={(v) => setLine(l.key, { debit: v, credit: v ? '' : l.credit })} onNegative={() => flipLine(l.key)} data-side="debit" aria-label={`เดบิต บรรทัด ${i + 1}`} /></td>
+                      <td><MoneyInput value={l.credit} onChange={(v) => setLine(l.key, { credit: v, debit: v ? '' : l.debit })} onNegative={() => flipLine(l.key)} data-credit="" data-side="credit" aria-label={`เครดิต บรรทัด ${i + 1}`} {...(i === lines.length - 1 ? { 'data-last': '' } : {})} /></td>
                       <td><button type="button" className="icon-btn" tabIndex={-1} onClick={() => delLine(l.key)} title="ลบบรรทัด">✕</button></td>
                     </tr>
                   );
@@ -462,7 +463,7 @@ export function JournalFormPage() {
       {!fromDoc && (isNew || doc.data) && (tab === 'chqP' || tab === 'chqR') && <JvChequeTab key={tab} direction={tab === 'chqP' ? 'P' : 'R'} journal={{ id: linkInfo.id, voucher_no: linkInfo.no, date: linkInfo.date }} lineAmount={sums[tab].toFixed(2)} editable={tabEditable} />}
       {j && <p className="hint">สร้างโดย {j.created_by_name ?? 'นำเข้าจากระบบเดิม'} · <DateText v={j.created_at.slice(0, 10)} /> · แก้ไขล่าสุด <DateText v={j.updated_at.slice(0, 10)} /></p>}
       {vatAsk && <VatClosingModal workDate={h.voucher_date} onClose={() => setVatAsk(false)} onOk={fillVatClosing} />}
-      <KeyHints keys={[['Enter', 'ช่องถัดไป (ช่องสุดท้าย = ถามบันทึก)'], ['Alt+E', 'แก้ไขเอกสารที่บันทึกแล้ว'], ['F4', 'ค้นหาบัญชี / ต้นแบบ (ที่ช่องเลขที่)'], ['Ctrl+F6', 'คัดลอกจากใบสำคัญอื่น'],['F9', 'บันทึก'], ['Ctrl+Enter', 'บันทึก+ใหม่'], ['Ctrl+Ins', 'เพิ่มบรรทัด'], ['F2', 'ใส่ยอดให้ดุล (บรรทัดที่เคอร์เซอร์อยู่)'], ['Alt+C', 'ยกเลิกเอกสาร'], ['Alt+P', 'พิมพ์'], ['Esc', 'กลับรายการ']]} />
+      <KeyHints keys={[['Enter', 'ช่องถัดไป (ช่องสุดท้าย = ถามบันทึก)'], ['Alt+E', 'แก้ไขเอกสารที่บันทึกแล้ว'], ['F4', 'ค้นหาบัญชี / ต้นแบบ (ที่ช่องเลขที่)'], ['Ctrl+F6', 'คัดลอกจากใบสำคัญอื่น'],['F9', 'บันทึก'], ['Ctrl+Enter', 'บันทึก+ใหม่'], ['Ctrl+Ins', 'เพิ่มบรรทัด'], ['F2', 'ใส่ยอดให้ดุล (บรรทัดที่เคอร์เซอร์อยู่)'], ['-', 'คีย์ผิดฝั่ง: ใส่ - หน้าตัวเลข = ย้ายไปอีกฝั่ง'], ['Alt+C', 'ยกเลิกเอกสาร'], ['Alt+P', 'พิมพ์'], ['Esc', 'กลับรายการ']]} />
       {cancelAsk && <CancelDialog onClose={() => setCancelAsk(false)} onOk={(reason) => api.post(`/api/v1/gl/journals/${id}/cancel`, { reason }).then(() => { toast('ยกเลิกใบสำคัญแล้ว'); setCancelAsk(false); qc.invalidateQueries({ queryKey: ['journal', id] }); qc.invalidateQueries({ queryKey: ['journals'] }); }).catch(toastError)} />}
       {tplPick !== null && (
         <Lookup<Template> title="เลือกต้นแบบวิธีการบันทึก" rows={templates.data ?? []} initial={tplPick}

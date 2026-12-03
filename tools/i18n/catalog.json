@@ -12003,6 +12003,14 @@
 ]
 },
 {
+"th": "คีย์ผิดฝั่ง: ใส่ - หน้าตัวเลข = ย้ายไปอีกฝั่ง",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/Opening.tsx"
+]
+},
+{
 "th": "คืนสินค้า",
 "n": 2,
 "files": [

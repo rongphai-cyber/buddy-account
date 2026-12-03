@@ -1,6 +1,6 @@
 import { useRef, useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, fmt } from '@buddy/core';
+import { d, fmt, normalizeDrCr } from '@buddy/core';
 import { api, type Department, type FiscalYear } from '../../api';
 import { useBalanceFill } from '../../components/BalanceFill';
 import { AccountCell, useAccounts } from '../../components/AccountCell';
@@ -34,27 +34,30 @@ export function OpeningPage() {
     setStart(cur.data.as_of_period_start ?? years.data?.[0]?.start_date ?? '');
     setTouched(false);
   }, [cur.data, years.data]);
-  const tot = useMemo(() => rows.reduce((s, r) => ({ dr: s.dr.plus(d(r.debit)), cr: s.cr.plus(d(r.credit)) }), { dr: d(0), cr: d(0) }), [rows]);
+  // minus sign = wrong side (owner 04/12/2569): totals/F2/save read the moved amount; the cell moves when the cursor leaves it
+  const eff = useMemo(() => rows.map(normalizeDrCr), [rows]);
+  const tot = useMemo(() => eff.reduce((s, r) => ({ dr: s.dr.plus(d(r.debit)), cr: s.cr.plus(d(r.credit)) }), { dr: d(0), cr: d(0) }), [eff]);
   const set = (key: number, p: Partial<Row>) => { setTouched(true); setRows((rs) => { const n = rs.map((r) => (r.key === key ? { ...r, ...p } : r)); if (n.at(-1)!.account_id) n.push({ key: ++k, account_id: null, department_id: null, branch_id: n.at(-1)!.branch_id, debit: '', credit: '' }); return n; }); };
-  const save = () => api.put('/api/v1/gl/opening', { period_start: start, rows: rows.filter((r) => r.account_id).map((r) => ({ account_id: r.account_id, department_id: r.department_id, branch_id: r.branch_id, debit: r.debit || '0', credit: r.credit || '0' })) })
+  const save = () => api.put('/api/v1/gl/opening', { period_start: start, rows: eff.filter((r) => r.account_id).map((r) => ({ account_id: r.account_id, department_id: r.department_id, branch_id: r.branch_id, debit: r.debit || '0', credit: r.credit || '0' })) })
     .then((r) => { setTouched(false); toast('บันทึกยอดยกมาแล้ว'); for (const w of (r as { warnings?: string[] }).warnings ?? []) toast(w, 'warn'); qc.invalidateQueries(); }).catch(setErr);
-  useHotkeys({ F9: save, 'Ctrl+S': save }, [rows, start]);
-  // F2 = balancing amount on the row under the cursor (owner 03/12/2569, docs/18 sec 3) — no auto-fill here: rows are keyed one by one and stay out of balance until the last
+  useHotkeys({ F9: save, 'Ctrl+S': save }, [eff, start]);
+  const flip = (key: number) => setRows((rs) => rs.map((r) => (r.key === key ? normalizeDrCr(r) : r)));
+  // F2 = balancing amount on the row under the cursor (owner 03/12/2569, docs/18 sec 3) — no auto-fill (owner 04/12/2569)
   const gridRef = useRef<HTMLDivElement>(null);
-  const bal = useBalanceFill({ gridRef, rows, enabled: true, auto: false,
+  useBalanceFill({ gridRef, rows: eff, enabled: true,
     apply: (key, side, amt) => set(Number(key), side === 'debit' ? { debit: amt, credit: '' } : { credit: amt, debit: '' }) });
   // ถามก่อนออกจากหน้าเมื่อยังไม่บันทึก (HANDOFF 149)
   useUnsaved(touched, { word: 'ยอดยกมา', save: () => void save() });
   const name = (id: string | null) => accts.data?.find((a) => a.id === id)?.name_th ?? '';
   const diff = tot.dr.minus(tot.cr);
-  const brTot = multi ? branches.map((x) => ({ x, v: rows.filter((r) => r.account_id && (r.branch_id ?? '') === (x.is_head_office ? '' : x.id)).reduce((t, r) => t.plus(d(r.debit || 0)).minus(d(r.credit || 0)), d(0)) })) : [];
+  const brTot = multi ? branches.map((x) => ({ x, v: eff.filter((r) => r.account_id && (r.branch_id ?? '') === (x.is_head_office ? '' : x.id)).reduce((t, r) => t.plus(d(r.debit || 0)).minus(d(r.credit || 0)), d(0)) })) : [];
   return (
     <div className="page" data-tone="gl">
       <PageHead eyebrow="บัญชี › บันทึกยอดยกมา" title="ยอดยกมาบัญชีแยกประเภท" lead={<>ยอดยกมา ณ ต้นงวดแรกของรอบบัญชี <b><DateText v={start} /></b> — เดบิตรวมต้องเท่ากับเครดิตรวม แล้วตรวจด้วยงบทดลอง</>}
         actions={<button className="primary" onClick={save}>บันทึก <kbd>F9</kbd></button>} />
       <label className="inline">งวดที่เริ่มใช้ <select value={start} onChange={(e) => { setStart(e.target.value); setTouched(true); }}>{years.data?.flatMap((y) => y.periods.slice(0, 1).map((p) => <option key={p.id} value={p.start_date}>ปี {y.code} (เริ่ม {p.start_date})</option>))}</select></label>
       <ErrorBox error={err} />
-      <div className="table-wrap lines tall" ref={gridRef} onKeyDown={navKey} onKeyDownCapture={bal.onKeyDownCapture} onFocusCapture={bal.onFocusCapture}>
+      <div className="table-wrap lines tall" ref={gridRef} onKeyDown={navKey}>
         <table className="grid">
           <thead><tr><th style={{ width: 180 }}>เลขที่บัญชี</th><th>ชื่อบัญชี</th><th style={{ width: 120 }}>แผนก</th>{multi && <th style={{ width: 170 }}>สาขา</th>}<th className="r" style={{ width: 160 }}>เดบิต</th><th className="r" style={{ width: 160 }}>เครดิต</th></tr></thead>
           <tbody>
@@ -64,8 +67,8 @@ export function OpeningPage() {
                 <td className="small">{name(r.account_id)}</td>
                 <td><AddWrap kind="dept"><select value={r.department_id ?? ''} onChange={(e) => set(r.key, { department_id: e.target.value || null })}><option value="">—</option>{depts.data?.map((x) => <option key={x.id} value={x.id}>{x.code}</option>)}</select></AddWrap></td>
                 {multi && <td><select value={r.branch_id ?? ''} aria-label="สาขา" onChange={(e) => set(r.key, { branch_id: e.target.value || null })}>{branches.map((x) => <option key={x.id} value={x.is_head_office ? '' : x.id}>{x.code} {x.name}</option>)}</select></td>}
-                <td><MoneyInput value={r.debit} onChange={(v) => set(r.key, { debit: v, credit: v ? '' : r.credit })} data-side="debit" /></td>
-                <td><MoneyInput value={r.credit} onChange={(v) => set(r.key, { credit: v, debit: v ? '' : r.debit })} data-side="credit" /></td>
+                <td><MoneyInput value={r.debit} onChange={(v) => set(r.key, { debit: v, credit: v ? '' : r.credit })} onNegative={() => flip(r.key)} data-side="debit" /></td>
+                <td><MoneyInput value={r.credit} onChange={(v) => set(r.key, { credit: v, debit: v ? '' : r.debit })} onNegative={() => flip(r.key)} data-side="credit" /></td>
               </tr>
             ))}
           </tbody>
@@ -73,7 +76,7 @@ export function OpeningPage() {
         </table>
       </div>
       {multi && <p className="hint">ยอดยกมาแยกสาขา: {brTot.map(({ x, v }) => <span key={x.id} className={cx(!v.isZero() && 'bad')}>{x.code} {v.isZero() ? 'ดุล ✓' : `ต่าง ${fmt(v.abs())}`} · </span>)}{BR_NOTE}</p>}
-      <KeyHints keys={[['Enter', 'ช่องถัดไป'], ['F4', 'ค้นหาบัญชี'], ['F2', 'ใส่ยอดให้ดุล (บรรทัดที่เคอร์เซอร์อยู่)'], ['F9', 'บันทึก']]} />
+      <KeyHints keys={[['Enter', 'ช่องถัดไป'], ['F4', 'ค้นหาบัญชี'], ['F2', 'ใส่ยอดให้ดุล (บรรทัดที่เคอร์เซอร์อยู่)'], ['-', 'คีย์ผิดฝั่ง: ใส่ - หน้าตัวเลข = ย้ายไปอีกฝั่ง'], ['F9', 'บันทึก']]} />
     </div>
   );
 }

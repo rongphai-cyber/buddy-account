@@ -1937,6 +1937,7 @@
 "คีย์ครบแล้ว — บันทึก{0}?": "All fields entered — save {0}?",
 "คีย์จำนวนเงินที่ต้องการ — โปรแกรมคิดส่วนลด (หรือราคาต่อหน่วย) ให้": "Type the amount you want — the discount (or unit price) is calculated for you",
 "คีย์ที่ Buddy": "Keyed in Buddy",
+"คีย์ผิดฝั่ง: ใส่ - หน้าตัวเลข = ย้ายไปอีกฝั่ง": "Wrong side: type - before the number = move it to the other side",
 "คีย์รายการครบแล้ว — บันทึกเอกสาร หรือกลับไปคีย์{0}ต่อ": "Lines done — save the document, or go back to keying {0}",
 "คีย์เลขสาขา 5 หลัก — ไม่ครบเติม 0 ข้างหน้าให้ · ว่าง = สำนักงานใหญ่": "Type a 5-digit branch number — padded with leading zeros · blank = head office",
 "คีย์เลขสาขาอื่น…": "Type another branch…",

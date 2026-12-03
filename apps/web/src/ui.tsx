@@ -489,7 +489,7 @@ function Calendar({ value, ys, onPick, onClose }: { value: string | null; ys: Ye
 }
 
 /** ช่องจำนวนเงิน — แสดงจุลภาคเมื่อไม่ได้แก้ไข, ค่าเป็นข้อความทศนิยม */
-export function MoneyInput({ value, onChange, disabled, invalid, className, ...rest }: { value: string | null | undefined; onChange: (v: string) => void; disabled?: boolean; invalid?: boolean; className?: string; [k: string]: unknown }) {
+export function MoneyInput({ value, onChange, onNegative, disabled, invalid, className, ...rest }: { value: string | null | undefined; onChange: (v: string) => void; /** ออกจากช่องด้วยยอดติดลบ (คีย์ผิดฝั่ง → ย้ายไปอีกฝั่ง · เจ้าของ 04/12/2569) */ onNegative?: () => void; disabled?: boolean; invalid?: boolean; className?: string; [k: string]: unknown }) {
   const [focus, setFocus] = useState(false);
   const [draft, setDraft] = useState('');
   const box = useRef<HTMLInputElement>(null);
@@ -506,7 +506,7 @@ export function MoneyInput({ value, onChange, disabled, invalid, className, ...r
   return (
     <input {...rest} ref={box} className={cx('num', className)} inputMode="decimal" value={shown} disabled={disabled} aria-invalid={invalid || undefined}
       onFocus={(e) => { setFocus(true); setDraft(value && parseFloat(value) !== 0 ? value : ''); const el = e.target; setTimeout(() => { if (document.activeElement === el) el.select(); }, 0); }}
-      onBlur={() => { setFocus(false); const v = parseInput(draft); onChange(v === null ? (value ?? '') : v.isZero() ? '' : v.toFixed(2)); }}
+      onBlur={() => { setFocus(false); const v = parseInput(draft); onChange(v === null ? (value ?? '') : v.isZero() ? '' : v.toFixed(2)); if (v?.isNegative() && onNegative) onNegative(); }}
       onChange={(e) => {
         // ส่งค่าทันทีที่พิมพ์ (ไม่รอออกจากช่อง) — กด F9 ขณะอยู่ในช่องแล้วบันทึกค่าที่เพิ่งพิมพ์
         setDraft(e.target.value);

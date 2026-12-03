@@ -35,13 +35,15 @@ export function balancingAmount(lines: readonly Pick<JournalLineInput, 'debit' |
 }
 
 /**
- * เติมให้เองเมื่อเคอร์เซอร์มาถึงช่องเงินของบรรทัด: มีบัญชีแล้ว ยังไม่มียอดทั้งสองฝั่ง และใบยังไม่ดุล
- * (ไม่ทับยอดที่ผู้ใช้คีย์ไว้ · ใบดุลแล้วไม่เติม)
+ * คีย์ยอดผิดฝั่ง → ใส่เครื่องหมายลบ แล้วยอดย้ายไปอีกฝั่งเป็นยอดบวก (เจ้าของ 04/12/2569 ภาพสมุดรายวัน JV251231002)
+ * เดบิต -100 = เครดิต 100 · เครดิต -100 = เดบิต 100 · ไม่มียอดติดลบ = คืนบรรทัดเดิม
+ * (ไม่มีการเติมยอดให้ดุลเองแล้ว — เจ้าของ 04/12/2569: ยังคีย์ไม่หมด จะคีย์อีกหลายบรรทัด · ต้องการยอดให้ดุล = กด F2 → balancingAmount)
  */
-export function autoBalanceFor(lines: readonly Pick<JournalLineInput, 'account_id' | 'debit' | 'credit'>[], index: number): { side: 'debit' | 'credit'; amount: Decimal } | null {
-  const l = lines[index];
-  if (!l?.account_id || !d(l.debit || 0).isZero() || !d(l.credit || 0).isZero()) return null;
-  return balancingAmount(lines, index);
+export function normalizeDrCr<T extends { debit: string; credit: string }>(l: T): T {
+  const dr = d(l.debit || 0), cr = d(l.credit || 0);
+  if (!dr.isNegative() && !cr.isNegative()) return l;
+  const net = round2(dr.minus(cr));
+  return { ...l, debit: net.isPositive() ? net.toFixed(2) : '', credit: net.isNegative() ? net.neg().toFixed(2) : '' };
 }
 
 /**
