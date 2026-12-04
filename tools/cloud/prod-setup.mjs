@@ -7,6 +7,11 @@
 //                                                  ซ้อมกับ PostgreSQL ในเครื่อง (พอร์ต 5544) ด้วยฐานชื่อ rehearse_* แล้วลบทิ้ง — ไม่แตะ DEMO
 //   node tools/cloud/prod-setup.mjs --r2           ตรวจที่เก็บไฟล์ R2 ของแต่ละโปรแกรม (กุญแจจาก set-r2-keys.ps1): put → get → ที่อยู่แบบเซ็น → ไม่เซ็นต้องถูกปฏิเสธ → delete
 //   ตัวเลือก: --env <ไฟล์>
+//   WTS-HR (1 ลูกค้า 1 ฐาน wtshr_<รหัสลูกค้า> · เจ้าของ 05/12/2569 · HANDOFF 252) — ทุกครั้งที่รัน: อัปเดตทุกฐาน wtshr_* + รายงานทีละฐาน
+//     --hr-demo                                    สร้าง/เติมบริษัทตัวอย่าง wtshr_demo (ข้อมูลทดสอบทั้งปี)
+//     --hr-add <รหัสลูกค้า Buddy> --hr-name "ชื่อลูกค้า" --hr-company <รหัสบริษัท 2–4 ตัว> --hr-company-name "ชื่อบริษัท"
+//                                                  ฐานว่างของลูกค้าใหม่ (ผู้ดูแลคนแรก = ผู้ดูแล Buddy ที่กดการ์ด WTS-HR ครั้งแรก)
+//     กุญแจหลัก WTSHR_SECRET_KEY ใน .data/cloud-prod.env (ไม่มี = สร้างให้ · ต้องตรงกับความลับของ Worker wts-hr — put-secrets.mjs --app hr)
 //
 // ความปลอดภัย
 // - ไม่พิมพ์ URL / รหัสผ่าน / ชื่อเครื่อง / รหัสโปรเจกต์ (ปิดบังทุกบรรทัด รวมผลของโปรแกรมย่อย) · รายงาน .data/cloud-prod-report.md
@@ -14,6 +19,7 @@
 // - ฐานของโปรแกรมที่มีอยู่แล้วต้องมีเครื่องหมาย wts_prod.marker ของเครื่องมือนี้ หรือว่าง — ไม่งั้นไม่แตะ
 // - รันซ้ำได้: migration ทำเฉพาะที่ยังไม่ได้ทำ · ไม่ลบข้อมูลใด ๆ · pg-check (เครื่องมือทดสอบ) ปฏิเสธโปรเจกต์ที่มีฐานเหล่านี้
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -28,13 +34,16 @@ const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] 
 const REHEARSE = flag('--rehearse');
 const CHECK_ONLY = flag('--check');
 const R2_ONLY = flag('--r2');
+const HR_ROOT = resolve(process.env.WTSHR_ROOT ?? 'E:/WTS-SOP');
+const HR_DEMO = flag('--hr-demo');
+const HR_ADD = opt('--hr-add', null);
 const ENV_FILE = resolve(opt('--env', join(ROOT, '.data/cloud-prod.env')));
 const REPORT = join(ROOT, REHEARSE ? '.data/cloud-prod-report-rehearse.md' : R2_ONLY ? '.data/cloud-prod-r2-report.md' : '.data/cloud-prod-report.md');
 const PREFIX = REHEARSE ? 'rehearse_' : '';
 const MARK = 'wts_prod';
 const TZ = 'Asia/Bangkok';
 
-/** ฐานของแต่ละโปรแกรม · repo · role ใต้ RLS · ตาราง migration — wtshr: สร้างฐานไว้ก่อน โค้ดย้ายตอน S4 (HANDOFF 105) */
+/** ฐานของแต่ละโปรแกรม · repo · role ใต้ RLS · ตาราง migration — wtshr: ฐานกลางว่าง (ข้อมูลอยู่ในฐาน wtshr_<ลูกค้า> · ดู hrTenants) */
 const APPS = [
   { key: 'buddy', db: 'buddy', name: 'Buddy Account', root: ROOT, role: 'buddy_app', migTable: 'public.sys_schema_migration' },
   { key: 'pos', db: 'wtspos', name: 'WTS-POS', root: resolve(process.env.WTSPOS_ROOT ?? 'E:/WTS-POS'), role: 'wtspos_app', migTable: 'public.schema_migration' },
@@ -202,6 +211,84 @@ async function r2Main() {
   process.exit(ok ? 0 : 2);
 }
 
+/* ---------------------------------------------------------------- WTS-HR: 1 ลูกค้า 1 ฐาน */
+/** กุญแจหลักของ WTS-HR (ถอดรหัสข้อมูลลับของพนักงาน) — ไม่มีในไฟล์ = สร้างและเก็บ (put-secrets.mjs ใช้ค่าเดียวกัน) */
+function hrSecretKey() {
+  if (REHEARSE) return null;   // ซ้อม = กุญแจในเครื่องของ WTS-HR (.data/hr-secret.key)
+  const env = readEnvFile(ENV_FILE);
+  if (env.WTSHR_SECRET_KEY) return env.WTSHR_SECRET_KEY;
+  if (CHECK_ONLY) return null;
+  const key = randomBytes(32).toString('base64');
+  const raw = readFileSync(ENV_FILE, 'utf8');
+  const nl = raw.includes('\r\n') ? '\r\n' : '\n';
+  writeFileSync(ENV_FILE, `${raw.replace(/(\r?\n)*$/, nl)}WTSHR_SECRET_KEY=${key}${nl}`, 'utf8');
+  out('  สร้างกุญแจหลัก WTSHR_SECRET_KEY ใหม่ เก็บใน .data/cloud-prod.env — สำรองไฟล์นี้ไว้ในที่ปลอดภัย (หาย = อ่านข้อมูลลับของพนักงานไม่ได้)');
+  return key;
+}
+async function runHr(args, projectUrl, key) {
+  const env = { ...process.env, DATABASE_URL: projectUrl, NO_COLOR: '1' };
+  for (const k of ['PGHOST', 'PGPORT', 'PGUSER', 'PGPASSWORD', 'PGDATABASE', 'WTSHR_SECRET_KEY', 'WTSHR_DB_PREFIX', 'NODE_ENV']) delete env[k];
+  if (key) { env.WTSHR_SECRET_KEY = key; secrets.add(key); }
+  if (REHEARSE) env.WTSHR_DB_PREFIX = 'rehearse_wtshr_';
+  return runChild(process.execPath, [join(HR_ROOT, 'server/migrate.mjs'), ...args], { cwd: HR_ROOT, env });
+}
+async function hrTenants(projectUrl) {
+  out(`\n## WTS-HR — ฐานลูกค้า ${PREFIX}wtshr_* (1 ลูกค้า 1 ฐาน)`);
+  if (!existsSync(join(HR_ROOT, 'server/migrate.mjs'))) { out(`  ✗ ไม่พบ repo ของ WTS-HR ที่ ${HR_ROOT} (ตั้ง WTSHR_ROOT)`); return false; }
+  let ok = true;
+  const key = hrSecretKey();
+  if (!key && !REHEARSE) { out('  ✗ ยังไม่มี WTSHR_SECRET_KEY ใน .data/cloud-prod.env — รันแบบตั้งค่า (ไม่ใส่ --check) ให้สร้างก่อน'); return false; }
+  const step = async (label, args) => {
+    const r = await runHr(args, projectUrl, key);
+    for (const l of r.text.split(/\r?\n/).map((x) => x.trim()).filter(Boolean)) out(`  ${mask(l)}`);
+    if (r.code !== 0) { ok = false; out(`  ✗ ${label} ไม่สำเร็จ (exit ${r.code})`); }
+    return r.code === 0;
+  };
+  if (!CHECK_ONLY) {
+    if (HR_DEMO || REHEARSE) await step('บริษัทตัวอย่าง', ['add', 'DEMO', '--demo']);
+    if (HR_ADD) {
+      const name = opt('--hr-name', ''), company = opt('--hr-company', ''), companyName = opt('--hr-company-name', '');
+      if (!name || !company || !companyName) { out('  ✗ --hr-add ต้องมี --hr-name --hr-company --hr-company-name'); ok = false; }
+      else await step(`ลูกค้า ${HR_ADD}`, ['add', HR_ADD, '--name', name, '--company', company, '--company-name', companyName]);
+    }
+    await step('อัปเดตทุกฐาน', ['up', '--all']);
+  } else await step('รายการฐาน', ['list']);
+  // ตรวจทีละฐาน: role ของหน้าเว็บอยู่ใต้ RLS · เข้าระบบตรงไม่ได้ · anon/authenticated ของ Supabase อ่านอะไรไม่ได้
+  const admin = await connect(withDb(projectUrl, 'postgres'));
+  let dbs = [];
+  try {
+    dbs = (await admin.query(`SELECT datname FROM pg_database WHERE datname LIKE $1 AND datname <> $2 ORDER BY 1`, [`${PREFIX}wtshr\\_%`.replace(/^rehearse_/, 'rehearse\\_'), `${PREFIX}wtshr`])).rows.map((x) => x.datname);
+    const roles = (await admin.query(`SELECT rolname, rolcanlogin, rolbypassrls, rolsuper FROM pg_roles WHERE rolname IN ('wtshr_anon', 'wtshr_user', 'wtshr_service') ORDER BY 1`)).rows;
+    for (const r of roles) {
+      const bad = r.rolcanlogin || r.rolbypassrls || r.rolsuper;
+      out(`  role ${r.rolname}: ${bad ? '✗' : '✓'} เข้าระบบตรง ${r.rolcanlogin ? 'ได้' : 'ไม่ได้'} · BYPASSRLS ${r.rolbypassrls ? 'ใช่' : 'ไม่'}`);
+      if (bad) ok = false;
+    }
+    if (dbs.length && roles.length !== 3) { out('  ✗ role wtshr_anon/wtshr_user/wtshr_service ไม่ครบ'); ok = false; }
+  } finally { await admin.end().catch(() => {}); }
+  if (!dbs.length) out('  ยังไม่มีฐานลูกค้า — เพิ่มด้วย --hr-demo / --hr-add');
+  for (const db of dbs) {
+    const c = await connect(withDb(projectUrl, db));
+    try {
+      const mk = await markerOf(c);
+      if (!mk) { out(`  ✗ ${db}: ไม่มีเครื่องหมาย ${MARK} — ไม่แตะ`); ok = false; continue; }
+      if (!CHECK_ONLY) await revokeApiRoles(c);
+      const rc = await roleCheck(c, 'wtshr_user');
+      const noRls = (await c.query(`SELECT count(*)::int AS n FROM pg_class k JOIN pg_namespace n ON n.oid = k.relnamespace
+          WHERE k.relkind = 'r' AND n.nspname IN ('public', 'app', 'storage') AND NOT k.relrowsecurity AND has_table_privilege('wtshr_user', k.oid, 'SELECT')
+            AND (n.nspname, k.relname) <> ('storage', 'buckets')`)).rows[0].n;   // storage.buckets = ชื่อที่เก็บไฟล์เท่านั้น (แบบ Supabase)
+      const an = await anonReadable(c);
+      const emp = (await q1(c, `SELECT count(*)::int AS n FROM public.employees`).catch(() => ({ n: '?' }))).n;
+      const mig = (await q1(c, `SELECT count(*)::int AS n FROM public.schema_migrations`).catch(() => ({ n: '?' }))).n;
+      const tz = (await q1(c, `SELECT current_setting('TimeZone') AS z`)).z;
+      const good = rc.exists && !rc.bypass && rc.canSet && (an === null || !an.length) && tz === TZ;
+      out(`  ${good ? '✓' : '✗'} ${db}: migration ${mig} · พนักงาน ${emp} · SET ROLE wtshr_user ${rc.canSet ? '✓' : '✗'} · ตารางที่หน้าเว็บอ่านได้โดยไม่มี RLS ${noRls} · anon ของ Supabase อ่านได้ ${an === null ? '-' : an.length} · เขตเวลา ${tz}`);
+      if (!good) ok = false;
+    } finally { await c.end().catch(() => {}); }
+  }
+  return ok;
+}
+
 /* ---------------------------------------------------------------- main */
 async function main() {
   if (R2_ONLY) return r2Main();
@@ -304,12 +391,16 @@ async function main() {
           if (an !== null) { out(`  anon อ่านได้: ${an.length ? `✗ ${an.length} ตาราง` : '✓ 0 ตาราง'}`); if (an.length) ok = false; }
         } finally { await c2.end().catch(() => {}); }
       } else {
-        out('  สร้างฐานไว้ก่อน — โค้ด WTS-HR ย้ายมาใช้ฐานนี้ในขั้น S4 (ยังไม่มี migration)');
+        out('  ฐานกลางว่าง (เก็บชื่อไว้) — ข้อมูลของแต่ละลูกค้าอยู่ในฐาน wtshr_<รหัสลูกค้า> ด้านล่าง');
         if (!CHECK_ONLY) { const c3 = await connect(url); try { out(`  ${await revokeApiRoles(c3)}`); } finally { await c3.end().catch(() => {}); } }
       }
     }
+    if (!(await hrTenants(projectUrl))) ok = false;
   } finally {
     if (REHEARSE) {
+      for (const x of (await admin.query(`SELECT datname FROM pg_database WHERE datname LIKE 'rehearse\\_wtshr\\_%'`)).rows) {
+        await admin.query(`DROP DATABASE IF EXISTS ${ident(x.datname)} WITH (FORCE)`).catch((e) => out(`  ลบ ${x.datname} ไม่ได้: ${e.message}`));
+      }
       for (const app of APPS) {
         const db = PREFIX + app.db;
         await admin.query(`DROP DATABASE IF EXISTS ${ident(db)} WITH (FORCE)`).catch((e) => out(`  ลบ ${db} ไม่ได้: ${e.message}`));

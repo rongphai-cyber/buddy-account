@@ -3989,7 +3989,7 @@ describe('Buddy Account API (PGlite)', () => {
     // ไม่ส่ง app_url = คงค่าเดิม
     await call('PUT', `/api/v1/tenants/${tid0}/modules`, { modules: [{ key: 'pos', enabled: true, remark: 'สัญญา POS-002' }] });
     hub = (await call('GET', '/api/v1/hub')).body; t = tiles(hub);
-    expect([t.pos!.status, t.pos!.reason, t.pos!.url, t.hr!.url, t.hr!.launch]).toEqual(['active', null, null, 'https://sop.example.test/', 'link']);
+    expect([t.pos!.status, t.pos!.reason, t.pos!.url, t.hr!.url, t.hr!.launch]).toEqual(['active', null, null, null, 'sso']);
     // ออกบัตรผ่าน: ที่อยู่ + #buddy_sso= · ลงนามถูก · audience ของ POS · อายุ 2 นาที · log
     const go = await call('POST', '/api/v1/hub/launch', { module: 'pos' });
     expect([go.status, go.body.expires_in]).toEqual([200, 120]);
@@ -4005,7 +4005,12 @@ describe('Buddy Account API (PGlite)', () => {
     expect(() => verifySsoToken(`${h}.${pl}.${sig}`, { keys: [{ ...set.keys[0], x: Buffer.alloc(32, 1).toString('base64url') }] }, 'wts-pos')).toThrow(/ลายเซ็น/);
     expect(verifySsoToken((await call('POST', '/api/v1/hub/launch', { module: 'pos' })).body.url.split('#buddy_sso=')[1], set, 'wts-pos').jti).not.toBe(c.jti);
     expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_activity_log WHERE action = 'HUB_LAUNCH' AND company_id = ${companyId}`.execute(database.db)).rows[0]!.n).toBe(2);
-    expect((await call('POST', '/api/v1/hub/launch', { module: 'hr' })).body.error.message).toMatch(/ยังไม่รับบัตรผ่าน/);
+    // WTS-HR (HANDOFF 252): รับบัตรผ่านแล้ว · audience wts-sop (รหัสเดิมของ WTS-HR) ใช้กับโปรแกรมอื่นไม่ได้
+    const hrGo = await call('POST', '/api/v1/hub/launch', { module: 'hr' });
+    expect(hrGo.body.url).toMatch(/^https:\/\/sop\.example\.test\/#buddy_sso=[\w-]+\.[\w-]+\.[\w-]+$/);
+    const hrTok = (hrGo.body.url as string).split('#buddy_sso=')[1]!;
+    expect(verifySsoToken(hrTok, set, 'wts-sop').buddy.tenant?.code).toBe(c.buddy.tenant?.code);
+    expect(() => verifySsoToken(hrTok, set, 'wts-pos')).toThrow(/โปรแกรมอื่น/);
     expect((await call('POST', '/api/v1/hub/launch', { module: 'living' })).status).toBe(403);   // Living รับบัตรผ่านแล้ว (B5) แต่ลูกค้านี้ยังไม่เปิดใช้
     expect((await call('POST', '/api/v1/hub/launch', { module: 'hotel' })).status).toBe(400);
     // WTS-Living (B5): เปิดใช้ + ที่อยู่ → บัตรผ่าน audience wts-living ใช้กับ POS ไม่ได้

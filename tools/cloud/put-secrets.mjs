@@ -1,7 +1,7 @@
 // ส่งความลับของโปรแกรมขึ้น Cloudflare (wrangler secret) — S1 ของ docs/20 · HANDOFF ข้อ 105 · เจ้าของรันเอง (ผู้ช่วยแตะความลับของฐานจริงไม่ได้)
 //
 //   node tools/cloud/put-secrets.mjs                 ทั้ง 3 โปรแกรม (Worker ต้องมีแล้ว — สร้างจาก Workers Builds)
-//   node tools/cloud/put-secrets.mjs --app buddy     เฉพาะโปรแกรมเดียว (buddy · pos · living)
+//   node tools/cloud/put-secrets.mjs --app buddy     เฉพาะโปรแกรมเดียว (buddy · pos · living · spa · hr)
 //   node tools/cloud/put-secrets.mjs --dry-run       แสดงว่าจะส่งชื่ออะไรให้ Worker ไหน (ไม่แสดงค่า ไม่ส่ง)
 //
 // อ่าน .data/cloud-prod.env (SUPABASE_PROJECT_URL จาก set-supabase-url.ps1)
@@ -27,10 +27,12 @@ const APPS = [
   { key: 'pos', name: 'WTS-POS', worker: 'wts-pos', db: 'wtspos', secretKey: 'WTSPOS_SECRET_KEY' },
   { key: 'living', name: 'WTS-Living', worker: 'wts-living', db: 'wtsliving', secretKey: 'WTSLIVING_SECRET_KEY' },
   { key: 'spa', name: 'WTS-Spa', worker: 'wts-spa', db: 'wtsspa', secretKey: 'WTSSPA_SECRET_KEY' },
+  // WTS-HR: 1 ลูกค้า 1 ฐาน — ที่อยู่ชี้ฐาน postgres ของโปรเจกต์ เซิร์ฟเวอร์สลับไปฐาน wtshr_<ลูกค้า> เอง · ไฟล์ใน R2 (WTSHR_R2_* จาก set-r2-keys.ps1)
+  { key: 'hr', name: 'WTS-HR', worker: 'wts-hr', db: 'postgres', secretKey: 'WTSHR_SECRET_KEY', r2: 'WTSHR' },
 ];
 
 const fail = (m) => { console.error(`✗ ${m}`); process.exit(1); };
-if (only && !APPS.some((a) => a.key === only)) fail(`ไม่รู้จัก --app ${only} — ใช้ buddy · pos · living · spa`);
+if (only && !APPS.some((a) => a.key === only)) fail(`ไม่รู้จัก --app ${only} — ใช้ buddy · pos · living · spa · hr`);
 if (!existsSync(ENV_FILE)) fail('ไม่พบ .data/cloud-prod.env — รัน powershell -ExecutionPolicy Bypass -File tools\\cloud\\set-supabase-url.ps1 -EnvFile .data\\cloud-prod.env');
 
 const raw = readFileSync(ENV_FILE, 'utf8');
@@ -78,6 +80,11 @@ const clean = (t) => t.split(/\r?\n/).map((l) => l.replace(/\x1b\[[0-9;]*m/g, ''
 let ok = true;
 for (const a of APPS.filter((x) => !only || x.key === only)) {
   const secrets = { DATABASE_URL: dbUrl(a.db), [a.secretKey]: env[a.secretKey] };
+  if (a.r2) {
+    const r2 = { R2_ACCOUNT_ID: env.R2_ACCOUNT_ID, R2_BUCKET: env[`${a.r2}_R2_BUCKET`], R2_ACCESS_KEY_ID: env[`${a.r2}_R2_ACCESS_KEY_ID`], R2_SECRET_ACCESS_KEY: env[`${a.r2}_R2_SECRET_ACCESS_KEY`] };
+    if (Object.values(r2).every(Boolean)) Object.assign(secrets, r2);
+    else console.log(`  ⚠ ยังไม่มีกุญแจ R2 ของ ${a.name} (${a.r2}_R2_*) — ส่งเฉพาะฐานข้อมูล · อัปโหลดไฟล์ใช้ไม่ได้จนกว่าจะรัน set-r2-keys.ps1 แล้วส่งใหม่`);
+  }
   console.log(`\n## ${a.name} → Worker ${a.worker}: ${Object.keys(secrets).join(', ')}`);
   if (DRY) { console.log('  (ทดลอง — ไม่ส่ง)'); continue; }
   const tmp = join(ROOT, `.data/tmp-secrets-${a.key}.json`);
