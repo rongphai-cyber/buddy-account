@@ -63,6 +63,11 @@ export function PriorYearPage() {
         {s && <span><b>ปี {s.prior.code}</b> (<DateText v={s.prior.start_date} /> – <DateText v={s.prior.end_date} />){!s.prior.id && <span className="muted"> · ยังไม่มีในรอบบัญชี จะสร้างให้เมื่อบันทึก (ปิดปีไว้)</span>}</span>}
       </div>
       <ErrorBox error={q.error ?? impErr} />
+      {s && !s.voucher_count && (
+        <p className="notebox prior-tb-hint">💡 ใช้ยอดจาก<b>งบทดลองหลังปรับปรุง ก่อนปิดบัญชี</b> ของปี {s.prior.code} — สินค้าคงเหลือ (สินค้าสำเร็จรูป วัตถุดิบ วัสดุสิ้นเปลือง) เป็นยอดปลายปีแล้ว ต้นทุนขายปรับแล้ว
+          · กำไรสะสมยังไม่รวมกำไรปีนั้น (ระบบคำนวณกำไรปีนั้นจากรายได้ − ค่าใช้จ่ายให้ในงบดุลเปรียบเทียบ) · อย่าใช้งบทดลองหลังปิดบัญชี (งบกำไรขาดทุนปีที่แล้วจะว่าง)
+          · มีแต่งบทดลองก่อนปรับปรุง: แก้บัญชีสินค้าเป็นยอดปลายปี และปรับต้นทุนขายด้วยผลต่างก่อนใส่ · ยอดรวมคงเหลือสิ้นปีเดบิตต้องเท่ากับเครดิต</p>
+      )}
       {s && s.voucher_count > 0 && (
         <p className="notebox">ปี {s.prior.code} มีใบสำคัญในโปรแกรม {s.voucher_count.toLocaleString()} ใบ — ยอดปีที่แล้วคำนวณจากใบสำคัญให้อัตโนมัติ ไม่ต้องป้อน (กด "ดูยอดบัญชี" เพื่อดูยอดรายงวด)</p>
       )}
@@ -183,20 +188,23 @@ type ImpRow = { row: number; account_no: string; name_th: string | null; departm
 type ImpResult = { ok: boolean; committed: boolean; rows: ImpRow[]; errors: Array<{ row: number; message: string }>; skipped: number; replace_all: boolean;
   others: Array<{ account_no: string; name_th: string; department_code: string | null; closing: string }>;
   totals: { opening_debit: string; opening_credit: string; debit: string; credit: string; closing_debit: string; closing_credit: string };
-  after: { closing_debit: string; closing_credit: string }; import_count: number; clear_count: number };
+  after: { closing_debit: string; closing_credit: string }; balanced: boolean; import_count: number; clear_count: number };
 const IMP_STATUS: Record<ImpRow['status'], [string, 'n' | 'm' | 'c' | 'd' | 'x']> = { new: ['เพิ่มใหม่', 'n'], replace: ['แทนยอดเดิม', 'm'], clear: ['ล้างยอดเดิม', 'd'], error: ['ต้องแก้', 'c'] };
 
 /** หน้าต่างนำเข้า: ตรวจแฟ้มทันที (ไม่บันทึก) แสดงทุกแถว + ข้อผิดพลาดรายแถว → นำเข้า (F9) บันทึกทั้งแฟ้มหรือไม่บันทึกเลย */
 function ImportDialog({ s, file, args, onPick, onClose }: { s: Summary; file: { name: string; data: string }; args: { fiscal_year_id?: string; back: number }; onPick: () => void; onClose: () => void }) {
   const qc = useQueryClient();
   const [replaceAll, setReplaceAll] = useState(false);
+  // ไม่ดุล: ต้องติ๊กยืนยันก่อนนำเข้า (นำเข้าทีละส่วน) · ตรวจใหม่ = ล้างการยืนยัน (HANDOFF 249)
+  const [allowUnbal, setAllowUnbal] = useState(false);
   const [res, setRes] = useState<ImpResult | null>(null);
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const run = async (commit: boolean, all = replaceAll) => {
     setErr(null); setBusy(true);
+    if (!commit) setAllowUnbal(false);
     try {
-      const r = await api.post<ImpResult>('/api/v1/gl/prior-year/import', { ...args, file_name: file.name, data: file.data, commit, replace_all: all });
+      const r = await api.post<ImpResult>('/api/v1/gl/prior-year/import', { ...args, file_name: file.name, data: file.data, commit, replace_all: all, allow_unbalanced: commit && allowUnbal });
       setRes(r);
       if (r.committed) {
         toast(`นำเข้ายอดปี ${s.prior.code} แล้ว ${r.import_count.toLocaleString()} บัญชี${r.clear_count ? ` · ล้างยอดเดิม ${r.clear_count.toLocaleString()} บัญชี` : ''}`);
@@ -207,10 +215,10 @@ function ImportDialog({ s, file, args, onPick, onClose }: { s: Summary; file: { 
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { void run(false); }, [file]);
-  const ready = !!res && res.ok && !busy;
-  const save = () => { if (ready) void run(true); };
-  useHotkeys({ F9: save, 'Ctrl+S': save }, [ready, replaceAll, file]);
   const after = res ? d(res.after.closing_debit).minus(d(res.after.closing_credit)) : d(0);
+  const ready = !!res && res.ok && !busy && (after.isZero() || allowUnbal);
+  const save = () => { if (ready) void run(true); };
+  useHotkeys({ F9: save, 'Ctrl+S': save }, [ready, replaceAll, allowUnbal, file]);
   const T = res?.totals;
   return (
     <Modal title={`นำเข้ายอด${s.back === 2 ? ' 2 ปีก่อน' : 'ปีที่แล้ว'} — ปี ${s.prior.code}`} size="wide" onClose={onClose}
@@ -229,9 +237,17 @@ function ImportDialog({ s, file, args, onPick, onClose }: { s: Summary; file: { 
           {T && <span>ยกมา เดบิต <b><Money v={T.opening_debit} /></b> เครดิต <b><Money v={T.opening_credit} /></b></span>}
           {T && <span>ทั้งปี เดบิต <b><Money v={T.debit} /></b> เครดิต <b><Money v={T.credit} /></b></span>}
           <span className={cx(!after.isZero() && 'warn-text')}>คงเหลือสิ้นปีหลังนำเข้า เดบิต <b><Money v={res.after.closing_debit} /></b> เครดิต <b><Money v={res.after.closing_credit} /></b>
-            {after.isZero() ? ' · ดุล ✓' : ` · ยังไม่ดุล ต่างกัน ${fmt(after.abs())}`}</span>
+            {after.isZero() ? ' · ดุล ✓' : res.ok ? ' · ยังไม่ดุล (ดูด้านล่าง)' : ` · ยังไม่ดุล ต่างกัน ${fmt(after.abs())}`}</span>
           {!res.ok && <span className="muted small">ยังไม่มีอะไรถูกบันทึก — แก้ในแฟ้มแล้ว "เลือกแฟ้มใหม่"</span>}
         </div>
+        {res.ok && !after.isZero() && (
+          <div className="notebox warn prior-unbal" role="alert">
+            <b>⚠ ยอดรวมคงเหลือสิ้นปียังไม่ดุล</b> — เดบิต {fmt(res.after.closing_debit)} เครดิต {fmt(res.after.closing_credit)} ต่างกัน <b>{fmt(after.abs())}</b> ({after.isPositive() ? 'เดบิตมากกว่า' : 'เครดิตมากกว่า'})
+            <br />ถ้านำเข้าแบบนี้ งบดุลช่องปีที่แล้วจะไม่ดุล · วิธีแก้: เทียบตัวเลขในแฟ้มกับงบทดลองหลังปรับปรุง ก่อนปิดบัญชี (บัญชีที่ตกหล่น ใส่ผิดด้าน หรือพิมพ์ผิด) แล้ว "เลือกแฟ้มใหม่"
+            <label className="check"><input type="checkbox" checked={allowUnbal} disabled={busy} onChange={(e) => setAllowUnbal(e.target.checked)} />{' '}
+              นำเข้าทั้งที่ยังไม่ดุล (จะนำเข้าส่วนที่เหลือภายหลัง)</label>
+          </div>
+        )}
         <label className="check">
           <input type="checkbox" checked={replaceAll} disabled={busy} onChange={(e) => { setReplaceAll(e.target.checked); void run(false, e.target.checked); }} />{' '}
           แทนที่ยอดทั้งปีด้วยแฟ้มนี้ (ล้างยอดเดิมของบัญชีที่ไม่อยู่ในแฟ้ม)

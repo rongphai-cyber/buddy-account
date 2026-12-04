@@ -236,6 +236,7 @@ describe('Buddy Account API (PGlite)', () => {
     expect(t.statusCode).toBe(200); expect(t.headers['content-disposition']).toMatch(/prior-year-2568\.xlsx/);
     const tpl = readSheets('t.xlsx', t.rawPayload);
     expect(tpl.map((s) => s.name)).toEqual(['นำเข้า', 'รายงวด', 'คำอธิบาย']);
+    expect(tpl[2]!.rows.find((r) => r[0] === 'ใช้งบทดลองไหน')?.[1]).toMatch(/หลังปรับปรุง ก่อนปิดบัญชี/);
     expect(tpl[0]!.rows[0]).toEqual(['เลขที่บัญชี *', ...H.slice(1)]);
     expect(tpl[0]!.rows.find((r) => r[0] === '1111-00')!.slice(4, 6)).toEqual(['1000.00', '']);
     expect(tpl[0]!.rows.some((r) => r[0] === '1110-00')).toBe(false);   // บัญชีคุมไม่อยู่ในแบบฟอร์ม
@@ -270,12 +271,20 @@ describe('Buddy Account API (PGlite)', () => {
     expect([tb25.totals.closing_debit, tb25.totals.closing_credit]).toEqual(['1500.00', '1500.00']);
     expect((await call('GET', '/api/v1/reports/trial-balance?from=2026-01-01&to=2026-12-31')).body.totals).toEqual(tb26);   // ปีปัจจุบันไม่เปลี่ยน
     // แทนที่ยอดทั้งปีด้วยแฟ้ม: บัญชีที่ไม่อยู่ในแฟ้มถูกล้าง
-    const only = await call('POST', url, { fiscal_year_id: fy, file_name: 'cash.xlsx', data: b64([H, ['1111-00', '', '', '', '700', '', '', '', '', '']]), commit: true, replace_all: true });
+    // ไม่ดุล (HANDOFF 249): ตรวจบอกยอดต่าง · บันทึกไม่ได้จนกว่าจะยืนยัน allow_unbalanced · ไม่บันทึกอะไรเลย
+    const cashOnly = b64([H, ['1111-00', '', '', '', '700', '', '', '', '', '']]);
+    const unbal = (await call('POST', url, { fiscal_year_id: fy, file_name: 'cash.xlsx', data: cashOnly, replace_all: true })).body;
+    expect([unbal.ok, unbal.balanced, unbal.after]).toEqual([true, false, { closing_debit: '700.00', closing_credit: '0.00' }]);
+    const refused = await call('POST', url, { fiscal_year_id: fy, file_name: 'cash.xlsx', data: cashOnly, commit: true, replace_all: true });
+    expect([refused.status, refused.body.error.message]).toEqual([400, expect.stringMatching(/ยังไม่ดุล.*ต่างกัน 700\.00.*นำเข้าทั้งที่ยังไม่ดุล/)]);
+    expect(snap(await summary())).toEqual([['1111-00', '1500.00', '0.00', '0.00'], ['3100-00', '-1000.00', '0.00', '0.00'], ['4100-11', '0.00', '0.00', '500.00']]);
+    expect(chk.balanced).toBe(true);
+    const only = await call('POST', url, { fiscal_year_id: fy, file_name: 'cash.xlsx', data: cashOnly, commit: true, replace_all: true, allow_unbalanced: true });
     expect([only.body.committed, only.body.clear_count]).toEqual([true, 2]);
     expect(snap(await summary())).toEqual([['1111-00', '700.00', '0.00', '0.00']]);
     // คืนค่าเดิม (รายได้งวด 3 จากแผ่นรายงวด) · ทุกครั้งบันทึก log
     const restore = b64([H, ['1111-00', '', '', '', '1000', '', '', '', '', ''], ['3100-00', '', '', '', '', '1000', '', '', '', '']], [P, ['4100-11', '', '3', '', '500']]);
-    expect((await call('POST', url, { fiscal_year_id: fy, file_name: 'restore.xlsx', data: restore, commit: true, replace_all: true })).body.committed).toBe(true);
+    expect((await call('POST', url, { fiscal_year_id: fy, file_name: 'restore.xlsx', data: restore, commit: true, replace_all: true, allow_unbalanced: true })).body.committed).toBe(true);
     expect(snap(await summary())).toEqual(snap(before));
     expect((await call('GET', `/api/v1/gl/prior-year/entry?fiscal_year_id=${fy}&account_id=${revenue}`)).body.periods[2].credit).toBe('500.00');
     const logs = (await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_activity_log WHERE company_id = ${companyId} AND action = 'PRIOR_YEAR_IMPORT' AND table_name = 'gl_prior_year_balance'`.execute(database.db)).rows[0]!.n;

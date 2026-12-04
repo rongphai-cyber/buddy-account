@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { d, ZERO, mapPriorYearImport, priorYearAmounts, priorYearImportHeader, PRIOR_YEAR_IMPORT_COLUMNS, PRIOR_YEAR_PERIOD_COLUMNS, PRIOR_YEAR_PERIOD_SHEET,
   type Decimal, type ImportIssue, type PriorYearAmounts } from '@buddy/core';
 import type { Db } from '../../db.js';
-import { parse, requireCompany, type AuthContext } from '../../http.js';
+import { badRequest, parse, requireCompany, type AuthContext } from '../../http.js';
 import { logActivity } from '../../audit.js';
 import { buildXlsx } from '../../xlsx.js';
 import { readSheets } from '../trade-import.js';
@@ -43,7 +43,7 @@ export type PriorYearImportResultRow = {
   status: 'new' | 'replace' | 'clear' | 'skip' | 'error'; message: string | null;
 };
 
-export async function importPriorYear(db: Db, a: Ctx, input: { fiscal_year_id?: string; back: number; file_name: string; buf: Buffer; commit: boolean; replace_all: boolean }) {
+export async function importPriorYear(db: Db, a: Ctx, input: { fiscal_year_id?: string; back: number; file_name: string; buf: Buffer; commit: boolean; replace_all: boolean; allow_unbalanced?: boolean }) {
   const y = await priorYears(db, a, input.fiscal_year_id, input.back);
   assertPriorEditable(y);
   const sheets = readSheets(input.file_name, input.buf);
@@ -113,10 +113,13 @@ export async function importPriorYear(db: Db, a: Ctx, input: { fiscal_year_id?: 
     rows: rows.filter((x) => x.status !== 'skip'), errors, skipped: rows.filter((x) => x.status === 'skip').length,
     others: others.map((x) => ({ account_no: x.account_no, name_th: x.name_th, department_code: x.department_code, closing: f(closingOf(x)) })), replace_all: input.replace_all,
     totals: { opening_debit: f(opDr), opening_credit: f(opCr), debit: f(mvDr), credit: f(mvCr), closing_debit: f(clDr), closing_credit: f(clCr) },
-    after: { closing_debit: f(afDr), closing_credit: f(afCr) },
+    after: { closing_debit: f(afDr), closing_credit: f(afCr) }, balanced: afDr.eq(afCr),
     import_count: put.length, clear_count: rows.filter((x) => x.status === 'clear').length + (input.replace_all ? others.length : 0),
   };
   if (!input.commit || !ok) return result;
+  // ไม่ดุล = งบดุลช่องปีที่แล้วจะไม่ดุล → ต้องยืนยันก่อน (นำเข้าทีละส่วน ติ๊ก "นำเข้าทั้งที่ยังไม่ดุล") · เจ้าของ 04/12/2569 HANDOFF 249
+  if (!result.balanced && !input.allow_unbalanced)
+    throw badRequest(`คงเหลือสิ้นปีหลังนำเข้ายังไม่ดุล (เดบิต ${f(afDr)} เครดิต ${f(afCr)} ต่างกัน ${f(afDr.minus(afCr).abs())}) — ตรวจตัวเลขในแฟ้มกับงบทดลองหลังปรับปรุง ก่อนปิดบัญชี หรือติ๊ก "นำเข้าทั้งที่ยังไม่ดุล" ถ้าจะนำเข้าส่วนที่เหลือภายหลัง`);
 
   const fyId = await db.transaction().execute(async (tx) => {
     const fy = await openPriorYear(tx, a, y);
@@ -142,7 +145,7 @@ export async function importPriorYear(db: Db, a: Ctx, input: { fiscal_year_id?: 
 const importBody = z.object({
   fiscal_year_id: z.string().uuid().optional(), back,
   file_name: z.string().min(1).max(200), data: z.string().min(1),
-  commit: z.boolean().default(false), replace_all: z.boolean().default(false),
+  commit: z.boolean().default(false), replace_all: z.boolean().default(false), allow_unbalanced: z.boolean().default(false),
 });
 
 export function priorYearImportRoutes(app: FastifyInstance, db: Db) {
@@ -186,14 +189,15 @@ export function priorYearImportRoutes(app: FastifyInstance, db: Db) {
     const help = [['คอลัมน์', 'คำอธิบาย'], ...cols.map((c) => [priorYearImportHeader(c), c.hint]), ['', ''],
       ['ปีที่นำเข้า', `ปี ${y.prior.code} (${y.prior.start_date} ถึง ${y.prior.end_date})${y.prior.id ? '' : ' — ยังไม่มีในรอบบัญชี ระบบสร้างให้แบบปิดปีไว้เมื่อนำเข้า'}`],
       ['ใช้ทำอะไร', 'ยอดปีที่แล้วใช้ทำงบการเงินเปรียบเทียบ (คอลัมน์ปีที่แล้ว) สำหรับปีที่ไม่ได้ทำบัญชีในโปรแกรม — ไม่กระทบยอดยกมาของปีปัจจุบัน (ป้อนที่หน้าบันทึกยอดยกมา)'],
-      ['หนึ่งแถว', 'หนึ่งบัญชีย่อย (+ แผนก) · แถวที่ไม่ใส่ยอดเลย ระบบข้าม (ถ้าบัญชีนั้นเคยมียอด = ล้างยอดเดิม) · ลบแถวที่ไม่ใช้ได้'],
+      ['ใช้งบทดลองไหน', 'งบทดลองหลังปรับปรุง ก่อนปิดบัญชี ของปีนั้น — สินค้าคงเหลือ (สินค้าสำเร็จรูป วัตถุดิบ งานระหว่างทำ วัสดุสิ้นเปลือง) เป็นยอดปลายปีแล้ว ต้นทุนขายปรับแล้ว · กำไรสะสมยังไม่รวมกำไรของปีนั้น (ระบบคำนวณ "กำไร (ขาดทุน) ปีปัจจุบัน" จากรายได้ − ค่าใช้จ่ายให้ในงบดุลเปรียบเทียบ) · อย่าใช้งบทดลองหลังปิดบัญชี (รายได้/ค่าใช้จ่ายเป็นศูนย์ งบกำไรขาดทุนปีที่แล้วจะว่าง) · มีแต่งบทดลองก่อนปรับปรุง: แก้บัญชีสินค้าเป็นยอดปลายปี และปรับต้นทุนขายด้วยผลต่างก่อนนำเข้า'],
+      ['หนึ่งแถว','หนึ่งบัญชีย่อย (+ แผนก) · แถวที่ไม่ใส่ยอดเลย ระบบข้าม (ถ้าบัญชีนั้นเคยมียอด = ล้างยอดเดิม) · ลบแถวที่ไม่ใช้ได้'],
       ['ยอดยกมา', 'เฉพาะบัญชีสินทรัพย์ หนี้สิน ทุน — ใส่ด้านเดียว (เดบิตหรือเครดิต) · บัญชีรายได้/ค่าใช้จ่ายไม่มียอดยกมา'],
       ['ยอดทั้งปี', 'ยอดเคลื่อนไหวเดบิต/เครดิตทั้งปี ระบบเก็บไว้ที่งวด 12 · ถ้ามียอดรายเดือน ใส่แผ่น "รายงวด" (เลขที่บัญชี แผนก งวด 1–12 เดบิต เครดิต) แทน — ใส่ทั้งสองที่ต้องตรงกัน'],
       ['มีแต่งบทดลองสิ้นปี', 'ใส่ "คงเหลือสิ้นปี" อย่างเดียวได้: บัญชีงบดุลเก็บเป็นยอดยกมา (ไม่มีเคลื่อนไหว) · บัญชีรายได้/ค่าใช้จ่ายเก็บเป็นยอดทั้งปีที่งวด 12'],
       ['แผนก', deptAccts.length ? `บัญชีที่ต้องระบุแผนก: ${deptAccts.join(' ')} · แผนกของบริษัท: ${(await db.selectFrom('md_department').select('code').where('company_id', '=', a.companyId).where('deleted_at', 'is', null).orderBy('code').execute()).map((x) => x.code).join(' ')}` : 'ว่าง = ไม่แยกแผนก · บัญชีเดียวกันหลายแผนก = หลายแถว'],
       ['นำเข้าซ้ำ', 'แฟ้มนี้มียอดที่ป้อนไว้แล้ว แก้แล้วนำเข้าซ้ำได้ — แทนยอดเดิมของบัญชี/แผนกที่อยู่ในแฟ้ม · ติ๊ก "แทนที่ยอดทั้งปี" = ล้างยอดบัญชีที่ไม่อยู่ในแฟ้มด้วย'],
       ['ขั้นตอน', 'เลือกแฟ้มแล้วระบบตรวจก่อน (ยังไม่บันทึก) แสดงข้อผิดพลาดรายแถว → กด "นำเข้า" บันทึกทั้งแฟ้มพร้อมกัน ผิดแถวเดียวไม่บันทึกเลย'],
-      ['ดุล', 'คงเหลือสิ้นปีรวมเดบิตควรเท่ากับเครดิต — ไม่ดุลก็นำเข้าได้ (นำเข้าทีละส่วนได้) แต่หน้าจอเตือนจนกว่าจะดุล'],
+      ['ดุล', 'คงเหลือสิ้นปีรวมเดบิตต้องเท่ากับเครดิต — ไม่ดุล หน้าจอเตือนพร้อมยอดต่าง และต้องติ๊ก "นำเข้าทั้งที่ยังไม่ดุล" ก่อน (ใช้เมื่อนำเข้าทีละส่วน) · งบดุลช่องปีที่แล้วจะไม่ดุลจนกว่าจะแก้'],
       ['รูปแบบช่อง', 'หัวสีชมพูมี * = ต้องใส่ · สีเหลือง = ใส่เมื่อจำเป็น · ช่องเลขที่บัญชี/แผนกเป็นข้อความ (เลข 0 ข้างหน้าไม่หาย) · ช่องเงินเป็นตัวเลข #,##0.00 — จุลภาค เลขไทย ขีด (-) แทนศูนย์ รับได้ · บันทึกเป็น .xlsx หรือ .csv']];
     const name = `prior-year-${y.prior.code}.xlsx`;
     reply.header('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').header('content-disposition', `attachment; filename="${name}"`);
@@ -207,6 +211,6 @@ export function priorYearImportRoutes(app: FastifyInstance, db: Db) {
   app.post('/api/v1/gl/prior-year/import', async (req) => {
     const a = requireCompany(req);
     const b = parse(importBody, req.body);
-    return importPriorYear(db, a, { fiscal_year_id: b.fiscal_year_id, back: b.back, file_name: b.file_name, buf: Buffer.from(b.data.replace(/^data:[^,]*,/, ''), 'base64'), commit: b.commit, replace_all: b.replace_all });
+    return importPriorYear(db, a, { fiscal_year_id: b.fiscal_year_id, back: b.back, file_name: b.file_name, buf: Buffer.from(b.data.replace(/^data:[^,]*,/, ''), 'base64'), commit: b.commit, replace_all: b.replace_all, allow_unbalanced: b.allow_unbalanced });
   });
 }

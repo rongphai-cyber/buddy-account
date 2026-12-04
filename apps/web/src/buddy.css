@@ -664,3 +664,8 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
 .sty-row { display: grid; grid-template-columns: minmax(0, 360px); }
 .modal-foot .sty-reset { margin-left: auto; }
 @media (max-width: 599px) { .sty-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .modal-foot .sty-reset { margin-left: 0; } }
+
+/* ยอดปีที่แล้ว: นำเข้าไม่ดุล ต้องติ๊กยืนยัน (HANDOFF 249) */
+.prior-unbal { margin: 8px 0; line-height: 1.6; }
+.prior-unbal .check { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-weight: 600; color: var(--ink); }
+.prior-tb-hint { margin: 8px 0; line-height: 1.6; }
