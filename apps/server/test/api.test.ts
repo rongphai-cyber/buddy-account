@@ -12,7 +12,7 @@ import { loadConfig } from '../src/config.js';
 import { API_RULES, POSTING_PREVIEW, REGISTERED_ROUTES, VIEWER_OWN_ACCOUNT_ROUTES, syncMenus } from '../src/modules/permissions.js';
 import { setAiClientFactory } from '../src/modules/ai.js';
 import { base32Decode, stepOf, totpAt } from '../src/modules/security.js';
-import { d, PLATFORM_MENUS, taxIdCheckDigit } from '@buddy/core';
+import { d, fsDrillTarget, PLATFORM_MENUS, taxIdCheckDigit } from '@buddy/core';
 import { createZip } from '../src/zip.js';
 import { readSheets, readTable } from '../src/modules/trade-import.js';
 import { buildXlsx } from '../src/xlsx.js';
@@ -292,6 +292,24 @@ describe('Buddy Account API (PGlite)', () => {
     // ปีที่มีใบสำคัญในโปรแกรม: นำเข้าไม่ได้
     const fy27 = (await call('GET', '/api/v1/gl/periods')).body.find((y: { start_date: string }) => y.start_date === '2027-01-01').id;
     expect((await call('POST', url, { fiscal_year_id: fy27, file_name: 'x.xlsx', data: good })).body.error.message).toMatch(/มีใบสำคัญในระบบแล้ว/);
+  });
+
+  it('statement number → detail of that column year matches the statement (HANDOFF 250)', async () => {
+    const end = '2026-12-31';
+    const accts = (await call('GET', '/api/v1/gl/accounts')).body as Array<{ id: string; account_no: string }>;
+    for (const kind of ['BS', 'PL']) {
+      const run = (await call('GET', `/api/v1/fs/run?kind=${kind}&end=${end}`)).body;
+      expect(run.columns.slice(0, 2).map((c: { expr: string }) => c.expr)).toEqual(['BAL', 'BAL LY']);
+      const rows = run.rows.filter((r: { kind: string; account?: string; values?: Array<string | null> }) => r.kind === 'value' && r.account && r.values?.[1] !== null && !d(r.values![1]!).isZero());
+      expect(rows.length).toBeGreaterThan(0);
+      for (const r of rows) for (const k of [0, 1]) {
+        const t = fsDrillTarget(run.columns[k].expr, end)!;
+        expect(t.as_of).toBe(k ? '2025-12-31' : end);
+        const acc = accts.find((x) => x.account_no === r.account)!;
+        const det = (await call('GET', `/api/v1/reports/account-detail?account_id=${acc.id}&as_of=${t.as_of}&movement=${t.movement}`)).body;
+        expect([kind, r.account, k, det.total_closing]).toEqual([kind, r.account, k, d(r.values[k] ?? 0).toFixed(2)]);
+      }
+    }
   });
 
   it('budgets per period (งบประมาณ S-GL-17) with actual/last-year comparison and BUD columns', async () => {

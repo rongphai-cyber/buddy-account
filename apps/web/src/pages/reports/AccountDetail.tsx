@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { fmt, formatDate, todayIso } from '@buddy/core';
@@ -19,9 +19,12 @@ export function AccountDetailPage() {
   const [acc, setAcc] = useState<string | null>(sp.get('account_id'));
   const [asOf, setAsOf] = useState(sp.get('as_of') ?? me?.work_date ?? todayIso());
   const [dept, setDept] = useState('');
-  const [movement, setMovement] = useState<'ytd' | 'ptd'>('ytd');
+  // จากงบการเงิน (คลิกตัวเลข · HANDOFF 250): movement = ytd/ptd ของคอลัมน์ · dept = รหัสแผนกของคอลัมน์
+  const [movement, setMovement] = useState<'ytd' | 'ptd'>(sp.get('movement') === 'ptd' ? 'ptd' : 'ytd');
   const [zero, setZero] = useState(true);
   const depts = useQuery({ queryKey: ['departments'], queryFn: () => api.get<Department[]>('/api/v1/departments') });
+  const deptCode = sp.get('dept');
+  useEffect(() => { const x = deptCode && depts.data?.find((y) => y.code === deptCode); if (x) setDept(x.id); }, [deptCode, depts.data]);
   const q = useQuery({ enabled: !!acc && !!asOf, queryKey: ['account-detail', acc, asOf, dept, movement, zero], queryFn: () => api.get<Detail>('/api/v1/reports/account-detail', { account_id: acc, as_of: asOf, department_id: dept || undefined, movement, zero: zero ? '1' : '0' }) });
   const ys = me?.company?.year_system ?? 'B';
   const r = q.data;

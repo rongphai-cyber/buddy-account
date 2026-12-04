@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { d } from './money.js';
-import { fsColumnHead, parseFsColumnKind, runFsLayout, type FsLine } from './fs-layout.js';
+import { fsColumnHead, fsDrillTarget, parseFsColumnKind, runFsLayout, type FsLine } from './fs-layout.js';
 import { staleOpenYears } from './work-year.js';
+
+describe('statement number → detail of that column\'s year (HANDOFF 250)', () => {
+  it('maps each comparative column to the same period end of its year', () => {
+    expect(fsDrillTarget('BAL', '2025-12-31')).toEqual({ as_of: '2025-12-31', movement: 'ytd', lag: 0 });
+    expect(fsDrillTarget('BAL LY', '2025-12-31')).toEqual({ as_of: '2024-12-31', movement: 'ytd', lag: 1 });
+    expect(fsDrillTarget('BAL LY2', '2025-12-31')).toEqual({ as_of: '2023-12-31', movement: 'ytd', lag: 2 });
+    expect(fsDrillTarget('PTD LY', '2025-06-30')).toEqual({ as_of: '2024-06-30', movement: 'ptd', lag: 1 });
+    // เดือนกุมภาพันธ์: สิ้นเดือนของปีนั้น (ปีอธิกสุรทิน)
+    expect(fsDrillTarget('BAL LY', '2025-02-28')).toEqual({ as_of: '2024-02-29', movement: 'ytd', lag: 1 });
+  });
+  it('has no detail for budget, numbered periods and formula columns', () => {
+    for (const x of ['BUD', 'PTD BUD', 'PTD3', 'PTD12 LY', '(C1-C2)*100/C2', '%']) expect(fsDrillTarget(x, '2025-12-31')).toBeNull();
+  });
+});
 
 describe('fs column kinds (HANDOFF 176: 3-year comparatives)', () => {
   it('parses current / last year / two years ago / budget columns', () => {

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { fmt } from '@buddy/core';
+import { fmt, formatDate, fsDrillTarget } from '@buddy/core';
 import { api } from '../../api';
 import { useSession } from '../../session';
 import { PeriodRange } from '../../components/PeriodPicker';
@@ -10,7 +10,7 @@ import { ExcelButton } from '../../components/ExcelExport';
 
 interface Layout { id: string; code: string; name: string; line_count: number }
 type Row = { kind: 'text'; text: string; textEn: string; center: boolean } | { kind: 'rule'; double: boolean } | { kind: 'value'; text: string; textEn: string; values: (string | null)[]; account?: string; isTotal: boolean };
-interface Run { title: string; headers: string[]; columns: Array<{ head1: string; head2: string; formula: boolean }>; rows: Row[]; balance_diff?: (string | null)[]; missing_accounts: string[]; coverage: { checked: boolean; missing: Array<{ account_no: string; name_th: string; amount: string }> } | null }
+interface Run { title: string; headers: string[]; columns: Array<{ expr: string; head1: string; head2: string; formula: boolean; department_code?: string | null }>; rows: Row[]; balance_diff?: (string | null)[]; missing_accounts: string[]; coverage: { checked: boolean; missing: Array<{ account_no: string; name_th: string; amount: string }> } | null }
 
 /** พิมพ์งบการเงิน — คู่มือบทที่ 24 S-FS-04 (แบบงบของ Express) + งบตามผังบัญชีที่ดุลกับงบทดลองเสมอ */
 export function StatementsPage() {
@@ -30,6 +30,17 @@ export function StatementsPage() {
   const R = q.data;
   const accounts = useQuery({ queryKey: ['accounts', 'plain'], queryFn: () => api.get<Array<{ id: string; account_no: string }>>('/api/v1/gl/accounts') });
   const open = (no?: string) => { const a = no && accounts.data?.find((x) => x.account_no === no); if (a) nav(`/reports/ledger?account_id=${a.id}&to=${range.to}&from=${range.to.slice(0, 4)}-01-01`); };
+  // คลิกตัวเลข → รายละเอียดประกอบของปีของคอลัมน์นั้น (ปีปัจจุบัน / ปีที่แล้ว / 2 ปีก่อน) · เจ้าของ 04/12/2569 HANDOFF 250
+  const ys = me?.company?.year_system ?? 'B';
+  const drillOf = (no: string | undefined, k: number) => {
+    const c = R?.columns[k];
+    const a = no && accounts.data?.find((x) => x.account_no === no);
+    const t = c && !c.formula && range.to ? fsDrillTarget(c.expr, range.to) : null;
+    if (!a || !t) return null;
+    const dep = c?.department_code && !/[*?]/.test(c.department_code) ? `&dept=${encodeURIComponent(c.department_code)}` : '';
+    return { url: `/reports/account-detail?account_id=${a.id}&as_of=${t.as_of}&movement=${t.movement}${dep}`, title: `ดูรายละเอียดประกอบบัญชี ${no} ณ ${formatDate(t.as_of, ys)}` };
+  };
+  const firstDrill = () => R?.columns.findIndex((c) => !c.formula && !!fsDrillTarget(c.expr, range.to)) ?? -1;
   return (
     <div className="page" data-tone="reports">
       <PageHead eyebrow="รายงาน › งบการเงิน" title={R?.title ?? 'งบการเงิน'} actions={<><button onClick={() => window.print()}>🖨 พิมพ์</button><ExcelButton /></>} />
@@ -66,14 +77,20 @@ export function StatementsPage() {
               {R.rows.map((r, i) => r.kind === 'text'
                 ? <tr key={i}><td colSpan={R.columns.length + 1} className={cx('txt', r.center && 'c')}>{lang === 'en' ? r.textEn || r.text : r.text}</td></tr>
                 : r.kind === 'rule' ? <tr key={i} className={r.double ? 'rule2' : 'rule1'}><td /><td colSpan={R.columns.length} /></tr>
-                  : <tr key={i} className={cx(r.isTotal && 'total', r.account && 'row-open')} onClick={() => open(r.account)}>
+                  : <tr key={i} className={cx(r.isTotal && 'total', r.account && 'row-open')}
+                      onClick={() => { const x = drillOf(r.account, firstDrill()); if (x) nav(x.url); else open(r.account); }}>
                     <td className="lbl" style={{ whiteSpace: 'pre' }}>{lang === 'en' ? r.textEn || r.text : r.text}</td>
-                    {r.values.map((v, k) => <td key={k} className="r num">{v === null ? '' : R.columns[k]?.formula ? `${fmt(v)}%` : fmt(v, { paren: true })}</td>)}
+                    {r.values.map((v, k) => {
+                      const x = v !== null ? drillOf(r.account, k) : null;
+                      return <td key={k} className={cx('r num', x && 'fs-drill')} title={x?.title} data-drill={x ? k : undefined}
+                        onClick={x ? (e) => { e.stopPropagation(); nav(x.url); } : undefined}>{v === null ? '' : R.columns[k]?.formula ? `${fmt(v)}%` : fmt(v, { paren: true })}</td>;
+                    })}
                   </tr>)}
             </tbody>
           </table>
         </div>
       )}
+      {R && <p className="hint no-print">คลิกตัวเลขเพื่อดูรายละเอียดประกอบของปีนั้น (ปีปัจจุบัน / ปีที่แล้ว / 2 ปีก่อน) · จากรายละเอียดประกอบ คลิกบัญชีเพื่อดูบัญชีแยกประเภท</p>}
     </div>
   );
 }

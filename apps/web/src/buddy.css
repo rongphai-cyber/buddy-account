@@ -669,3 +669,9 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
 .prior-unbal { margin: 8px 0; line-height: 1.6; }
 .prior-unbal .check { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-weight: 600; color: var(--ink); }
 .prior-tb-hint { margin: 8px 0; line-height: 1.6; }
+
+/* งบการเงิน: คลิกตัวเลข → รายละเอียดประกอบของปีนั้น (HANDOFF 250) */
+@media screen {
+  .statement td.fs-drill { cursor: pointer; border-radius: 4px; }
+  .statement td.fs-drill:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); text-decoration: underline; text-underline-offset: 3px; }
+}

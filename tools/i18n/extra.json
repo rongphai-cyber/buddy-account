@@ -5432,5 +5432,7 @@
  "— เดบิต {0} เครดิต {1} ต่างกัน": "— debit {0} credit {1} difference",
  "⚠ ยอดรวมคงเหลือสิ้นปียังไม่ดุล": "⚠ Total year-end balance does not balance",
  "💡 ใช้ยอดจาก": "💡 Use the figures from the",
- "· ยังไม่ดุล (ดูด้านล่าง)": "· not balanced (see below)"
+ "· ยังไม่ดุล (ดูด้านล่าง)": "· not balanced (see below)",
+ "คลิกตัวเลขเพื่อดูรายละเอียดประกอบของปีนั้น (ปีปัจจุบัน / ปีที่แล้ว / 2 ปีก่อน) · จากรายละเอียดประกอบ คลิกบัญชีเพื่อดูบัญชีแยกประเภท": "Click a number to see the account detail for that year (current year / last year / 2 years ago) · From the account detail, click an account to see its general ledger",
+ "ดูรายละเอียดประกอบบัญชี {0} ณ {1}": "See account detail for {0} as of {1}"
 }

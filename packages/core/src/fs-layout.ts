@@ -1,4 +1,5 @@
 import { d, ZERO, Decimal } from './money.js';
+import { addDays, addMonths } from './date.js';
 
 /**
  * ตัวแปลแบบงบการเงินของ Express (คู่มือบทที่ 24: GLREP = หัวงบ/คอลัมน์, GLREPIT = บรรทัด)
@@ -58,6 +59,18 @@ export function parseFsColumnKind(kind: string): FsColumnKind | null {
   if (k.startsWith('PTD')) return { range: 'PTD', lag, bud };
   if (k.startsWith('BAL') || k === 'BUD' || k.startsWith('BUD ')) return { range: 'YTD', lag, bud };
   return null;
+}
+
+/**
+ * คลิกตัวเลขในงบ → รายละเอียดประกอบของปีของคอลัมน์นั้น (เจ้าของ 04/12/2569 · HANDOFF 250)
+ * ณ วันที่ = วันสิ้นงวดเดียวกันของปีนั้น (สูตรเดียวกับ server statementContext endOf) · BAL = ยอดตั้งแต่ต้นปี · PTD = เฉพาะงวด
+ * null = คลิกไม่ได้ (งบประมาณ · งวดที่ระบุเลข PTD1–12 · คอลัมน์สูตร/ชนิดที่ไม่รู้จัก)
+ */
+export function fsDrillTarget(expr: string, end: string): { as_of: string; movement: 'ytd' | 'ptd'; lag: 0 | 1 | 2 } | null {
+  const k = parseFsColumnKind(expr);
+  if (!k || k.bud || (k.range !== 'YTD' && k.range !== 'PTD')) return null;
+  const as_of = k.lag ? addDays(addMonths(addDays(end, 1), -12 * k.lag), -1) : end;
+  return { as_of, movement: k.range === 'PTD' ? 'ptd' : 'ytd', lag: k.lag };
 }
 
 /** หัวคอลัมน์มาตรฐานเมื่อผู้ใช้ไม่ได้ตั้งหัวเอง */
