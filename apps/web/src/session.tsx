@@ -28,8 +28,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('buddy:unauthorized', h);
   }, [qc]);
   // ธีมของบริษัทที่เลือกอยู่ (ข้อกำหนดเจ้าของ) — เปลี่ยนบริษัท/ออกจากระบบ ใส่ธีมใหม่ทันที
-  const themeKey = JSON.stringify(me.data?.ui_theme ?? null);
-  useEffect(() => { applyTheme(me.data?.ui_theme); }, [themeKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // + สไตล์ของผู้ใช้คนนี้ (ปุ่ม 🎨 · HANDOFF 248) ทับเฉพาะข้อที่เลือก
+  const themeKey = JSON.stringify([me.data?.ui_theme ?? null, me.data?.ui_style ?? null]);
+  useEffect(() => { applyTheme(me.data?.ui_theme, me.data?.ui_style); }, [themeKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   // โหมด EN: ชื่อภาษาอังกฤษของข้อมูลบริษัทที่เลือก
   useEffect(() => { void loadDataNames(me.data?.company?.id); }, [me.data?.company?.id]);
   const refresh = async () => { await qc.invalidateQueries({ queryKey: ['setup'] }); await qc.refetchQueries({ queryKey: ['me'] }); };

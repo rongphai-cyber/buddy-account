@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, DEFAULT_UI_THEME, normalizeUiTheme, THEME_FONTS, THEMES, themeVars, UI_LOOKS } from './theme.js';
+import { contrastRatio, DEFAULT_UI_THEME, DEFAULT_USER_STYLE, effectiveUiTheme, isDefaultUserStyle, normalizeUiTheme, normalizeUserStyle, THEME_FONTS, THEMES, themeVars, UI_INKS, UI_LOOKS, UI_SIZES, userStyleVars } from './theme.js';
 
 describe('ธีมของแต่ละบริษัท', () => {
   it('every theme stays readable: white text on accent, ink/muted on background and fields', () => {
@@ -55,6 +55,40 @@ describe('ธีมของแต่ละบริษัท', () => {
       expect([t.key, contrastRatio('#2b2840', mix(t.accent, t.surface2, 0.15)) >= 7]).toEqual([t.key, true]);
       expect([t.key, contrastRatio('#2b2840', mix(t.accent, t.accentSoft, 0.16)) >= 4.5]).toEqual([t.key, true]);
       expect([t.key, contrastRatio('#69657f', mix(t.accent, t.surface2, 0.15)) >= 3]).toEqual([t.key, true]);   // ตัวอักษรรองบนปุ่ม (ขนาดเล็ก ใช้คู่กับตัวหลัก)
+    }
+  });
+
+  // สไตล์ของผู้ใช้ (ปุ่ม 🎨 สไตล์ · เจ้าของ 04/12/2569 HANDOFF 248)
+  it('user style: empty or junk = company theme, nothing overridden', () => {
+    for (const v of [null, undefined, {}, { tone: 'neon', ink: '#ff0000', size: 'huge', font: 'comic', look: 'wavy', bar: 1, head: 'x' }]) {
+      expect(normalizeUserStyle(v)).toEqual(DEFAULT_USER_STYLE);
+      expect(isDefaultUserStyle(normalizeUserStyle(v))).toBe(true);
+      expect(Object.values(userStyleVars(v)).every((x) => x === null)).toBe(true);
+    }
+    const co = { theme: 'mint', font: 'sarabun', look: 'raised' };
+    expect(effectiveUiTheme(co, null)).toEqual(co);
+    expect(effectiveUiTheme(co, { tone: 'rose', font: 'system', look: 'flat' })).toEqual({ theme: 'rose', font: 'system', look: 'flat' });
+    expect(effectiveUiTheme(null, { size: 'lg' })).toEqual(DEFAULT_UI_THEME);
+  });
+
+  it('user style: CSS variables for ink, heading, bar and size', () => {
+    const v = userStyleVars({ ink: 'navy', head: 'sky', bar: 'peach', size: 'xl' });
+    expect(v['--ink']).toBe('#1b2a4e');
+    expect(v['--head-c']).toBe(THEMES.find((t) => t.key === 'sky')!.accent);
+    expect(v['--bar']).toContain('#fde4d6');
+    expect(v['--ui-zoom']).toBe('1.2');
+    expect(userStyleVars({ size: 'md' })['--ui-zoom']).toBeNull();
+    expect(UI_SIZES.map((z) => z.zoom)).toEqual([...UI_SIZES.map((z) => z.zoom)].sort((a, b) => a - b));
+  });
+
+  it('user style: every text colour reads well on every theme', () => {
+    for (const t of THEMES) for (const i of UI_INKS) {
+      for (const bottom of [t.bg, t.surface2, t.accentSoft, '#ffffff']) expect([t.key, i.key, contrastRatio(i.ink, bottom) >= 7]).toEqual([t.key, i.key, true]);
+      for (const bottom of [t.bg, t.surface2, '#ffffff']) expect([t.key, i.key, contrastRatio(i.muted, bottom) >= 4.5]).toEqual([t.key, i.key, true]);
+      // หัวเรื่องสีของชุดอื่น บนพื้นของชุดนี้
+      for (const h of THEMES) expect([t.key, h.key, contrastRatio(h.accent, t.bg) >= 4.5]).toEqual([t.key, h.key, true]);
+      // ตัวหนังสือบนแถบสีด้านบนของทุกชุด
+      for (const b of THEMES) for (const c of b.bar) expect([b.key, i.key, contrastRatio(i.ink, c) >= 7]).toEqual([b.key, i.key, true]);
     }
   });
 

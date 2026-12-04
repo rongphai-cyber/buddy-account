@@ -6,6 +6,7 @@ import { DATA_TABLES, ITEM_KINDS, itemKindOf } from '@buddy/core';
 import { useCan } from '../session';
 import { advanceFrom, clearFieldTips, ErrorBox, Field, keepInList, Modal, navKey, toast, useHotkeys } from '../ui';
 import type { AddKind } from './AddMaster';
+import { cssRect, viewH, viewW } from '../zoom';
 
 const AddMaster = lazy(() => import('./AddMaster'));
 /** ช่องค้นหานี้เพิ่มข้อมูลหลักชนิดไหนได้ (ดูจาก API ที่ค้น) — ลูกค้า ผู้จำหน่าย สินค้าตามชนิดในพารามิเตอร์ types */
@@ -25,9 +26,9 @@ function PickPopup({ anchor, sel, listKey, children }: { anchor: React.RefObject
   const [pos, setPos] = useState<React.CSSProperties>({ visibility: 'hidden' });
   useLayoutEffect(() => {
     const place = () => {
-      const a = anchor.current?.getBoundingClientRect(), el = ref.current;
+      const a = anchor.current ? cssRect(anchor.current) : null, el = ref.current;
       if (!a || !el) return;
-      const vw = window.innerWidth, vh = window.innerHeight, gap = 2;
+      const vw = viewW(), vh = viewH(), gap = 2;
       const width = Math.min(Math.max(a.width, 440), vw - 16);
       const left = Math.min(Math.max(8, a.left), vw - width - 8);
       const below = vh - a.bottom - 8, above = a.top - 8;

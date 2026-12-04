@@ -291,6 +291,8 @@ export const VIEWER_OWN_ACCOUNT_ROUTES = [
   'POST /api/v1/setup', 'POST /api/v1/auth/login', 'POST /api/v1/auth/login/totp', 'POST /api/v1/auth/logout', 'POST /api/v1/auth/password', 'POST /api/v1/auth/select',
   // HANDOFF 214: หน้าจอแจ้งเมนูที่เปิดอยู่ — เขียนเฉพาะ session ของตัวเอง ไม่ใช่ข้อมูลของบริษัท
   'POST /api/v1/auth/presence',
+  // สไตล์หน้าจอของตัวเอง (HANDOFF 248) — เขียนเฉพาะแถวผู้ใช้ของตัวเอง
+  'PUT /api/v1/auth/ui-style',
   'POST /api/v1/auth/2fa/setup', 'POST /api/v1/auth/2fa/enable', 'POST /api/v1/auth/2fa/recovery', 'POST /api/v1/auth/2fa/disable',
   'POST /api/v1/signup', 'POST /api/v1/invite/:token/accept',
   // เครื่องสาขา (ยืนยันด้วยรหัสเครื่อง ไม่ใช่ผู้ใช้) · ตั้งเครื่องสาขาได้เฉพาะเครื่องที่ยังไม่มีข้อมูล · ซิงก์ทันที = ส่ง/ดึงคิวเดิม ไม่สร้างข้อมูลใหม่
@@ -324,7 +326,7 @@ export const API_RULES: Record<string, Rule> = {
   // T0.12 นำข้อมูลจาก Express · HANDOFF 212/213 เมนู นำเข้าจากระบบบัญชีอื่น (ลูกค้าที่ผู้ให้บริการเปิดให้ + ผู้ดูแลระบบ — ตรวจในตัว API)
   'POST /api/v1/express-import/jobs': SELF, 'PUT /api/v1/express-import/jobs/:id/files/:name': SELF, 'POST /api/v1/express-import/jobs/:id/run': SELF,
   'GET /api/v1/express-import/jobs/:id': SELF, 'DELETE /api/v1/express-import/jobs/:id': SELF, 'GET /api/v1/express-import/files': SELF,
-  'GET /api/v1/menu': SELF, 'GET /api/v1/auth/me': SELF, 'POST /api/v1/auth/logout': SELF, 'POST /api/v1/auth/password': SELF, 'POST /api/v1/auth/select': SELF,
+  'GET /api/v1/menu': SELF, 'GET /api/v1/auth/me': SELF, 'POST /api/v1/auth/logout': SELF, 'POST /api/v1/auth/password': SELF, 'PUT /api/v1/auth/ui-style': SELF, 'POST /api/v1/auth/select': SELF,
   'GET /api/v1/ai/status': LOOKUP, 'GET /api/v1/ai/config': M('SET.AI', 'read'), 'PUT /api/v1/ai/config': M('SET.AI', 'edit'), 'GET /api/v1/ai/usage': M('SET.AI', 'read'),
   'POST /api/v1/ai/read-bill': { kind: 'menu', menu: 'PU.RR', action: 'add', pick: async (req) => AI_BILL_TARGETS.find((k) => k.path === (req.body as { target?: string } | undefined)?.target)?.menu ?? 'PU.RR' },
   'POST /api/v1/ai/central-supplier': { kind: 'menu', menu: 'PU.RR', action: 'add', pick: async (req) => AI_BILL_TARGETS.find((k) => k.party === 'supplier' && k.path === (req.body as { target?: string } | undefined)?.target)?.menu ?? 'PU.RR' },

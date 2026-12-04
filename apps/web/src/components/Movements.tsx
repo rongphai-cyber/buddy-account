@@ -75,7 +75,7 @@ export function ItemMovementsTab({ itemId, code, name }: { itemId: string; code:
         {canStock && <button type="button" onClick={() => nav(`/ic/stock?item=${itemId}&q=${encodeURIComponent(code)}`)} title="เปิดหน้ายอดคงเหลือ / สต๊อกการ์ด เฉพาะสินค้านี้">📦 เปิดสต๊อกการ์ด</button>}
       </RangeBar>
       <ErrorBox error={q.error} />
-      <div className="table-wrap" style={{ maxHeight: '52vh' }}>
+      <div className="table-wrap" style={{ maxHeight: 'calc(52vh / var(--ui-zoom, 1))' }}>
         <table className="grid" ref={table}>
           <thead><tr><th style={{ width: 96 }}>วันที่</th><th style={{ width: 130 }}>เลขที่</th><th>ประเภทเอกสาร / ลูกค้า-ผู้จำหน่าย</th><th style={{ width: 60 }}>คลัง</th>
             <th className="r" style={{ width: 90 }}>รับเข้า (+)</th><th className="r" style={{ width: 90 }}>จ่ายออก (−)</th><th className="r" style={{ width: 100 }}>คงเหลือ</th><th className="r" style={{ width: 110 }}>มูลค่า</th><th className="r" style={{ width: 120 }}>มูลค่าคงเหลือ</th></tr></thead>
@@ -130,7 +130,7 @@ export function PartyMovementsTab({ mod, id, code }: { mod: 'AR' | 'AP'; id: str
         <TableExcel table={table} name={`รายการเคลื่อนไหว${ar ? 'ลูกค้า' : 'ผู้จำหน่าย'} ${code}`} cond={`${code} · ${formatDate(from, ys)} – ${formatDate(to, ys)}`} />
       </RangeBar>
       <ErrorBox error={q.error} />
-      <div className="table-wrap" style={{ maxHeight: '52vh' }}>
+      <div className="table-wrap" style={{ maxHeight: 'calc(52vh / var(--ui-zoom, 1))' }}>
         <table className="grid" ref={table}>
           <thead><tr><th style={{ width: 96 }}>วันที่</th><th style={{ width: 140 }}>เลขที่</th><th>ประเภทเอกสาร</th><th className="r" style={{ width: 120 }}>จำนวนเงิน</th>
             <th className="r" style={{ width: 120 }}>{ar ? 'เพิ่มยอดค้าง (เดบิต)' : 'เพิ่มยอดค้าง (เครดิต)'}</th><th className="r" style={{ width: 120 }}>{ar ? 'ลดยอดค้าง (เครดิต)' : 'ลดยอดค้าง (เดบิต)'}</th>

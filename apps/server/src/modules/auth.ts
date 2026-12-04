@@ -10,7 +10,7 @@ import { logActivity } from '../audit.js';
 import { rateLimit, requireHuman, turnstileSiteKey } from '../botguard.js';
 import type { Config } from '../config.js';
 import { loadApiKey } from './apikeys.js';
-import { hubOnly, normalizeAppAccess, passwordProblem, normalizeUiTheme, tenantBlockedMessage } from '@buddy/core';
+import { hubOnly, isDefaultUserStyle, normalizeAppAccess, passwordProblem, normalizeUiTheme, normalizeUserStyle, tenantBlockedMessage } from '@buddy/core';
 import { mfaForAll, clearFails, finishSecondStep, lockedError, lockedUntil, markPasswordChanged, registerFail, secOf, startSecondStep } from './security.js';
 import { noteLoginFail } from '../alerts.js';
 import { ensureStandardGroups } from '../standard-groups.js';
@@ -257,6 +257,8 @@ export function authRoutes(app: FastifyInstance, db: Db, cfg: Config) {
           FROM gl_fiscal_year WHERE company_id = ${company.id} AND deleted_at IS NULL ORDER BY start_date`.execute(db)).rows : [],
       // ธีมของบริษัทนี้ (ข้อกำหนดเจ้าของ) — หน้าจอใส่สีและแบบอักษรทันทีที่เลือกบริษัท
       ui_theme: normalizeUiTheme(company ? (await db.selectFrom('sys_setting').select('value').where('company_id', '=', company.id).where('branch_id', 'is', null).where('key', '=', 'ui.theme').where('deleted_at', 'is', null).executeTakeFirst())?.value : null),
+      // สไตล์ของผู้ใช้คนนี้ (ปุ่ม 🎨 สไตล์ · เจ้าของ 04/12/2569 HANDOFF 248) — ทับธีมบริษัทเฉพาะข้อที่เลือก · ไปด้วยทุกเครื่องทุกบริษัท
+      ui_style: normalizeUserStyle((await db.selectFrom('sys_user').select('ui_style').where('id', '=', a.userId).executeTakeFirst())?.ui_style),
       // สิทธิ์รายเมนูของบริษัทนี้ — หน้าจอใช้ซ่อนเมนู/ปุ่ม (ด่านจริงอยู่ที่ API)
       perms: view?.perms ?? {},
       // HANDOFF 197 (เจ้าของ ข้อ 5): เมนูที่ไม่มีสิทธิ์ — hide = ซ่อน (ตั้ง "ซ่อนเมนูที่ไม่มีสิทธิ์") · disable = แสดงจาง กดแล้วบอกเหตุผล (perm_why)
@@ -287,6 +289,17 @@ export function authRoutes(app: FastifyInstance, db: Db, cfg: Config) {
     if (body.work_date !== undefined) patch.work_date = body.work_date;
     if (Object.keys(patch).length) await db.updateTable('sys_session').set(patch).where('id', '=', a.sessionId).execute();
     return { ok: true };
+  });
+
+  // สไตล์หน้าจอของตัวเอง (HANDOFF 248): ผู้ใช้ทุกคน (รวมผู้ใช้ดูอย่างเดียว) ตั้งของตัวเองได้ · แก้ได้เฉพาะแถวของตัวเอง ไม่รับรหัสผู้ใช้จากหน้าจอ
+  app.put('/api/v1/auth/ui-style', async (req) => {
+    const a = requireAuth(req);
+    const k = z.string().max(20).optional();
+    const b = parse(z.object({ tone: k, bar: k, ink: k, head: k, size: k, font: k, look: k }), req.body);
+    const v = normalizeUserStyle(b);
+    await db.updateTable('sys_user').set({ ui_style: isDefaultUserStyle(v) ? null : (JSON.stringify(v) as never), updated_by: a.userId }).where('id', '=', a.userId).execute();
+    await logActivity(db, { companyId: a.companyId, userId: a.userId }, { module: 'SYS', action: 'UI_STYLE', table: 'sys_user', rowId: a.userId, detail: v });
+    return v;
   });
 
   app.post('/api/v1/auth/password', async (req, reply) => {

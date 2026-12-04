@@ -37,6 +37,7 @@ import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
+import { viewH } from '../../zoom';
 
 const kindOf = (path: string) => CASH_KINDS.find((k) => k.path === path)!;
 const partyEndpoint = (K: CashKind) => (K.party === 'customer' ? '/api/v1/customers' : '/api/v1/suppliers');
@@ -321,7 +322,7 @@ export function CashFormPage({ path }: { path: string }) {
   const hOn = !!h;
   useEffect(() => {
     if (!hOn || ro) return;
-    const want = fillRowCount(window.innerHeight);
+    const want = fillRowCount(viewH());
     if (lines.length < want) setLines((ls) => [...ls, ...Array.from({ length: want - ls.length }, blankLine)]);
   }, [hOn, ro, lines.length]);   // eslint-disable-line react-hooks/exhaustive-deps
   useHotkeys({ F9: () => save(), 'Ctrl+S': () => save(), 'Ctrl+Enter': () => save(true), F7: () => setTab('pay'), 'Ctrl+F7': id ? () => setTab('vat') : undefined, 'Ctrl+F10': K.whtEntries ? () => setTab('wht') : undefined, 'Ctrl+Insert': ro ? undefined : addLine,

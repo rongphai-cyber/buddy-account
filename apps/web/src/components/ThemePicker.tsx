@@ -17,11 +17,11 @@ export function ThemePicker() {
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const dirty = v.theme !== saved.theme || v.font !== saved.font || v.look !== saved.look;
-  // ดูตัวอย่างทันที · ออกจากหน้านี้โดยไม่บันทึก = กลับเป็นธีมที่บันทึกไว้
+  // ดูตัวอย่างทันที (ธีมบริษัทล้วน ไม่รวมสไตล์ของตัวเอง) · ออกจากหน้านี้โดยไม่บันทึก = กลับเป็นธีมที่บันทึกไว้ + สไตล์ของตัวเอง
   useEffect(() => { applyTheme(v); }, [v]);
   // เปลี่ยนบริษัท/บันทึกแล้ว → เริ่มจากธีมที่บันทึกของบริษัทนั้น
   useEffect(() => { setV(saved); }, [saved.theme, saved.font, saved.look]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => applyTheme(normalizeUiTheme(me?.ui_theme)), [me?.ui_theme]);
+  useEffect(() => () => applyTheme(normalizeUiTheme(me?.ui_theme), me?.ui_style), [me?.ui_theme, me?.ui_style]);
   const save = async () => {
     setErr(null); setBusy(true);
     try { await api.put('/api/v1/company/ui-theme', v); toast('บันทึกธีมของบริษัทแล้ว — ทุกคนในบริษัทนี้เห็นธีมนี้'); await refresh(); } catch (e) { setErr(e); } finally { setBusy(false); }
@@ -31,7 +31,7 @@ export function ThemePicker() {
     <>
       <h2 className="section-title">ธีมและแบบอักษรของบริษัท</h2>
       <div className="card theme-card">
-        <p className="hint">เลือกสีให้แต่ละบริษัทต่างกัน จะได้รู้ทันทีว่ากำลังทำงานบริษัทไหน · สีประจำระบบงาน (ซื้อ ขาย การเงิน ฯลฯ) คงเดิม · ขนาดตัวอักษรปรับที่เบราว์เซอร์ด้วย Ctrl + / Ctrl −</p>
+        <p className="hint">เลือกสีให้แต่ละบริษัทต่างกัน จะได้รู้ทันทีว่ากำลังทำงานบริษัทไหน · สีประจำระบบงาน (ซื้อ ขาย การเงิน ฯลฯ) คงเดิม · แต่ละคนปรับสีและขนาดตัวหนังสือของตัวเองได้ที่ปุ่ม 🎨 สไตล์ บนแถบบน (ตัวอย่างที่นี่แสดงธีมบริษัทล้วน)</p>
         <ErrorBox error={err} />
         <div className="theme-grid" role="radiogroup" aria-label="ชุดสี">
           {THEMES.map((t) => <button key={t.key} type="button" role="radio" aria-checked={v.theme === t.key} disabled={!edit} className={`theme-swatch${v.theme === t.key ? ' on' : ''}`}

@@ -4,6 +4,7 @@ import { ApiError, net } from './api';
 import { confirmLeave, useUnsaved } from './unsaved';
 import { isReadOnlyNow } from './roflag';
 import { useSession } from './session';
+import { cssRect, viewH, viewW } from './zoom';
 
 export const cx = (...a: Array<string | false | null | undefined>) => a.filter(Boolean).join(' ');
 
@@ -12,12 +13,12 @@ export const cx = (...a: Array<string | false | null | undefined>) => a.filter(B
  * ข้อความแจ้ง: ทั่วไปแสดงมุมขวาล่าง · คำเตือน/ข้อผิดพลาดระหว่างคีย์ (มีช่องที่กำลังคีย์อยู่ หรือส่ง anchor มา)
  * แสดงเป็นกล่องลอยติดช่องนั้น (ข้อกำหนดเจ้าของ: แจ้งใกล้ ๆ ช่องที่เกี่ยวข้อง)
  */
-type Toast = { id: number; text: string; tone: 'ok' | 'bad' | 'warn'; at?: DOMRect };
+type Toast = { id: number; text: string; tone: 'ok' | 'bad' | 'warn'; at?: ReturnType<typeof cssRect> };
 let pushToast: ((t: Omit<Toast, 'id'>) => void) | null = null;
 const fieldOf = (el: Element | null | undefined) => (el instanceof HTMLElement && el.matches('input, select, textarea') && el.offsetParent ? el : null);
 export function toast(text: string, tone: Toast['tone'] = 'ok', anchor?: Element | null) {
   const el = fieldOf(anchor) ?? (tone !== 'ok' ? fieldOf(document.activeElement) : null);
-  pushToast?.({ text, tone, at: el?.getBoundingClientRect() });
+  pushToast?.({ text, tone, at: el ? cssRect(el) : undefined });
 }
 /** ปิดกล่องเตือนที่ติดช่อง (เช่น เลือกผู้จำหน่ายแล้ว คำเตือน "ต้องเลือก…ก่อน" ไม่ค้างอยู่ — เจ้าของ 18/11/2569) */
 let dropFieldTips: (() => void) | null = null;
@@ -54,10 +55,10 @@ function FieldTip({ t }: { t: Toast }) {
     const place = () => {
       const a = t.at!, el = ref.current;
       if (!el) return;
-      const w = el.offsetWidth, h = el.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+      const w = el.offsetWidth, h = el.offsetHeight, vw = viewW(), vh = viewH();
       const left = Math.min(Math.max(8, a.left), vw - w - 8);
       // รายการค้นหาเปิดอยู่ใต้ช่อง → วางกล่องแจ้งเหนือช่อง ไม่ให้บังรายการ
-      const list = document.querySelector('.pick-list.floating')?.getBoundingClientRect();
+      const lp = document.querySelector('.pick-list.floating'), list = lp ? cssRect(lp) : null;
       const listBelow = !!list && list.top >= a.bottom - 4 && list.left < a.right && list.right > a.left;
       const up = (listBelow || a.bottom + h + 12 > vh) && a.top - h - 12 > 0;
       setPos({ left, top: up ? a.top - h - 10 : a.bottom + 10, up, arrow: Math.min(Math.max(12, a.left + Math.min(a.width, 160) / 2 - left), w - 16) });
@@ -359,7 +360,7 @@ export function keepInList(list: HTMLElement | null, item = 'li.on') {
   const li = list?.querySelector<HTMLElement>(item);
   if (!list || !li) return;
   if (!li.previousElementSibling) { list.scrollTop = 0; return; }   // แถวแรก = ชิดบนสุด (รวมระยะขอบในกรอบ)
-  const a = list.getBoundingClientRect(), b = li.getBoundingClientRect();
+  const a = cssRect(list), b = cssRect(li);
   const top = a.top + list.clientTop, bottom = top + list.clientHeight;
   if (b.top < top) list.scrollTop -= top - b.top;
   else if (b.bottom > bottom) list.scrollTop += b.bottom - bottom;

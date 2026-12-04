@@ -28,6 +28,7 @@ import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
+import { viewH } from '../../zoom';
 
 /** รายการประจำวันสินค้า (คู่มือบทที่ 14 S-IC-06/08/10 + เพิ่ม/ลดต้นทุน) — สต๊อกคำนวณสดจากเอกสาร */
 const MENU = 'IC.TRN';
@@ -208,7 +209,7 @@ export function StockDocFormPage({ cls }: { cls: StockKind['cls'] }) {
   const hOn = !!h;
   useEffect(() => {
     if (!hOn || ro) return;
-    const want = fillRowCount(window.innerHeight);
+    const want = fillRowCount(viewH());
     if (lines.length < want) setLines((ls) => [...ls, ...Array.from({ length: want - ls.length }, () => blank(h?.project_id))]);
   }, [hOn, ro, lines.length]);   // eslint-disable-line react-hooks/exhaustive-deps
   const le = useLineEnd({ onSave: () => void save(), hasLines: lines.some((l) => l.item_id) });

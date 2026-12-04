@@ -122,7 +122,7 @@ a.doc-link:hover, a.doc-link:focus-visible, .shell a.doc-link:hover, .shell a.do
 .menu-search-btn { width: 100%; justify-content: flex-start; gap: 8px; border: 1px dashed var(--line); background: var(--surface); color: var(--muted, inherit); }
 .menu-search-btn kbd { margin-left: auto; }
 .shell.mini .menu-search-btn { justify-content: center; padding: 6px; }
-.menu-search-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 60vh; overflow-y: auto; }
+.menu-search-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: calc(60vh / var(--ui-zoom, 1)); overflow-y: auto; }
 .menu-search-list li { padding: 8px 10px; border-radius: 6px; cursor: pointer; }
 .menu-search-list li.on { background: var(--accent-soft, #ece8fb); }
 .sub { display: flex; flex-direction: column; padding: 4px 0 4px 14px; border-left: 2px solid var(--tone); margin-left: 12px; }
@@ -280,7 +280,7 @@ button.primary.book-btn { background: var(--book-c); border-color: var(--book-c)
 
 /* modal */
 .modal-back { position: fixed; inset: 0; background: rgba(20, 18, 32, 0.45); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; z-index: 50; padding: 16px; }
-.modal { background: var(--surface); border-radius: 10px; width: 600px; max-width: 100%; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); border-top: 4px solid var(--tone); }
+.modal { background: var(--surface); border-radius: 10px; width: 600px; max-width: 100%; max-height: calc(calc(100vh / var(--ui-zoom, 1)) - 32px); max-height: calc(calc(100dvh / var(--ui-zoom, 1)) - 32px); display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); border-top: 4px solid var(--tone); }
 .modal.m-wide { width: 960px; }
 .modal.m-confirm { width: 640px; }
 .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); gap: 12px; }
@@ -290,7 +290,7 @@ button.primary.book-btn { background: var(--book-c); border-color: var(--book-c)
 /* ปุ่มที่เลือกด้วยคีย์บอร์ดในหน้าต่าง เห็นชัด */
 .modal-foot button:focus-visible { outline: 3px solid var(--tone); outline-offset: 2px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 18%, transparent); }
 .lk-bar { display: flex; gap: 8px; }
-.lk-table { max-height: 52vh; overflow: auto; }
+.lk-table { max-height: calc(52vh / var(--ui-zoom, 1)); overflow: auto; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
 .kv { display: grid; grid-template-columns: 180px 1fr; gap: 8px 14px; margin: 0; }
 .kv dt { color: var(--muted); }
@@ -311,7 +311,7 @@ button.primary.book-btn { background: var(--book-c); border-color: var(--book-c)
 /* เลขที่เอกสารอัตโนมัติที่จะได้ (ยังไม่ได้ออกเลขจริง) */
 input.auto-no { color: var(--muted); font-style: italic; }
 /* ข้อความแจ้งติดช่องที่กำลังคีย์ */
-.field-tip { position: fixed; z-index: 61; max-width: min(380px, calc(100vw - 16px)); padding: 8px 12px; border-radius: 8px; font-size: 13.5px; line-height: 1.45;
+.field-tip { position: fixed; z-index: 61; max-width: min(380px, calc(calc(100vw / var(--ui-zoom, 1)) - 16px)); padding: 8px 12px; border-radius: 8px; font-size: 13.5px; line-height: 1.45;
   background: var(--warn-soft); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); box-shadow: 0 6px 18px rgba(0,0,0,.14); pointer-events: none; }
 .field-tip.t-bad { background: var(--bad-soft); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
 .field-tip.t-ok { background: var(--ok-soft); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
@@ -435,7 +435,7 @@ pre { background: var(--surface-2); border: 1px solid var(--line); border-radius
 @media (max-width: 900px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
   .burger { display: inline-flex; }
-  .sidebar { position: fixed; top: var(--top-h, 52px); bottom: 0; left: 0; width: min(290px, 86vw); z-index: 30; transform: translateX(-100%); transition: transform 0.2s; box-shadow: 0 0 30px rgba(0, 0, 0, 0.2); overflow-y: auto; }
+  .sidebar { position: fixed; top: var(--top-h, 52px); bottom: 0; left: 0; width: min(290px, calc(86vw / var(--ui-zoom, 1))); z-index: 30; transform: translateX(-100%); transition: transform 0.2s; box-shadow: 0 0 30px rgba(0, 0, 0, 0.2); overflow-y: auto; }
   .shell.menu-open .sidebar { transform: none; }
   .shell.mini .sidebar .lbl { display: inline; }
   .main { grid-row: 3; }
@@ -598,7 +598,7 @@ div.box { border: 1px solid var(--line); border-radius: var(--radius); padding: 
 @media (max-width: 900px) { .head-grid.trade-head, .trade-foot { grid-template-columns: 1fr; } .trade-head .col { grid-template-columns: 1fr; } }
 /* ศูนย์รายงาน (บทที่ 17) */
 .rpt-layout { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 16px; align-items: start; }
-.rpt-side { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel, #fff); padding: 8px; max-height: calc(100vh - 180px); overflow: auto; position: sticky; top: 8px; }
+.rpt-side { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel, #fff); padding: 8px; max-height: calc(calc(100vh / var(--ui-zoom, 1)) - 180px); overflow: auto; position: sticky; top: 8px; }
 .rpt-tree { list-style: none; margin: 0; padding-left: 10px; }
 .rpt-side > .rpt-tree { padding-left: 0; }
 .rpt-tree button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 3px 6px; min-height: 0; border-radius: 6px; font-size: 13px; cursor: pointer; }
@@ -653,7 +653,7 @@ table.report tr.rpt-detail > td:first-child { padding-left: 18px; }
   table.report tr.rpt-subrow { break-inside: avoid; }
   table.report tr.rpt-bad td, table.rpt-inner tr.rpt-bad td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
-@media (max-width: 900px) { .rpt-layout { grid-template-columns: minmax(0, 1fr); } .rpt-side { position: static; max-height: 40vh; } }
+@media (max-width: 900px) { .rpt-layout { grid-template-columns: minmax(0, 1fr); } .rpt-side { position: static; max-height: calc(40vh / var(--ui-zoom, 1)); } }
 /* ---------------------------------------------------------------- พิมพ์เอกสาร (S-RD-01 · S-UI-08/10) */
 .split-btn { position: relative; display: inline-flex; }
 .split-btn > button:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
@@ -668,7 +668,7 @@ table.report tr.rpt-detail > td:first-child { padding-left: 18px; }
 .pop-menu li.pm-lang .print-lang { margin: 0; }
 .note-box { margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--tone-soft, #f6f6fb); }
 table.info-table th { width: 170px; text-align: left; color: var(--muted); font-weight: 500; }
-.ds-preview { background: #e9e9ef; padding: 12px; overflow: auto; max-height: 70vh; }
+.ds-preview { background: #e9e9ef; padding: 12px; overflow: auto; max-height: calc(70vh / var(--ui-zoom, 1)); }
 .ds-preview .doc-sheet { margin: 0 auto 12px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
 .doc-sheet { background: #fff; color: #000; width: 210mm; min-height: 297mm; padding: 10mm 12mm; box-sizing: border-box; font-family: 'Sarabun', Tahoma, 'Leelawadee UI', sans-serif; line-height: 1.35; display: flex; flex-direction: column; gap: 3mm; }
 .doc-sheet.b-half { width: 210mm; min-height: 148mm; padding: 6mm 8mm; gap: 2mm; }
@@ -821,7 +821,7 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
   background: var(--band, var(--pa, transparent)); color: var(--band-ink, #fff); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .doc-sheet.has-body-ink table.ds-lines tbody td, .doc-sheet.has-body-ink .ds-totals tr:not(.ds-net) th, .doc-sheet.has-body-ink .ds-totals tr:not(.ds-net) td { color: var(--body-ink); }
 /* หน้าพิมพ์แยก /print/:kind/:id */
-.print-page { background: #e9e9ef; min-height: 100vh; padding: 12px; }
+.print-page { background: #e9e9ef; min-height: calc(100vh / var(--ui-zoom, 1)); padding: 12px; }
 .print-page-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-bottom: 10px; }
 .print-page-body .doc-sheet { margin: 0 auto 12px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
 @media (max-width: 800px) { .print-page-body { overflow-x: auto; } }
@@ -843,7 +843,7 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .pf-look { margin: 6px 0 10px; } .pf-look th { text-align: left; font-weight: 500; } .pf-look input[type=number] { width: 110px; }
 .pf-color { display: inline-flex; align-items: center; gap: 8px; } .pf-color input[type=color] { width: 44px; height: 28px; padding: 2px; border: 1px solid var(--field-line); border-radius: 6px; background: var(--field-bg); cursor: pointer; }
 .pf-headon { display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; } .pf-why { margin: 0 0 8px; } .pf-color select { min-width: 0; }
-.pf-preview .ds-preview { max-height: calc(100vh - 140px); }
+.pf-preview .ds-preview { max-height: calc(calc(100vh / var(--ui-zoom, 1)) - 140px); }
 .pf-preview .doc-sheet { zoom: .72; }
 @media (max-width: 1100px) { .pf-layout { grid-template-columns: minmax(0, 1fr); } .pf-preview { position: static; } }
 .rpt-cols { margin: 0 0 8px; font-size: 13px; }
@@ -865,7 +865,7 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .calc-tape .calc-res { border-top: 1px dashed #999; font-weight: 700; }
 .calc-cur { display: flex; justify-content: space-between; font-size: 1.4em; border-top: 2px solid var(--line); margin-top: 6px; padding-top: 4px; }
 /* จ่าหน้าซอง/สติ๊กเกอร์ (S-MF-03) */
-.labels-preview { max-height: 60vh; overflow: auto; background: #e9e9ef; padding: 8px; }
+.labels-preview { max-height: calc(60vh / var(--ui-zoom, 1)); overflow: auto; background: #e9e9ef; padding: 8px; }
 .labels { background: #fff; color: #000; font-family: 'Sarabun', Tahoma, sans-serif; font-size: 11pt; }
 .labels.l-sticker { display: grid; grid-template-columns: repeat(3, 70mm); grid-auto-rows: 37mm; width: 210mm; padding: 0; }
 .labels.l-sticker .lbl-cell { padding: 4mm 5mm; overflow: hidden; border: 1px dashed #ddd; box-sizing: border-box; }
@@ -914,7 +914,7 @@ td.img-cell { padding-top: 2px; padding-bottom: 2px; }
 .ii-grid figcaption { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: 13px; }
 .ii-grid figcaption button { padding: 2px 8px; font-size: 13px; }
 .ii-empty { grid-column: 1 / -1; padding: 28px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
-.ii-full { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; object-fit: contain; }
+.ii-full { display: block; max-width: 100%; max-height: calc(70vh / var(--ui-zoom, 1)); margin: 0 auto; object-fit: contain; }
 
 /* นำเข้ารายการขาย/ซื้อจากแฟ้ม Excel (ข้อกำหนดเจ้าของ 30/10/2569) */
 .ti-steps { padding: 12px 14px; margin-bottom: 12px; }
@@ -1149,7 +1149,7 @@ tr.sel > td { background: color-mix(in srgb, var(--tone) 10%, transparent); }
 .form-box h2 { margin: 0 0 2mm; font-size: 14pt; text-align: center; }
 .form-row { display: flex; gap: 6mm; flex-wrap: wrap; margin: 1mm 0; }
 .form-row b { font-weight: 700; }
-.pay-preview { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: #000; padding: 12px; overflow: auto; max-height: 70vh; }
+.pay-preview { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: #000; padding: 12px; overflow: auto; max-height: calc(70vh / var(--ui-zoom, 1)); }
 /* เอกสารจากระบบอื่น (docs/17 B0.1) */
 .source-stamp { display: inline-flex; align-items: baseline; gap: 6px; margin-left: 12px; padding: 3px 12px; border: 1.5px solid var(--tone, var(--line)); border-radius: 8px; background: color-mix(in srgb, var(--tone, #7aa) 10%, var(--surface)); font-size: 14px; font-weight: 700; vertical-align: middle; }
 .source-stamp small { font-size: 12px; font-weight: 500; color: var(--muted); }
@@ -1197,7 +1197,7 @@ tr.sel > td { background: color-mix(in srgb, var(--tone) 10%, transparent); }
 
 /* ใบรับรองแทนใบเสร็จรับเงิน บ.ก.111 (เจ้าของ 19/11/2569) — ดูทางจอและพิมพ์ */
 .sub-receipt { font-size: 14px; color: #000; background: #fff; padding: 14mm 16mm; }
-.sr-preview { border: 1px solid var(--line, #ccc); max-height: 70vh; overflow: auto; }
+.sr-preview { border: 1px solid var(--line, #ccc); max-height: calc(70vh / var(--ui-zoom, 1)); overflow: auto; }
 .sub-receipt .sr-form { text-align: right; margin: 0; font-size: 12px; }
 .sub-receipt h2 { text-align: center; margin: 4px 0 6px; font-size: 20px; }
 .sub-receipt .sr-co, .sub-receipt .sr-ref { text-align: center; margin: 2px 0; }
@@ -1328,7 +1328,7 @@ select.perm-blocked { outline: 2px dashed var(--warn); outline-offset: -2px; }
 .move-result ul { margin: 6px 0; padding-left: 18px; }
 
 /* HANDOFF 204: ศูนย์ผู้ให้บริการ (ไม่ต้องเลือกบริษัท) */
-.provider-shell { min-height: 100vh; display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: auto 1fr; background: var(--bg); }
+.provider-shell { min-height: calc(100vh / var(--ui-zoom, 1)); display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: auto 1fr; background: var(--bg); }
 .provider-top { grid-column: 1 / -1; }
 .provider-top .provider-title { font-size: 16px; }
 .provider-top .provider-user { margin-left: auto; color: var(--bar-ink); opacity: .8; }

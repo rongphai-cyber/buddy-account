@@ -4649,6 +4649,36 @@ describe('ความปลอดภัยการเข้าระบบ (T0
     expect((await secRow(lockId))?.password_changed_at).toBeTruthy();
   });
 
+  // ปุ่ม 🎨 สไตล์ (เจ้าของ 04/12/2569 HANDOFF 248): สไตล์ของผู้ใช้แต่ละคน แก้ได้เฉพาะของตัวเอง ข้ามผู้ใช้/ลูกค้าไม่ได้
+  it('each user saves only their own screen style (HANDOFF 248)', async () => {
+    cookie = '';
+    expect((await call('PUT', '/api/v1/auth/ui-style', { size: 'lg' })).status).toBe(401);
+    cookie = admin;
+    expect((await call('GET', '/api/v1/auth/me')).body.ui_style).toEqual({ tone: '', bar: '', ink: 'default', head: '', size: 'md', font: '', look: '' });
+    const u = await call('POST', '/api/v1/users', { username: 'sec.style', display_name: 'สไตล์', password: 'styleMe123', companies: [demo] });
+    expect(u.status).toBe(200);
+    // ค่าแปลก/สีอิสระ = ไม่รับ (กลับเป็นค่าเริ่มต้น) · รหัสผู้ใช้ที่หน้าจอส่งมาไม่มีผล
+    const r = await call('PUT', '/api/v1/auth/ui-style', { tone: 'rose', bar: 'mint', ink: 'navy', head: 'sky', size: 'xl', font: 'system', look: 'raised', id: u.body.id, user_id: u.body.id });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ tone: 'rose', bar: 'mint', ink: 'navy', head: 'sky', size: 'xl', font: 'system', look: 'raised' });
+    expect((await call('PUT', '/api/v1/auth/ui-style', { tone: 'rose', ink: '#ff0000', size: 'huge', bar: 'mint', head: 'sky', font: 'system', look: 'raised' })).body).toMatchObject({ ink: 'default', size: 'md', tone: 'rose' });
+    expect((await call('PUT', '/api/v1/auth/ui-style', { tone: 'x'.repeat(21) })).status).toBe(400);
+    await call('PUT', '/api/v1/auth/ui-style', { tone: 'rose', bar: 'mint', ink: 'navy', head: 'sky', size: 'xl', font: 'system', look: 'raised' });
+    expect((await call('GET', '/api/v1/auth/me')).body.ui_style.size).toBe('xl');
+    // ผู้ใช้อีกคน (ไม่มีสิทธิ์ตั้งค่าใด ๆ) เห็นค่าเริ่มต้นของตัวเอง และตั้งของตัวเองได้ ไม่กระทบผู้ดูแล
+    expect((await login('sec.style', 'styleMe123')).status).toBe(200);
+    expect((await call('GET', '/api/v1/auth/me')).body.ui_style.size).toBe('md');
+    expect((await call('PUT', '/api/v1/auth/ui-style', { size: 'sm' })).body.size).toBe('sm');
+    const rows = await database.db.selectFrom('sys_user').select(['username', 'ui_style']).where('username', 'in', ['admin', 'sec.style']).execute();
+    expect(Object.fromEntries(rows.map((x) => [x.username, (x.ui_style as { size: string }).size]))).toEqual({ admin: 'xl', 'sec.style': 'sm' });
+    // กลับค่าเริ่มต้นทั้งหมด = ล้างค่า (null) · บันทึกประวัติทุกครั้ง
+    expect((await call('PUT', '/api/v1/auth/ui-style', {})).status).toBe(200);
+    expect((await database.db.selectFrom('sys_user').select('ui_style').where('username', '=', 'sec.style').executeTakeFirstOrThrow()).ui_style).toBeNull();
+    expect((await database.db.selectFrom('sys_activity_log').select('action').where('action', '=', 'UI_STYLE').where('user_id', '=', u.body.id).execute()).length).toBe(2);
+    cookie = admin;
+    await call('PUT', '/api/v1/auth/ui-style', {});
+  });
+
   it('locks the account for 15 minutes after 5 wrong passwords; admin or time unlocks', async () => {
     for (let i = 0; i < 4; i++) expect((await login('sec.lock', 'wrongPass1')).status).toBe(401);
     const r5 = await login('sec.lock', 'wrongPass1');

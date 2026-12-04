@@ -76,6 +76,8 @@ export interface Me {
   fiscal_years?: Array<{ id: string; code: string; start_date: string; end_date: string; status: string }>;
   /** ธีมของบริษัทที่เลือกอยู่ (ชุดสี + แบบอักษร) */
   ui_theme?: import('@buddy/core').UiTheme;
+  /** สไตล์ของผู้ใช้คนนี้ (ปุ่ม 🎨 · HANDOFF 248) — ค่าว่าง = ตามธีมบริษัท */
+  ui_style?: import('@buddy/core').UserStyle;
   /** สิทธิ์รายเมนูของบริษัทปัจจุบัน: true = ใช้ได้, 'S' = พิมพ์ออกจอเท่านั้น, false = ไม่มีสิทธิ์ */
   perms: Record<string, Record<PermAction, boolean | 'S'>>;
   /** HANDOFF 197: เมนูที่ไม่มีสิทธิ์ — hide = ซ่อน · disable = แสดงจาง กดแล้วบอกเหตุผล (perm_why[เมนู]) */

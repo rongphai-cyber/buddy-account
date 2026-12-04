@@ -6,7 +6,9 @@
 import { spawn } from 'node:child_process';
 import pg from 'file:///E:/BuddyAccount/apps/server/node_modules/pg/lib/index.js';
 
-const COPY = 'buddy_smoke';
+// SMOKE_COPY=ชื่ออื่น เมื่อหลายงานทดสอบพร้อมกันบนเครื่องเดียว (กันลบ/สร้างทับสำเนาของงานอื่น)
+const COPY = process.env.SMOKE_COPY ?? 'buddy_smoke';
+if (!/^buddy_smoke[a-z0-9_]{0,30}$/.test(COPY)) { console.error('SMOKE_COPY ต้องขึ้นต้นด้วย buddy_smoke และมีเฉพาะ a-z 0-9 _'); process.exit(1); }
 const src = new URL(process.env.DATABASE_URL ?? '');
 if (!src.pathname || src.pathname === '/') { console.error('ต้องรันผ่าน tools/local-pg/pg.mjs run --'); process.exit(1); }
 const srcDb = src.pathname.slice(1);

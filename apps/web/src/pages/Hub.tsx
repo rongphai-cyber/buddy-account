@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { fmt } from '@buddy/core';
 import { api } from '../api';
 import { useSession } from '../session';
+import { StyleButton } from '../components/StylePicker';
 import { APP_VERSION } from '../version';
 import { ErrorBox, toast, toastError, useHotkeys } from '../ui';
 
@@ -77,6 +78,7 @@ export function HubPage() {
           <div className="landing-tools">
             {d?.sync && <SyncPill s={d.sync} />}
             <button type="button" onClick={() => void q.refetch()} title="ดึงสถานะใหม่ (F5)">↻ <kbd>F5</kbd></button>
+            <StyleButton />
           </div>
         </div>
         {me && me.companies.length > 1 && (

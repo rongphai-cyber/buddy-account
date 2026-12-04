@@ -83,7 +83,7 @@ function StockCard({ row, onClose }: { row: Bal & { all?: boolean }; onClose: ()
         <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> รวมทุกคลัง (ไม่ใช่เฉพาะ {row.warehouse_code})</label>
       </div>
       <ErrorBox error={card.error} />
-      <div className="table-wrap" style={{ maxHeight: '60vh' }}>
+      <div className="table-wrap" style={{ maxHeight: 'calc(60vh / var(--ui-zoom, 1))' }}>
         <table className="grid">
           <thead><tr><th style={{ width: 100 }}>วันที่</th><th style={{ width: 130 }}>เอกสาร</th>{all && <th style={{ width: 70 }}>คลัง</th>}<th>รายการ</th><th className="r" style={{ width: 110 }}>รับ</th><th className="r" style={{ width: 110 }}>จ่าย</th><th className="r" style={{ width: 120 }}>คงเหลือ</th><th className="r" style={{ width: 130 }}>มูลค่า</th><th className="r" style={{ width: 140 }}>มูลค่าคงเหลือ</th></tr></thead>
           <tbody>

@@ -14,6 +14,7 @@ import { MenuSearch } from './components/MenuSearch';
 import { LoginPage, SetupPage } from './pages/Login';
 import { SignupPage } from './pages/Signup';
 import { LangSwitch } from './components/LangSwitch';
+import { StyleButton } from './components/StylePicker';
 import { HomePage } from './pages/Home';
 import { ProviderCustomerPage, ProviderCustomersPage } from './pages/provider/ProviderConsole';
 import { MyProviderActionsPage, ProviderActionsPage } from './pages/provider/ProviderActions';
@@ -180,7 +181,7 @@ function Shell() {
   useEffect(() => {
     const bar = document.querySelector('.topbar');
     if (!bar) return;
-    const set = () => document.documentElement.style.setProperty('--top-h', `${Math.round(bar.getBoundingClientRect().height)}px`);
+    const set = () => document.documentElement.style.setProperty('--top-h', `${(bar as HTMLElement).offsetHeight}px`);
     set();
     const ro = new ResizeObserver(set); ro.observe(bar);
     return () => ro.disconnect();
@@ -229,6 +230,7 @@ function Shell() {
           <button className="hub-btn" onClick={() => nav('/hub')} title="กลับหน้าเลือกโปรแกรม (WTS Solutions) — เปิดโปรแกรมอื่นด้วยล็อกอินเดียว">▦<span className="lbl"> WTS</span></button>
           <WorkYearChip ys={ys} workDate={me.work_date} onOpen={() => setWorkDateOpen(true)} />
           <button className="user link" title={`${me.user.username} — รหัสผ่านและยืนยันตัวตนสองขั้น`} onClick={() => nav('/account/password')}>{me.user.display_name}</button>
+          <StyleButton />
           <LangSwitch />
           <button onClick={() => void confirmLeave().then((ok) => { if (ok) void logout(); })} title="ออกจากระบบ">ออก</button>
         </div>

@@ -15,6 +15,7 @@ import { useDocEdit } from '../../components/DocEdit';
 import { ReasonInput } from '../../components/ReasonInput';
 import { confirmLeave } from '../../unsaved';
 import { ListExportButton } from '../../components/ListExport';
+import { viewH } from '../../zoom';
 
 /** ยอดยกมาสินค้า (คู่มือ S-OB-01 ล็อตยกมา FIFO / S-OB-02 ยอดยกมารายคลัง Average) — 1 ใบ = 1 ล็อต ไม่ลงบัญชี */
 const ROUTE = '/ic/opening';
@@ -131,7 +132,7 @@ export function StockOpeningFormPage() {
   const hOn = !!h;
   useEffect(() => {
     if (!hOn || ro) return;
-    const want = fillRowCount(window.innerHeight);
+    const want = fillRowCount(viewH());
     if (lines.length < want) setLines((ls) => [...ls, ...Array.from({ length: want - ls.length }, () => blank(ls.at(-1)?.warehouse_id ?? null))]);
   }, [hOn, ro, lines.length]);   // eslint-disable-line react-hooks/exhaustive-deps
   const le = useLineEnd({ onSave: () => void save(), hasLines: lines.some((l) => l.item_id) });

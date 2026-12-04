@@ -30,6 +30,7 @@ import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
+import { viewH } from '../../zoom';
 
 /**
  * เงินสดย่อย (คู่มือบทที่ 15 S-GL-11/12/13): DP บันทึกการจ่าย (ยังไม่ลงบัญชี) → VR เบิกชดเชย (รวม DP แล้วลงบัญชี)
@@ -218,7 +219,7 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
   const hOn = !!h;
   useEffect(() => {
     if (!hOn || ro || kind !== 'dp') return;
-    const want = fillRowCount(window.innerHeight);
+    const want = fillRowCount(viewH());
     if (lines.length < want) setLines((ls) => [...ls, ...Array.from({ length: want - ls.length }, () => blank(ls.at(-1)))]);
   }, [hOn, ro, lines.length]);   // eslint-disable-line react-hooks/exhaustive-deps
   const le = useLineEnd({ onSave: () => void save(), hasLines: lines.some((l) => l.account_id), word: 'ค่าใช้จ่าย', onDiscard: id ? undefined : () => { clearForm(); ed.go(`${BASE}/${kind}/new`); } });

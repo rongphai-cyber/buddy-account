@@ -59,6 +59,76 @@ export function themeVars(v: UiTheme): Record<string, string> {
   };
 }
 
+/**
+ * สไตล์ของผู้ใช้แต่ละคน (เจ้าของ 04/12/2569 "ทำปุ่ม 🎨 สไตล์ บนแถบบน ให้ผู้ใช้แต่ละคนปรับสีและขนาดตัวหนังสือของตัวเองได้" HANDOFF 248)
+ * เก็บที่ผู้ใช้ (sys_user.ui_style) — ไปด้วยทุกเครื่องทุกบริษัท · ทุกข้อเลือกจากชุดที่กำหนด (พาสเทล อ่านง่าย ตรวจความต่างของสีใน theme.test.ts) ไม่รับสีอิสระ
+ * ค่าว่าง = ตามธีมของบริษัท — ผู้ใช้ที่ไม่ตั้งเห็นหน้าตาเดิมทุกอย่าง
+ */
+export interface InkChoice { key: string; label: string; ink: string; muted: string }
+export const UI_INKS: InkChoice[] = [
+  { key: 'default', label: 'ปกติ', ink: '#2b2840', muted: '#69657f' },
+  { key: 'black', label: 'ดำเข้ม (อ่านง่ายที่สุด)', ink: '#15141c', muted: '#4d4a5c' },
+  { key: 'navy', label: 'น้ำเงินเข้ม', ink: '#1b2a4e', muted: '#4a5674' },
+  { key: 'green', label: 'เขียวเข้ม', ink: '#163a2a', muted: '#4a6457' },
+  { key: 'brown', label: 'น้ำตาลเข้ม', ink: '#3a281c', muted: '#68544a' },
+];
+export type UiSize = 'sm' | 'md' | 'lg' | 'xl';
+export const UI_SIZES: { key: UiSize; label: string; zoom: number }[] = [
+  { key: 'sm', label: 'เล็ก', zoom: 0.92 },
+  { key: 'md', label: 'ปกติ', zoom: 1 },
+  { key: 'lg', label: 'ใหญ่', zoom: 1.1 },
+  { key: 'xl', label: 'ใหญ่มาก', zoom: 1.2 },
+];
+export interface UserStyle {
+  /** โทนสีหลัก (ชุดสีของ THEMES) · '' = ตามบริษัท */
+  tone: string;
+  /** แถบสีด้านบน (ชุดสีของ THEMES) · '' = ตามโทนสี */
+  bar: string;
+  /** สีตัวหนังสือ (UI_INKS) */
+  ink: string;
+  /** สีหัวเรื่อง: '' = ตามสีระบบงาน (ซื้อ ขาย การเงิน …) · ชื่อชุดสี = สีหลักของชุดนั้นทุกหน้า */
+  head: string;
+  size: UiSize;
+  /** '' = ตามบริษัท */
+  font: string;
+  /** '' = ตามบริษัท */
+  look: UiLook | '';
+}
+export const DEFAULT_USER_STYLE: UserStyle = { tone: '', bar: '', ink: 'default', head: '', size: 'md', font: '', look: '' };
+
+export function normalizeUserStyle(v: unknown): UserStyle {
+  const o = (v && typeof v === 'object' ? v : {}) as Partial<UserStyle>;
+  const theme = (k: unknown) => (THEMES.some((t) => t.key === k) ? (k as string) : '');
+  return {
+    tone: theme(o.tone), bar: theme(o.bar), head: theme(o.head),
+    ink: UI_INKS.some((i) => i.key === o.ink) ? o.ink! : 'default',
+    size: UI_SIZES.some((z) => z.key === o.size) ? o.size! : 'md',
+    font: THEME_FONTS.some((f) => f.key === o.font) ? o.font! : '',
+    look: UI_LOOKS.some((l) => l.key === o.look) ? o.look! : '',
+  };
+}
+export const isDefaultUserStyle = (v: UserStyle) => (Object.keys(DEFAULT_USER_STYLE) as (keyof UserStyle)[]).every((k) => v[k] === DEFAULT_USER_STYLE[k]);
+
+/** ธีมที่ใช้จริง = ธีมบริษัท แทนด้วยข้อที่ผู้ใช้เลือก */
+export function effectiveUiTheme(company: unknown, style: unknown): UiTheme {
+  const c = normalizeUiTheme(company), u = normalizeUserStyle(style);
+  return { theme: u.tone || c.theme, font: u.font || c.font, look: u.look || c.look };
+}
+
+/** ตัวแปร CSS เพิ่มจากสไตล์ผู้ใช้ (ใส่ต่อจาก themeVars) · null = เอาออก กลับไปใช้ค่าใน style.css */
+export function userStyleVars(style: unknown): Record<string, string | null> {
+  const u = normalizeUserStyle(style);
+  const ink = UI_INKS.find((i) => i.key === u.ink)!;
+  const bar = THEMES.find((t) => t.key === u.bar), head = THEMES.find((t) => t.key === u.head);
+  const zoom = UI_SIZES.find((z) => z.key === u.size)!.zoom;
+  return {
+    '--ink': u.ink === 'default' ? null : ink.ink, '--muted': u.ink === 'default' ? null : ink.muted,
+    '--head-c': head ? head.accent : null,
+    ...(bar ? { '--bar': `linear-gradient(90deg, ${bar.bar[0]} 0%, ${bar.bar[1]} 50%, ${bar.bar[2]} 100%)` } : {}),
+    '--ui-zoom': zoom === 1 ? null : String(zoom),
+  };
+}
+
 /** อัตราส่วนความต่างของสี (WCAG 2) — ใช้ตรวจว่าทุกธีมอ่านง่าย */
 export function contrastRatio(a: string, b: string): number {
   const lum = (hex: string) => {

@@ -38,6 +38,7 @@ import { JobSelect, followHeadJob, showJob, useJobs } from '../../components/Job
 import { useWorkRangeState } from '../../workRange';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 import { confirmLeave } from '../../unsaved';
+import { viewH } from '../../zoom';
 
 const kindOf = (path: string) => TRADE_KINDS.find((k) => k.path === path)!;
 const partyEndpoint = (K: TradeKind) => (K.party === 'customer' ? '/api/v1/customers' : '/api/v1/suppliers');
@@ -441,7 +442,7 @@ export function TradeFormPage({ path }: { path: string }) {
   const hOn = !!h;
   useEffect(() => {
     if (!hOn || readOnly) return;
-    const want = fillRowCount(window.innerHeight);
+    const want = fillRowCount(viewH());
     if (lines.length < want) setLines((ls) => [...ls, ...Array.from({ length: want - ls.length }, () => ({ key: ++seq, item_id: '', item_code: '', description: '', warehouse_id: ls.at(-1)?.warehouse_id ?? null, qty: '', unit_id: null, factor: '1', unit_price: '', discount_text: '', is_free: false, return_to_stock: K.cls === 'CN' || K.cls === 'DN', vat: '1' as VatCode, project_id: h?.project_id || null }))]);
   }, [hOn, readOnly, lines.length]);   // eslint-disable-line react-hooks/exhaustive-deps
 

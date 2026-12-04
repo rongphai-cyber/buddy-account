@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { blankRowCount, pageLabel, planPages, shrinkToFit } from '@buddy/core';
+import { cssRect } from './zoom';
 
 /**
  * แบ่งหน้าเอกสารพิมพ์ + เลขหน้า (HANDOFF 153 — เจ้าของ: เอกสารยาวหลายหน้า ต้องแสดงเลขที่หน้าเอกสารด้วย)
@@ -47,17 +48,17 @@ function fillBlank(sheet: HTMLElement): void {
     return tr;
   };
   const gap = parseFloat(win.getComputedStyle(sheet).rowGap) || 0;
-  const free = sum.getBoundingClientRect().top - table.getBoundingClientRect().bottom - gap;
+  const free = cssRect(sum).top - cssRect(table).bottom - gap;
   const first = make();
   tb.appendChild(first);
-  const h = first.getBoundingClientRect().height;
+  const h = cssRect(first).height;
   const n = blankRowCount(free, h);
   if (!n) { first.remove(); return; }
   for (let i = 1; i < n; i++) tb.appendChild(make());
   // กันล้นหน้า (ปัดเศษ/เส้นขอบ): แผ่นสูงเกินกระดาษ = เอาบรรทัดว่างออกทีละบรรทัด
   const pageH = pageMm(sheet) * MM;
   const blanks = [...tb.querySelectorAll<HTMLTableRowElement>('tr.ds-blank')];
-  while (blanks.length && sheet.getBoundingClientRect().height > pageH + 1) blanks.pop()!.remove();
+  while (blanks.length && cssRect(sheet).height > pageH + 1) blanks.pop()!.remove();
 }
 
 function paginate(sheet: HTMLElement): void {
@@ -69,24 +70,24 @@ function paginate(sheet: HTMLElement): void {
   const tb = table?.tBodies[0];
   const kids = [...sheet.children] as HTMLElement[];
   if (!table || !tb || !kids.length) return;
-  const top = sheet.getBoundingClientRect().top;
+  const top = cssRect(sheet).top;
   const padB = parseFloat(win.getComputedStyle(sheet).paddingBottom) || 0;
-  const contentBottom = Math.max(...kids.map((k) => k.getBoundingClientRect().bottom)) - top;
+  const contentBottom = Math.max(...kids.map((k) => cssRect(k).bottom)) - top;
   const pageH = pageMm(sheet) * MM;
   if (contentBottom + padB <= pageH + 1) { sheet.classList.add('ds-fit'); fillBlank(sheet); return; }
 
   // แถวรายการเป็นกลุ่ม (แถว + แถวหมายเหตุของแถวนั้น) · ความสูงรวมเส้นขอบ = ระยะจากก้นกลุ่มก่อนหน้า
   const groups: Group[] = [];
-  let prevBottom = tb.getBoundingClientRect().top;
+  let prevBottom = cssRect(tb).top;
   for (const r of [...tb.rows]) {
     const g = r.classList.contains('ds-line-note') && groups.length ? groups[groups.length - 1]! : (groups.push({ rows: [], h: 0, fill: r.classList.contains('ds-fill') }), groups[groups.length - 1]!);
     g.rows.push(r);
-    const b = r.getBoundingClientRect().bottom;
+    const b = cssRect(r).bottom;
     g.h += b - prevBottom;
     prevBottom = b;
   }
-  const headPart = tb.getBoundingClientRect().top - top;
-  const tailNeed = contentBottom - (tb.getBoundingClientRect().bottom - top);
+  const headPart = cssRect(tb).top - top;
+  const tailNeed = contentBottom - (cssRect(tb).bottom - top);
   const avail = pageH - padB - RESERVE_MM * MM - headPart;
   if (avail <= 0) return;
 

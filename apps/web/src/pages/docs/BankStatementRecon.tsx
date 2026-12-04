@@ -607,7 +607,7 @@ function UploadWizard({ bank, hasTemplate, onClose, onDone }: { bank: string; ha
             <label className="inline chk"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> จำรูปแบบคอลัมน์นี้ไว้ใช้ครั้งต่อไป</label>
             <select value={show} onChange={(e) => setShow(e.target.value as 'all' | 'problems')} aria-label="แสดง"><option value="all">ทุกรายการ</option><option value="problems">เฉพาะที่ต้องตรวจ</option></select>
           </div>
-          <div className="table-wrap" style={{ maxHeight: '38vh' }}>
+          <div className="table-wrap" style={{ maxHeight: 'calc(38vh / var(--ui-zoom, 1))' }}>
             <table className="grid">
               <thead><tr><th style={{ width: 50 }}>แถว</th><th style={{ width: 96 }}>วันที่</th><th>รายการ</th><th style={{ width: 130 }}>ประเภท</th><th className="r">ถอน</th><th className="r">ฝาก</th><th className="r">คงเหลือ</th><th style={{ width: 110 }}>ตรวจ</th></tr></thead>
               <tbody>

@@ -1,7 +1,7 @@
 [
 {
 "th": "ยกเลิก",
-"n": 193,
+"n": 194,
 "files": [
 "apps/web/src/App.tsx",
 "apps/web/src/readonly.tsx",
@@ -12,6 +12,7 @@
 "apps/web/src/components/LkSelect.tsx",
 "apps/web/src/components/Notes.tsx",
 "apps/web/src/components/StarterFill.tsx",
+"apps/web/src/components/StylePicker.tsx",
 "apps/web/src/components/VatHistory.tsx",
 "apps/web/src/pages/docs/BankDocs.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
@@ -148,7 +149,7 @@
 },
 {
 "th": "บันทึก",
-"n": 119,
+"n": 120,
 "files": [
 "apps/web/src/unsaved.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -156,6 +157,7 @@
 "apps/web/src/components/LineEndPrompt.tsx",
 "apps/web/src/components/LkSelect.tsx",
 "apps/web/src/components/MasterBar.tsx",
+"apps/web/src/components/StylePicker.tsx",
 "apps/web/src/components/VatHistory.tsx",
 "apps/web/src/pages/docs/BankDocs.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
@@ -10367,6 +10369,14 @@
 ]
 },
 {
+"th": "หัวเรื่อง",
+"n": 3,
+"files": [
+"apps/web/src/components/StylePicker.tsx",
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "ออก",
 "n": 3,
 "files": [
@@ -10840,6 +10850,15 @@
 "files": [
 "apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "แบบอักษร",
+"n": 3,
+"files": [
+"apps/web/src/components/StylePicker.tsx",
+"apps/web/src/components/ThemePicker.tsx",
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -11709,6 +11728,13 @@
 ]
 },
 {
+"th": "กข Aa",
+"n": 2,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
+]
+},
+{
 "th": "กฎ",
 "n": 2,
 "files": [
@@ -11814,6 +11840,14 @@
 "files": [
 "apps/web/src/pages/Signup.tsx",
 "apps/web/src/pages/settings/Signups.tsx"
+]
+},
+{
+"th": "กำลังแสดงตัวอย่าง — ยังไม่บันทึก",
+"n": 2,
+"files": [
+"apps/web/src/components/StylePicker.tsx",
+"apps/web/src/components/ThemePicker.tsx"
 ]
 },
 {
@@ -16108,6 +16142,14 @@
 ]
 },
 {
+"th": "รูปแบบปุ่มและแท็บ",
+"n": 2,
+"files": [
+"apps/web/src/components/StylePicker.tsx",
+"apps/web/src/components/ThemePicker.tsx"
+]
+},
+{
 "th": "รูปแบบรายงาน",
 "n": 2,
 "files": [
@@ -18411,14 +18453,6 @@
 "files": [
 "apps/web/src/pages/docs/MoneyParts.tsx",
 "apps/server/src/import/express/migrate.ts"
-]
-},
-{
-"th": "แบบอักษร",
-"n": 2,
-"files": [
-"apps/web/src/components/ThemePicker.tsx",
-"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -27275,13 +27309,6 @@
 ]
 },
 {
-"th": "กำลังแสดงตัวอย่าง — ยังไม่บันทึก",
-"n": 1,
-"files": [
-"apps/web/src/components/ThemePicker.tsx"
-]
-},
-{
 "th": "กำลังโหลดตัวอย่าง…",
 "n": 1,
 "files": [
@@ -27860,6 +27887,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ขนาดตัวหนังสือ",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
 ]
 },
 {
@@ -36431,6 +36465,13 @@
 ]
 },
 {
+"th": "ตามบริษัท",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
+]
+},
+{
 "th": "ตามบิล",
 "n": 1,
 "files": [
@@ -36550,6 +36591,13 @@
 ]
 },
 {
+"th": "ตามสีระบบงาน (ซื้อ ขาย การเงิน …)",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
+]
+},
+{
 "th": "ตามหนังสือรับรองที่ผู้จ่ายเงินออกให้ — ว่าง = ยังไม่ได้รับ",
 "n": 1,
 "files": [
@@ -36603,6 +36651,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/PackageFields.tsx"
+]
+},
+{
+"th": "ตามโทนสี",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
 ]
 },
 {
@@ -38661,6 +38716,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
+"th": "ทุกข้อกลับเป็นตามธีมของบริษัท",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
 ]
 },
 {
@@ -42182,6 +42244,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
+"th": "บันทึกสไตล์ของคุณแล้ว — ใช้กับรหัสผู้ใช้นี้ทุกเครื่อง ทุกบริษัท",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
 ]
 },
 {
@@ -56199,13 +56268,6 @@
 ]
 },
 {
-"th": "รูปแบบปุ่มและแท็บ",
-"n": 1,
-"files": [
-"apps/web/src/components/ThemePicker.tsx"
-]
-},
-{
 "th": "รูปแบบเลขที่บัญชี",
 "n": 1,
 "files": [
@@ -61435,6 +61497,13 @@
 ]
 },
 {
+"th": "สีตัวหนังสือ",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
+]
+},
+{
 "th": "สีตัวอักษรบนแถบ",
 "n": 1,
 "files": [
@@ -61453,6 +61522,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "สีหัวเรื่อง",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
 ]
 },
 {
@@ -61537,6 +61613,27 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/TwoFactor.tsx"
+]
+},
+{
+"th": "สไตล์",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
+]
+},
+{
+"th": "สไตล์ของฉัน",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
+]
+},
+{
+"th": "สไตล์ของฉัน — สี ขนาดตัวหนังสือ รูปแบบปุ่ม (เฉพาะตัวคุณ)",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
 ]
 },
 {
@@ -63119,13 +63216,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/prior-year-import.ts"
-]
-},
-{
-"th": "หัวเรื่อง",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -67602,6 +67692,13 @@
 ]
 },
 {
+"th": "เปลี่ยนสไตล์ของตัวเอง (ปุ่ม 🎨)",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
 "th": "เปลี่ยนสไตล์หน้าจอ",
 "n": 1,
 "files": [
@@ -71368,7 +71465,7 @@
 ]
 },
 {
-"th": "เลือกสีให้แต่ละบริษัทต่างกัน จะได้รู้ทันทีว่ากำลังทำงานบริษัทไหน · สีประจำระบบงาน (ซื้อ ขาย การเงิน ฯลฯ) คงเดิม · ขนาดตัวอักษรปรับที่เบราว์เซอร์ด้วย Ctrl + / Ctrl −",
+"th": "เลือกสีให้แต่ละบริษัทต่างกัน จะได้รู้ทันทีว่ากำลังทำงานบริษัทไหน · สีประจำระบบงาน (ซื้อ ขาย การเงิน ฯลฯ) คงเดิม · แต่ละคนปรับสีและขนาดตัวหนังสือของตัวเองได้ที่ปุ่ม 🎨 สไตล์ บนแถบบน (ตัวอย่างที่นี่แสดงธีมบริษัทล้วน)",
 "n": 1,
 "files": [
 "apps/web/src/components/ThemePicker.tsx"
@@ -71554,6 +71651,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/SettleDocs.tsx"
+]
+},
+{
+"th": "เลือกแล้วเห็นผลทันที · กดบันทึกเพื่อเก็บไว้กับรหัสผู้ใช้ของคุณ (ใช้ได้ทุกเครื่อง ทุกบริษัท) · ไม่เปลี่ยนหน้าจอของคนอื่น · สีทั้งหมดเป็นชุดพาสเทลที่ตรวจแล้วว่าอ่านง่าย",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
 ]
 },
 {
@@ -73024,6 +73128,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Branches.tsx"
+]
+},
+{
+"th": "แถบสีด้านบน",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
 ]
 },
 {
@@ -74627,6 +74738,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "โทนสีหลัก (ปุ่มหลัก เมนู พื้นหลัง)",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
 ]
 },
 {
@@ -80328,6 +80446,13 @@
 ]
 },
 {
+"th": "↺ กลับค่าเริ่มต้น (ตามบริษัท)",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
+]
+},
+{
 "th": "↺ ใช้ยอดคงเหลือในเช็คเดิม ({0})",
 "n": 1,
 "files": [
@@ -80927,6 +81052,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/AiBill.tsx"
+]
+},
+{
+"th": "🎨 สไตล์ของฉัน",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
 ]
 },
 {

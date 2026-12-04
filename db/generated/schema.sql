@@ -565,6 +565,7 @@ CREATE TABLE sys_user (
   status char(1) DEFAULT 'A' NOT NULL CHECK (status IN ('A','I')),
   last_login_at timestamptz,
   single_session boolean DEFAULT false NOT NULL,
+  ui_style jsonb,
   created_at timestamptz DEFAULT now() NOT NULL,
   created_by uuid,
   updated_at timestamptz DEFAULT now() NOT NULL,
@@ -589,6 +590,7 @@ COMMENT ON COLUMN sys_user.default_printer IS 'เครื่องพิมพ
 COMMENT ON COLUMN sys_user.status IS 'สถานะ';
 COMMENT ON COLUMN sys_user.last_login_at IS 'เข้าระบบครั้งล่าสุด';
 COMMENT ON COLUMN sys_user.single_session IS '1 รหัสเข้าได้ทีละ 1 เครื่อง เฉพาะผู้ใช้นี้ (เข้มกว่าค่าของลูกค้าได้ ผ่อนไม่ได้ — ลูกค้าเปิดแล้วทุกคนถูกจำกัด) · HANDOFF 156';
+COMMENT ON COLUMN sys_user.ui_style IS 'สไตล์หน้าจอของผู้ใช้คนนี้ (ปุ่ม 🎨 สไตล์ บนแถบบน · เจ้าของ 04/12/2569 HANDOFF 247): โทนสี แถบสี สีตัวหนังสือ สีหัวเรื่อง ขนาดตัวหนังสือ แบบอักษร รูปแบบปุ่ม — เลือกจากชุดพาสเทลที่กำหนด · ว่าง = ตามธีมของบริษัท';
 COMMENT ON COLUMN sys_user.created_at IS 'เวลาสร้าง';
 COMMENT ON COLUMN sys_user.created_by IS 'ผู้สร้าง [Express: CREBY]';
 COMMENT ON COLUMN sys_user.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';

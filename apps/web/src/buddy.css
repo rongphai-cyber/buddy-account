@@ -19,7 +19,7 @@
 .form-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .form-grid .wide { grid-column: 1 / -1; }
 .form-grid fieldset.wide { display: flex; flex-direction: column; gap: 4px; }
-.table-wrap.tall { max-height: calc(100vh - 230px); overflow: auto; }
+.table-wrap.tall { max-height: calc(calc(100vh / var(--ui-zoom, 1)) - 230px); overflow: auto; }
 .row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .nowrap { white-space: nowrap; }
 .icon-btn { border: 0; background: transparent; min-height: 26px; padding: 2px 6px; color: var(--muted); }
@@ -68,7 +68,7 @@
 .col-chip { display: inline-flex; gap: 4px; align-items: center; border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
 .col-chip input:first-child { width: 140px; font-family: var(--mono); }
 .col-chip input:nth-child(2) { width: 130px; }
-.fs-lines { max-height: 52vh; min-height: 200px; overflow: auto; flex-shrink: 0; }
+.fs-lines { max-height: calc(52vh / var(--ui-zoom, 1)); min-height: 200px; overflow: auto; flex-shrink: 0; }
 /* ตารางในหน้าต่าง (modal-body เป็น flex) ห้ามหดจนมองไม่เห็นแถว — ให้หน้าต่างเลื่อนแทน */
 .modal-body > .table-wrap { flex-shrink: 0; }
 .fs-lines select.var { width: 44px; padding: 2px; }
@@ -198,7 +198,7 @@ td .lk-add:not(:focus-within):not(:hover) > .icon-btn { display: none; }
 
 /* หน้าเปิดโปรแกรม (Landing Page · เจ้าของ 09/11/2569) — หน้าตาแบบหน้ารวมระบบของสำนักงานบัญชี WTS (WTS-App) */
 .landing { display: flex; justify-content: center; padding: 28px 16px; background: #f9fafc; color: #1f2440; }
-.landing-full { min-height: 100vh; align-items: center; }
+.landing-full { min-height: calc(100vh / var(--ui-zoom, 1)); align-items: center; }
 .landing-wrap { width: 100%; max-width: 880px; }
 .landing-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; flex-wrap: wrap; }
 .landing-logo { width: 210px; height: 70px; object-fit: contain; object-position: left center; flex: none; }
@@ -399,7 +399,7 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
 /* กระทบยอดอัตโนมัติจาก Bank statement (HANDOFF 229): ธนาคาร | บัญชี เคียงกัน — จอแคบเรียงบนล่าง */
 .bsr-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .bsr-two h3 { font-size: 14px; margin: 4px 0 6px; }
-.bsr-two .table-wrap.tall { max-height: 58vh; }
+.bsr-two .table-wrap.tall { max-height: calc(58vh / var(--ui-zoom, 1)); }
 @media (max-width: 1100px) { .bsr-two { grid-template-columns: minmax(0, 1fr); } }
 .bsr-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; }
 .bsr-map legend { font-weight: 600; padding: 0 4px; }
@@ -428,7 +428,8 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
 .doc-sticky .tabs { padding-top: 3px; }
 @media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
 
-.page h2:not([style]), .page h3:not([style]), .section-title, .modal h3:not([style]), .addr-title { color: color-mix(in srgb, var(--tone) 62%, var(--ink)); font-weight: 700; letter-spacing: 0.1px; }
+/* --head-c = สีหัวเรื่องที่ผู้ใช้เลือก (ปุ่ม 🎨 · HANDOFF 248) · ไม่เลือก = ตามสีระบบงาน */
+.page h2:not([style]), .page h3:not([style]), .section-title, .modal h3:not([style]), .addr-title { color: var(--head-c, color-mix(in srgb, var(--tone) 62%, var(--ink))); font-weight: 700; letter-spacing: 0.1px; }
 .addr-title { font-size: 14.5px; }
 .page > h2:not([style]), .page > h3:not([style]), .page .section-title, .page .card > h3:first-child:not([style]), .page .card > h2:first-child:not([style]) { font-size: 16px; padding: 1px 0 1px 10px; border-left: 4px solid var(--tone); line-height: 1.35; }
 .page legend, fieldset.box legend, .w50-editor legend, .bsr-map legend { color: color-mix(in srgb, var(--tone) 65%, var(--ink)); font-size: 15px; font-weight: 700; background: color-mix(in srgb, var(--tone) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--line)); border-radius: 6px; padding: 1px 10px; box-shadow: var(--depth-1); }
@@ -638,3 +639,28 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
 .lo-sample[data-look="raised"] .lo-btn { border-color: color-mix(in srgb, var(--accent) 20%, var(--line)); border-radius: 8px; background: linear-gradient(to bottom, #ffffff, var(--surface-2)); box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(45, 35, 90, 0.10), 0 2px 5px -1px rgba(45, 35, 90, 0.16); }
 .lo-sample[data-look="raised"] .lo-tab { border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line)); border-bottom: 0; border-radius: 8px 8px 0 0; color: var(--ink); background: linear-gradient(to bottom, #ffffff, color-mix(in srgb, var(--accent) 10%, var(--surface-2))); box-shadow: inset 0 1px 0 #fff, 0 -2px 4px rgba(45, 35, 90, 0.08); }
 .lo-sample[data-look="raised"] .lo-tab.on { background: var(--surface); color: var(--accent); font-weight: 700; padding-top: 7px; box-shadow: inset 0 3px 0 var(--accent), 0 -4px 9px rgba(45, 35, 90, 0.16); }
+
+/* ---- สไตล์ของฉัน (ปุ่ม 🎨 บนแถบบน · เจ้าของ 04/12/2569 HANDOFF 248) ----
+   ขนาดตัวหนังสือ = ขยายทั้งหน้าจอ (zoom ที่ <html>) ทุกอย่างได้สัดส่วนเดิม · เฉพาะหน้าจอ (พิมพ์ = ขนาดจริงเสมอ)
+   ความสูง/กว้างตามจอ (vh vw) ถูกขยายตาม zoom ด้วย → ทุกที่เขียน calc(Nvh / var(--ui-zoom, 1)) ให้พอดีจอจริง (เพิ่มใหม่ต้องเขียนแบบนี้) */
+@media screen { html { zoom: var(--ui-zoom, 1); } }
+.style-btn { white-space: nowrap; }
+@media (max-width: 900px) { .style-btn .style-lbl { display: none; } }
+.sty-form { display: grid; gap: 12px; }
+.sty-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.sty-group legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+.sty-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.sty-opt { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; min-height: 44px; }
+.sty-opt:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.sty-opt.on { border-color: var(--ink); box-shadow: 0 0 0 2px #fff inset; }
+.sty-opt.on::after { content: '✓'; position: absolute; top: 4px; right: 8px; font-weight: 700; color: var(--ink); }
+.sty-opt:has(.sty-radio:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sty-radio { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.sty-name { font-size: 13px; line-height: 1.35; }
+.sty-aa { font-size: 15px; line-height: 1.2; color: var(--ink); }
+.sty-head-auto { color: color-mix(in srgb, var(--tone) 62%, var(--ink)); font-weight: 700; }
+.sty-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.sty-bar { width: 100%; height: 14px; border-radius: 7px; border: 1px solid var(--line); }
+.sty-row { display: grid; grid-template-columns: minmax(0, 360px); }
+.modal-foot .sty-reset { margin-left: auto; }
+@media (max-width: 599px) { .sty-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .modal-foot .sty-reset { margin-left: 0; } }
