@@ -18,25 +18,45 @@ const money = z.union([z.string(), z.number()]).nullable().optional();
  * back = 1 ปีที่แล้ว · 2 = สองปีก่อน (งบเปรียบเทียบ 3 ปี — HANDOFF 176) กติกาเดียวกัน: ป้อนได้เฉพาะปีที่ไม่มีใบสำคัญ · ไม่มีปีบัญชี = สร้างให้แบบปิดแล้ว
  */
 const back = z.coerce.number().int().min(1).max(2).default(1);
-export function priorYearRoutes(app: FastifyInstance, db: Db) {
-  /** ปีปัจจุบัน (ที่เลือกหรือตามวันทำการ) และปีย้อนหลัง n ปีของมัน (1 = ปีที่แล้ว, 2 = สองปีก่อน) */
-  async function years(a: AuthContext & { companyId: string }, currentId?: string, n = 1) {
-    const cur = currentId
-      ? await db.selectFrom('gl_fiscal_year').select(['id', 'code', 'start_date', 'end_date']).where('id', '=', currentId).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst()
-      : await fiscalYearOf(db, a.companyId, a.workDate ?? new Date().toISOString().slice(0, 10));
-    if (!cur) throw currentId ? notFound('ปีบัญชี') : badRequest('วันทำการไม่อยู่ในรอบบัญชี — เลือกปีบัญชีปัจจุบันก่อน');
-    const start = addMonths(cur.start_date, -12 * n);
-    const end = addDays(addMonths(start, 12), -1);
-    const prior = await db.selectFrom('gl_fiscal_year').select(['id', 'code', 'start_date', 'end_date']).where('company_id', '=', a.companyId).where('deleted_at', 'is', null)
-      .where('start_date', '<=', end).where('end_date', '>=', start).orderBy('start_date').executeTakeFirst();
-    const v = await db.selectFrom('gl_journal').select(sql<number>`count(*)`.as('n')).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).where('doc_status', '=', 'N')
-      .where('voucher_date', '>=', start).where('voucher_date', '<=', end).executeTakeFirstOrThrow();
-    return {
-      current: { id: cur.id, code: cur.code, start_date: cur.start_date, end_date: cur.end_date },
-      prior: { id: prior?.id ?? null, code: prior?.code ?? String(Number(end.slice(0, 4)) + 543), start_date: prior?.start_date ?? start, end_date: prior?.end_date ?? end },
-      voucher_count: Number(v.n), back: n,
-    };
+/** ปีปัจจุบัน (ที่เลือกหรือตามวันทำการ) และปีย้อนหลัง n ปีของมัน (1 = ปีที่แล้ว, 2 = สองปีก่อน) */
+export async function priorYears(db: Db, a: AuthContext & { companyId: string }, currentId?: string, n = 1) {
+  const cur = currentId
+    ? await db.selectFrom('gl_fiscal_year').select(['id', 'code', 'start_date', 'end_date']).where('id', '=', currentId).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst()
+    : await fiscalYearOf(db, a.companyId, a.workDate ?? new Date().toISOString().slice(0, 10));
+  if (!cur) throw currentId ? notFound('ปีบัญชี') : badRequest('วันทำการไม่อยู่ในรอบบัญชี — เลือกปีบัญชีปัจจุบันก่อน');
+  const start = addMonths(cur.start_date, -12 * n);
+  const end = addDays(addMonths(start, 12), -1);
+  const prior = await db.selectFrom('gl_fiscal_year').select(['id', 'code', 'start_date', 'end_date']).where('company_id', '=', a.companyId).where('deleted_at', 'is', null)
+    .where('start_date', '<=', end).where('end_date', '>=', start).orderBy('start_date').executeTakeFirst();
+  const v = await db.selectFrom('gl_journal').select(sql<number>`count(*)`.as('n')).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).where('doc_status', '=', 'N')
+    .where('voucher_date', '>=', start).where('voucher_date', '<=', end).executeTakeFirstOrThrow();
+  return {
+    current: { id: cur.id, code: cur.code, start_date: cur.start_date, end_date: cur.end_date },
+    prior: { id: prior?.id ?? null, code: prior?.code ?? String(Number(end.slice(0, 4)) + 543), start_date: prior?.start_date ?? start, end_date: prior?.end_date ?? end },
+    voucher_count: Number(v.n), back: n,
+  };
+}
+
+type PriorYears = Awaited<ReturnType<typeof priorYears>>;
+/** ป้อน/นำเข้าได้เฉพาะปีที่ไม่มีใบสำคัญ และปีบัญชีเริ่มก่อนปีปัจจุบันพอดี 12/24 เดือน */
+export function assertPriorEditable(y: PriorYears) {
+  if (y.voucher_count > 0) throw badRequest(`ปี ${y.prior.code} มีใบสำคัญในระบบแล้ว ${y.voucher_count.toLocaleString()} ใบ — ยอดปีที่แล้วคำนวณจากใบสำคัญ ไม่ต้องป้อนเอง`);
+  if (y.prior.id && y.prior.start_date !== addMonths(y.current.start_date, -12 * y.back)) throw badRequest(`ปีบัญชี ${y.prior.code} ไม่ได้เริ่มก่อนปีปัจจุบัน ${12 * y.back} เดือนพอดี — ตรวจรอบบัญชีที่เมนู เริ่มระบบ › รอบบัญชี`);
+}
+/** ปีที่แล้วยังไม่มีในรอบบัญชี: สร้างให้ และปิดงวดไว้ (ป้อนยอดเองแล้ว จึงไม่ควรมีใบสำคัญในปีนั้นอีก) — คืนรหัสปีบัญชี */
+export async function openPriorYear(tx: Db, a: AuthContext & { companyId: string }, y: PriorYears) {
+  let fyId = y.prior.id;
+  if (!fyId) {
+    // ปีที่สร้างเพื่อเก็บยอดเปรียบเทียบอย่างเดียว = ปิดบัญชีแล้ว · ไม่เลื่อนวันเริ่มใช้โปรแกรม (ยอดยกมา/ลูกหนี้-เจ้าหนี้-สินค้ายกมายังลงวันก่อนวันเริ่มใช้ได้)
+    fyId = await createFiscalYear(tx, a.companyId, y.prior.start_date, a.userId);
+    await tx.updateTable('gl_fiscal_year').set({ status: 'C', updated_by: a.userId }).where('id', '=', fyId).execute();
   }
+  await tx.updateTable('gl_period').set({ is_locked: true, locked_by: a.userId, locked_at: sql`now()` as never }).where('company_id', '=', a.companyId).where('fiscal_year_id', '=', fyId).where('is_locked', '=', false).execute();
+  return fyId;
+}
+
+export function priorYearRoutes(app: FastifyInstance, db: Db) {
+  const years = (a: AuthContext & { companyId: string }, currentId?: string, n = 1) => priorYears(db, a, currentId, n);
 
   app.get('/api/v1/gl/prior-year', async (req) => {
     const a = requireCompany(req);
@@ -110,8 +130,7 @@ export function priorYearRoutes(app: FastifyInstance, db: Db) {
     const a = requireCompany(req);
     const b = parse(body, req.body);
     const y = await years(a, b.fiscal_year_id, b.back);
-    if (y.voucher_count > 0) throw badRequest(`ปี ${y.prior.code} มีใบสำคัญในระบบแล้ว ${y.voucher_count.toLocaleString()} ใบ — ยอดปีที่แล้วคำนวณจากใบสำคัญ ไม่ต้องป้อนเอง`);
-    if (y.prior.id && y.prior.start_date !== addMonths(y.current.start_date, -12 * y.back)) throw badRequest(`ปีบัญชี ${y.prior.code} ไม่ได้เริ่มก่อนปีปัจจุบัน ${12 * y.back} เดือนพอดี — ตรวจรอบบัญชีที่เมนู เริ่มระบบ › รอบบัญชี`);
+    assertPriorEditable(y);
     const acc = await db.selectFrom('gl_account').select(['id', 'account_no', 'account_group', 'is_control', 'status']).where('id', '=', b.account_id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst();
     if (!acc) throw badRequest('ไม่พบบัญชีนี้ในผังบัญชี');
     if (acc.is_control) throw badRequest(`บัญชี ${acc.account_no} เป็นบัญชีคุม ป้อนยอดไม่ได้ ให้ใช้บัญชีย่อย`);
@@ -126,14 +145,7 @@ export function priorYearRoutes(app: FastifyInstance, db: Db) {
     if (isPL(acc.account_group) && !(d(b.opening.debit).isZero() && d(b.opening.credit).isZero()))
       throw badRequest(`บัญชี ${acc.account_no} เป็นบัญชีรายได้/ค่าใช้จ่าย ไม่มียอดยกมา — ป้อนเฉพาะยอดรายงวด`);
     return db.transaction().execute(async (tx) => {
-      // ปีที่แล้วยังไม่มีในรอบบัญชี: สร้างให้ และปิดงวดไว้ (ป้อนยอดเองแล้ว จึงไม่ควรมีใบสำคัญในปีนั้นอีก)
-      let fyId = y.prior.id;
-      if (!fyId) {
-        // ปีที่สร้างเพื่อเก็บยอดเปรียบเทียบอย่างเดียว = ปิดบัญชีแล้ว · ไม่เลื่อนวันเริ่มใช้โปรแกรม (ยอดยกมา/ลูกหนี้-เจ้าหนี้-สินค้ายกมายังลงวันก่อนวันเริ่มใช้ได้)
-        fyId = await createFiscalYear(tx, a.companyId, y.prior.start_date, a.userId);
-        await tx.updateTable('gl_fiscal_year').set({ status: 'C', updated_by: a.userId }).where('id', '=', fyId).execute();
-      }
-      await tx.updateTable('gl_period').set({ is_locked: true, locked_by: a.userId, locked_at: sql`now()` as never }).where('company_id', '=', a.companyId).where('fiscal_year_id', '=', fyId).where('is_locked', '=', false).execute();
+      const fyId = await openPriorYear(tx, a, y);
       const before = await tx.selectFrom('gl_prior_year_balance').select(['period_no', 'debit', 'credit']).where('company_id', '=', a.companyId).where('fiscal_year_id', '=', fyId).where('account_id', '=', acc.id)
         .where(sql<boolean>`department_id IS NOT DISTINCT FROM ${dept}::uuid`).where('deleted_at', 'is', null).orderBy('period_no').execute();
       // ชุดเดิมทำเครื่องหมายลบ (ไม่ลบจริง) แล้วเขียนชุดใหม่

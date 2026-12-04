@@ -378,6 +378,8 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/gl/prior-year': M('GL.LY', 'read'), 'GET /api/v1/gl/prior-year/entry': M('GL.LY', 'read'), 'PUT /api/v1/gl/prior-year/entry': M('GL.LY', 'edit'),
   'GET /api/v1/gl/budget': M('GL.BUD', 'read'), 'GET /api/v1/gl/budget/entry': M('GL.BUD', 'read'), 'PUT /api/v1/gl/budget/entry': M('GL.BUD', 'edit'),
   'GET /api/v1/gl/templates': LOOKUP, 'GET /api/v1/gl/templates/:id': LOOKUP, 'POST /api/v1/gl/templates': M('GL.TPL', 'add'),
+  // นำเข้ายอดปีที่แล้วจาก Excel (HANDOFF 247): แบบฟอร์ม = อ่าน · ตรวจ/นำเข้า = แก้ไข (เหมือนป้อนทีละบัญชี)
+  'GET /api/v1/gl/prior-year/import-template': M('GL.LY', 'read'), 'POST /api/v1/gl/prior-year/import': M('GL.LY', 'edit'),
   'PUT /api/v1/gl/templates/:id': M('GL.TPL', 'edit'), 'DELETE /api/v1/gl/templates/:id': M('GL.TPL', 'delete'),
   // แบบงบและรายงาน
   'GET /api/v1/fs/layouts': LOOKUP, 'GET /api/v1/fs/layouts/:id': LOOKUP, 'POST /api/v1/fs/layouts': M('GL.FS', 'add'),

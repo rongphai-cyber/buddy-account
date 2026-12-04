@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { d, fmt } from '@buddy/core';
 import { api, type Department } from '../../api';
 import { AccountCell, useAccounts } from '../../components/AccountCell';
-import { cx, DateText, ErrorBox, Field, KeyHints, Modal, Money, MoneyInput, PageHead, toast, useHotkeys } from '../../ui';
+import { cx, DateText, ErrorBox, Field, KeyHints, Modal, Money, MoneyInput, PageHead, Pill, toast, useHotkeys } from '../../ui';
+import { useCan } from '../../session';
+import { download, readBase64 } from '../tools/TradeImport';
 
 interface Year { id: string | null; code: string; start_date: string; end_date: string }
 interface Summary {
@@ -27,11 +29,26 @@ export function PriorYearPage() {
   useHotkeys({ Insert: () => setEdit({ account_id: null, department_id: null }) }, []);
   const s = q.data;
   const diff = s ? d(s.closing_debit).minus(d(s.closing_credit)) : d(0);
+  // นำเข้า Excel (เจ้าของ 04/12/2569 · HANDOFF 247): แบบฟอร์ม = ผังบัญชีย่อย + ยอดที่ป้อนไว้ · เลือกแฟ้ม → ตรวจ (ไม่บันทึก) → นำเข้า
+  const can = useCan('GL.LY');
+  const [imp, setImp] = useState<{ name: string; data: string } | null>(null);
+  const [impErr, setImpErr] = useState<unknown>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const yearArgs = { fiscal_year_id: fyId || s?.current.id || undefined, back };
+  const tplUrl = `/api/v1/gl/prior-year/import-template?back=${back}${yearArgs.fiscal_year_id ? `&fiscal_year_id=${yearArgs.fiscal_year_id}` : ''}`;
+  const pick = async (f?: File) => { if (!f) return; setImpErr(null); try { setImp({ name: f.name, data: await readBase64(f) }); } catch (x) { setImpErr(x); } };
+  const canImport = !!s && !s.voucher_count && can('edit');
   return (
     <div className="page" data-tone="gl">
       <PageHead eyebrow="บัญชี › ยอดยกมา/ยอดปีที่แล้ว" title="ยอดปีที่แล้ว"
         lead="ใช้ทำงบการเงินเปรียบเทียบ (คอลัมน์ปีที่แล้ว / 2 ปีก่อน สำหรับงบเปรียบเทียบ 3 ปี) — ป้อนเมื่อปีนั้นไม่มีใบสำคัญในโปรแกรม เช่น เริ่มใช้กลางปีหรือย้ายมาจากโปรแกรมอื่น · ไม่กระทบยอดปีปัจจุบัน (ยอดยกมาปีนี้ป้อนที่หน้าบันทึกยอดยกมา)"
-        actions={s && <button className="primary" onClick={() => setEdit({ account_id: null, department_id: null })}>{s.voucher_count ? 'ดูยอดบัญชี' : '+ ป้อนยอดบัญชี'} <kbd>Ins</kbd></button>} />
+        actions={s && <>
+          {!s.voucher_count && <button type="button" title={`แบบฟอร์ม Excel ยอดปี ${s.prior.code}: บัญชีย่อยทุกบัญชี พร้อมยอดที่ป้อนไว้แล้ว (แก้แล้วนำเข้าซ้ำได้)`}
+            onClick={() => { setImpErr(null); download(tplUrl, `prior-year-${s.prior.code}.xlsx`).then((n) => toast(`ดาวน์โหลด ${n} แล้ว`)).catch(setImpErr); }}>⬇ ดาวน์โหลดแบบฟอร์ม</button>}
+          {canImport && <button type="button" title={`นำเข้ายอดยกมาและยอดทั้งปีของปี ${s.prior.code} จากแฟ้ม Excel (.xlsx / .csv) — ตรวจก่อนบันทึก`} onClick={() => fileRef.current?.click()}>⬆ นำเข้า Excel</button>}
+          <input ref={fileRef} type="file" hidden accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
+          <button className="primary" onClick={() => setEdit({ account_id: null, department_id: null })}>{s.voucher_count ? 'ดูยอดบัญชี' : '+ ป้อนยอดบัญชี'} <kbd>Ins</kbd></button>
+        </>} />
       <div className="filters">
         <label className="inline">ปีปัจจุบัน{' '}
           <select value={fyId || s?.current.id || ''} onChange={(e) => setFyId(e.target.value)}>
@@ -45,7 +62,7 @@ export function PriorYearPage() {
         </label>
         {s && <span><b>ปี {s.prior.code}</b> (<DateText v={s.prior.start_date} /> – <DateText v={s.prior.end_date} />){!s.prior.id && <span className="muted"> · ยังไม่มีในรอบบัญชี จะสร้างให้เมื่อบันทึก (ปิดปีไว้)</span>}</span>}
       </div>
-      <ErrorBox error={q.error} />
+      <ErrorBox error={q.error ?? impErr} />
       {s && s.voucher_count > 0 && (
         <p className="notebox">ปี {s.prior.code} มีใบสำคัญในโปรแกรม {s.voucher_count.toLocaleString()} ใบ — ยอดปีที่แล้วคำนวณจากใบสำคัญให้อัตโนมัติ ไม่ต้องป้อน (กด "ดูยอดบัญชี" เพื่อดูยอดรายงวด)</p>
       )}
@@ -59,7 +76,7 @@ export function PriorYearPage() {
                 <td className="r"><Money v={r.opening} blankZero paren /></td><td className="r"><Money v={r.debit} blankZero /></td><td className="r"><Money v={r.credit} blankZero /></td><td className="r"><Money v={r.closing} paren /></td>
               </tr>
             ))}
-            {s && !s.rows.length && <tr><td colSpan={7} className="empty">{s.voucher_count ? 'ปีที่แล้วใช้ยอดจากใบสำคัญ' : <>ยังไม่ได้ป้อนยอดปีที่แล้ว — กด <kbd>Ins</kbd> เพื่อป้อนทีละบัญชี</>}</td></tr>}
+            {s && !s.rows.length && <tr><td colSpan={7} className="empty">{s.voucher_count ? 'ปีที่แล้วใช้ยอดจากใบสำคัญ' : <>ยังไม่ได้ป้อนยอดปีที่แล้ว — กด <kbd>Ins</kbd> เพื่อป้อนทีละบัญชี หรือ "⬇ ดาวน์โหลดแบบฟอร์ม" กรอกใน Excel แล้ว "⬆ นำเข้า Excel" ทั้งปีทีเดียว</>}</td></tr>}
           </tbody>
           {s && s.rows.length > 0 && (
             <tfoot><tr><td colSpan={3}>รวม {s.rows.length} รายการ · คงเหลือสิ้นปีเดบิต {fmt(s.closing_debit)} เครดิต {fmt(s.closing_credit)}</td>
@@ -68,6 +85,7 @@ export function PriorYearPage() {
         </table>
       </div>
       <KeyHints keys={[['Ins', 'ป้อนยอดบัญชี'], ['คลิก/Enter', 'แก้ไข'], ['F9', 'บันทึก'], ['Esc', 'ปิด']]} />
+      {imp && s && <ImportDialog s={s} file={imp} args={yearArgs} onPick={() => fileRef.current?.click()} onClose={() => setImp(null)} />}
       {edit && s && <EntryForm s={s} fyId={fyId || s.current.id!} back={back} init={edit} onClose={() => setEdit(null)} />}
     </div>
   );
@@ -156,6 +174,91 @@ function EntryForm({ s, fyId, back, init, onClose }: { s: Summary; fyId: string;
           </table>
         </fieldset>
       )}
+    </Modal>
+  );
+}
+
+type ImpRow = { row: number; account_no: string; name_th: string | null; department_code: string | null; opening: string; debit: string; credit: string; closing: string; source: 'full' | 'closing' | 'empty' | null;
+  status: 'new' | 'replace' | 'clear' | 'error'; message: string | null };
+type ImpResult = { ok: boolean; committed: boolean; rows: ImpRow[]; errors: Array<{ row: number; message: string }>; skipped: number; replace_all: boolean;
+  others: Array<{ account_no: string; name_th: string; department_code: string | null; closing: string }>;
+  totals: { opening_debit: string; opening_credit: string; debit: string; credit: string; closing_debit: string; closing_credit: string };
+  after: { closing_debit: string; closing_credit: string }; import_count: number; clear_count: number };
+const IMP_STATUS: Record<ImpRow['status'], [string, 'n' | 'm' | 'c' | 'd' | 'x']> = { new: ['เพิ่มใหม่', 'n'], replace: ['แทนยอดเดิม', 'm'], clear: ['ล้างยอดเดิม', 'd'], error: ['ต้องแก้', 'c'] };
+
+/** หน้าต่างนำเข้า: ตรวจแฟ้มทันที (ไม่บันทึก) แสดงทุกแถว + ข้อผิดพลาดรายแถว → นำเข้า (F9) บันทึกทั้งแฟ้มหรือไม่บันทึกเลย */
+function ImportDialog({ s, file, args, onPick, onClose }: { s: Summary; file: { name: string; data: string }; args: { fiscal_year_id?: string; back: number }; onPick: () => void; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [replaceAll, setReplaceAll] = useState(false);
+  const [res, setRes] = useState<ImpResult | null>(null);
+  const [err, setErr] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async (commit: boolean, all = replaceAll) => {
+    setErr(null); setBusy(true);
+    try {
+      const r = await api.post<ImpResult>('/api/v1/gl/prior-year/import', { ...args, file_name: file.name, data: file.data, commit, replace_all: all });
+      setRes(r);
+      if (r.committed) {
+        toast(`นำเข้ายอดปี ${s.prior.code} แล้ว ${r.import_count.toLocaleString()} บัญชี${r.clear_count ? ` · ล้างยอดเดิม ${r.clear_count.toLocaleString()} บัญชี` : ''}`);
+        qc.invalidateQueries({ queryKey: ['prior-year'] }); qc.invalidateQueries({ queryKey: ['prior-year-entry'] }); qc.invalidateQueries({ queryKey: ['periods'] });
+        onClose();
+      }
+    } catch (x) { setErr(x); } finally { setBusy(false); }
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { void run(false); }, [file]);
+  const ready = !!res && res.ok && !busy;
+  const save = () => { if (ready) void run(true); };
+  useHotkeys({ F9: save, 'Ctrl+S': save }, [ready, replaceAll, file]);
+  const after = res ? d(res.after.closing_debit).minus(d(res.after.closing_credit)) : d(0);
+  const T = res?.totals;
+  return (
+    <Modal title={`นำเข้ายอด${s.back === 2 ? ' 2 ปีก่อน' : 'ปีที่แล้ว'} — ปี ${s.prior.code}`} size="wide" onClose={onClose}
+      footer={<>
+        <button type="button" onClick={onPick} disabled={busy}>⬆ เลือกแฟ้มใหม่</button>
+        <button type="button" onClick={onClose}>ยกเลิก <kbd>Esc</kbd></button>
+        <button type="button" className="primary" disabled={!ready} onClick={save}>{busy ? 'กำลังทำงาน…' : `นำเข้า ${res?.import_count ?? 0} บัญชี`} <kbd>F9</kbd></button>
+      </>}>
+      <p className="muted small">แฟ้ม <b>{file.name}</b> · ปี {s.prior.code} (<DateText v={s.prior.start_date} /> – <DateText v={s.prior.end_date} />)
+        {!s.prior.id && ' · ยังไม่มีในรอบบัญชี จะสร้างให้แบบปิดปีไว้เมื่อนำเข้า'} · ไม่กระทบยอดยกมาปี {s.current.code}</p>
+      <ErrorBox error={err} />
+      {busy && !res && <p className="muted">กำลังตรวจแฟ้ม…</p>}
+      {res && <>
+        <div className="ti-summary">
+          {res.ok ? <Pill tone="n">พร้อมนำเข้า {res.import_count.toLocaleString()} บัญชี</Pill> : <Pill tone="c">ต้องแก้ {res.errors.length.toLocaleString()} รายการ</Pill>}
+          {T && <span>ยกมา เดบิต <b><Money v={T.opening_debit} /></b> เครดิต <b><Money v={T.opening_credit} /></b></span>}
+          {T && <span>ทั้งปี เดบิต <b><Money v={T.debit} /></b> เครดิต <b><Money v={T.credit} /></b></span>}
+          <span className={cx(!after.isZero() && 'warn-text')}>คงเหลือสิ้นปีหลังนำเข้า เดบิต <b><Money v={res.after.closing_debit} /></b> เครดิต <b><Money v={res.after.closing_credit} /></b>
+            {after.isZero() ? ' · ดุล ✓' : ` · ยังไม่ดุล ต่างกัน ${fmt(after.abs())}`}</span>
+          {!res.ok && <span className="muted small">ยังไม่มีอะไรถูกบันทึก — แก้ในแฟ้มแล้ว "เลือกแฟ้มใหม่"</span>}
+        </div>
+        <label className="check">
+          <input type="checkbox" checked={replaceAll} disabled={busy} onChange={(e) => { setReplaceAll(e.target.checked); void run(false, e.target.checked); }} />{' '}
+          แทนที่ยอดทั้งปีด้วยแฟ้มนี้ (ล้างยอดเดิมของบัญชีที่ไม่อยู่ในแฟ้ม)
+        </label>
+        {res.others.length > 0 && <p className={cx('small', replaceAll ? 'warn-text' : 'muted')}>
+          บัญชีที่มียอดเดิมแต่ไม่อยู่ในแฟ้ม {res.others.length.toLocaleString()} บัญชี{replaceAll ? ' — จะถูกล้าง' : ' — คงยอดเดิมไว้'}: {res.others.slice(0, 8).map((x) => `${x.account_no}${x.department_code ? `/${x.department_code}` : ''}`).join(', ')}{res.others.length > 8 ? ' …' : ''}</p>}
+        {res.errors.length > 0 && <div className="table-wrap ti-errors">
+          <table className="grid">
+            <thead><tr><th style={{ width: 70 }}>แถวที่</th><th>ต้องแก้</th></tr></thead>
+            <tbody>{res.errors.map((e, i) => <tr key={i}><td className="r num">{e.row}</td><td>{e.message}</td></tr>)}</tbody>
+          </table>
+        </div>}
+        {res.rows.length > 0 && <div className="table-wrap">
+          <table className="grid">
+            <thead><tr><th style={{ width: 55 }}>แถว</th><th style={{ width: 110 }}>เลขที่บัญชี</th><th style={{ minWidth: 220 }}>ชื่อบัญชี</th><th style={{ width: 70 }}>แผนก</th>
+              <th className="r">ยอดยกมา</th><th className="r">เดบิต</th><th className="r">เครดิต</th><th className="r">คงเหลือสิ้นปี</th><th style={{ width: 120 }}>สถานะ</th></tr></thead>
+            <tbody>{res.rows.map((r) => (
+              <tr key={r.row} className={cx(r.status === 'error' && 'bad')} title={r.message ?? (r.source === 'closing' ? 'มีแต่คงเหลือสิ้นปี: บัญชีงบดุลเก็บเป็นยอดยกมา · รายได้/ค่าใช้จ่ายเก็บเป็นยอดทั้งปีที่งวด 12' : undefined)}>
+                <td className="r num">{r.row}</td><td className="mono">{r.account_no}</td><td>{r.name_th}{r.source === 'closing' && <span className="muted small"> · จากคงเหลือสิ้นปี</span>}</td><td className="mono">{r.department_code}</td>
+                <td className="r"><Money v={r.opening} blankZero paren /></td><td className="r"><Money v={r.debit} blankZero /></td><td className="r"><Money v={r.credit} blankZero /></td><td className="r"><Money v={r.closing} paren /></td>
+                <td><Pill tone={IMP_STATUS[r.status][1]}>{IMP_STATUS[r.status][0]}</Pill></td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>}
+        {res.skipped > 0 && <p className="muted small">แถวที่ไม่มียอด {res.skipped.toLocaleString()} แถว — ข้าม (ไม่มียอดเดิมให้ล้าง)</p>}
+      </>}
     </Modal>
   );
 }

@@ -17,6 +17,7 @@ import { glRoutes } from './modules/gl/routes.js';
 import { reportRoutes } from './modules/gl/reports.js';
 import { templateRoutes } from './modules/gl/templates.js';
 import { priorYearRoutes } from './modules/gl/prior-year.js';
+import { priorYearImportRoutes } from './modules/gl/prior-year-import.js';
 import { budgetRoutes } from './modules/gl/budget.js';
 import { attachPermissions, permissionRoutes, syncMenus } from './modules/permissions.js';
 import { settingsRoutes, syncSettingDefs } from './modules/settings.js';
@@ -161,6 +162,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   glRoutes(app, db);
   templateRoutes(app, db);
   priorYearRoutes(app, db);
+  priorYearImportRoutes(app, db);
   budgetRoutes(app, db);
   permissionRoutes(app, db);
   settingsRoutes(app, db);

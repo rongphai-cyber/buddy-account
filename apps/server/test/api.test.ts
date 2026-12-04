@@ -220,6 +220,71 @@ describe('Buddy Account API (PGlite)', () => {
     expect(live.periods.some((p: { debit: string }) => p.debit !== '0.00')).toBe(true);
   });
 
+  it('imports prior-year balances from Excel (HANDOFF 247): template round trip, row errors, all-or-nothing, replace all', async () => {
+    const fy = (await call('GET', '/api/v1/gl/periods')).body.find((y: { start_date: string }) => y.start_date === '2026-01-01').id;
+    const summary = async () => (await call('GET', `/api/v1/gl/prior-year?fiscal_year_id=${fy}`)).body;
+    const snap = (s: { rows: Array<{ account_no: string; opening: string; debit: string; credit: string }> }) => s.rows.map((r) => [r.account_no, r.opening, r.debit, r.credit]);
+    const before = await summary();
+    expect(snap(before)).toEqual([['1111-00', '1000.00', '0.00', '0.00'], ['3100-00', '-1000.00', '0.00', '0.00'], ['4100-11', '0.00', '0.00', '500.00']]);
+    const tb26 = (await call('GET', '/api/v1/reports/trial-balance?from=2026-01-01&to=2026-12-31')).body.totals;
+    const url = '/api/v1/gl/prior-year/import';
+    const b64 = (rows: string[][], period: string[][] = []) => buildXlsx([{ name: 'นำเข้า', rows }, { name: 'รายงวด', rows: period }]).toString('base64');
+    const H = ['เลขที่บัญชี', 'ชื่อบัญชี', 'หมวด', 'แผนก', 'ยกมา เดบิต', 'ยกมา เครดิต', 'เดบิต ทั้งปี', 'เครดิต ทั้งปี', 'คงเหลือสิ้นปี เดบิต', 'คงเหลือสิ้นปี เครดิต'];
+    const P = ['เลขที่บัญชี', 'แผนก', 'งวด', 'เดบิต', 'เครดิต'];
+    // แบบฟอร์ม: ผังบัญชีย่อย + ยอดที่ป้อนไว้ (รายงวดอยู่แผ่นรายงวด) · นำเข้ากลับทั้งแฟ้มได้ทันที
+    const t = await app.inject({ method: 'GET', url: `/api/v1/gl/prior-year/import-template?fiscal_year_id=${fy}`, headers: { cookie } });
+    expect(t.statusCode).toBe(200); expect(t.headers['content-disposition']).toMatch(/prior-year-2568\.xlsx/);
+    const tpl = readSheets('t.xlsx', t.rawPayload);
+    expect(tpl.map((s) => s.name)).toEqual(['นำเข้า', 'รายงวด', 'คำอธิบาย']);
+    expect(tpl[0]!.rows[0]).toEqual(['เลขที่บัญชี *', ...H.slice(1)]);
+    expect(tpl[0]!.rows.find((r) => r[0] === '1111-00')!.slice(4, 6)).toEqual(['1000.00', '']);
+    expect(tpl[0]!.rows.some((r) => r[0] === '1110-00')).toBe(false);   // บัญชีคุมไม่อยู่ในแบบฟอร์ม
+    expect(tpl[1]!.rows.slice(1)).toEqual([['4100-11', '', '3', '', '500.00']]);
+    const round = (await call('POST', url, { fiscal_year_id: fy, file_name: 'prior.xlsx', data: t.rawPayload.toString('base64') })).body;
+    expect([round.ok, round.errors, round.import_count, round.rows.map((r: { status: string }) => r.status)]).toEqual([true, [], 3, ['replace', 'replace', 'replace']]);
+    // ข้อผิดพลาดรายแถว · บันทึกไม่ได้แม้สั่ง commit (ทั้งแฟ้มหรือไม่บันทึกเลย)
+    await sql`UPDATE gl_account SET use_department = true WHERE id = ${expense}`.execute(database.db);
+    const badFile = b64([H,
+      ['NOPE-404', '', '', '', '1', '', '', '', '', ''],
+      ['1110-00', '', '', '', '1', '', '', '', '', ''],
+      ['4100-11', '', '', '', '', '5', '', '', '', ''],
+      ['5380-06', '', '', '', '', '', '10', '', '', ''],
+      ['1111-00', '', '', 'ZZ', '1', '', '', '', '', ''],
+      ['3100-00', '', '', '', '', '100', '', '', '', '50'],
+      ['1111-00', '', '', '', '5', '', '', '', '', ''],
+      ['111100', '', '', '', '5', '', '', '', '', '']]);
+    const bad = (await call('POST', url, { fiscal_year_id: fy, file_name: 'bad.xlsx', data: badFile, commit: true })).body;
+    await sql`UPDATE gl_account SET use_department = false WHERE id = ${expense}`.execute(database.db);
+    expect([bad.ok, bad.committed]).toEqual([false, false]);
+    expect(bad.errors.map((e: { row: number; message: string }) => [e.row, e.message.match(/ไม่พบบัญชี|บัญชีคุม|ไม่มียอดยกมา|ต้องระบุแผนก|ไม่พบแผนก|ไม่ตรงกับ ยกมา|ซ้ำกับแถว 8/)?.[0]]))
+      .toEqual([[2, 'ไม่พบบัญชี'], [3, 'บัญชีคุม'], [4, 'ไม่มียอดยกมา'], [5, 'ต้องระบุแผนก'], [6, 'ไม่พบแผนก'], [7, 'ไม่ตรงกับ ยกมา'], [9, 'ซ้ำกับแถว 8']]);
+    expect(snap(await summary())).toEqual(snap(before));
+    // นำเข้า: เงินสดมีแต่คงเหลือสิ้นปี (= ยกมา) · รายได้ทั้งปี (งวด 12) · ทุนคงเดิม (ไม่อยู่ในแฟ้ม)
+    const good = b64([H, ['1111-00', '', '', '', '', '', '', '', '1,500.00', ''], ['4100-11', '', '', '', '', '', '', '500', '', '500']]);
+    const chk = (await call('POST', url, { fiscal_year_id: fy, file_name: 'good.xlsx', data: good })).body;
+    expect([chk.ok, chk.committed, chk.import_count, chk.others.map((x: { account_no: string }) => x.account_no), chk.after]).toEqual([true, false, 2, ['3100-00'], { closing_debit: '1500.00', closing_credit: '1500.00' }]);
+    expect(snap(await summary())).toEqual(snap(before));
+    expect((await call('POST', url, { fiscal_year_id: fy, file_name: 'good.xlsx', data: good, commit: true })).body.committed).toBe(true);
+    expect(snap(await summary())).toEqual([['1111-00', '1500.00', '0.00', '0.00'], ['3100-00', '-1000.00', '0.00', '0.00'], ['4100-11', '0.00', '0.00', '500.00']]);
+    const tb25 = (await call('GET', '/api/v1/reports/trial-balance?from=2025-01-01&to=2025-12-31')).body;
+    expect([tb25.totals.closing_debit, tb25.totals.closing_credit]).toEqual(['1500.00', '1500.00']);
+    expect((await call('GET', '/api/v1/reports/trial-balance?from=2026-01-01&to=2026-12-31')).body.totals).toEqual(tb26);   // ปีปัจจุบันไม่เปลี่ยน
+    // แทนที่ยอดทั้งปีด้วยแฟ้ม: บัญชีที่ไม่อยู่ในแฟ้มถูกล้าง
+    const only = await call('POST', url, { fiscal_year_id: fy, file_name: 'cash.xlsx', data: b64([H, ['1111-00', '', '', '', '700', '', '', '', '', '']]), commit: true, replace_all: true });
+    expect([only.body.committed, only.body.clear_count]).toEqual([true, 2]);
+    expect(snap(await summary())).toEqual([['1111-00', '700.00', '0.00', '0.00']]);
+    // คืนค่าเดิม (รายได้งวด 3 จากแผ่นรายงวด) · ทุกครั้งบันทึก log
+    const restore = b64([H, ['1111-00', '', '', '', '1000', '', '', '', '', ''], ['3100-00', '', '', '', '', '1000', '', '', '', '']], [P, ['4100-11', '', '3', '', '500']]);
+    expect((await call('POST', url, { fiscal_year_id: fy, file_name: 'restore.xlsx', data: restore, commit: true, replace_all: true })).body.committed).toBe(true);
+    expect(snap(await summary())).toEqual(snap(before));
+    expect((await call('GET', `/api/v1/gl/prior-year/entry?fiscal_year_id=${fy}&account_id=${revenue}`)).body.periods[2].credit).toBe('500.00');
+    const logs = (await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_activity_log WHERE company_id = ${companyId} AND action = 'PRIOR_YEAR_IMPORT' AND table_name = 'gl_prior_year_balance'`.execute(database.db)).rows[0]!.n;
+    expect(logs).toBe(3);
+    // ปีที่มีใบสำคัญในโปรแกรม: นำเข้าไม่ได้
+    const fy27 = (await call('GET', '/api/v1/gl/periods')).body.find((y: { start_date: string }) => y.start_date === '2027-01-01').id;
+    expect((await call('POST', url, { fiscal_year_id: fy27, file_name: 'x.xlsx', data: good })).body.error.message).toMatch(/มีใบสำคัญในระบบแล้ว/);
+  });
+
   it('budgets per period (งบประมาณ S-GL-17) with actual/last-year comparison and BUD columns', async () => {
     const fy = (await call('GET', '/api/v1/gl/periods')).body.find((y: { start_date: string }) => y.start_date === '2026-01-01').id;
     const put = (account_id: string, amounts: Record<number, string>) => call('PUT', '/api/v1/gl/budget/entry', { fiscal_year_id: fy, account_id, periods: Object.entries(amounts).map(([k, v]) => ({ period_no: Number(k), amount: v })) });
@@ -466,6 +531,11 @@ describe('Buddy Account API (PGlite)', () => {
     const ofy = (await call('GET', '/api/v1/gl/periods')).body[0].id;
     expect((await call('GET', `/api/v1/gl/prior-year/entry?fiscal_year_id=${ofy}&account_id=${cash}`)).status).toBe(404);
     expect((await call('PUT', '/api/v1/gl/prior-year/entry', { fiscal_year_id: ofy, account_id: cash, opening: { debit: '1' }, periods: [] })).body.error.message).toMatch(/ไม่พบบัญชี/);
+    // นำเข้ายอดปีที่แล้ว (HANDOFF 247): แบบฟอร์ม/นำเข้าด้วยปีบัญชีของบริษัทอื่นไม่ได้ · เลขที่บัญชีของบริษัทอื่นไม่พบ
+    expect((await call('GET', `/api/v1/gl/prior-year/import-template?fiscal_year_id=${fyMine}`)).status).toBe(404);
+    const pyFile = buildXlsx([{ name: 'นำเข้า', rows: [['เลขที่บัญชี', 'แผนก', 'ยกมา เดบิต', 'ยกมา เครดิต'], ['1111-00', '', '1', '']] }]).toString('base64');
+    expect((await call('POST', '/api/v1/gl/prior-year/import', { fiscal_year_id: fyMine, file_name: 'x.xlsx', data: pyFile, commit: true })).status).toBe(404);
+    expect((await call('POST', '/api/v1/gl/prior-year/import', { fiscal_year_id: ofy, file_name: 'x.xlsx', data: pyFile, commit: true })).body.errors[0].message).toMatch(/ไม่พบบัญชี 1111-00/);
     // รายละเอียดประกอบของบริษัทอื่น (R-GL-01)
     expect((await call('GET', `/api/v1/reports/account-detail?account_id=${cash}&as_of=2026-12-31`)).status).toBe(404);
     // บัญชีแยกประเภทหลายบัญชี (เจ้าของ 17/11/2569): บัญชีของบริษัทอื่น = ไม่พบ · ทุกบัญชี = เฉพาะของบริษัทที่เลือก
@@ -4520,6 +4590,13 @@ describe('Buddy Account API (PGlite)', () => {
     const bFy = (await call('GET', '/api/v1/gl/periods')).body[0].id;
     expect((await call('GET', `/api/v1/gl/prior-year/entry?fiscal_year_id=${bFy}&account_id=${aAcc[0].id}`)).status).toBe(404);
     expect((await call('PUT', '/api/v1/gl/prior-year/entry', { fiscal_year_id: bFy, account_id: aAcc[0].id, opening: {}, periods: [{ period_no: 1, debit: '1' }] })).body.error.message).toMatch(/ไม่พบบัญชี/);
+    // นำเข้ายอดปีที่แล้วของลูกค้า A — ลูกค้า B ใช้ปีบัญชีของ A ไม่ได้ เลขที่บัญชีของ A ไม่พบ (HANDOFF 247)
+    expect((await call('GET', `/api/v1/gl/prior-year/import-template?fiscal_year_id=${aFy}`)).status).toBe(404);
+    const aPy = buildXlsx([{ name: 'นำเข้า', rows: [['เลขที่บัญชี', 'แผนก', 'ยกมา เดบิต', 'ยกมา เครดิต'], [aAcc[0].account_no, '', '1', '']] }]).toString('base64');
+    expect((await call('POST', '/api/v1/gl/prior-year/import', { fiscal_year_id: aFy, file_name: 'x.xlsx', data: aPy, commit: true })).status).toBe(404);
+    const bAcc = (await call('GET', '/api/v1/gl/accounts')).body as Array<{ account_no: string }>;
+    if (!bAcc.some((x) => x.account_no === aAcc[0].account_no))
+      expect((await call('POST', '/api/v1/gl/prior-year/import', { fiscal_year_id: bFy, file_name: 'x.xlsx', data: aPy, commit: true })).body.errors[0].message).toMatch(/ไม่พบบัญชี/);
     // รายละเอียดประกอบของลูกค้า A — ลูกค้า B เปิดไม่ได้ (R-GL-01)
     expect((await call('GET', `/api/v1/reports/account-detail?account_id=${aAcc[0].id}&as_of=2026-12-31`)).status).toBe(404);
     // งบประมาณของลูกค้า A — ลูกค้า B อ่าน/เขียนไม่ได้ (S-GL-17)

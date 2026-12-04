@@ -283,6 +283,10 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.goto(BASE + '/gl/prior-year');
     await page.waitForSelector('table.grid tbody tr', { timeout: 15000 });
     await shot('15f-prior-year');
+    // นำเข้า Excel (HANDOFF 247): ปีที่ไม่มีใบสำคัญมีปุ่มแบบฟอร์ม + นำเข้า · ปีที่มีใบสำคัญไม่มี
+    const vc = await page.evaluate(async () => (await (await fetch('/api/v1/gl/prior-year')).json()).voucher_count);
+    const btns = await page.locator('button', { hasText: /ดาวน์โหลดแบบฟอร์ม|นำเข้า Excel/ }).count();
+    if ((vc > 0) !== (btns === 0)) throw new Error(`prior-year import buttons ${btns} with ${vc} vouchers`);
     await page.keyboard.press('Insert');
     await page.waitForSelector('.modal');
     await page.waitForTimeout(500);

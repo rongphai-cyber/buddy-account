@@ -1,7 +1,7 @@
 [
 {
 "th": "ยกเลิก",
-"n": 192,
+"n": 193,
 "files": [
 "apps/web/src/App.tsx",
 "apps/web/src/readonly.tsx",
@@ -83,7 +83,7 @@
 },
 {
 "th": "สถานะ",
-"n": 127,
+"n": 128,
 "files": [
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -111,6 +111,7 @@
 "apps/web/src/pages/gl/JournalImport.tsx",
 "apps/web/src/pages/gl/Journals.tsx",
 "apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
 "apps/web/src/pages/inventory/Counts.tsx",
 "apps/web/src/pages/inventory/StockOpening.tsx",
 "apps/web/src/pages/items/Items.tsx",
@@ -476,7 +477,7 @@
 },
 {
 "th": "แผนก",
-"n": 72,
+"n": 77,
 "files": [
 "apps/web/src/components/AddWrap.tsx",
 "apps/web/src/components/ReportFilters.tsx",
@@ -512,6 +513,7 @@
 "apps/server/src/modules/doc-types.ts",
 "apps/server/src/modules/master-import.ts",
 "apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/gl/prior-year-import.ts",
 "apps/server/src/modules/gl/routes.ts",
 "apps/server/src/modules/payroll/files.ts",
 "apps/server/src/modules/reports/gl.ts",
@@ -522,6 +524,7 @@
 "packages/core/src/menu.ts",
 "packages/core/src/payroll-import.ts",
 "packages/core/src/printforms.ts",
+"packages/core/src/prior-year-import.ts",
 "packages/core/src/starter-data.ts",
 "packages/core/src/trade-import.ts"
 ]
@@ -802,7 +805,7 @@
 },
 {
 "th": "เลขที่บัญชี",
-"n": 52,
+"n": 55,
 "files": [
 "apps/web/src/components/AccountCell.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -839,6 +842,7 @@
 "packages/core/src/list-export.ts",
 "packages/core/src/payroll-import.ts",
 "packages/core/src/printforms.ts",
+"packages/core/src/prior-year-import.ts",
 "packages/core/src/reports.ts"
 ]
 },
@@ -1057,6 +1061,33 @@
 ]
 },
 {
+"th": "ปกติ",
+"n": 42,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/modules/payroll/files.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/theme.ts"
+]
+},
+{
 "th": "รายละเอียด",
 "n": 42,
 "files": [
@@ -1083,6 +1114,38 @@
 "packages/core/src/journal-import.ts",
 "packages/core/src/list-export.ts",
 "packages/core/src/printforms.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "เครดิต",
+"n": 41,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/PostingTab.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/reports/JournalBook.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/web/src/pages/settings/RepostPanel.tsx",
+"apps/web/src/pages/settings/YearFix.tsx",
+"apps/server/src/modules/docs/opening.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/parties.ts",
+"packages/core/src/bank-statement.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/prior-year-import.ts",
 "packages/core/src/trade-import.ts"
 ]
 },
@@ -1116,29 +1179,35 @@
 ]
 },
 {
-"th": "ปกติ",
-"n": 40,
+"th": "คำอธิบาย",
+"n": 38,
 "files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
 "apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/reports/FsLayouts.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/master-import.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/gl/prior-year-import.ts",
 "apps/server/src/modules/payroll/files.ts",
-"packages/core/src/list-export.ts"
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/doc-line-rules.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -1244,37 +1313,6 @@
 ]
 },
 {
-"th": "คำอธิบาย",
-"n": 36,
-"files": [
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/reports/FsLayouts.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/master-import.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/gl/journal-import.ts",
-"apps/server/src/modules/payroll/files.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/doc-line-rules.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "บริษัท",
 "n": 36,
 "files": [
@@ -1347,37 +1385,6 @@
 "apps/server/src/modules/reports/gl.ts",
 "apps/server/src/modules/reports/parties.ts",
 "packages/core/src/import-mapping.ts"
-]
-},
-{
-"th": "เครดิต",
-"n": 35,
-"files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/PostingTab.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Opening.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/reports/JournalBook.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/web/src/pages/settings/RepostPanel.tsx",
-"apps/web/src/pages/settings/YearFix.tsx",
-"apps/server/src/modules/docs/opening.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/parties.ts",
-"packages/core/src/bank-statement.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -1538,6 +1545,89 @@
 ]
 },
 {
+"th": "เดบิต",
+"n": 31,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/PostingTab.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/reports/JournalBook.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/server/src/modules/docs/opening.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/parties.ts",
+"packages/core/src/bank-statement.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "ชื่อบัญชี",
+"n": 30,
+"files": [
+"apps/web/src/components/AccountCell.tsx",
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/PostingTab.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/web/src/pages/gl/Jobs.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/reports/AccountDetail.tsx",
+"apps/web/src/pages/reports/JobCost.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/payroll-import.ts",
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "บัญชี",
+"n": 30,
+"files": [
+"apps/web/src/components/ReportFilters.tsx",
+"apps/web/src/components/WtsConnect.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/InventoryAccount.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/YearEnd.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/reports/AccountDetail.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/gl/budget.ts",
+"apps/server/src/modules/gl/inventory.ts",
+"apps/server/src/modules/gl/prior-year.ts",
+"apps/server/src/modules/gl/reports.ts",
+"apps/server/src/modules/gl/routes.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "ธนาคาร",
 "n": 29,
 "files": [
@@ -1579,83 +1669,21 @@
 ]
 },
 {
-"th": "ชื่อบัญชี",
-"n": 28,
+"th": "ค่าใช้จ่าย",
+"n": 27,
 "files": [
-"apps/web/src/components/AccountCell.tsx",
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/ui.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/PostingTab.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/Jobs.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/Opening.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/reports/AccountDetail.tsx",
-"apps/web/src/pages/reports/JobCost.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/payroll-import.ts"
-]
-},
-{
-"th": "บัญชี",
-"n": 28,
-"files": [
-"apps/web/src/components/ReportFilters.tsx",
-"apps/web/src/components/WtsConnect.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/InventoryAccount.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/YearEnd.tsx",
 "apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/reports/AccountDetail.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/gl/budget.ts",
-"apps/server/src/modules/gl/inventory.ts",
-"apps/server/src/modules/gl/prior-year.ts",
+"apps/web/src/pages/reports/Dashboard.tsx",
+"apps/server/src/modules/docs/cashdocs.ts",
+"apps/server/src/modules/gl/prior-year-import.ts",
 "apps/server/src/modules/gl/reports.ts",
-"apps/server/src/modules/gl/routes.ts",
 "apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-import.ts",
+"packages/core/src/doc-calc.ts",
 "packages/core/src/gl-link.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/menu.ts"
-]
-},
-{
-"th": "เดบิต",
-"n": 28,
-"files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/PostingTab.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Opening.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/reports/JournalBook.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/server/src/modules/docs/opening.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/parties.ts",
-"packages/core/src/bank-statement.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/printforms.ts"
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -1706,6 +1734,26 @@
 ]
 },
 {
+"th": "รายได้",
+"n": 27,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/web/src/pages/Home.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/reports/Dashboard.tsx",
+"apps/web/src/pages/reports/JobCost.tsx",
+"apps/server/src/modules/docs/cashdocs.ts",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/gl/reports.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/doc-calc.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "คงเหลือ",
 "n": 26,
 "files": [
@@ -1722,42 +1770,6 @@
 "apps/web/src/pages/reports/Ledger.tsx",
 "apps/server/src/modules/reports/parties.ts",
 "apps/server/src/modules/reports/stock.ts"
-]
-},
-{
-"th": "ค่าใช้จ่าย",
-"n": 26,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/reports/Dashboard.tsx",
-"apps/server/src/modules/docs/cashdocs.ts",
-"apps/server/src/modules/gl/reports.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-calc.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "รายได้",
-"n": 26,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/web/src/pages/Home.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/reports/Dashboard.tsx",
-"apps/web/src/pages/reports/JobCost.tsx",
-"apps/server/src/modules/docs/cashdocs.ts",
-"apps/server/src/modules/gl/reports.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-calc.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -2091,6 +2103,26 @@
 ]
 },
 {
+"th": "เดือน",
+"n": 20,
+"files": [
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/modules/reports/analysis.ts",
+"packages/core/src/prior-year-import.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/starter-data.ts"
+]
+},
+{
 "th": "ค่าบริการ",
 "n": 19,
 "files": [
@@ -2193,25 +2225,6 @@
 ]
 },
 {
-"th": "เดือน",
-"n": 19,
-"files": [
-"apps/web/src/components/ListExport.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/modules/reports/analysis.ts",
-"packages/core/src/reports.ts",
-"packages/core/src/starter-data.ts"
-]
-},
-{
 "th": "เลขประจำตัวผู้เสียภาษี",
 "n": 19,
 "files": [
@@ -2307,6 +2320,46 @@
 ]
 },
 {
+"th": "งวด",
+"n": 17,
+"files": [
+"apps/web/src/components/PeriodPicker.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/web/src/pages/gl/InventoryAccount.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/reports/ReportCenter.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "ยอดยกมา",
+"n": 17,
+"files": [
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/server/src/modules/docs/engine.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/activity-actions.ts",
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "เลขที่เช็ค",
 "n": 17,
 "files": [
@@ -2368,24 +2421,6 @@
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx",
 "packages/core/src/menu.ts"
-]
-},
-{
-"th": "งวด",
-"n": 16,
-"files": [
-"apps/web/src/components/PeriodPicker.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/InventoryAccount.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/reports/ReportCenter.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx"
 ]
 },
 {
@@ -2529,6 +2564,17 @@
 ]
 },
 {
+"th": "สินทรัพย์",
+"n": 16,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/gl/reports.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/gl-link.ts"
+]
+},
+{
 "th": "เลขที่อ้างอิง",
 "n": 16,
 "files": [
@@ -2669,13 +2715,18 @@
 ]
 },
 {
-"th": "สินทรัพย์",
+"th": "หมวด",
 "n": 15,
 "files": [
-"apps/web/src/ui.tsx",
-"apps/server/src/modules/gl/reports.ts",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
 "apps/server/src/modules/reports/gl.ts",
-"packages/core/src/gl-link.ts"
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -2770,39 +2821,6 @@
 "packages/core/src/menu.ts",
 "packages/core/src/source-totals.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "ยอดยกมา",
-"n": 14,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Opening.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/server/src/modules/docs/engine.ts",
-"apps/server/src/modules/gl/fiscal-years.ts",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/activity-actions.ts"
-]
-},
-{
-"th": "หมวด",
-"n": 14,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/ChartTemplate.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/stock.ts"
 ]
 },
 {
@@ -2918,6 +2936,17 @@
 "packages/core/src/master-import.ts",
 "packages/core/src/printforms.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "หนี้สิน",
+"n": 13,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/gl/reports.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/gl-link.ts"
 ]
 },
 {
@@ -3068,16 +3097,6 @@
 "apps/server/src/modules/trade-import.ts",
 "packages/core/src/doc-import.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "หนี้สิน",
-"n": 12,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/server/src/modules/gl/reports.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/gl-link.ts"
 ]
 },
 {
@@ -3452,6 +3471,20 @@
 ]
 },
 {
+"th": "แถว",
+"n": 11,
+"files": [
+"apps/web/src/components/ImportMapping.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
 "th": "แบบ",
 "n": 11,
 "files": [
@@ -3586,19 +3619,6 @@
 "apps/server/src/modules/docs/settle.ts",
 "apps/server/src/modules/docs/stockdocs.ts",
 "apps/server/src/modules/docs/trade.ts"
-]
-},
-{
-"th": "แถว",
-"n": 10,
-"files": [
-"apps/web/src/components/ImportMapping.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx"
 ]
 },
 {
@@ -3762,6 +3782,19 @@
 "apps/web/src/pages/gl/YearEnd.tsx",
 "apps/web/src/pages/reports/JobCost.tsx",
 "apps/server/src/modules/projects.ts",
+"packages/core/src/list-export.ts"
+]
+},
+{
+"th": "ปีที่แล้ว",
+"n": 9,
+"files": [
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/reports/Dashboard.tsx",
+"apps/web/src/pages/reports/Statements.tsx",
+"apps/server/src/modules/gl/reports.ts",
+"packages/core/src/fs-layout.ts",
 "packages/core/src/list-export.ts"
 ]
 },
@@ -4001,6 +4034,19 @@
 ]
 },
 {
+"th": "คอลัมน์",
+"n": 8,
+"files": [
+"apps/web/src/pages/reports/FsLayouts.tsx",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/master-import.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/payroll/files.ts"
+]
+},
+{
 "th": "คำอธิบายรายการ",
 "n": 8,
 "files": [
@@ -4149,19 +4195,6 @@
 "apps/web/src/pages/payroll/Forms.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx"
-]
-},
-{
-"th": "ปีที่แล้ว",
-"n": 8,
-"files": [
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/reports/Dashboard.tsx",
-"apps/web/src/pages/reports/Statements.tsx",
-"apps/server/src/modules/gl/reports.ts",
-"packages/core/src/fs-layout.ts",
-"packages/core/src/list-export.ts"
 ]
 },
 {
@@ -4436,18 +4469,6 @@
 ]
 },
 {
-"th": "คอลัมน์",
-"n": 7,
-"files": [
-"apps/web/src/pages/reports/FsLayouts.tsx",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/master-import.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/gl/journal-import.ts",
-"apps/server/src/modules/payroll/files.ts"
-]
-},
-{
 "th": "ค่าใช้จ่ายอื่น",
 "n": 7,
 "files": [
@@ -4526,6 +4547,17 @@
 "apps/web/src/pages/gl/Opening.tsx",
 "apps/web/src/pages/gl/PriorYear.tsx",
 "apps/web/src/pages/reports/TrialBalance.tsx"
+]
+},
+{
+"th": "ต้องแก้",
+"n": 7,
+"files": [
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx"
 ]
 },
 {
@@ -4651,6 +4683,17 @@
 "apps/web/src/pages/docs/PettyCash.tsx",
 "apps/web/src/pages/docs/SettleDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
+"th": "รหัสแผนก",
+"n": 7,
+"files": [
+"packages/core/src/doc-import.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/payroll-import.ts",
+"packages/core/src/prior-year-import.ts",
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -4859,6 +4902,16 @@
 ]
 },
 {
+"th": "2 ปีก่อน",
+"n": 6,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/reports/Statements.tsx",
+"apps/server/src/modules/gl/reports.ts",
+"packages/core/src/fs-layout.ts"
+]
+},
+{
 "th": "{0} รายการ",
 "n": 6,
 "files": [
@@ -5049,6 +5102,18 @@
 ]
 },
 {
+"th": "ดาวน์โหลด {0} แล้ว",
+"n": 6,
+"files": [
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/tax/Etax.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
 "th": "ตั้งค้างจ่าย",
 "n": 6,
 "files": [
@@ -5138,6 +5203,17 @@
 "apps/web/src/pages/tools/DocImport.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx",
 "apps/server/src/modules/reports/stock.ts"
+]
+},
+{
+"th": "รหัสบัญชี",
+"n": 6,
+"files": [
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/server/src/modules/doc-import.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -5446,16 +5522,6 @@
 ]
 },
 {
-"th": "2 ปีก่อน",
-"n": 5,
-"files": [
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/reports/Statements.tsx",
-"apps/server/src/modules/gl/reports.ts",
-"packages/core/src/fs-layout.ts"
-]
-},
-{
 "th": "Job / โครงการ",
 "n": 5,
 "files": [
@@ -5614,17 +5680,6 @@
 ]
 },
 {
-"th": "ดาวน์โหลด {0} แล้ว",
-"n": 5,
-"files": [
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/tax/Etax.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx"
-]
-},
-{
 "th": "ตรวจวันที่",
 "n": 5,
 "files": [
@@ -5668,10 +5723,11 @@
 ]
 },
 {
-"th": "ต้องแก้",
+"th": "ต้องแก้ {0} รายการ",
 "n": 5,
 "files": [
 "apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
 "apps/web/src/pages/tools/DocImport.tsx",
 "apps/web/src/pages/tools/MasterImport.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx"
@@ -5715,6 +5771,17 @@
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "packages/core/src/date.ts"
+]
+},
+{
+"th": "นำเข้า",
+"n": 5,
+"files": [
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/master-import.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -6010,16 +6077,6 @@
 "n": 5,
 "files": [
 "apps/web/src/pages/inventory/Serials.tsx"
-]
-},
-{
-"th": "รหัสแผนก",
-"n": 5,
-"files": [
-"packages/core/src/doc-import.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/payroll-import.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -6421,6 +6478,17 @@
 ]
 },
 {
+"th": "แถวที่",
+"n": 5,
+"files": [
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
 "th": "แบบ ภ.ง.ด.",
 "n": 5,
 "files": [
@@ -6553,6 +6621,16 @@
 "apps/web/src/pages/payroll/Employees.tsx",
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
+"th": "⬆ นำเข้า Excel",
+"n": 5,
+"files": [
+"apps/web/src/components/ImportExcelButton.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
@@ -6989,16 +7067,6 @@
 ]
 },
 {
-"th": "ต้องแก้ {0} รายการ",
-"n": 4,
-"files": [
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx"
-]
-},
-{
 "th": "ถอนเงินสด",
 "n": 4,
 "files": [
@@ -7068,16 +7136,6 @@
 "apps/web/src/pages/reports/FsLayouts.tsx",
 "apps/web/src/pages/reports/Ledger.tsx",
 "apps/web/src/pages/reports/TrialBalance.tsx"
-]
-},
-{
-"th": "นำเข้า",
-"n": 4,
-"files": [
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/master-import.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/gl/journal-import.ts"
 ]
 },
 {
@@ -7411,16 +7469,6 @@
 "n": 4,
 "files": [
 "apps/web/src/pages/settings/CompaniesAdmin.tsx"
-]
-},
-{
-"th": "รหัสบัญชี",
-"n": 4,
-"files": [
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/server/src/modules/doc-import.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/journal-import.ts"
 ]
 },
 {
@@ -7947,16 +7995,6 @@
 ]
 },
 {
-"th": "แถวที่",
-"n": 4,
-"files": [
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx"
-]
-},
-{
 "th": "แบบละเอียด",
 "n": 4,
 "files": [
@@ -7978,6 +8016,16 @@
 "apps/web/src/pages/reports/Ledger.tsx",
 "apps/web/src/pages/reports/TrialBalance.tsx",
 "apps/server/src/modules/gl/reports.ts"
+]
+},
+{
+"th": "แฟ้ม",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/settings/AiSettings.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx"
 ]
 },
 {
@@ -8310,6 +8358,15 @@
 ]
 },
 {
+"th": "กำลังตรวจแฟ้ม…",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/payroll/Filing.tsx"
+]
+},
+{
 "th": "กำลังบันทึก…",
 "n": 3,
 "files": [
@@ -8403,6 +8460,14 @@
 "apps/server/src/http.ts",
 "apps/server/src/modules/master-import.ts",
 "apps/server/src/modules/payroll/files.ts"
+]
+},
+{
+"th": "คงเหลือสิ้นปี",
+"n": 3,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx",
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -8934,6 +8999,15 @@
 "n": 3,
 "files": [
 "packages/core/src/list-export.ts"
+]
+},
+{
+"th": "ทุน",
+"n": 3,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/reports/gl.ts"
 ]
 },
 {
@@ -10573,6 +10647,15 @@
 ]
 },
 {
+"th": "เพิ่มใหม่",
+"n": 3,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/server/src/modules/payroll/files.ts"
+]
+},
+{
 "th": "เม.ย.",
 "n": 3,
 "files": [
@@ -10766,15 +10849,6 @@
 "apps/web/src/App.tsx",
 "apps/web/src/pages/settings/Packages.tsx",
 "packages/core/src/menu.ts"
-]
-},
-{
-"th": "แฟ้ม",
-"n": 3,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/settings/AiSettings.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx"
 ]
 },
 {
@@ -11107,15 +11181,6 @@
 "apps/web/src/pages/tools/DocImport.tsx",
 "apps/web/src/pages/tools/MasterImport.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx"
-]
-},
-{
-"th": "⬆ นำเข้า Excel",
-"n": 3,
-"files": [
-"apps/web/src/components/ImportExcelButton.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/Journals.tsx"
 ]
 },
 {
@@ -11720,14 +11785,6 @@
 ]
 },
 {
-"th": "กำลังตรวจแฟ้ม…",
-"n": 2,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/payroll/Filing.tsx"
-]
-},
-{
 "th": "กำลังนำเข้า…",
 "n": 2,
 "files": [
@@ -11838,6 +11895,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/reports/ReportCenter.tsx"
+]
+},
+{
+"th": "ขั้นตอน",
+"n": 2,
+"files": [
+"apps/web/src/pages/Invite.tsx",
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -13450,14 +13515,6 @@
 ]
 },
 {
-"th": "ทุน",
-"n": 2,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/server/src/modules/reports/gl.ts"
-]
-},
-{
 "th": "ทุน/หน่วย",
 "n": 2,
 "files": [
@@ -13740,6 +13797,14 @@
 "files": [
 "apps/server/src/modules/wts.ts",
 "apps/server/src/modules/docs/opening.ts"
+]
+},
+{
+"th": "บัญชี {0}{1} ซ้ำกับแถว {2} — รวมเป็นแถวเดียว",
+"n": 2,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts",
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -14977,6 +15042,14 @@
 ]
 },
 {
+"th": "ยกมา เดบิต",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx",
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "ยกเลิกการขาย",
 "n": 2,
 "files": [
@@ -15166,6 +15239,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/docs/BankRecon.tsx"
+]
+},
+{
+"th": "ยอดทั้งปี",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -16883,6 +16964,14 @@
 ]
 },
 {
+"th": "หมวดบัญชี",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/Accounts.tsx",
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "หมายเหตุรายการ{0}",
 "n": 2,
 "files": [
@@ -17777,22 +17866,6 @@
 "files": [
 "apps/web/src/pages/settings/Packages.tsx",
 "packages/core/src/activity-actions.ts"
-]
-},
-{
-"th": "เพิ่มใหม่",
-"n": 2,
-"files": [
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/server/src/modules/payroll/files.ts"
-]
-},
-{
-"th": "เพื่อป้อนทีละบัญชี",
-"n": 2,
-"files": [
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
@@ -19061,6 +19134,14 @@
 ]
 },
 {
+"th": "ไม่มีเลขที่บัญชี",
+"n": 2,
+"files": [
+"packages/core/src/journal-import.ts",
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "ไม่มีเลขที่อ้างอิง (คอลัมน์ \"เลขที่อ้างอิง\"{0} ต้องมีทุกแถว)",
 "n": 2,
 "files": [
@@ -19174,6 +19255,13 @@
 "files": [
 "apps/web/src/pages/payroll/Employees.tsx",
 "apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
+"th": "⬇ ดาวน์โหลดแบบฟอร์ม",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
@@ -20170,6 +20258,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
+"th": ") {0} · ไม่กระทบยอดยกมาปี {1}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
@@ -24009,6 +24104,13 @@
 ]
 },
 {
+"th": "{0} ใส่ได้ด้านเดียว — เดบิตหรือเครดิต (ถ้ามีทั้งสองด้าน ใส่ผลต่างด้านที่มากกว่า)",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "{0} ไม่กำหนดวันสิ้นสุด",
 "n": 1,
 "files": [
@@ -25332,6 +25434,13 @@
 ]
 },
 {
+"th": "· จากคงเหลือสิ้นปี",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "· จำนวนเป็นหน่วยนับย่อย · ไม่แสดงเอกสารที่ยกเลิก · คลิกแถวเพื่อเปิดเอกสาร",
 "n": 1,
 "files": [
@@ -25378,6 +25487,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
+"th": "· ดุล ✓",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
@@ -25434,6 +25550,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Counts.tsx"
+]
+},
+{
+"th": "· ปี {0} (",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
@@ -25528,7 +25651,21 @@
 ]
 },
 {
+"th": "· ยังไม่ดุล ต่างกัน {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "· ยังไม่มีในรอบบัญชี จะสร้างให้เมื่อบันทึก (ปิดปีไว้)",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
+"th": "· ยังไม่มีในรอบบัญชี จะสร้างให้แบบปิดปีไว้เมื่อนำเข้า",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/PriorYear.tsx"
@@ -26942,6 +27079,13 @@
 ]
 },
 {
+"th": "กำลังทำงาน…",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "กำลังนับวันลบข้อมูล (เลิกใช้ / ค้างชำระ)",
 "n": 1,
 "files": [
@@ -27912,13 +28056,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Commissions.tsx"
-]
-},
-{
-"th": "ขั้นตอน",
-"n": 1,
-"files": [
-"apps/web/src/pages/Invite.tsx"
 ]
 },
 {
@@ -28979,17 +29116,66 @@
 ]
 },
 {
-"th": "คงเหลือสิ้นปี",
+"th": "คงเหลือสิ้นปี {0}",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
-"th": "คงเหลือสิ้นปี {0}",
+"th": "คงเหลือสิ้นปี เครดิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "คงเหลือสิ้นปี เดบิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "คงเหลือสิ้นปีด้านเครดิต — ใส่ได้ด้านเดียวกับเดบิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "คงเหลือสิ้นปีรวมเดบิตควรเท่ากับเครดิต — ไม่ดุลก็นำเข้าได้ (นำเข้าทีละส่วนได้) แต่หน้าจอเตือนจนกว่าจะดุล",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
+"th": "คงเหลือสิ้นปีหลังนำเข้า เดบิต",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
+"th": "คงเหลือสิ้นปีในแฟ้ม {0} ไม่ตรงกับ ยกมา + เดบิต − เครดิต = {1} — ตรวจตัวเลข หรือเว้นคงเหลือสิ้นปีว่าง",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "คงเหลือเครดิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "คงเหลือเดบิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -29445,6 +29631,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "คอลัมน์ \"{0}\" ติดลบไม่ได้ — ใส่ยอดในอีกด้าน (เดบิต/เครดิต) แทน",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "คอลัมน์ \"{0}\" อ่านเป็นตัวเลขไม่ได้ (\"{1}\") — ใส่ตัวเลข เช่น 1,500.00",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -31975,6 +32175,13 @@
 ]
 },
 {
+"th": "งวด \"{0}\" ต้องเป็นเลข 1–12 (งวดที่ 1 = เดือนแรกของปีบัญชี)",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "งวด / รายการ",
 "n": 1,
 "files": [
@@ -32007,6 +32214,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "งวดที่",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -32721,6 +32935,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/prior-year.ts"
+]
+},
+{
+"th": "จำนวนเงินติดลบไม่ได้ — ใส่ยอดในอีกด้านแทน",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -34782,6 +35003,13 @@
 ]
 },
 {
+"th": "ดำเข้ม (อ่านง่ายที่สุด)",
+"n": 1,
+"files": [
+"packages/core/src/theme.ts"
+]
+},
+{
 "th": "ดีเซล แก๊สโซฮอล์ เบนซิน ปตท บางจาก",
 "n": 1,
 "files": [
@@ -34828,6 +35056,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/Hub.tsx"
+]
+},
+{
+"th": "ดุล",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -37876,6 +38111,13 @@
 ]
 },
 {
+"th": "ทั้งปี เดบิต",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "ทั้งยอดได้อัตราของขั้นที่ถึง",
 "n": 1,
 "files": [
@@ -39129,6 +39371,13 @@
 ]
 },
 {
+"th": "นำเข้า {0} บัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "นำเข้า {0} รายการ",
 "n": 1,
 "files": [
@@ -39248,6 +39497,13 @@
 ]
 },
 {
+"th": "นำเข้าซ้ำ",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "นำเข้าต่อ",
 "n": 1,
 "files": [
@@ -39262,10 +39518,38 @@
 ]
 },
 {
+"th": "นำเข้ายอด{0} — ปี {1}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "นำเข้ายอดประจำงวดจาก Excel",
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
+"th": "นำเข้ายอดปี {0} แล้ว {1} บัญชี{2}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
+"th": "นำเข้ายอดปีก่อนจาก Excel",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "นำเข้ายอดยกมาและยอดทั้งปีของปี {0} จากแฟ้ม Excel (.xlsx / .csv) — ตรวจก่อนบันทึก",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
@@ -39441,6 +39725,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "น้ำตาลเข้ม",
+"n": 1,
+"files": [
+"packages/core/src/theme.ts"
+]
+},
+{
+"th": "น้ำเงินเข้ม",
+"n": 1,
+"files": [
+"packages/core/src/theme.ts"
 ]
 },
 {
@@ -40417,6 +40715,13 @@
 ]
 },
 {
+"th": "บัญชี {0} ตั้งให้ต้องระบุแผนก — ใส่รหัสแผนกในคอลัมน์ \"แผนก\" (หลายแผนก = หลายแถว)",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "บัญชี {0} ถึง {1}",
 "n": 1,
 "files": [
@@ -40449,6 +40754,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/journals.ts"
+]
+},
+{
+"th": "บัญชี {0} เป็นบัญชีคุม ใส่ยอดไม่ได้ — ใส่ที่บัญชีย่อยแทน",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -40498,6 +40810,20 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/journals.ts"
+]
+},
+{
+"th": "บัญชี {0}: {1}",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
+"th": "บัญชี {0}{1} งวด {2} ซ้ำกับแถว {3}",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -40788,6 +41114,13 @@
 ]
 },
 {
+"th": "บัญชีที่ต้องระบุแผนก: {0} · แผนกของบริษัท: {1}",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "บัญชีที่เสนอ",
 "n": 1,
 "files": [
@@ -40995,6 +41328,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
+"th": "บัญชีรายได้/ค่าใช้จ่ายไม่มียอดยกมา — ใส่ในคอลัมน์ \"เดบิต ทั้งปี\"/\"เครดิต ทั้งปี\" แทน",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -43476,6 +43816,13 @@
 ]
 },
 {
+"th": "ปี {0} ({1} ถึง {2}){3}",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "ปี {0} (เริ่ม {1})",
 "n": 1,
 "files": [
@@ -43543,6 +43890,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/YearEnd.tsx"
+]
+},
+{
+"th": "ปีที่นำเข้า",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -46094,6 +46448,13 @@
 ]
 },
 {
+"th": "พร้อมนำเข้า {0} บัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "พร้อมนำเข้า {0} ใบ",
 "n": 1,
 "files": [
@@ -47963,6 +48324,20 @@
 ]
 },
 {
+"th": "มีแต่คงเหลือสิ้นปี: บัญชีงบดุลเก็บเป็นยอดยกมา · รายได้/ค่าใช้จ่ายเก็บเป็นยอดทั้งปีที่งวด 12",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
+"th": "มีแต่งบทดลองสิ้นปี",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "มีแถวที่อ่านไม่ได้ {0} แถว (เช่น แถว {1}) — แก้การจับคู่คอลัมน์/รูปแบบวันที่ หรือแก้แฟ้ม แล้วตรวจใหม่",
 "n": 1,
 "files": [
@@ -48226,6 +48601,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/CopyChoices.tsx"
+]
+},
+{
+"th": "ยกมา เครดิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -48992,6 +49374,20 @@
 ]
 },
 {
+"th": "ยอดคงเหลือเครดิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "ยอดคงเหลือเดบิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "ยอดคงเหลือและมูลค่าต้นทุนรายคลัง คำนวณสดจากเอกสารทุกครั้ง (ไม่ต้องสั่งคำนวณใหม่) · คลิกแถวเพื่อดูสต๊อกการ์ด",
 "n": 1,
 "files": [
@@ -49328,10 +49724,10 @@
 ]
 },
 {
-"th": "ยอดทั้งปี",
+"th": "ยอดทั้งปี (เดบิต {0} เครดิต {1}) ไม่ตรงกับผลรวมแผ่น \"{2}\" (เดบิต {3} เครดิต {4}) — แก้ให้ตรงกัน หรือเว้นยอดทั้งปีว่าง",
 "n": 1,
 "files": [
-"apps/web/src/pages/gl/Budget.tsx"
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -49510,6 +49906,13 @@
 ]
 },
 {
+"th": "ยอดปีที่แล้วใช้ทำงบการเงินเปรียบเทียบ (คอลัมน์ปีที่แล้ว) สำหรับปีที่ไม่ได้ทำบัญชีในโปรแกรม — ไม่กระทบยอดยกมาของปีปัจจุบัน (ป้อนที่หน้าบันทึกยอดยกมา)",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "ยอดภาษี",
 "n": 1,
 "files": [
@@ -49622,6 +50025,20 @@
 ]
 },
 {
+"th": "ยอดยกมาต้นปีด้านเครดิต — ใส่ได้ด้านเดียวกับเดบิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "ยอดยกมาต้นปีด้านเดบิต (เฉพาะบัญชีสินทรัพย์ หนี้สิน ทุน)",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "ยอดยกมาปี {0}{1}",
 "n": 1,
 "files": [
@@ -49633,6 +50050,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/InventoryAccount.tsx"
+]
+},
+{
+"th": "ยอดยกมาเครดิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "ยอดยกมาเดบิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -49801,6 +50232,41 @@
 "n": 1,
 "files": [
 "packages/core/src/doc-calc.ts"
+]
+},
+{
+"th": "ยอดเคลื่อนไหวเครดิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "ยอดเคลื่อนไหวเครดิตทั้งปี — ใส่ทั้งเดบิตและเครดิตได้",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "ยอดเคลื่อนไหวเดบิต",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "ยอดเคลื่อนไหวเดบิต/เครดิตทั้งปี ระบบเก็บไว้ที่งวด 12 · ถ้ามียอดรายเดือน ใส่แผ่น \"รายงวด\" (เลขที่บัญชี แผนก งวด 1–12 เดบิต เครดิต) แทน — ใส่ทั้งสองที่ต้องตรงกัน",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
+"th": "ยอดเคลื่อนไหวเดบิตทั้งปี — ระบบเก็บไว้ที่งวด 12 (มียอดรายเดือน ใส่แผ่น \"รายงวด\" แทน)",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -50543,6 +51009,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Serials.tsx"
+]
+},
+{
+"th": "ยังไม่มีอะไรถูกบันทึก — แก้ในแฟ้มแล้ว \"เลือกแฟ้มใหม่\"",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
@@ -53332,6 +53805,13 @@
 ]
 },
 {
+"th": "รหัสแผนก — ต้องใส่เมื่อบัญชีนั้นตั้ง \"ต้องระบุแผนก\" · ว่าง = ไม่แยกแผนก · บัญชีเดียวกันหลายแผนก = หลายแถว",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "รหัสแผนกใช้ wildcard ได้ตอนพิมพ์งบ เช่น ขาย* = ทุกแผนกที่ขึ้นต้นด้วย ขาย",
 "n": 1,
 "files": [
@@ -55131,6 +55611,13 @@
 ]
 },
 {
+"th": "รายงวด",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "รายงาน 7.7 ค่าคอมมิชชั่นตามพนักงานขาย (แสดงรายการที่คิด)",
 "n": 1,
 "files": [
@@ -55695,6 +56182,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/ApiKeys.tsx"
+]
+},
+{
+"th": "รูปแบบช่อง",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -57966,6 +58460,13 @@
 ]
 },
 {
+"th": "ล้างยอดเดิม",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "ล้างยืนยันตัวตนสองขั้น (มือถือหาย)",
 "n": 1,
 "files": [
@@ -59177,6 +59678,13 @@
 ]
 },
 {
+"th": "ว่าง = ไม่แยกแผนก · บัญชีเดียวกันหลายแผนก = หลายแถว",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "ว่าง = ไม่แสดง · 00000 = สำนักงานใหญ่",
 "n": 1,
 "files": [
@@ -59209,6 +59717,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ว่างได้ — ใส่แล้วระบบตรวจว่า ยกมา + เดบิต − เครดิต ตรงกัน · ใส่ช่องนี้อย่างเดียว (มีแต่งบทดลองสิ้นปี): บัญชีงบดุลเก็บเป็นยอดยกมา บัญชีรายได้/ค่าใช้จ่ายเก็บเป็นยอดทั้งปีที่งวด 12",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -61655,10 +62170,24 @@
 ]
 },
 {
+"th": "หนึ่งบัญชีย่อย (+ แผนก) · แถวที่ไม่ใส่ยอดเลย ระบบข้าม (ถ้าบัญชีนั้นเคยมียอด = ล้างยอดเดิม) · ลบแถวที่ไม่ใช้ได้",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "หนึ่งรายการธนาคาร = หลายใบสำคัญ",
 "n": 1,
 "files": [
 "packages/core/src/bank-statement.ts"
+]
+},
+{
+"th": "หนึ่งแถว",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -61981,13 +62510,6 @@
 "n": 1,
 "files": [
 "apps/server/src/cli.ts"
-]
-},
-{
-"th": "หมวดบัญชี",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/Accounts.tsx"
 ]
 },
 {
@@ -62590,6 +63112,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/FsLayouts.tsx"
+]
+},
+{
+"th": "หัวสีชมพูมี * = ต้องใส่ · สีเหลือง = ใส่เมื่อจำเป็น · ช่องเลขที่บัญชี/แผนกเป็นข้อความ (เลข 0 ข้างหน้าไม่หาย) · ช่องเงินเป็นตัวเลข #,##0.00 — จุลภาค เลขไทย ขีด (-) แทนศูนย์ รับได้ · บันทึกเป็น .xlsx หรือ .csv",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -64133,6 +64662,13 @@
 ]
 },
 {
+"th": "เขียวเข้ม",
+"n": 1,
+"files": [
+"packages/core/src/theme.ts"
+]
+},
+{
 "th": "เข้า Buddy Account",
 "n": 1,
 "files": [
@@ -64329,6 +64865,20 @@
 ]
 },
 {
+"th": "เครดิต {0}",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "เครดิต ทั้งปี",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "เครดิต บรรทัด {0}",
 "n": 1,
 "files": [
@@ -64340,6 +64890,13 @@
 "n": 1,
 "files": [
 "packages/core/src/gl-link.ts"
+]
+},
+{
+"th": "เครดิตทั้งปี",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -65257,6 +65814,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "เฉพาะบัญชีสินทรัพย์ หนี้สิน ทุน — ใส่ด้านเดียว (เดบิตหรือเครดิต) · บัญชีรายได้/ค่าใช้จ่ายไม่มียอดยกมา",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -66317,6 +66881,20 @@
 ]
 },
 {
+"th": "เดบิต {0}",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "เดบิต ทั้งปี",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "เดบิต บรรทัด {0}",
 "n": 1,
 "files": [
@@ -66338,10 +66916,24 @@
 ]
 },
 {
+"th": "เดบิต/เครดิตอ่านเป็นตัวเลขไม่ได้ — ใส่ตัวเลข เช่น 1,500.00",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "เดบิตตอนบันทึกรอบค่าคอมมิชชั่น (ขาย › คำนวณค่าคอมมิชชั่น)",
 "n": 1,
 "files": [
 "packages/core/src/gl-link.ts"
+]
+},
+{
+"th": "เดบิตทั้งปี",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -68284,6 +68876,20 @@
 ]
 },
 {
+"th": "เพื่อป้อนทีละบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/Budget.tsx"
+]
+},
+{
+"th": "เพื่อป้อนทีละบัญชี หรือ \"⬇ ดาวน์โหลดแบบฟอร์ม\" กรอกใน Excel แล้ว \"⬆ นำเข้า Excel\" ทั้งปีทีเดียว",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "เพื่อเพิ่ม",
 "n": 1,
 "files": [
@@ -69107,6 +69713,13 @@
 "n": 1,
 "files": [
 "packages/core/src/journal-import.ts"
+]
+},
+{
+"th": "เลขที่บัญชีย่อยในผังบัญชี (บัญชีคุมใส่ยอดไม่ได้)",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -70916,10 +71529,24 @@
 ]
 },
 {
+"th": "เลือกแฟ้มแล้วระบบตรวจก่อน (ยังไม่บันทึก) แสดงข้อผิดพลาดรายแถว → กด \"นำเข้า\" บันทึกทั้งแฟ้มพร้อมกัน ผิดแถวเดียวไม่บันทึกเลย",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "เลือกแฟ้มแล้วระบบตรวจก่อน (ยังไม่บันทึก) แสดงแต่ละแถวว่า เพิ่ม / แก้ / ข้าม · กดนำเข้าแล้วบันทึกทุกแถวพร้อมกัน — ถ้าผิดแถวเดียวจะไม่บันทึกเลย",
 "n": 1,
 "files": [
 "apps/server/src/modules/master-import.ts"
+]
+},
+{
+"th": "เลือกแฟ้มใหม่",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
@@ -71032,6 +71659,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "เล็ก",
+"n": 1,
+"files": [
+"packages/core/src/theme.ts"
 ]
 },
 {
@@ -72512,6 +73146,13 @@
 ]
 },
 {
+"th": "แถวที่ไม่มียอด {0} แถว — ข้าม (ไม่มียอดเดิมให้ล้าง)",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "แถวละหนึ่งเอกสาร",
 "n": 1,
 "files": [
@@ -72565,6 +73206,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Backup.tsx"
+]
+},
+{
+"th": "แทนที่ยอดทั้งปีด้วยแฟ้มนี้ (ล้างยอดเดิมของบัญชีที่ไม่อยู่ในแฟ้ม)",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
+"th": "แทนยอดเดิม",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
@@ -72729,6 +73384,13 @@
 ]
 },
 {
+"th": "แบบฟอร์ม Excel ยอดปี {0}: บัญชีย่อยทุกบัญชี พร้อมยอดที่ป้อนไว้แล้ว (แก้แล้วนำเข้าซ้ำได้)",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "แบบฟอร์ม {0}",
 "n": 1,
 "files": [
@@ -72880,6 +73542,20 @@
 "n": 1,
 "files": [
 "packages/core/src/starter-data.ts"
+]
+},
+{
+"th": "แผ่น \"{0}\" แถว {1}: {2}",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "แผ่น \"{0}\": {1}",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -73100,6 +73776,13 @@
 ]
 },
 {
+"th": "แฟ้มนี้มียอดที่ป้อนไว้แล้ว แก้แล้วนำเข้าซ้ำได้ — แทนยอดเดิมของบัญชี/แผนกที่อยู่ในแฟ้ม · ติ๊ก \"แทนที่ยอดทั้งปี\" = ล้างยอดบัญชีที่ไม่อยู่ในแฟ้มด้วย",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "แฟ้มนี้มีรายการที่จับคู่แล้ว {0} รายการ — ต้องยกเลิกการจับคู่ก่อน (แท็บ จับคู่แล้ว)",
 "n": 1,
 "files": [
@@ -73237,6 +73920,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/tenant-move.ts"
+]
+},
+{
+"th": "แฟ้มมีเกิน {0} แถว — แบ่งเป็นหลายแฟ้ม",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -73454,6 +74144,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalImport.tsx"
+]
+},
+{
+"th": "แฟ้มไม่มียอดให้นำเข้า — ใส่ยอดอย่างน้อยหนึ่งบัญชี (ยกมา เคลื่อนไหวทั้งปี หรือคงเหลือสิ้นปี)",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -74602,6 +75299,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
+"th": "ใช้ทำอะไร",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -75998,6 +76702,13 @@
 ]
 },
 {
+"th": "ใส่ \"คงเหลือสิ้นปี\" อย่างเดียวได้: บัญชีงบดุลเก็บเป็นยอดยกมา (ไม่มีเคลื่อนไหว) · บัญชีรายได้/ค่าใช้จ่ายเก็บเป็นยอดทั้งปีที่งวด 12",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "ใส่ Job ในบรรทัดเอกสารซื้อ ขาย ค่าใช้จ่าย เบิกใช้ และสมุดรายวัน เพื่อดูต้นทุน/กำไรของแต่ละงาน (รายงาน › ต้นทุน/กำไรตาม Job) · ไม่บังคับใส่",
 "n": 1,
 "files": [
@@ -76212,6 +76923,20 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "ใหญ่",
+"n": 1,
+"files": [
+"packages/core/src/theme.ts"
+]
+},
+{
+"th": "ใหญ่มาก",
+"n": 1,
+"files": [
+"packages/core/src/theme.ts"
 ]
 },
 {
@@ -76838,6 +77563,13 @@
 ]
 },
 {
+"th": "ไม่พบบัญชี {0} ในผังบัญชี — ตรวจเลขที่บัญชี หรือเพิ่มบัญชีที่ บัญชี › ผังบัญชี ก่อน",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
 "th": "ไม่พบบัญชี/ปีบัญชี/แผนกที่เลือก",
 "n": 1,
 "files": [
@@ -77234,6 +77966,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/journal-import.ts"
+]
+},
+{
+"th": "ไม่พบแผนก {0} — ตรวจรหัสแผนก หรือเพิ่มแผนกก่อน (ว่าง = ไม่แยกแผนก)",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -78161,10 +78900,10 @@
 ]
 },
 {
-"th": "ไม่มีเลขที่บัญชี",
+"th": "ไม่มีเลขที่บัญชี — ใส่เลขที่บัญชีย่อยตามผังบัญชี",
 "n": 1,
 "files": [
-"packages/core/src/journal-import.ts"
+"packages/core/src/prior-year-import.ts"
 ]
 },
 {
@@ -78826,6 +79565,20 @@
 ]
 },
 {
+"th": "ไว้ดูเท่านั้น ระบบไม่อ่าน",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "ไว้ดูเท่านั้น — สินทรัพย์ หนี้สิน ทุน มียอดยกมา · รายได้ ค่าใช้จ่าย ไม่มียอดยกมา",
+"n": 1,
+"files": [
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "— (ใช้ ซื้อมาขายไป)",
 "n": 1,
 "files": [
@@ -78889,6 +79642,13 @@
 ]
 },
 {
+"th": "— คงยอดเดิมไว้",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
 "th": "— ควรสร้างใหม่",
 "n": 1,
 "files": [
@@ -78914,6 +79674,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "— จะถูกล้าง",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
@@ -79096,6 +79863,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/VatHistory.tsx"
+]
+},
+{
+"th": "— ยังไม่มีในรอบบัญชี ระบบสร้างให้แบบปิดปีไว้เมื่อนำเข้า",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/prior-year-import.ts"
 ]
 },
 {
@@ -80062,6 +80836,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/CompanyImages.tsx"
+]
+},
+{
+"th": "⬆ เลือกแฟ้มใหม่",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/PriorYear.tsx"
 ]
 },
 {
