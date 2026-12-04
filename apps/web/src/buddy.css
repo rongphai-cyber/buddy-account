@@ -213,8 +213,11 @@ td .lk-add:not(:focus-within):not(:hover) > .icon-btn { display: none; }
 .landing-card:focus-visible { outline: 3px solid #F1592A; outline-offset: 2px; }
 .landing-card.off { cursor: default; background: #f4f5f8; }
 .landing-card.off:hover { border-color: #e7eaf2; box-shadow: none; transform: none; }
-.landing-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
-.landing-card .ic { font-size: 26px; line-height: 1; }
+.landing-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+.landing-card .ic { display: inline-grid; place-items: center; width: 60px; height: 60px; font-size: 28px; line-height: 1; border-radius: 11px; background: #fff; border: 1px solid #e7eaf2; }
+.landing-card .app-logo { display: inline-flex; align-items: center; justify-content: center; padding: 4px 8px; border-radius: 11px; background: #fff; border: 1px solid #e7eaf2; }
+.landing-card .app-logo img { display: block; height: 50px; width: auto; }
+.landing-card.off .app-logo img, .landing-card.off .ic { filter: grayscale(0.6); opacity: 0.8; }
 .landing-card .t { font-weight: 600; font-size: 15.5px; }
 .landing-card .d { font-size: 12.5px; color: #5c6478; line-height: 1.5; }
 .landing-card-foot { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
@@ -517,8 +520,10 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
   [data-look="raised"] .landing-card:not(.off):active { transform: translateY(2px); background: var(--rz-face-down); box-shadow: var(--rz-sunk); }
   [data-look="raised"] .landing-card.off { background: color-mix(in srgb, var(--tone) 4%, #f1f2f6); border-color: var(--line); box-shadow: inset 0 1px 3px rgba(45, 35, 90, 0.12); }
   [data-look="raised"] .landing-card.off:hover { transform: none; }
-  [data-look="raised"] .landing-card .ic { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; background: linear-gradient(to bottom, #ffffff, color-mix(in srgb, var(--tone) 12%, var(--surface-2))); border: 1px solid var(--rz-edge); box-shadow: var(--rz-hi), 0 2px 0 var(--rz-ledge); }
+  [data-look="raised"] .landing-card .ic { display: inline-grid; place-items: center; width: 60px; height: 60px; border-radius: 11px; background: linear-gradient(to bottom, #ffffff, color-mix(in srgb, var(--tone) 12%, var(--surface-2))); border: 1px solid var(--rz-edge); box-shadow: var(--rz-hi), 0 2px 0 var(--rz-ledge); }
   [data-look="raised"] .landing-card.off .ic { box-shadow: none; filter: grayscale(0.6); }
+  [data-look="raised"] .landing-card .app-logo { background: linear-gradient(to bottom, #ffffff, color-mix(in srgb, var(--tone) 5%, #ffffff)); border: 1px solid var(--rz-edge); box-shadow: var(--rz-hi), 0 2px 0 var(--rz-ledge); }
+  [data-look="raised"] .landing-card.off .app-logo { box-shadow: none; }
   [data-look="raised"] .landing-note { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 6px -2px rgba(45, 35, 90, 0.16); }
 
   /* coloured buttons: own colour on top, a little darker below (white text never on a lighter colour than flat) */

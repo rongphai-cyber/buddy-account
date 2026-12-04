@@ -26,6 +26,9 @@ type Hub = { tenant: { code: string; name: string } | null; company: { id: strin
 
 const SYNC_ICON: Record<Sync['state'], string> = { online: '✓', syncing: '⟳', offline: '⚠', error: '✕' };
 const ICON: Record<string, string> = { buddy: '📒', pos: '🛒', living: '🏢', hr: '👥', hotel: '🏨', spa: '💆' };
+// โลโก้ของแต่ละโปรแกรมจาก WTS_Logo_Pack (เจ้าของ 04/12/2569 "ปรับโลโก้แต่ละโปรแกรมตาม WTS_Logo_Pack") — ตัดขอบใส ไฟล์สูง 112px แสดง 50px (คมบนจอความละเอียดสูง) บนแผ่นขาว
+// โปรแกรมที่ยังไม่มีโลโก้ใน pack (HR, Hotel) ใช้ไอคอนเดิม
+const LOGO: Record<string, string> = { buddy: '/brand/app-buddy.png', pos: '/brand/app-pos.png', living: '/brand/app-living.png', spa: '/brand/app-spa.png' };
 const timeTh = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) : '');
 const BAHT = '฿';
 const showMetric = (v: string) => (/^-?\d+(\.\d+)?$/.test(v) ? BAHT + fmt(v) : v);
@@ -73,7 +76,7 @@ export function HubPage() {
     <div className="landing landing-full">
       <div className="landing-wrap">
         <div className="landing-head">
-          <img className="landing-logo" src="/wts-logo.png" alt="WTS" width={210} height={70} />
+          <img className="landing-logo" src="/brand/wts-logo-420.png" alt="WTS" width={210} height={70} />
           <h1>WTS Solutions<small>เลือกโปรแกรมที่ต้องการใช้งาน{company && <> — <span data-no-i18n>{company}</span></>}</small></h1>
           <div className="landing-tools">
             {d?.sync && <SyncPill s={d.sync} />}
@@ -98,7 +101,9 @@ export function HubPage() {
             return (
               <button key={x.key} type="button" className={`landing-card${off ? ' off' : ''}`} aria-disabled={off || undefined}
                 data-app={x.key} onClick={() => void open(x)} title={x.reason ?? `เปิด ${x.name}`}>
-                <span className="landing-card-top"><span className="ic" aria-hidden="true">{ICON[x.key] ?? '▦'}</span>{badge && <span className={`pill${!off && !x.reason ? ' st-n' : x.reason && !off ? ' st-d' : ''}`}>{badge}</span>}</span>
+                <span className="landing-card-top">{LOGO[x.key]
+                  ? <span className="app-logo"><img src={LOGO[x.key]} alt="" aria-hidden="true" height={50} /></span>
+                  : <span className="ic" aria-hidden="true">{ICON[x.key] ?? '▦'}</span>}{badge && <span className={`pill${!off && !x.reason ? ' st-n' : x.reason && !off ? ' st-d' : ''}`}>{badge}</span>}</span>
                 <span className="t">{x.name}</span>
                 <span className="d">{x.description}</span>
                 {x.reason && <span className="d small">{x.reason}</span>}
