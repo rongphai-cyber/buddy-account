@@ -217,7 +217,8 @@ td .lk-add:not(:focus-within):not(:hover) > .icon-btn { display: none; }
 .landing-card .ic { display: inline-grid; place-items: center; width: 60px; height: 60px; font-size: 28px; line-height: 1; border-radius: 11px; background: #fff; border: 1px solid #e7eaf2; }
 .landing-card .app-logo { display: inline-flex; align-items: center; justify-content: center; padding: 4px 8px; border-radius: 11px; background: #fff; border: 1px solid #e7eaf2; }
 .landing-card .app-logo img { display: block; height: 50px; width: auto; }
-.landing-card.off .app-logo img, .landing-card.off .ic { filter: grayscale(0.6); opacity: 0.8; }
+/* โลโก้สีเต็มเสมอแม้การ์ดยังไม่เปิดใช้ (เจ้าของ 05/12/2569 "สีจาง ไม่เท่ากับโลโก้อื่น") — ป้าย "ยังไม่เปิดใช้" บอกสถานะแทน */
+.landing-card.off .ic { filter: grayscale(0.6); opacity: 0.8; }
 .landing-card .t { font-weight: 600; font-size: 15.5px; }
 .landing-card .d { font-size: 12.5px; color: #5c6478; line-height: 1.5; }
 .landing-card-foot { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
