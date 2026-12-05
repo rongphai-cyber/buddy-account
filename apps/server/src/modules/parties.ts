@@ -13,6 +13,8 @@ import { listLimit } from '../list-export.js';
 import { checkOwned } from '../owned.js';
 
 const uuid = z.string().uuid();
+/** รหัสอ้างอิงที่ไม่บังคับ: '' (ช่องว่างจากฟอร์ม) = null */
+const optId = z.preprocess((v) => (v === '' ? null : v), uuid.nullable().optional());
 const str = (max: number) => z.string().trim().max(max).nullable().optional().transform((v) => (v ? v : null));
 /** แท็บสาขาของลูกค้า/ผู้จำหน่าย (เลขที่สาขา 5 หลัก ชื่อ ที่อยู่ โทรศัพท์ ผู้ติดต่อ) */
 const branchRow = z.object({ branch_no: z.string().trim().regex(/^\d{5}$/, 'เลขที่สาขา 5 หลัก เช่น 00001'), name: z.string().trim().min(1, 'ป้อนชื่อสาขา').max(120), address_1: str(100), address_2: str(100), address_3: str(100), zip_code: str(10), ...addrShape, phone: str(60), contact: str(60) });
@@ -397,8 +399,8 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
   const slmBody = z.object({
     code: z.string().trim().min(1, 'ป้อนรหัสพนักงานขาย').max(20), name: z.string().trim().min(1, 'ป้อนชื่อพนักงานขาย').max(120), position: str(60), salesperson_type: str(4),
     sales_area_code: str(10), commission_rate: num, address: str(500), zip_code: str(10), ...addrShape, phone: str(60), tax_id: str(20), social_security_no: str(20), status: z.enum(['A', 'I']).default('A'),
-    // ค่าคอมมิชชั่น (HANDOFF 230)
-    salesperson_kind: z.enum(['E', 'P', 'C']).default('E'), employee_id: uuid.nullable().optional(), supplier_id: uuid.nullable().optional(), commission_scheme_id: uuid.nullable().optional(),
+    // ค่าคอมมิชชั่น (HANDOFF 230) · หน้าจอส่งช่องที่ไม่ได้เลือกเป็น '' (toForm) = ไม่ผูก — เดิมได้ "Invalid uuid" แก้พนักงานขายที่ไม่ได้ผูกพนักงาน/ผู้จำหน่ายไม่ได้
+    salesperson_kind: z.enum(['E', 'P', 'C']).default('E'), employee_id: optId, supplier_id: optId, commission_scheme_id: optId,
     // บริษัทที่ทำเงินเดือนที่ WTS-HR (HANDOFF 254): รหัสพนักงานใน WTS-HR — ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือนของ WTS-HR
     hr_employee_code: z.string().trim().toUpperCase().max(20).nullable().optional(),
     fiscal_year_id: uuid.optional(), targets: z.array(z.object({ period_id: uuid, amount: num })).max(24).default([]),

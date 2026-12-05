@@ -5467,5 +5467,6 @@
  "รหัสพนักงาน WTS-HR {0} ผูกกับพนักงานขาย {1} อยู่แล้ว — ใช้รหัสอื่น หรือเอาออกจาก {2} ก่อน": "WTS-HR employee code {0} is already linked to salesperson {1} — use another code or remove it from {2} first",
  "รหัสพนักงาน {0} ยังไม่ได้ผูกกับพนักงานขายใน Buddy — เปิด Buddy › ขาย › พนักงานขาย แล้วใส่ \"รหัสพนักงานใน WTS-HR\" ก่อน": "Employee code {0} is not linked to a salesperson in Buddy — open Buddy › Sales › Salespersons and enter the \"WTS-HR employee code\" first",
  "เดือน {0}/{1} บันทึกรอบเงินเดือนใน Buddy แล้ว ({2}) จึงรับใบสำคัญเงินเดือนจาก {3} (อ้างอิง {4}) ไม่ได้ — 1 บริษัททำเงินเดือนได้ที่เดียว · ถ้าจะใช้ยอดจาก {5}: ยกเลิกรอบเงินเดือนนั้นใน Buddy (เงินเดือน › รอบเงินเดือน) ก่อน แล้วส่งใหม่": "Month {0}/{1} already has a payroll run posted in Buddy ({2}), so the payroll voucher from {3} (reference {4}) cannot be accepted — a company runs payroll in one place only · to use the amounts from {5}: cancel that payroll run in Buddy (Payroll › Payroll runs) first, then resend",
- "ใช้รหัสอื่น": "Use another code"
+ "ใช้รหัสอื่น": "Use another code",
+ "ยกเลิก {0} ใน Buddy ไม่ได้ — ใบสำคัญเงินเดือนนี้จ่ายค่าคอมฯ ของ {1} แล้ว ถ้ายกเลิกที่นี่ WTS-HR จะไม่รู้และดึงค่าคอมฯ ไปจ่ายซ้ำ · แก้ที่ WTS-HR (แก้รอบเงินเดือนแล้วส่งรุ่นใหม่)": "Cannot cancel {0} in Buddy — this payroll voucher has already paid commission for {1}; if cancelled here, WTS-HR would not know and would pay the commission again · fix it in WTS-HR (edit the payroll run and send a new version)"
 }

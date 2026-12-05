@@ -5451,6 +5451,7 @@
 "ยกเลิก {0} {1} ไม่ได้ — มีเอกสารอื่นในเครื่องสาขาอ้างถึง ให้ยกเลิกเอกสารนั้นก่อน": "Cannot void {0} {1} — other documents on the branch machine reference it; void those documents first",
 "ยกเลิก {0} {1}? ใบสำคัญนำส่งจะเป็นสถานะยกเลิก และแก้รอบเงินเดือนของเดือนนั้นได้อีก": "Void {0} {1}? The remittance voucher will be set to Voided, and that month's payroll runs can be edited again",
 "ยกเลิก {0} แล้ว — แก้ยอดนับแล้วปรับปรุงใหม่ได้": "{0} voided — you can correct the counted quantities and adjust again",
+"ยกเลิก {0} ใน Buddy ไม่ได้ — ใบสำคัญเงินเดือนนี้จ่ายค่าคอมฯ ของ {1} แล้ว ถ้ายกเลิกที่นี่ WTS-HR จะไม่รู้และดึงค่าคอมฯ ไปจ่ายซ้ำ · แก้ที่ WTS-HR (แก้รอบเงินเดือนแล้วส่งรุ่นใหม่)": "Cannot cancel {0} in Buddy — this payroll voucher has already paid commission for {1}; if cancelled here, WTS-HR would not know and would pay the commission again · fix it in WTS-HR (edit the payroll run and send a new version)",
 "ยกเลิก {0} ไม่ได้ — จ่ายค่าคอมฯ ของ {1} ไปแล้ว (รอบเงินเดือน/ใบสำคัญจ่าย) ต้องยกเลิกการจ่ายนั้นก่อน": "Cannot cancel {0} — commission of {1} has already been paid (payroll run/payment voucher). Cancel that payment first",
 "ยกเลิก {0} ไม่ได้ — จ่ายค่าคอมฯ ของ {1} ไปแล้ว (รอบเงินเดือน/ใบสำคัญเงินเดือนจาก WTS-HR/ใบสำคัญจ่าย) ต้องยกเลิกการจ่ายนั้นก่อน": "Cannot cancel {0} — commission for {1} has already been paid (payroll run / payroll voucher from WTS-HR / payment voucher); cancel that payment first",
 "ยกเลิก {0} ไม่ได้ — ต้องยกเลิกรอบ {1} ที่ทำหลังรอบนี้ก่อน": "Cannot cancel {0} — cancel run {1}, made after this run, first",

@@ -15,6 +15,7 @@ import { saveWht, whtEntryBody } from '../wht.js';
 import { cancelJournal, createJournal, getJournal, nextVoucherNo, updateJournal } from './journals.js';
 import { listLimit } from '../../list-export.js';
 import { hrCommissionBody, saveJournalCommission } from '../commission.js';
+import { sourceOf } from '../source.js';
 import { deleteFiscalYear, whyNotDeletable, yearDocuments, yearUsage } from './fiscal-years.js';
 import { assertUnlockable, closeCheck, closePeriods, reopenPeriods } from './period-close.js';
 
@@ -353,6 +354,13 @@ export function glRoutes(app: FastifyInstance, db: Db) {
     const a = requireCompany(req);
     const { id } = parse(z.object({ id: uuid }), req.params);
     const { reason } = parse(z.object({ reason: z.string().trim().min(1, 'ป้อนเหตุผลที่ยกเลิก').max(200) }), req.body);
+    // ใบสำคัญเงินเดือนจาก WTS-HR ที่จ่ายค่าคอมฯ (HANDOFF 254): ยกเลิกใน Buddy แล้ว WTS-HR ไม่รู้ → ค่าคอมฯ กลับมาค้างและถูกดึงจ่ายซ้ำเดือนหน้า — ให้ยกเลิกจาก WTS-HR เท่านั้น
+    if (sourceOf(req)?.system !== 'wts-sop') {
+      const paid = await sql<{ voucher_no: string; codes: string }>`SELECT j.voucher_no, string_agg(s.code, ', ' ORDER BY s.code) AS codes FROM gl_journal_commission jc JOIN gl_journal j ON j.id = jc.journal_id JOIN md_salesperson s ON s.id = jc.salesperson_id
+          WHERE jc.journal_id = ${id} AND jc.company_id = ${a.companyId} AND jc.deleted_at IS NULL GROUP BY j.voucher_no`.execute(db);
+      const p = paid.rows[0];
+      if (p) throw conflict(`ยกเลิก ${p.voucher_no} ใน Buddy ไม่ได้ — ใบสำคัญเงินเดือนนี้จ่ายค่าคอมฯ ของ ${p.codes} แล้ว ถ้ายกเลิกที่นี่ WTS-HR จะไม่รู้และดึงค่าคอมฯ ไปจ่ายซ้ำ · แก้ที่ WTS-HR (แก้รอบเงินเดือนแล้วส่งรุ่นใหม่)`);
+    }
     return cancelJournal(db, a, id, reason);
   });
 

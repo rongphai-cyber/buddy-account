@@ -81,6 +81,11 @@ describe('HANDOFF 230: salespersons, commission schemes, accrued commission', ()
     const list = (await call('GET', '/api/v1/salespersons')).body as Array<Record<string, unknown>>;
     expect(list.find((x) => x.code === 'S2')).toMatchObject({ salesperson_kind: 'C', scheme_code: 'SCH-I' });
     expect((await call('DELETE', `/api/v1/commission/schemes/${ids.sch}`)).body.error.message).toMatch(/ใช้อยู่กับพนักงานขาย S2/);
+    // หน้าจอแก้ไขส่งช่องที่ไม่ได้ผูกเป็น '' (toForm) — ต้องบันทึกได้ (= ไม่ผูก) ไม่ใช่ "Invalid uuid"
+    const s3 = ok(await call('POST', '/api/v1/salespersons', { code: 'S3', name: 'ยังไม่ผูก' })).id;
+    ok(await call('PUT', `/api/v1/salespersons/${s3}`, { code: 'S3', name: 'ยังไม่ผูก', salesperson_kind: 'E', employee_id: '', supplier_id: '', commission_scheme_id: '' }));
+    expect(ok(await call('GET', `/api/v1/salespersons/${s3}`))).toMatchObject({ employee_id: null, supplier_id: null, commission_scheme_id: null });
+    ok(await call('DELETE', `/api/v1/salespersons/${s3}`));
     ids.c1 = ok(await call('POST', '/api/v1/customers', { code: 'C1', name: 'ลูกค้าหนึ่ง', tax_id: tid(2), salesperson_id: ids.s1 })).id;
     ids.c2 = ok(await call('POST', '/api/v1/customers', { code: 'C2', name: 'ลูกค้าสอง', tax_id: tid(3), salesperson_id: ids.s2 })).id;
     // บริษัท B
@@ -221,6 +226,9 @@ describe('HANDOFF 230: salespersons, commission schemes, accrued commission', ()
     expect((await pull('as_of=2026-12-31')).body.rows).toEqual([]);
     // รอบค่าคอมฯ ที่ WTS-HR จ่ายแล้วยกเลิกไม่ได้ · ยกเลิกใบสำคัญเงินเดือน = กลับมาค้างจ่าย
     expect((await call('POST', `/api/v1/commission/runs/${ids.run1}/cancel`, { reason: 'ทดสอบ' })).body.error.message).toMatch(/จ่ายค่าคอมฯ ของ S1 ไปแล้ว/);
+    // ยกเลิกจากหน้าจอ Buddy ไม่ได้ (WTS-HR จะไม่รู้แล้วจ่ายซ้ำ) — ยกเลิกได้เฉพาะคำขอจาก WTS-HR
+    const ui = await call('POST', `/api/v1/gl/journals/${r1.body.id}/cancel`, { reason: 'ทดสอบ' });
+    expect([ui.status, ui.body.error.message]).toEqual([409, expect.stringMatching(/ใบสำคัญเงินเดือนนี้จ่ายค่าคอมฯ ของ S1 แล้ว .*แก้ที่ WTS-HR/)]);
     const c = await app.inject({ method: 'POST', url: `/api/v1/gl/journals/${r1.body.id}/cancel`, payload: { reason: 'ทดสอบ' }, headers: H(REF) });
     expect(c.statusCode).toBe(200);
     o = ok(await call('GET', '/api/v1/commission/outstanding?as_of=2026-12-31'));
