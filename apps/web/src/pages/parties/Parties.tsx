@@ -501,7 +501,7 @@ interface SlmRow { id: string; code: string; name: string; position: string | nu
   salesperson_kind: 'E' | 'P' | 'C'; scheme_code: string | null; scheme_name: string | null }
 type Pick = { id: string; code: string; name?: string | null } | null;
 interface SlmDetail extends Record<string, unknown> { id: string; employee: Pick; supplier: Pick; fiscal_year: { id: string; code: string } | null; targets: Array<{ seq: number; period_id: string; start_date: string; end_date: string; amount: string }> }
-const SLM_KEYS = ['code', 'name', 'position', 'salesperson_type', 'sales_area_code', 'commission_rate', 'address', 'zip_code', ...ADDR_KEYS, 'phone', 'tax_id', 'social_security_no', 'status', 'salesperson_kind', 'employee_id', 'supplier_id', 'commission_scheme_id'];
+const SLM_KEYS = ['code', 'name', 'position', 'salesperson_type', 'sales_area_code', 'commission_rate', 'address', 'zip_code', ...ADDR_KEYS, 'phone', 'tax_id', 'social_security_no', 'status', 'salesperson_kind', 'employee_id', 'supplier_id', 'commission_scheme_id', 'hr_employee_code'];
 
 function slmRate(v: string | null) { return v && Number(v) ? `${fmt(v)}% ของยอดขาย` : ''; }
 export function SalespersonsPage() {
@@ -547,6 +547,8 @@ export function SalespersonForm({ id, onClose, onSaved }: { id: string | null; o
   const [fy, setFy] = useState<string | null>(null);
   const cur = useQuery({ enabled: !!id, queryKey: ['salesperson', id, fy], queryFn: () => api.get<SlmDetail>(`/api/v1/salespersons/${id}`, { fiscal_year_id: fy }), staleTime: 0 });
   const [f, setF] = useState<Form | null>(id ? null : { ...toForm({}, SLM_KEYS), status: 'A', salesperson_kind: 'E' });
+  // บริษัทที่ทำเงินเดือนที่ WTS-HR (HANDOFF 254 ระยะ 2): ผูกพนักงานขายกับรหัสพนักงานใน WTS-HR แทนทะเบียนเงินเดือนของ Buddy
+  const hrPay = useQuery({ queryKey: ['company-modules'], queryFn: () => api.get<{ payroll_source: 'buddy' | 'wts-sop' }>('/api/v1/company/modules') }).data?.payroll_source === 'wts-sop';
   const [emp, setEmp] = useState<Pick>(null);
   const [sup, setSup] = useState<Pick>(null);
   const schemes = useQuery({ queryKey: ['commission-schemes'], queryFn: () => api.get<Array<{ id: string; code: string; name: string; status: string }>>('/api/v1/commission/schemes') });
@@ -608,8 +610,10 @@ export function SalespersonForm({ id, onClose, onSaved }: { id: string | null; o
         {tab === 'com' && <div className="form-grid party-grid">
           <Field label="ประเภท (การจ่ายค่าคอมฯ)" hint={SALESPERSON_KIND_PAY[(val(f, 'salesperson_kind') || 'E') as 'E']}>
             <select value={val(f, 'salesperson_kind') || 'E'} onChange={(e) => { const k = e.target.value; if (k === 'E') setSup(null); else setEmp(null); set({ salesperson_kind: k, ...(k === 'E' ? { supplier_id: null } : { employee_id: null }) }); }} aria-label="ประเภทการจ่ายค่าคอมฯ">{(['E', 'P', 'C'] as const).map((k) => <option key={k} value={k}>{SALESPERSON_KIND[k]}</option>)}</select></Field>
+          {val(f, 'salesperson_kind') !== 'C' && val(f, 'salesperson_kind') !== 'P' && (hrPay || val(f, 'hr_employee_code'))
+            && <Field label="รหัสพนักงานใน WTS-HR" hint="บริษัทนี้ทำเงินเดือนที่ WTS-HR — ใส่รหัสพนักงานของคนนี้ใน WTS-HR แล้ว WTS-HR ดึงค่าคอมฯ ค้างจ่ายเข้ารอบเงินเดือนให้เอง"><input className="mono" {...t('hr_employee_code', 20)} aria-label="รหัสพนักงานใน WTS-HR" /></Field>}
           {val(f, 'salesperson_kind') !== 'C' && val(f, 'salesperson_kind') !== 'P'
-            ? <Field label="พนักงาน (ทะเบียนเงินเดือน)" hint="ผูกแล้ว ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือนให้เอง · ไม่ผูก = จ่ายเองด้วยใบสำคัญจ่าย"><SearchPick<{ id: string; code: string; name: string; position?: string | null }> endpoint="/api/v1/payers" value={emp} addNew={false}
+            ? !hrPay && <Field label="พนักงาน (ทะเบียนเงินเดือน)" hint="ผูกแล้ว ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือนให้เอง · ไม่ผูก = จ่ายเองด้วยใบสำคัญจ่าย"><SearchPick<{ id: string; code: string; name: string; position?: string | null }> endpoint="/api/v1/payers" value={emp} addNew={false}
               label={(r: { name: string }) => r.name} describe={(r: { position?: string | null }) => r.position ?? ''} onPick={(r: { id: string; code: string; name: string } | null) => { setEmp(r); set({ employee_id: r?.id ?? null }); }} aria-label="พนักงาน" /></Field>
             : <Field label="ผู้จำหน่าย (ตัวแทน)" hint="ใช้ตอนจ่ายค่าคอมฯ ด้วยใบสำคัญจ่าย/บันทึกค่าใช้จ่าย — ยอดที่จ่ายผู้จำหน่ายนี้ (เดบิตค่าคอมฯ ค้างจ่าย) หักจากยอดค้างจ่าย"><SearchPick<{ id: string; code: string; name: string }> endpoint="/api/v1/suppliers" value={sup}
               label={(r: { name: string }) => r.name} onPick={(r: { id: string; code: string; name: string } | null) => { setSup(r); set({ supplier_id: r?.id ?? null }); }} aria-label="ผู้จำหน่าย" /></Field>}

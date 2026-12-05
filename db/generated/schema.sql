@@ -2804,6 +2804,7 @@ CREATE TABLE md_salesperson (
   employee_id uuid,
   supplier_id uuid,
   commission_scheme_id uuid,
+  hr_employee_code varchar(20),
   created_at timestamptz DEFAULT now() NOT NULL,
   created_by uuid,
   updated_at timestamptz DEFAULT now() NOT NULL,
@@ -2841,6 +2842,7 @@ COMMENT ON COLUMN md_salesperson.salesperson_kind IS 'ค่าคอมมิ�
 COMMENT ON COLUMN md_salesperson.employee_id IS 'พนักงานในทะเบียนเงินเดือน (ไม่บังคับ · พนักงาน 1 คนผูกพนักงานขายได้ 1 รหัส) — ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือน';
 COMMENT ON COLUMN md_salesperson.supplier_id IS 'ผู้จำหน่ายของตัวแทนภายนอก (จ่ายค่าคอมฯ ด้วยใบสำคัญจ่าย · ผู้จำหน่าย 1 รายผูกพนักงานขายได้ 1 รหัส)';
 COMMENT ON COLUMN md_salesperson.commission_scheme_id IS 'แบบค่าคอมมิชชั่น (ว่าง = อัตราค่าคอมฯ % ของยอดขายก่อน VAT เมื่อเก็บเงินได้แล้ว)';
+COMMENT ON COLUMN md_salesperson.hr_employee_code IS 'รหัสพนักงานใน WTS-HR (HANDOFF 254 · บริษัทที่ทำเงินเดือนที่ WTS-HR) — ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือนของ WTS-HR · รหัส 1 รหัสผูกพนักงานขายได้ 1 รหัส';
 COMMENT ON COLUMN md_salesperson.created_at IS 'เวลาสร้าง';
 COMMENT ON COLUMN md_salesperson.created_by IS 'ผู้สร้าง [Express: CREBY]';
 COMMENT ON COLUMN md_salesperson.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
@@ -2849,6 +2851,7 @@ COMMENT ON COLUMN md_salesperson.row_version IS 'เวอร์ชันขอ�
 COMMENT ON COLUMN md_salesperson.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
 COMMENT ON COLUMN md_salesperson.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
 CREATE UNIQUE INDEX uq_md_salesperson_company_code ON md_salesperson (company_id, code) WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX uq_md_salesperson_company_hr_employee_code ON md_salesperson (company_id, hr_employee_code) WHERE deleted_at IS NULL;
 
 -- md_sales_target: เป้าการขายรายงวด  [Express: OESLM.TAR1–TAR12NY]
 CREATE TABLE md_sales_target (
@@ -4514,6 +4517,38 @@ COMMENT ON COLUMN gl_journal_line.deleted_at IS 'ลบแบบ soft delete (Ex
 COMMENT ON COLUMN gl_journal_line.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
 CREATE UNIQUE INDEX uq_gl_journal_line_journal_line_no ON gl_journal_line (journal_id, line_no) WHERE deleted_at IS NULL;
 CREATE INDEX ix_gl_journal_line_account ON gl_journal_line (account_id);
+
+-- gl_journal_commission: ค่าคอมฯ ค้างจ่ายที่ระบบเงินเดือนภายนอก (WTS-HR) จ่ายในใบสำคัญนี้ (HANDOFF 254) — ลดยอดค้างจ่ายของพนักงานขาย · ใบสำคัญยกเลิก/ลบ = ไม่นับ  [Express: (ใหม่)]
+CREATE TABLE gl_journal_commission (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  company_id uuid NOT NULL,
+  journal_id uuid NOT NULL,
+  salesperson_id uuid NOT NULL,
+  amount numeric(18,2) NOT NULL,
+  created_at timestamptz DEFAULT now() NOT NULL,
+  created_by uuid,
+  updated_at timestamptz DEFAULT now() NOT NULL,
+  updated_by uuid,
+  row_version bigint DEFAULT 1 NOT NULL,
+  deleted_at timestamptz,
+  origin_device_id uuid,
+  PRIMARY KEY (id)
+);
+COMMENT ON TABLE gl_journal_commission IS 'ค่าคอมฯ ค้างจ่ายที่ระบบเงินเดือนภายนอก (WTS-HR) จ่ายในใบสำคัญนี้ (HANDOFF 254) — ลดยอดค้างจ่ายของพนักงานขาย · ใบสำคัญยกเลิก/ลบ = ไม่นับ | Express: (ใหม่)';
+COMMENT ON COLUMN gl_journal_commission.id IS 'รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน)';
+COMMENT ON COLUMN gl_journal_commission.company_id IS 'บริษัท';
+COMMENT ON COLUMN gl_journal_commission.journal_id IS 'ใบสำคัญ';
+COMMENT ON COLUMN gl_journal_commission.salesperson_id IS 'พนักงานขาย';
+COMMENT ON COLUMN gl_journal_commission.amount IS 'ค่าคอมฯ ที่จ่าย';
+COMMENT ON COLUMN gl_journal_commission.created_at IS 'เวลาสร้าง';
+COMMENT ON COLUMN gl_journal_commission.created_by IS 'ผู้สร้าง [Express: CREBY]';
+COMMENT ON COLUMN gl_journal_commission.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
+COMMENT ON COLUMN gl_journal_commission.updated_by IS 'ผู้แก้ไขล่าสุด [Express: USERID]';
+COMMENT ON COLUMN gl_journal_commission.row_version IS 'เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict)';
+COMMENT ON COLUMN gl_journal_commission.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
+COMMENT ON COLUMN gl_journal_commission.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
+CREATE UNIQUE INDEX uq_gl_journal_commission_journal_salesperson ON gl_journal_commission (journal_id, salesperson_id) WHERE deleted_at IS NULL;
+CREATE INDEX ix_gl_journal_commission_company_salesperson ON gl_journal_commission (company_id, salesperson_id);
 
 -- gl_balance: ยอดสะสมรายงวดต่อบัญชี×แผนก (สรุปจาก gl_journal_line)  [Express: GLBAL (DEBITn/CREDITn ×36 ช่อง)]
 CREATE TABLE gl_balance (
@@ -7206,6 +7241,16 @@ ALTER TABLE gl_journal_line ADD CONSTRAINT fk_gl_journal_line_created_by FOREIGN
 CREATE INDEX IF NOT EXISTS ix_fk_gl_journal_line_created_by ON gl_journal_line (created_by);
 ALTER TABLE gl_journal_line ADD CONSTRAINT fk_gl_journal_line_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_gl_journal_line_updated_by ON gl_journal_line (updated_by);
+ALTER TABLE gl_journal_commission ADD CONSTRAINT fk_gl_journal_commission_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_gl_journal_commission_company_id ON gl_journal_commission (company_id);
+ALTER TABLE gl_journal_commission ADD CONSTRAINT fk_gl_journal_commission_journal_id FOREIGN KEY (journal_id) REFERENCES gl_journal(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_gl_journal_commission_journal_id ON gl_journal_commission (journal_id);
+ALTER TABLE gl_journal_commission ADD CONSTRAINT fk_gl_journal_commission_salesperson_id FOREIGN KEY (salesperson_id) REFERENCES md_salesperson(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_gl_journal_commission_salesperson_id ON gl_journal_commission (salesperson_id);
+ALTER TABLE gl_journal_commission ADD CONSTRAINT fk_gl_journal_commission_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_gl_journal_commission_created_by ON gl_journal_commission (created_by);
+ALTER TABLE gl_journal_commission ADD CONSTRAINT fk_gl_journal_commission_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_gl_journal_commission_updated_by ON gl_journal_commission (updated_by);
 ALTER TABLE gl_balance ADD CONSTRAINT fk_gl_balance_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_gl_balance_company_id ON gl_balance (company_id);
 ALTER TABLE gl_balance ADD CONSTRAINT fk_gl_balance_account_id FOREIGN KEY (account_id) REFERENCES gl_account(id) DEFERRABLE INITIALLY DEFERRED;
@@ -7814,6 +7859,7 @@ CREATE TRIGGER trg_fin_bank_ledger_ver BEFORE UPDATE ON fin_bank_ledger FOR EACH
 CREATE TRIGGER trg_inv_stock_ledger_ver BEFORE UPDATE ON inv_stock_ledger FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_inv_cost_layer_ver BEFORE UPDATE ON inv_cost_layer FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_inv_cost_consumption_ver BEFORE UPDATE ON inv_cost_consumption FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
+CREATE TRIGGER trg_gl_journal_commission_ver BEFORE UPDATE ON gl_journal_commission FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_gl_balance_ver BEFORE UPDATE ON gl_balance FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_fin_bank_template_ver BEFORE UPDATE ON fin_bank_template FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_fin_bank_statement_import_ver BEFORE UPDATE ON fin_bank_statement_import FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
@@ -8097,6 +8143,7 @@ CREATE TRIGGER trg_md_serial_rid BEFORE INSERT ON md_serial FOR EACH ROW EXECUTE
 CREATE TRIGGER trg_md_serial_service_rid BEFORE INSERT ON md_serial_service FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_gl_journal_rid BEFORE INSERT ON gl_journal FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_gl_journal_line_rid BEFORE INSERT ON gl_journal_line FOR EACH ROW EXECUTE FUNCTION sync_row_id();
+CREATE TRIGGER trg_gl_journal_commission_rid BEFORE INSERT ON gl_journal_commission FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_gl_balance_rid BEFORE INSERT ON gl_balance FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_gl_inventory_balance_rid BEFORE INSERT ON gl_inventory_balance FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_fin_bank_statement_rid BEFORE INSERT ON fin_bank_statement FOR EACH ROW EXECUTE FUNCTION sync_row_id();

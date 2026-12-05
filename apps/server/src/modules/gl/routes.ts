@@ -14,6 +14,7 @@ import { addManualVat, vatEntryBody } from '../vat.js';
 import { saveWht, whtEntryBody } from '../wht.js';
 import { cancelJournal, createJournal, getJournal, nextVoucherNo, updateJournal } from './journals.js';
 import { listLimit } from '../../list-export.js';
+import { hrCommissionBody, saveJournalCommission } from '../commission.js';
 import { deleteFiscalYear, whyNotDeletable, yearDocuments, yearUsage } from './fiscal-years.js';
 import { assertUnlockable, closeCheck, closePeriods, reopenPeriods } from './period-close.js';
 
@@ -313,6 +314,8 @@ export function glRoutes(app: FastifyInstance, db: Db) {
     journal_book_id: uuid, voucher_date: isoDate, voucher_no: z.string().trim().max(30).nullable().optional(), branch_id: uuid.nullable().optional(),
     description: z.string().trim().max(200).nullable().optional(), reference: z.string().trim().max(30).nullable().optional(),
     lines: z.array(z.object({ account_id: uuid.nullable(), department_id: uuid.nullable().optional(), project_id: uuid.nullable().optional(), description: z.string().max(200).nullable().optional(), debit: money, credit: money, line_note: z.string().trim().max(2000).nullable().optional(), line_note_print: z.boolean().default(false) })).min(1, 'ป้อนรายการบัญชี').max(999),
+    /** ใบสำคัญเงินเดือนจาก WTS-HR (HANDOFF 254 ระยะ 2): ค่าคอมฯ ค้างจ่ายที่จ่ายในใบสำคัญนี้ ตามรหัสพนักงาน WTS-HR — ไม่ส่ง = ไม่เปลี่ยน */
+    commission: hrCommissionBody.optional(),
   });
   /** ใบสำคัญใหม่: รายละเอียดภาษีซื้อ/ขาย/หัก ณ ที่จ่ายที่ป้อนในแท็บก่อนบันทึก — บันทึกพร้อมใบสำคัญ (ทรานแซกชันเดียวของคำขอ) */
   const newJournalBody = journalBody.extend({
@@ -335,13 +338,16 @@ export function glRoutes(app: FastifyInstance, db: Db) {
     const j = await createJournal(db, a, { ...b, branch_id: await branchOf(db, a, b.branch_id) }, style);
     for (const v of b.vat) await addManualVat(db, a, v.kind, { ...v, journal_id: j.id, header_id: null });
     for (const w of b.wht) await saveWht(db, a, null, { ...w, journal_id: j.id, header_id: null });
+    if (b.commission?.length) await saveJournalCommission(db, a, j.id, b.commission);
     return j;
   });
   app.put('/api/v1/gl/journals/:id', async (req) => {
     const a = requireCompany(req);
     const { id } = parse(z.object({ id: uuid }), req.params);
     const b = parse(journalBody, req.body);
-    return updateJournal(db, a, id, { ...b, branch_id: b.branch_id ? await branchOf(db, a, b.branch_id) : undefined });
+    const r = await updateJournal(db, a, id, { ...b, branch_id: b.branch_id ? await branchOf(db, a, b.branch_id) : undefined });
+    if (b.commission) await saveJournalCommission(db, a, id, b.commission);
+    return r;
   });
   app.post('/api/v1/gl/journals/:id/cancel', async (req) => {
     const a = requireCompany(req);

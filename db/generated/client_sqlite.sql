@@ -1142,6 +1142,7 @@ CREATE TABLE IF NOT EXISTS md_salesperson (
   employee_id TEXT REFERENCES pay_employee(id) DEFERRABLE INITIALLY DEFERRED,
   supplier_id TEXT REFERENCES md_supplier(id) DEFERRABLE INITIALLY DEFERRED,
   commission_scheme_id TEXT REFERENCES md_commission_scheme(id) DEFERRABLE INITIALLY DEFERRED,
+  hr_employee_code TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   created_by TEXT REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED,
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
@@ -1151,6 +1152,7 @@ CREATE TABLE IF NOT EXISTS md_salesperson (
   origin_device_id TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_md_salesperson_company_code ON md_salesperson (company_id, code) WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_md_salesperson_company_hr_employee_code ON md_salesperson (company_id, hr_employee_code) WHERE deleted_at IS NULL;
 
 -- md_sales_target: เป้าการขายรายงวด
 CREATE TABLE IF NOT EXISTS md_sales_target (
@@ -3659,7 +3661,7 @@ BEGIN
   INSERT INTO sync_outbox(id, seq, table_name, row_id, op, base_version, payload, tx_id, created_at)
   VALUES (lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-7'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))), (SELECT IFNULL(MAX(seq),0)+1 FROM sync_outbox), 'md_salesperson', NEW.id,
           CASE WHEN NEW.deleted_at IS NULL THEN 'U' ELSE 'D' END,
-          NULL, json_object('id', NEW.id, 'company_id', NEW.company_id, 'code', NEW.code, 'name', NEW.name, 'position', NEW.position, 'salesperson_type', NEW.salesperson_type, 'sales_area_code', NEW.sales_area_code, 'commission_rate', NEW.commission_rate, 'address', NEW.address, 'zip_code', NEW.zip_code, 'addr_no', NEW.addr_no, 'addr_moo', NEW.addr_moo, 'addr_village', NEW.addr_village, 'addr_building', NEW.addr_building, 'addr_room', NEW.addr_room, 'addr_floor', NEW.addr_floor, 'addr_soi', NEW.addr_soi, 'addr_road', NEW.addr_road, 'addr_geo_code', NEW.addr_geo_code, 'phone', NEW.phone, 'tax_id', NEW.tax_id, 'social_security_no', NEW.social_security_no, 'status', NEW.status, 'salesperson_kind', NEW.salesperson_kind, 'employee_id', NEW.employee_id, 'supplier_id', NEW.supplier_id, 'commission_scheme_id', NEW.commission_scheme_id, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
+          NULL, json_object('id', NEW.id, 'company_id', NEW.company_id, 'code', NEW.code, 'name', NEW.name, 'position', NEW.position, 'salesperson_type', NEW.salesperson_type, 'sales_area_code', NEW.sales_area_code, 'commission_rate', NEW.commission_rate, 'address', NEW.address, 'zip_code', NEW.zip_code, 'addr_no', NEW.addr_no, 'addr_moo', NEW.addr_moo, 'addr_village', NEW.addr_village, 'addr_building', NEW.addr_building, 'addr_room', NEW.addr_room, 'addr_floor', NEW.addr_floor, 'addr_soi', NEW.addr_soi, 'addr_road', NEW.addr_road, 'addr_geo_code', NEW.addr_geo_code, 'phone', NEW.phone, 'tax_id', NEW.tax_id, 'social_security_no', NEW.social_security_no, 'status', NEW.status, 'salesperson_kind', NEW.salesperson_kind, 'employee_id', NEW.employee_id, 'supplier_id', NEW.supplier_id, 'commission_scheme_id', NEW.commission_scheme_id, 'hr_employee_code', NEW.hr_employee_code, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
           IFNULL((SELECT value FROM sync_state WHERE key='current_tx'), NEW.id), strftime('%Y-%m-%dT%H:%M:%fZ','now'));
 END;
 CREATE TRIGGER IF NOT EXISTS trg_md_salesperson_update_outbox AFTER UPDATE ON md_salesperson
@@ -3668,7 +3670,7 @@ BEGIN
   INSERT INTO sync_outbox(id, seq, table_name, row_id, op, base_version, payload, tx_id, created_at)
   VALUES (lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-7'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))), (SELECT IFNULL(MAX(seq),0)+1 FROM sync_outbox), 'md_salesperson', NEW.id,
           CASE WHEN NEW.deleted_at IS NULL THEN 'U' ELSE 'D' END,
-          OLD.row_version, json_object('id', NEW.id, 'company_id', NEW.company_id, 'code', NEW.code, 'name', NEW.name, 'position', NEW.position, 'salesperson_type', NEW.salesperson_type, 'sales_area_code', NEW.sales_area_code, 'commission_rate', NEW.commission_rate, 'address', NEW.address, 'zip_code', NEW.zip_code, 'addr_no', NEW.addr_no, 'addr_moo', NEW.addr_moo, 'addr_village', NEW.addr_village, 'addr_building', NEW.addr_building, 'addr_room', NEW.addr_room, 'addr_floor', NEW.addr_floor, 'addr_soi', NEW.addr_soi, 'addr_road', NEW.addr_road, 'addr_geo_code', NEW.addr_geo_code, 'phone', NEW.phone, 'tax_id', NEW.tax_id, 'social_security_no', NEW.social_security_no, 'status', NEW.status, 'salesperson_kind', NEW.salesperson_kind, 'employee_id', NEW.employee_id, 'supplier_id', NEW.supplier_id, 'commission_scheme_id', NEW.commission_scheme_id, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
+          OLD.row_version, json_object('id', NEW.id, 'company_id', NEW.company_id, 'code', NEW.code, 'name', NEW.name, 'position', NEW.position, 'salesperson_type', NEW.salesperson_type, 'sales_area_code', NEW.sales_area_code, 'commission_rate', NEW.commission_rate, 'address', NEW.address, 'zip_code', NEW.zip_code, 'addr_no', NEW.addr_no, 'addr_moo', NEW.addr_moo, 'addr_village', NEW.addr_village, 'addr_building', NEW.addr_building, 'addr_room', NEW.addr_room, 'addr_floor', NEW.addr_floor, 'addr_soi', NEW.addr_soi, 'addr_road', NEW.addr_road, 'addr_geo_code', NEW.addr_geo_code, 'phone', NEW.phone, 'tax_id', NEW.tax_id, 'social_security_no', NEW.social_security_no, 'status', NEW.status, 'salesperson_kind', NEW.salesperson_kind, 'employee_id', NEW.employee_id, 'supplier_id', NEW.supplier_id, 'commission_scheme_id', NEW.commission_scheme_id, 'hr_employee_code', NEW.hr_employee_code, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
           IFNULL((SELECT value FROM sync_state WHERE key='current_tx'), NEW.id), strftime('%Y-%m-%dT%H:%M:%fZ','now'));
 END;
 CREATE TRIGGER IF NOT EXISTS trg_md_salesperson_ver AFTER UPDATE ON md_salesperson

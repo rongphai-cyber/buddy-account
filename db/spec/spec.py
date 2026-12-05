@@ -861,7 +861,8 @@ add(T('md_salesperson', 'พนักงานขาย', 'md', express='OESLM',
   lk('employee_id', 'pay_employee', 'พนักงานในทะเบียนเงินเดือน (ไม่บังคับ · พนักงาน 1 คนผูกพนักงานขายได้ 1 รหัส) — ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือน'),
   lk('supplier_id', 'md_supplier', 'ผู้จำหน่ายของตัวแทนภายนอก (จ่ายค่าคอมฯ ด้วยใบสำคัญจ่าย · ผู้จำหน่าย 1 รายผูกพนักงานขายได้ 1 รหัส)'),
   lk('commission_scheme_id', 'md_commission_scheme', 'แบบค่าคอมมิชชั่น (ว่าง = อัตราค่าคอมฯ % ของยอดขายก่อน VAT เมื่อเก็บเงินได้แล้ว)'),
-], uniq=[('company_id','code')]))
+  C('hr_employee_code', 'code20', th='รหัสพนักงานใน WTS-HR (HANDOFF 254 · บริษัทที่ทำเงินเดือนที่ WTS-HR) — ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือนของ WTS-HR · รหัส 1 รหัสผูกพนักงานขายได้ 1 รหัส'),
+], uniq=[('company_id','code'), ('company_id','hr_employee_code')]))
 add(T('md_sales_target', 'เป้าการขายรายงวด', 'md', express='OESLM.TAR1–TAR12NY', cols=[
   lk('salesperson_id', 'md_salesperson', 'พนักงานขาย', nn=True),
   lk('period_id', 'gl_period', 'งวด', nn=True),
@@ -1399,6 +1400,12 @@ add(T('gl_journal_line', 'รายการเดบิต/เครดิต�
   lk('changed_from_account_id', 'gl_account', 'บัญชีเดิมก่อนแก้', 'GLJNLIT.CHGACCFROM'),
 ], uniq=[('journal_id','line_no')], idx=[('account_id',)],
  note='CHECK: แต่ละบรรทัดมีได้แค่เดบิตหรือเครดิต; ผลรวมต่อใบสำคัญต้องเท่ากัน (ตรวจด้วย trigger ตอน post)'))
+
+add(T('gl_journal_commission', 'ค่าคอมฯ ค้างจ่ายที่ระบบเงินเดือนภายนอก (WTS-HR) จ่ายในใบสำคัญนี้ (HANDOFF 254) — ลดยอดค้างจ่ายของพนักงานขาย · ใบสำคัญยกเลิก/ลบ = ไม่นับ', 'gl', sync='server', express='(ใหม่)', cols=[
+  lk('journal_id', 'gl_journal', 'ใบสำคัญ', nn=True),
+  lk('salesperson_id', 'md_salesperson', 'พนักงานขาย', nn=True),
+  C('amount', 'money', nn=True, th='ค่าคอมฯ ที่จ่าย'),
+], uniq=[('journal_id','salesperson_id')], idx=[('company_id','salesperson_id')]))
 
 add(T('gl_balance', 'ยอดสะสมรายงวดต่อบัญชี×แผนก (สรุปจาก gl_journal_line)', 'gl', sync='server', express='GLBAL (DEBITn/CREDITn ×36 ช่อง)', cols=[
   lk('account_id', 'gl_account', 'บัญชี', 'GLBAL.ACCNUM', nn=True),

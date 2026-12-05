@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { checkScheme, collectedShare, commissionRunPrefix, computeCommission, d, defaultScheme, round2, sum, type CommissionEntry, type CommissionScheme } from '@buddy/core';
+import { checkScheme, collectedShare, commissionRunPrefix, computeCommission, d, defaultScheme, formatDate, round2, sum, type CommissionEntry, type CommissionScheme } from '@buddy/core';
 import type { Db } from '../db.js';
 import { badRequest, conflict, notFound, parse, requireCompany, type AuthContext } from '../http.js';
 import { logActivity } from '../audit.js';
@@ -197,15 +197,18 @@ async function nextRunNo(tx: Db, companyId: string, date: string) {
 }
 
 /* ------------------------------------------------------------------ ค้างจ่าย */
-/** ค่าคอมฯ ค้างจ่ายต่อพนักงานขาย ณ วันที่ = ตั้งค้างจ่าย (รอบที่ยังใช้งาน) − จ่ายผ่านรอบเงินเดือน − จ่ายด้วยใบสำคัญจ่ายของผู้จำหน่ายที่ผูกไว้ (คำนวณสด) */
-export async function outstanding(db: Db, companyId: string, asOf: string, opt: { excludePayRunId?: string } = {}) {
-  const rows = (await sql<{ id: string; code: string; name: string; salesperson_kind: string; employee_id: string | null; supplier_id: string | null; accrued: string; paid_payroll: string; paid_voucher: string }>`
-    SELECT s.id, s.code, s.name, s.salesperson_kind, s.employee_id, s.supplier_id,
+/** ค่าคอมฯ ค้างจ่ายต่อพนักงานขาย ณ วันที่ = ตั้งค้างจ่าย (รอบที่ยังใช้งาน) − จ่ายผ่านรอบเงินเดือน (Buddy + ใบสำคัญเงินเดือนจาก WTS-HR) − จ่ายด้วยใบสำคัญจ่ายของผู้จำหน่ายที่ผูกไว้ (คำนวณสด) */
+export async function outstanding(db: Db, companyId: string, asOf: string, opt: { excludePayRunId?: string; excludeJournalId?: string } = {}) {
+  const rows = (await sql<{ id: string; code: string; name: string; salesperson_kind: string; employee_id: string | null; supplier_id: string | null; hr_employee_code: string | null; accrued: string; paid_payroll: string; paid_voucher: string }>`
+    SELECT s.id, s.code, s.name, s.salesperson_kind, s.employee_id, s.supplier_id, s.hr_employee_code,
       coalesce((SELECT sum(rp.accrued) FROM doc_commission_run_person rp JOIN doc_commission_run r ON r.id = rp.run_id
                  WHERE rp.salesperson_id = s.id AND rp.deleted_at IS NULL AND r.deleted_at IS NULL AND r.status = 'N' AND r.accrual_date <= ${asOf}), 0) AS accrued,
       coalesce((SELECT sum(pl.amount) FROM pay_run_line pl JOIN pay_run pr ON pr.id = pl.run_id
                  WHERE pl.salesperson_id = s.id AND pl.source = 'COMMISSION' AND pl.deleted_at IS NULL AND pr.deleted_at IS NULL AND pr.status <> 'C' AND pr.pay_date <= ${asOf}
-                   AND pr.id <> ${opt.excludePayRunId ?? NIL}), 0) AS paid_payroll,
+                   AND pr.id <> ${opt.excludePayRunId ?? NIL}), 0)
+      + coalesce((SELECT sum(jc.amount) FROM gl_journal_commission jc JOIN gl_journal j ON j.id = jc.journal_id
+                 WHERE jc.salesperson_id = s.id AND jc.deleted_at IS NULL AND j.deleted_at IS NULL AND j.doc_status <> 'C' AND j.voucher_date <= ${asOf}
+                   AND j.id <> ${opt.excludeJournalId ?? NIL}), 0) AS paid_payroll,
       coalesce((SELECT sum(jl.debit - jl.credit) FROM gl_journal_line jl JOIN gl_journal j ON j.id = jl.journal_id JOIN doc_header h ON h.id = j.source_header_id
                  WHERE s.supplier_id IS NOT NULL AND h.supplier_id = s.supplier_id AND h.doc_status <> 'C' AND h.deleted_at IS NULL AND j.deleted_at IS NULL AND j.doc_status <> 'C' AND jl.deleted_at IS NULL
                    AND j.voucher_date <= ${asOf}
@@ -222,6 +225,48 @@ export async function commissionForEmployee(db: Db, companyId: string, employeeI
   const o = (await outstanding(db, companyId, asOf, { excludePayRunId: payRunId })).find((x) => x.id === s.id);
   if (!o || d(o.outstanding).lte(0)) return null;
   return { salesperson_id: s.id, code: s.code, amount: o.outstanding };
+}
+
+/* ------------------------------------------------------------------ WTS-HR (HANDOFF 254 ระยะ 2) */
+/** บัญชีค่าคอมฯ ค้างจ่ายของบริษัท: ที่กำหนดไว้ (COMMISSION_PAYABLE) + ที่รอบค่าคอมฯ ที่ยังใช้งานใช้ */
+async function payableAccounts(db: Db, companyId: string) {
+  const r = await sql<{ id: string }>`SELECT account_id AS id FROM gl_default_account WHERE company_id = ${companyId} AND role = 'COMMISSION_PAYABLE' AND deleted_at IS NULL
+      UNION SELECT DISTINCT payable_account_id FROM doc_commission_run WHERE company_id = ${companyId} AND status = 'N' AND deleted_at IS NULL AND payable_account_id IS NOT NULL`.execute(db);
+  return r.rows.map((x) => x.id);
+}
+export const hrCommissionBody = z.array(z.object({ hr_employee_code: z.string().trim().toUpperCase().min(1).max(20), amount: numStr })).max(1000);
+export type HrCommissionInput = z.infer<typeof hrCommissionBody>;
+
+/**
+ * ใบสำคัญเงินเดือนจาก WTS-HR: ค่าคอมฯ ค้างจ่ายที่จ่ายในใบสำคัญนี้ (แทนของเดิมทั้งชุด — ส่งรุ่นใหม่ = แทน)
+ * ตรวจ: รหัสพนักงานผูกพนักงานขายประเภทพนักงานแล้ว · ไม่เกินยอดค้างจ่าย ณ วันที่ใบสำคัญ · รวมเท่ากับยอดเดบิตสุทธิบัญชีค่าคอมฯ ค้างจ่ายในใบสำคัญ
+ */
+export async function saveJournalCommission(db: Db, a: Ctx, journalId: string, items: HrCommissionInput) {
+  const j = await db.selectFrom('gl_journal').select(['id', 'voucher_no', 'voucher_date']).where('id', '=', journalId).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirstOrThrow();
+  const asOf = iso(j.voucher_date)!;
+  await db.updateTable('gl_journal_commission').set(gone(a)).where('journal_id', '=', journalId).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).execute();
+  if (!items.length) return;
+  const seen = new Set<string>();
+  const out = await outstanding(db, a.companyId, asOf, { excludeJournalId: journalId });
+  const rows: { salesperson_id: string; amount: string }[] = [];
+  for (const it of items) {
+    if (seen.has(it.hr_employee_code)) throw badRequest(`ค่าคอมฯ ของรหัสพนักงาน ${it.hr_employee_code} ส่งมาซ้ำ — รวมเป็นบรรทัดเดียว`);
+    seen.add(it.hr_employee_code);
+    const amt = d(it.amount);
+    if (!amt.isFinite() || amt.lte(0)) throw badRequest(`ค่าคอมฯ ของรหัสพนักงาน ${it.hr_employee_code} ต้องมากกว่า 0`);
+    const s = await db.selectFrom('md_salesperson').select(['id', 'code', 'salesperson_kind']).where('company_id', '=', a.companyId).where('hr_employee_code', '=', it.hr_employee_code).where('deleted_at', 'is', null).executeTakeFirst();
+    if (!s || s.salesperson_kind !== 'E') throw badRequest(`รหัสพนักงาน ${it.hr_employee_code} ยังไม่ได้ผูกกับพนักงานขายใน Buddy — เปิด Buddy › ขาย › พนักงานขาย แล้วใส่ "รหัสพนักงานใน WTS-HR" ก่อน`);
+    const o = out.find((x) => x.id === s.id);
+    const left = d(o?.outstanding ?? 0);
+    if (amt.gt(left)) throw badRequest(`ค่าคอมฯ ของ ${s.code} (รหัสพนักงาน ${it.hr_employee_code}) ${amt.toFixed(2)} เกินยอดค้างจ่ายใน Buddy ณ ${formatDate(asOf)} ซึ่งเหลือ ${left.toFixed(2)} — ดึงค่าคอมฯ จาก Buddy ใหม่แล้วส่งอีกครั้ง`);
+    rows.push({ salesperson_id: s.id, amount: round2(amt).toFixed(2) });
+  }
+  const acc = await payableAccounts(db, a.companyId);
+  const net = acc.length ? (await sql<{ v: string }>`SELECT coalesce(sum(debit - credit), 0) AS v FROM gl_journal_line WHERE journal_id = ${journalId} AND deleted_at IS NULL
+      AND account_id IN (${sql.join(acc)})`.execute(db)).rows[0]!.v : '0';
+  const total = sum(rows.map((r) => r.amount));
+  if (!d(net).eq(total)) throw badRequest(`ค่าคอมฯ ที่ส่งมารวม ${total.toFixed(2)} ไม่เท่ากับยอดเดบิตบัญชีค่าคอมมิชชั่นค้างจ่ายในใบสำคัญ ${d(net).toFixed(2)} — ใน WTS-HR ให้รายการค่าคอมมิชชั่นลงบัญชีค่าคอมมิชชั่นค้างจ่าย แล้วส่งใหม่`);
+  for (const r of rows) await db.insertInto('gl_journal_commission').values({ company_id: a.companyId, journal_id: journalId, salesperson_id: r.salesperson_id, amount: r.amount, created_by: a.userId }).execute();
 }
 
 /** เอกสารขาย/รับชำระที่รอบค่าคอมฯ (ยังใช้งาน) นับอยู่ — แก้/ยกเลิก/ลบไม่ได้ */
@@ -407,10 +452,10 @@ export function commissionRoutes(app: FastifyInstance, db: Db) {
       if (later.rows[0]) throw badRequest(`ยกเลิก ${r.doc_no} ไม่ได้ — ต้องยกเลิกรอบ ${later.rows[0].doc_no} ที่ทำหลังรอบนี้ก่อน`);
       // จ่ายไปแล้ว: ยอดค้างจ่ายหลังยกเลิกต้องไม่ติดลบ
       const mine = await tx.selectFrom('doc_commission_run_person as rp').innerJoin('md_salesperson as s', 's.id', 'rp.salesperson_id').select(['rp.salesperson_id', 'rp.accrued', 's.code'])
-        .where('rp.run_id', '=', id).where('rp.deleted_at', 'is', null).execute();
+        .where('rp.run_id', '=', id).where('rp.deleted_at', 'is', null).orderBy('s.code').execute();
       const outs = new Map((await outstanding(tx, a.companyId, '9999-12-31')).map((o) => [o.id, o.outstanding]));
       const paid = mine.find((p) => d(outs.get(p.salesperson_id) ?? 0).minus(d(p.accrued)).lt(0));
-      if (paid) throw badRequest(`ยกเลิก ${r.doc_no} ไม่ได้ — จ่ายค่าคอมฯ ของ ${paid.code} ไปแล้ว (รอบเงินเดือน/ใบสำคัญจ่าย) ต้องยกเลิกการจ่ายนั้นก่อน`);
+      if (paid) throw badRequest(`ยกเลิก ${r.doc_no} ไม่ได้ — จ่ายค่าคอมฯ ของ ${paid.code} ไปแล้ว (รอบเงินเดือน/ใบสำคัญเงินเดือนจาก WTS-HR/ใบสำคัญจ่าย) ต้องยกเลิกการจ่ายนั้นก่อน`);
       await voidJournal(tx, a, r.journal_id, `ยกเลิกรอบค่าคอมมิชชั่น ${r.doc_no}: ${b.reason}`);
       await tx.updateTable('doc_commission_run').set({ status: 'C', cancel_reason: b.reason, updated_by: a.userId }).where('id', '=', id).execute();
       await logActivity(tx, a, { module: 'SO', action: 'CANCEL', docNo: r.doc_no, table: 'doc_commission_run', rowId: id, detail: { reason: b.reason } });
@@ -434,6 +479,18 @@ export function commissionRoutes(app: FastifyInstance, db: Db) {
       await logActivity(tx, a, { module: 'SO', action: 'DELETE', docNo: r.doc_no, table: 'doc_commission_run', rowId: id, detail: { reason: b.reason, total: r.total_commission, journal_id: r.journal_id } });
       return { ok: true, doc_no: r.doc_no };
     });
+  });
+
+  // ----- WTS-HR: ค่าคอมฯ ค้างจ่ายของพนักงานขายที่ผูกรหัสพนักงาน WTS-HR (HANDOFF 254 ระยะ 2) — WTS-HR ดึงเข้ารอบเงินเดือน
+  app.get('/api/v1/hr/commission', async (req) => {
+    const a = requireCompany(req);
+    const q = parse(z.object({ as_of: isoDate, exclude_ref: z.string().trim().max(60).optional() }), req.query);
+    const ex = q.exclude_ref ? await db.selectFrom('gl_journal').select('id').where('company_id', '=', a.companyId).where('source_system', '=', 'wts-sop').where('source_ref', '=', q.exclude_ref).where('deleted_at', 'is', null).executeTakeFirst() : undefined;
+    const rows = (await outstanding(db, a.companyId, q.as_of, { excludeJournalId: ex?.id })).filter((r) => r.salesperson_kind === 'E' && r.hr_employee_code && d(r.outstanding).gt(0));
+    const acc = (await roleAccounts(db, a.companyId)).payable;
+    const pa = acc ? await db.selectFrom('gl_account').select(['account_no', 'name_th']).where('id', '=', acc).where('company_id', '=', a.companyId).executeTakeFirst() : undefined;
+    return { as_of: q.as_of, payable_account_no: pa?.account_no ?? null, payable_account_name: pa?.name_th ?? null,
+      rows: rows.map((r) => ({ hr_employee_code: r.hr_employee_code!, salesperson_code: r.code, name: r.name, outstanding: r.outstanding })) };
   });
 
   // ----- ค้างจ่าย

@@ -18,7 +18,7 @@ import { openDatabase, type Database } from '../src/db.js';
 import { migrate } from '../src/migrate.js';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
-import { taxIdCheckDigit } from '@buddy/core';
+import { d, taxIdCheckDigit } from '@buddy/core';
 
 const tid = (n: number) => { const b = `0105564${String(n).padStart(5, '0')}`; return b + taxIdCheckDigit(b); };
 const pid = (n: number) => { const b = `110170024${String(n).padStart(3, '0')}`; return b + taxIdCheckDigit(b); };
@@ -178,6 +178,56 @@ describe('HANDOFF 230: salespersons, commission schemes, accrued commission', ()
     expect((await call('GET', `/api/v1/commission/runs/${ids.run2}`)).status).toBe(404);
   });
 
+  it('HANDOFF 254 phase 2: salesperson linked to a WTS-HR employee code; WTS-HR pulls outstanding commission and its payroll journal clears it', async () => {
+    // S1 ค้างจ่าย 100 (รอบ พ.ย.) · S2 ตัวแทน 840
+    const s1 = { code: 'S1', name: 'สมชาย พนักงาน', commission_rate: 2, salesperson_kind: 'E', employee_id: ids.emp };
+    ok(await call('PUT', `/api/v1/salespersons/${ids.s1}`, { ...s1, hr_employee_code: ' hr01 ' }));
+    expect(ok(await call('GET', `/api/v1/salespersons/${ids.s1}`)).hr_employee_code).toBe('HR01');
+    expect((await call('POST', '/api/v1/salespersons', { code: 'S3', name: 'ซ้ำรหัส HR', hr_employee_code: 'HR01' })).body.error.message).toMatch(/รหัสพนักงาน WTS-HR HR01 ผูกกับพนักงานขาย S1/);
+    // ตัวแทนภายนอกไม่เก็บรหัส WTS-HR
+    ok(await call('PUT', `/api/v1/salespersons/${ids.s2}`, { code: 'S2', name: 'ตัวแทน บริษัท', salesperson_kind: 'C', supplier_id: ids.sup, commission_scheme_id: ids.sch, hr_employee_code: 'HR02' }));
+    expect(ok(await call('GET', `/api/v1/salespersons/${ids.s2}`)).hr_employee_code).toBeNull();
+    ok(await call('PUT', '/api/v1/company/payroll-source', { source: 'wts-sop' }));
+    const me = (await call('GET', '/api/v1/auth/me')).body;
+    const key = (await call('POST', '/api/v1/api-keys', { name: 'WTS-HR', user_id: me.user.id })).body.key as string;
+    const H = (ref: string, version = '1') => ({ authorization: `Bearer ${key}`, 'x-source-system': 'wts-sop', 'x-source-ref': ref, 'x-source-version': version });
+    const pull = async (q: string) => { const r = await app.inject({ method: 'GET', url: `/api/v1/hr/commission?${q}`, headers: { authorization: `Bearer ${key}` } }); return { status: r.statusCode, body: JSON.parse(r.body) }; };
+    const send = async (body: unknown, ref: string, version = '1') => { const r = await app.inject({ method: 'POST', url: '/api/v1/gl/journals', payload: body as object, headers: H(ref, version) }); return { status: r.statusCode, body: JSON.parse(r.body) }; };
+    let p = await pull('as_of=2026-12-31');
+    expect(p.status).toBe(200);
+    expect(p.body).toEqual({ as_of: '2026-12-31', payable_account_no: '2131-03', payable_account_name: expect.any(String), rows: [{ hr_employee_code: 'HR01', salesperson_code: 'S1', name: 'สมชาย พนักงาน', outstanding: '100.00' }] });
+    const book = (await call('GET', '/api/v1/gl/books')).body[0].id;
+    const chart = (await call('GET', '/api/v1/gl/accounts')).body as Array<{ id: string; account_no: string }>;
+    const acc = (n: string) => chart.find((x) => x.account_no === n)!.id;
+    const jv = (com: string, sent: unknown) => ({ journal_book_id: book, voucher_date: '2026-12-31', description: 'เงินเดือนจาก WTS-HR', commission: sent,
+      lines: [{ account_id: acc('5300-01'), debit: '1000.00' }, { account_id: ids.pay, debit: com }, { account_id: acc('1111-01'), credit: d(com).plus(1000).toFixed(2) }] });
+    const REF = 'sop:CMA:2026-12';
+    // ผิด: รหัสที่ไม่ได้ผูก · เกินยอดค้างจ่าย · ยอดไม่เท่าเดบิตบัญชีค้างจ่าย — ไม่มีอะไรถูกบันทึก
+    expect((await send(jv('100.00', [{ hr_employee_code: 'HR09', amount: '100.00' }]), REF)).body.error.message).toMatch(/รหัสพนักงาน HR09 ยังไม่ได้ผูกกับพนักงานขาย/);
+    expect((await send(jv('150.00', [{ hr_employee_code: 'HR01', amount: '150.00' }]), REF)).body.error.message).toMatch(/เกินยอดค้างจ่ายใน Buddy ณ 31\/12\/2569 ซึ่งเหลือ 100\.00/);
+    expect((await send(jv('60.00', [{ hr_employee_code: 'hr01', amount: '40.00' }]), REF)).body.error.message).toMatch(/รวม 40\.00 ไม่เท่ากับยอดเดบิตบัญชีค่าคอมมิชชั่นค้างจ่ายในใบสำคัญ 60\.00/);
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM gl_journal WHERE source_ref = ${REF}`.execute(database.db)).rows[0]!.n).toBe(0);
+    // ถูก: จ่าย 60 → ค้าง 40 · ดึงซ้ำโดยไม่นับใบสำคัญเดือนนี้ = เห็น 100 เท่าเดิม
+    const r1 = await send(jv('60.00', [{ hr_employee_code: 'hr01', amount: '60.00' }]), REF);
+    expect(r1.status).toBe(201);
+    p = await pull('as_of=2026-12-31');
+    expect(p.body.rows).toEqual([expect.objectContaining({ hr_employee_code: 'HR01', outstanding: '40.00' })]);
+    expect((await pull(`as_of=2026-12-31&exclude_ref=${REF}`)).body.rows).toEqual([expect.objectContaining({ outstanding: '100.00' })]);
+    let o = ok(await call('GET', '/api/v1/commission/outstanding?as_of=2026-12-31'));
+    expect(o.rows.find((x: { code: string }) => x.code === 'S1')).toMatchObject({ paid_payroll: '60.00', outstanding: '40.00' });
+    // ส่งซ้ำรุ่นเดิม = ไม่ลงซ้ำ · รุ่นใหม่จ่ายครบ 100 = แทนของเดิม
+    expect((await send(jv('60.00', [{ hr_employee_code: 'HR01', amount: '60.00' }]), REF)).body.duplicate).toBe(true);
+    expect((await send(jv('100.00', [{ hr_employee_code: 'HR01', amount: '100.00' }]), REF, '2')).status).toBe(200);
+    expect((await pull('as_of=2026-12-31')).body.rows).toEqual([]);
+    // รอบค่าคอมฯ ที่ WTS-HR จ่ายแล้วยกเลิกไม่ได้ · ยกเลิกใบสำคัญเงินเดือน = กลับมาค้างจ่าย
+    expect((await call('POST', `/api/v1/commission/runs/${ids.run1}/cancel`, { reason: 'ทดสอบ' })).body.error.message).toMatch(/จ่ายค่าคอมฯ ของ S1 ไปแล้ว/);
+    const c = await app.inject({ method: 'POST', url: `/api/v1/gl/journals/${r1.body.id}/cancel`, payload: { reason: 'ทดสอบ' }, headers: H(REF) });
+    expect(c.statusCode).toBe(200);
+    o = ok(await call('GET', '/api/v1/commission/outstanding?as_of=2026-12-31'));
+    expect(o.rows.find((x: { code: string }) => x.code === 'S1')).toMatchObject({ paid_payroll: '0.00', outstanding: '100.00' });
+    ok(await call('PUT', '/api/v1/company/payroll-source', { source: 'buddy' }));
+  });
+
   it('other company and other customer cannot see or change anything', async () => {
     const tryAll = async () => [
       (await call('GET', `/api/v1/commission/runs/${ids.run1}`)).status,
@@ -191,6 +241,8 @@ describe('HANDOFF 230: salespersons, commission schemes, accrued commission', ()
     expect(await tryAll()).toEqual(Array(6).fill(404));
     expect(ok(await call('GET', '/api/v1/commission/runs'))).toEqual([]);
     expect(ok(await call('GET', '/api/v1/commission/schemes'))).toEqual([]);
+    // WTS-HR (HANDOFF 254): บริษัท B ไม่เห็นค่าคอมฯ ค้างจ่ายของ A
+    expect(ok(await call('GET', '/api/v1/hr/commission?as_of=2026-12-31')).rows).toEqual([]);
     expect((await preview('2026-01-01', '2026-12-31')).people).toEqual([]);
     expect(ok(await call('GET', '/api/v1/commission/outstanding?as_of=2026-12-31')).rows).toEqual([]);
     const platform = cookie;

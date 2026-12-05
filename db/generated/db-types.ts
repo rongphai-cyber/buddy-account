@@ -2584,6 +2584,8 @@ export interface MdSalespersonTable {
   supplier_id: Gen<string | null>;
   /** แบบค่าคอมมิชชั่น (ว่าง = อัตราค่าคอมฯ % ของยอดขายก่อน VAT เมื่อเก็บเงินได้แล้ว) */
   commission_scheme_id: Gen<string | null>;
+  /** รหัสพนักงานใน WTS-HR (HANDOFF 254 · บริษัทที่ทำเงินเดือนที่ WTS-HR) — ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือนของ WTS-HR · รหัส 1 รหัสผูกพนักงานขายได้ 1 รหัส */
+  hr_employee_code: Gen<string | null>;
   /** เวลาสร้าง */
   created_at: Gen<string>;
   /** ผู้สร้าง */
@@ -4108,6 +4110,33 @@ export interface GlJournalLineTable {
   resolved_from: Gen<string | null>;
   /** บัญชีเดิมก่อนแก้ */
   changed_from_account_id: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** ค่าคอมฯ ค้างจ่ายที่ระบบเงินเดือนภายนอก (WTS-HR) จ่ายในใบสำคัญนี้ (HANDOFF 254) — ลดยอดค้างจ่ายของพนักงานขาย · ใบสำคัญยกเลิก/ลบ = ไม่นับ */
+export interface GlJournalCommissionTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** ใบสำคัญ */
+  journal_id: string;
+  /** พนักงานขาย */
+  salesperson_id: string;
+  /** ค่าคอมฯ ที่จ่าย */
+  amount: string;
   /** เวลาสร้าง */
   created_at: Gen<string>;
   /** ผู้สร้าง */
@@ -5794,6 +5823,7 @@ export interface DB {
   md_serial_service: MdSerialServiceTable;
   gl_journal: GlJournalTable;
   gl_journal_line: GlJournalLineTable;
+  gl_journal_commission: GlJournalCommissionTable;
   gl_balance: GlBalanceTable;
   gl_inventory_balance: GlInventoryBalanceTable;
   fin_bank_statement: FinBankStatementTable;

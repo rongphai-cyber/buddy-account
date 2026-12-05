@@ -556,6 +556,8 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/commission/setup': M('SA.COM', 'read'), 'GET /api/v1/commission/preview': M('SA.COM', 'read'), 'GET /api/v1/commission/runs': M('SA.COM', 'read'),
   'GET /api/v1/commission/runs/:id': M('SA.COM', 'read'), 'POST /api/v1/commission/runs': M('SA.COM', 'add'), 'POST /api/v1/commission/runs/:id/cancel': M('SA.COM', 'cancel'),
   'DELETE /api/v1/commission/runs/:id': M('SA.COM', 'delete'), 'GET /api/v1/commission/outstanding': M('SA.COM', 'read'),
+  // WTS-HR ดึงค่าคอมฯ ค้างจ่ายเข้ารอบเงินเดือน (HANDOFF 254 ระยะ 2) — สิทธิ์เดียวกับส่งใบสำคัญเงินเดือนเข้ามา
+  'GET /api/v1/hr/commission': M('GL.JNL', 'add'),
   'GET /api/v1/gl/inventory-accounts': M('GL.INV', 'read'), 'GET /api/v1/gl/inventory': M('GL.INV', 'read'), 'PUT /api/v1/gl/inventory': M('GL.INV', 'edit'), 'POST /api/v1/gl/inventory/compute': M('GL.INV', 'edit'),
   // ทะเบียนเช็ค: สิทธิ์ตามทิศทาง เช็ครับ (FI.BK.CR/CL) · เช็คจ่าย (FI.BK.CP/PC)
   'GET /api/v1/cheques': CHQ('FI.BK.CR', 'FI.BK.CP', 'read'), 'GET /api/v1/cheques/:id': CHQ('FI.BK.CR', 'FI.BK.CP', 'read'), 'POST /api/v1/cheques': CHQ('FI.BK.CR', 'FI.BK.CP', 'add'),

@@ -399,6 +399,8 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
     sales_area_code: str(10), commission_rate: num, address: str(500), zip_code: str(10), ...addrShape, phone: str(60), tax_id: str(20), social_security_no: str(20), status: z.enum(['A', 'I']).default('A'),
     // ค่าคอมมิชชั่น (HANDOFF 230)
     salesperson_kind: z.enum(['E', 'P', 'C']).default('E'), employee_id: uuid.nullable().optional(), supplier_id: uuid.nullable().optional(), commission_scheme_id: uuid.nullable().optional(),
+    // บริษัทที่ทำเงินเดือนที่ WTS-HR (HANDOFF 254): รหัสพนักงานใน WTS-HR — ค่าคอมฯ ค้างจ่ายดึงเข้ารอบเงินเดือนของ WTS-HR
+    hr_employee_code: z.string().trim().toUpperCase().max(20).nullable().optional(),
     fiscal_year_id: uuid.optional(), targets: z.array(z.object({ period_id: uuid, amount: num })).max(24).default([]),
   });
   /** เป้าการขาย 24 งวด นับจากต้นปีบัญชี (ปีที่เลือกหรือตามวันทำการ) */
@@ -414,7 +416,7 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
     const a = requireCompany(req);
     const q = parse(z.object({ status: z.enum(['A', 'I', 'all']).default('all') }), req.query);
     let s = db.selectFrom('md_salesperson as s').leftJoin('md_commission_scheme as cs', 'cs.id', 's.commission_scheme_id').select(['s.id', 's.code', 's.name', 's.position', 's.salesperson_type', 's.sales_area_code', 's.commission_rate', 's.phone', 's.status',
-      's.salesperson_kind', 's.employee_id', 's.supplier_id', 's.commission_scheme_id', 'cs.code as scheme_code', 'cs.name as scheme_name',
+      's.salesperson_kind', 's.employee_id', 's.supplier_id', 's.commission_scheme_id', 's.hr_employee_code', 'cs.code as scheme_code', 'cs.name as scheme_name',
       sql<number>`(SELECT count(*) FROM md_customer c WHERE c.salesperson_id = s.id AND c.deleted_at IS NULL)`.as('customer_count')])
       .where('s.company_id', '=', a.companyId).where('s.deleted_at', 'is', null);
     if (q.status !== 'all') s = s.where('s.status', '=', q.status);
@@ -448,12 +450,17 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
       const other = await db.selectFrom('md_salesperson').select('code').where('company_id', '=', a.companyId).where(col, '=', v).where('deleted_at', 'is', null).where('id', '<>', id ?? '00000000-0000-0000-0000-000000000000').executeTakeFirst();
       if (other) throw badRequest(`${label}นี้ผูกกับพนักงานขาย ${other.code} อยู่แล้ว — เลือก${label}อื่น หรือเอาออกจาก ${other.code} ก่อน`, [{ field: col, message: `เลือก${label}อื่น` }]);
     }
+    const hrCode = b.salesperson_kind === 'E' ? b.hr_employee_code || null : null;
+    if (hrCode) {
+      const other = await db.selectFrom('md_salesperson').select('code').where('company_id', '=', a.companyId).where('hr_employee_code', '=', hrCode).where('deleted_at', 'is', null).where('id', '<>', id ?? '00000000-0000-0000-0000-000000000000').executeTakeFirst();
+      if (other) throw badRequest(`รหัสพนักงาน WTS-HR ${hrCode} ผูกกับพนักงานขาย ${other.code} อยู่แล้ว — ใช้รหัสอื่น หรือเอาออกจาก ${other.code} ก่อน`, [{ field: 'hr_employee_code', message: 'ใช้รหัสอื่น' }]);
+    }
     const { periods } = await targetPeriods(a, b.fiscal_year_id);
     const allowed = new Set(periods.map((p) => p.id));
     if (b.targets.some((t) => !allowed.has(t.period_id))) throw badRequest('งวดของเป้าการขายไม่อยู่ใน 24 งวดของปีที่เลือก');
     const { targets, fiscal_year_id: _fy, ...h } = b;
     const row = { ...h, tax_id: b.tax_id ? b.tax_id.replace(/[\s-]/g, '') : null, commission_rate: b.commission_rate === null ? null : String(b.commission_rate),
-      employee_id: b.employee_id || null, supplier_id: b.supplier_id || null, commission_scheme_id: b.commission_scheme_id || null };
+      employee_id: b.employee_id || null, supplier_id: b.supplier_id || null, commission_scheme_id: b.commission_scheme_id || null, hr_employee_code: hrCode };
     return db.transaction().execute(async (tx) => {
       let sid = id;
       if (id) {

@@ -5456,5 +5456,16 @@
  "ลูกค้านี้ยังไม่ได้เปิดใช้ {0} หรือหมดอายุแล้ว — ติดต่อผู้ให้บริการ": "This customer has not enabled {0} or it has expired — contact the Service Provider",
  "เดือน {0}/{1} มีใบสำคัญเงินเดือนจาก WTS-HR แล้ว ({2} อ้างอิง {3}) — 1 บริษัททำเงินเดือนได้ที่เดียว ไม่บันทึกรอบนี้เพื่อกันลงเงินเดือนซ้ำ · ถ้าจะทำเงินเดือนเดือนนี้ใน Buddy: ยกเลิกใบสำคัญนั้นที่ WTS-HR ก่อน แล้วบันทึกอีกครั้ง": "Month {0}/{1} already has a payroll voucher from WTS-HR ({2} ref. {3}) — each company does payroll in one place only, so this run is not saved to avoid posting payroll twice · To do this month's payroll in Buddy: cancel that voucher in WTS-HR first, then save again",
  "เปลี่ยนที่ทำเงินเดือน": "Change where payroll is done",
- "ไม่พบลูกค้าในบัตรผ่าน — {0}": "The customer in the sign-in pass was not found — {0}"
+ "ไม่พบลูกค้าในบัตรผ่าน — {0}": "The customer in the sign-in pass was not found — {0}",
+ "รหัสพนักงานใน WTS-HR": "WTS-HR employee code",
+ "ค่าคอมฯ ของ {0} (รหัสพนักงาน {1}) {2} เกินยอดค้างจ่ายใน Buddy ณ {3} ซึ่งเหลือ {4} — ดึงค่าคอมฯ จาก Buddy ใหม่แล้วส่งอีกครั้ง": "Commission for {0} (employee code {1}) of {2} is more than the outstanding commission in Buddy as of {3}, which is {4} — pull commission from Buddy again, then resend",
+ "ค่าคอมฯ ของรหัสพนักงาน {0} ต้องมากกว่า 0": "Commission for employee code {0} must be more than 0",
+ "ค่าคอมฯ ของรหัสพนักงาน {0} ส่งมาซ้ำ — รวมเป็นบรรทัดเดียว": "Commission for employee code {0} was sent twice — combine it into one line",
+ "ค่าคอมฯ ที่ส่งมารวม {0} ไม่เท่ากับยอดเดบิตบัญชีค่าคอมมิชชั่นค้างจ่ายในใบสำคัญ {1} — ใน WTS-HR ให้รายการค่าคอมมิชชั่นลงบัญชีค่าคอมมิชชั่นค้างจ่าย แล้วส่งใหม่": "Commission sent totals {0}, which does not equal the debit to the commission payable account in the voucher, {1} — in WTS-HR, post the commission item to the commission payable account, then resend",
+ "บริษัทนี้ทำเงินเดือนที่ WTS-HR — ใส่รหัสพนักงานของคนนี้ใน WTS-HR แล้ว WTS-HR ดึงค่าคอมฯ ค้างจ่ายเข้ารอบเงินเดือนให้เอง": "This company runs payroll in WTS-HR — enter this person's WTS-HR employee code and WTS-HR pulls the outstanding commission into payroll automatically",
+ "ยกเลิก {0} ไม่ได้ — จ่ายค่าคอมฯ ของ {1} ไปแล้ว (รอบเงินเดือน/ใบสำคัญเงินเดือนจาก WTS-HR/ใบสำคัญจ่าย) ต้องยกเลิกการจ่ายนั้นก่อน": "Cannot cancel {0} — commission for {1} has already been paid (payroll run / payroll voucher from WTS-HR / payment voucher); cancel that payment first",
+ "รหัสพนักงาน WTS-HR {0} ผูกกับพนักงานขาย {1} อยู่แล้ว — ใช้รหัสอื่น หรือเอาออกจาก {2} ก่อน": "WTS-HR employee code {0} is already linked to salesperson {1} — use another code or remove it from {2} first",
+ "รหัสพนักงาน {0} ยังไม่ได้ผูกกับพนักงานขายใน Buddy — เปิด Buddy › ขาย › พนักงานขาย แล้วใส่ \"รหัสพนักงานใน WTS-HR\" ก่อน": "Employee code {0} is not linked to a salesperson in Buddy — open Buddy › Sales › Salespersons and enter the \"WTS-HR employee code\" first",
+ "เดือน {0}/{1} บันทึกรอบเงินเดือนใน Buddy แล้ว ({2}) จึงรับใบสำคัญเงินเดือนจาก {3} (อ้างอิง {4}) ไม่ได้ — 1 บริษัททำเงินเดือนได้ที่เดียว · ถ้าจะใช้ยอดจาก {5}: ยกเลิกรอบเงินเดือนนั้นใน Buddy (เงินเดือน › รอบเงินเดือน) ก่อน แล้วส่งใหม่": "Month {0}/{1} already has a payroll run posted in Buddy ({2}), so the payroll voucher from {3} (reference {4}) cannot be accepted — a company runs payroll in one place only · to use the amounts from {5}: cancel that payroll run in Buddy (Payroll › Payroll runs) first, then resend",
+ "ใช้รหัสอื่น": "Use another code"
 }
