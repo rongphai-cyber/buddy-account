@@ -299,6 +299,8 @@ export const VIEWER_OWN_ACCOUNT_ROUTES = [
   'POST /api/v1/sync/bootstrap', 'POST /api/v1/sync/pull', 'POST /api/v1/sync/push', 'POST /api/v1/sync/setup-branch', 'POST /api/v1/sync/now',
   // เปิดโปรแกรมอื่นจาก Hub (ตรวจสิทธิ์เปิดโปรแกรมของผู้ใช้ในตัว API)
   'POST /api/v1/hub/launch',
+  // WTS-HR ขอรายชื่อบริษัทด้วยบัตรผ่าน (ไม่ต้องเข้าระบบ · อ่านอย่างเดียว · ตอบ 401 เมื่อไม่มีบัตรผ่าน)
+  'POST /api/v1/sso/companies',
   // POST ที่อ่านอย่างเดียว: ตรวจแฟ้มสำรอง (ไม่นำกลับ) · รายงาน (ส่งเงื่อนไขทาง body)
   'POST /api/v1/backup/verify', 'POST /api/v1/rpt/:code/run',
   // HANDOFF 215: ส่งออก Excel จากหน้ารายการ — อ่านอย่างเดียว (ตรวจสิทธิ์พิมพ์ของเมนูหน้าจอ + สิทธิ์อ่านของ API รายการในตัว API)
@@ -582,7 +584,7 @@ export const API_RULES: Record<string, Rule> = {
   // สิทธิ์โมดูลระดับลูกค้า (docs/17 B0.6): ลูกค้าดูของตัวเอง · เจ้าหน้าที่ผู้ให้บริการตั้งค่า (ตรวจในตัวจัดการ)
   'GET /api/v1/tenant/modules': SELF, 'GET /api/v1/tenants/:id/modules': SELF, 'PUT /api/v1/tenants/:id/modules': SELF,
   // Hub + ล็อกอินกลาง (docs/17 B6): ไทล์/ออกบัตรผ่านของผู้ใช้เอง (ตรวจสิทธิ์โมดูลในตัวจัดการ) · กุญแจสาธารณะเปิดให้ทุกคน · โปรแกรมอื่นรายงานคิวด้วยกุญแจ API ของบริษัท
-  'GET /api/v1/hub': SELF, 'POST /api/v1/hub/launch': SELF, 'GET /api/v1/sso/jwks': OPEN, 'PUT /api/v1/source-status': LOOKUP,
+  'GET /api/v1/hub': SELF, 'POST /api/v1/hub/launch': SELF, 'GET /api/v1/sso/jwks': OPEN, 'POST /api/v1/sso/companies': OPEN, 'PUT /api/v1/source-status': LOOKUP,
   'GET /api/v1/salespersons': LOOKUP, 'GET /api/v1/salespersons/:id': LOOKUP, 'POST /api/v1/salespersons': M('SA.SLM', 'add'),
   'PUT /api/v1/salespersons/:id': M('SA.SLM', 'edit'), 'DELETE /api/v1/salespersons/:id': M('SA.SLM', 'delete'),
   // ระบบความปลอดภัย (S-SEC-01/02/03)

@@ -1,12 +1,16 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { aggregateSync, d, HUB_APPS, HUB_ORDER, hubTileState, isTenantModuleKey, syncStateOf, syncText, tenantModuleStatus, TENANT_MODULES, userCanOpen, type TenantModuleKey } from '@buddy/core';
+import { aggregateSync, d, HUB_APPS, HUB_ORDER, hubTileState, isTenantModuleKey, normalizeAppAccess, syncStateOf, syncText, tenantModuleStatus, TENANT_MODULES, userCanOpen, type TenantModuleKey } from '@buddy/core';
 import type { Db } from '../db.js';
 import type { Config } from '../config.js';
 import { AppError, badRequest, forbidden, parse, requireCompany } from '../http.js';
 import { logActivity } from '../audit.js';
-import { jwks, signSsoToken, SSO_TTL_SECONDS } from '../sso.js';
+import { jwks, signSsoToken, SSO_TTL_SECONDS, verifySsoToken, type SsoClaims } from '../sso.js';
+import { companiesForUser, requireDemoForProvider, tenantActive } from './auth.js';
+import { companyAddressAt } from './company-address.js';
+import { vatStatusOn } from './company-vat.js';
+import { payrollSource } from './wts.js';
 
 /**
  * ที่อยู่โปรแกรมที่ Hub เปิดได้ (HANDOFF 204 C4 — กันตั้งไทล์ของลูกค้าให้ชี้ไปเครื่องของผู้อื่นแล้วดักบัตรผ่าน buddy_sso):
@@ -77,6 +81,67 @@ export function hubRoutes(app: FastifyInstance, db: Db, cfg: Config) {
   const keySet = async () => jwks();
   app.get('/.well-known/jwks.json', keySet);
   app.get('/api/v1/sso/jwks', keySet);
+
+  /**
+   * รายชื่อบริษัทสำหรับ WTS-HR (สำนักงานบัญชี: ลูกค้า 1 รายมีหลายกิจการ — บางกิจการทำเงินเดือนที่ WTS-HR บางกิจการที่ Buddy)
+   * POST /api/v1/sso/companies { token } — WTS-HR เรียกจากเครื่องแม่ข่ายทันทีหลังรับบัตรผ่าน (ไม่มี session/กุญแจ API · บัตรผ่านคือหลักฐานตัวตน)
+   *  - ตรวจแบบผู้รับบัตรผ่าน (verifySsoToken): ลายเซ็นด้วยกุญแจของเครื่องนี้ · exp (เผื่อนาฬิกา 60 วินาที) · aud = wts-sop เท่านั้น
+   *    ไม่ตรวจ iss: ลายเซ็นของกุญแจเครื่องนี้ยืนยันผู้ออกแล้ว และ iss เป็นชื่อเว็บที่ผู้ใช้เปิด (WTS-HR เรียกได้ทั้ง app และ buddy-api)
+   *  - ไม่จด jti: อ่านอย่างเดียว ใช้ซ้ำได้จนหมดอายุ (WTS-HR เป็นผู้จด jti ตอนเข้าระบบ)
+   *  - ลูกค้าและผู้ใช้มาจากบัตรผ่านที่ลงนามเท่านั้น ไม่รับรหัสลูกค้า/บริษัทจาก body (CLAUDE.md 7 · 7.1) · ตรวจผู้ใช้ซ้ำจากฐานข้อมูล (ถูกระงับ/ถอนสิทธิ์ = มีผลทันที)
+   *  - บริษัทที่ตอบ = companiesForUser (กติกาเดียวกับตัวเลือกบริษัท) เฉพาะลูกค้าในบัตรผ่าน · เจ้าหน้าที่ผู้ให้บริการได้เฉพาะลูกค้าข้อมูลตัวอย่าง (HANDOFF 204)
+   */
+  app.post('/api/v1/sso/companies', async (req) => {
+    const { token } = parse(z.object({ token: z.string({ required_error: 'ส่ง token = บัตรผ่านที่ได้จาก Buddy (ส่วนหลัง #buddy_sso=)' }).trim().min(1, 'ส่ง token = บัตรผ่านที่ได้จาก Buddy (ส่วนหลัง #buddy_sso=)').max(8000) }), req.body ?? {});
+    const again = 'กลับไปที่ Buddy แล้วกดเปิด WTS-HR จากหน้าเปิดโปรแกรมใหม่';
+    let c: SsoClaims;
+    try { c = verifySsoToken(token, jwks(), HUB_APPS.hr.audience!); } catch (e) {
+      const m = e instanceof Error && /[฀-๿]/.test(e.message) ? e.message : 'บัตรผ่านไม่ถูกรูปแบบ';
+      throw new AppError(401, 'SSO_INVALID', `บัตรผ่านใช้ไม่ได้: ${m} — ${again}`);
+    }
+    const tenantId = c.buddy?.tenant?.id ?? null;
+    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRe.test(String(c.sub)) || (tenantId && !uuidRe.test(tenantId))) throw new AppError(401, 'SSO_INVALID', `บัตรผ่านไม่ถูกรูปแบบ — ${again}`);
+    const u = await db.selectFrom('sys_user as u')
+      .leftJoin('sys_user_group as g', (j) => j.onRef('g.id', '=', 'u.user_group_id').on('g.deleted_at', 'is', null))
+      .leftJoin('sys_tenant as t', 't.id', 'u.tenant_id')
+      .select(['u.id', 'u.status', 'u.tenant_id', 'u.app_access', 'g.code as group_code', 'g.tenant_id as group_tenant_id', 't.status as tenant_status', 't.expires_on as tenant_expires'])
+      .where('u.id', '=', c.sub).where('u.deleted_at', 'is', null).executeTakeFirst();
+    if (!u || u.status !== 'A' || (u.tenant_id && !tenantActive(u.tenant_status, u.tenant_expires))) throw new AppError(401, 'SSO_USER_INACTIVE', 'ผู้ใช้ในบัตรผ่านถูกระงับ ถูกลบ หรือลูกค้าหมดอายุการใช้งาน — ติดต่อผู้ดูแลระบบของบริษัท');
+    // ผู้ดูแลระบบ = กลุ่ม ADMIN ของ tenant เดียวกับผู้ใช้ (กติกาเดียวกับ loadSession)
+    const isAdmin = u.group_code === 'ADMIN' && (u.group_tenant_id ?? null) === (u.tenant_id ?? null);
+    const who = { userId: u.id, isAdmin, isPlatform: isAdmin && !u.tenant_id, tenantId: u.tenant_id };
+    if (!tenantId) throw new AppError(403, 'SSO_NO_TENANT', 'บัตรผ่านนี้ไม่ได้ออกจากบริษัทของลูกค้า — เลือกบริษัทของลูกค้าใน Buddy แล้วกดเปิด WTS-HR ใหม่');
+    if (!who.isPlatform && who.tenantId !== tenantId) throw new AppError(401, 'SSO_INVALID', `บัตรผ่านไม่ตรงกับลูกค้าของผู้ใช้ — ${again}`);
+    await requireDemoForProvider(db, who, tenantId);
+    if (!userCanOpen(normalizeAppAccess(u.app_access), 'hr', isAdmin)) throw forbidden(`ผู้ดูแลระบบยังไม่ให้สิทธิ์คุณเปิด ${HUB_APPS.hr.name} — ขอสิทธิ์จากผู้ดูแลระบบของบริษัท (อื่น ๆ › ผู้ใช้งานและสิทธิ์ › โปรแกรมที่เปิดได้)`);
+    const mod = tenantModuleStatus(await tenantRows(db, tenantId), today()).find((x) => x.key === 'hr');
+    if (!mod?.active) throw forbidden(`ลูกค้านี้ยังไม่ได้เปิดใช้ ${HUB_APPS.hr.name} หรือหมดอายุแล้ว — ติดต่อผู้ให้บริการ`);
+    const tenant = await db.selectFrom('sys_tenant').select(['code', 'name']).where('id', '=', tenantId).where('deleted_at', 'is', null).executeTakeFirst();
+    if (!tenant) throw new AppError(401, 'SSO_INVALID', `ไม่พบลูกค้าในบัตรผ่าน — ${again}`);
+    const list = (await companiesForUser(db, who)).filter((x) => x.tenant_id === tenantId);
+    const ids = list.map((x) => x.id);
+    const info = ids.length ? await db.selectFrom('sys_company').select(['id', 'name_en', 'tax_id', 'phone', 'social_security_no']).where('id', 'in', ids).execute() : [];
+    const hq = ids.length ? await db.selectFrom('sys_branch').select(['company_id', 'tax_branch_no']).where('company_id', 'in', ids).where('is_head_office', '=', true).where('deleted_at', 'is', null).execute() : [];
+    const day = today();
+    const oneLine = (t: string | null | undefined, zip: string | null | undefined) => {
+      const s = (t ?? '').replace(/\s*\n\s*/g, ' ').trim();
+      return s && zip && !s.includes(zip) ? `${s} ${zip}` : s;
+    };
+    const companies = [];
+    for (const x of list) {
+      const i = info.find((r) => r.id === x.id);
+      const at = await companyAddressAt(db, x.id, day, null);
+      companies.push({
+        code: x.code, name_th: x.name_th, name_en: i?.name_en ?? null, tax_id: i?.tax_id ?? null,
+        branch_no: String(hq.find((b) => b.company_id === x.id)?.tax_branch_no ?? '0').padStart(5, '0'),
+        address_th: oneLine(at.address_th, at.zip_code), address_en: oneLine(at.address_en, at.zip_code) || null, zip_code: at.zip_code ?? null,
+        phone: i?.phone ?? null, social_security_no: i?.social_security_no ?? null,
+        vat_registered: (await vatStatusOn(db, x.id, day)).registered, pay_source: await payrollSource(db, x.id),
+      });
+    }
+    return { tenant: { code: tenant.code, name: tenant.name }, companies };
+  });
 
   app.get('/api/v1/hub', async (req) => {
     const a = requireCompany(req);

@@ -6,6 +6,7 @@ import { AppError, requireCompany } from '../http.js';
 import { logActivity } from '../audit.js';
 import { periodFor } from './gl/journals.js';
 import { branchStateOf } from './sync/branch.js';
+import { payrollSource } from './wts.js';
 
 /**
  * WTS Connect v1 (docs/17 ข้อ 3.1 · B0.1): เอกสารที่ระบบอื่น (WTS-POS WTS-Living WTS-HR) ส่งเข้าผ่านกุญแจ API
@@ -102,6 +103,25 @@ async function checkTotals(database: Database, companyId: string, table: 'doc_he
     diff.map((x) => ({ field: `source_totals.${x.field}`, message: `ต้นทาง ${x.source} · Buddy ${x.buddy} · ต่าง ${x.diff}` })));
 }
 
+/**
+ * ทำเงินเดือนที่เดียว (สำนักงานบัญชี: บางกิจการทำที่ WTS-HR บางกิจการที่ Buddy): ใบสำคัญจาก WTS-HR (X-Source-System wts-sop)
+ * รับเฉพาะบริษัทที่ตั้ง "ทำเงินเดือนที่" = WTS-HR (ค่าตั้ง pay.source) — ใช้กับการสร้างใบใหม่และการส่งรุ่นใหม่ (แก้ใบเดิม)
+ * ส่งซ้ำรุ่นเดิมของเลขอ้างอิงที่รับไว้แล้ว ยังตอบใบเดิมตามปกติ (ไม่ถูกด่านนี้)
+ */
+async function guardPayrollSource(database: Database, companyId: string, url: string, s: Source) {
+  if (s.system !== 'wts-sop' || url !== '/api/v1/gl/journals') return;
+  if ((await payrollSource(database.db, companyId)) === 'wts-sop') {
+    // ทางกลับ: เดือนนี้บันทึกรอบเงินเดือนใน Buddy ไปแล้ว (ก่อนเปลี่ยนมาทำที่ WTS-HR) → ไม่รับซ้ำ · เดือน = YYYY-MM ในเลขอ้างอิง sop:<รหัส>:<YYYY-MM>[:ADJn]
+    const ym = /^sop:.+:(\d{4}-\d{2})(?::ADJ\d+)?$/.exec(s.ref)?.[1];
+    if (!ym) return;
+    const run = (await sql<{ doc_no: string | null }>`SELECT doc_no FROM pay_run WHERE company_id = ${companyId} AND status IN ('N','P')
+      AND deleted_at IS NULL AND to_char(tax_month, 'YYYY-MM') = ${ym} ORDER BY doc_no LIMIT 1`.execute(database.db)).rows[0];
+    if (run) throw new AppError(409, 'PAYROLL_MONTH_IN_BUDDY', `เดือน ${ym.slice(5)}/${Number(ym.slice(0, 4)) + 543} บันทึกรอบเงินเดือนใน Buddy แล้ว (${run.doc_no ?? '-'}) จึงรับใบสำคัญเงินเดือนจาก ${sourceLabel(s.system)} (อ้างอิง ${s.ref}) ไม่ได้ — 1 บริษัททำเงินเดือนได้ที่เดียว · ถ้าจะใช้ยอดจาก ${sourceLabel(s.system)}: ยกเลิกรอบเงินเดือนนั้นใน Buddy (เงินเดือน › รอบเงินเดือน) ก่อน แล้วส่งใหม่`);
+    return;
+  }
+  throw new AppError(409, 'PAYROLL_SOURCE_BUDDY', `บริษัทนี้ตั้งให้ทำเงินเดือนที่ Buddy (เมนูเงินเดือน) จึงรับใบสำคัญเงินเดือนจาก ${sourceLabel(s.system)} ไม่ได้ (อ้างอิง ${s.ref}) — 1 บริษัททำเงินเดือนได้ที่เดียว · ถ้าจะทำเงินเดือนของบริษัทนี้ที่ ${sourceLabel(s.system)}: ผู้ดูแลระบบเข้า Buddy › เริ่มระบบ › รายละเอียดกิจการ › แท็บ ระบบที่ใช้งาน › "ทำเงินเดือนที่" เลือก WTS-HR แล้วส่งใหม่`);
+}
+
 const periodClosed = (s: Source) => new AppError(409, 'PERIOD_CLOSED', `เอกสารอ้างอิง ${s.ref} อยู่ในงวดที่ปิดแล้ว แก้ย้อนหลังไม่ได้ — ส่งเป็นเอกสารปรับปรุงด้วยเลขอ้างอิงใหม่ในงวดที่เปิดอยู่`);
 
 /** API ที่แก้เนื้อหา/ยอดไม่ได้ แต่ทำกับเอกสารจากระบบอื่นได้ (พิมพ์ · หนังสือรับรองที่ได้รับ · ลงบัญชีใหม่ตามค่าตั้ง · คัดลอกเป็นใบใหม่) */
@@ -143,6 +163,7 @@ export async function withSource(database: Database, req: FastifyRequest, reply:
     if (ex.status === 'C') throw new AppError(409, 'SOURCE_CANCELLED', `เอกสาร ${ex.no} (อ้างอิง ${src.ref}) ถูกยกเลิกใน Buddy แล้ว${ex.cancel_reason ? ` — ${ex.cancel_reason}` : ''} · ให้ผู้ดูแลลบเอกสารที่ยกเลิกใน Buddy ก่อน หรือส่งด้วยเลขอ้างอิงใหม่`);
     if (src.version === ex.version) { reply.code(200); return { ...res, source_version: ex.version, duplicate: true }; }
     if (src.version < ex.version) throw new AppError(409, 'STALE_VERSION', `เอกสาร ${ex.no} (อ้างอิง ${src.ref}) เป็นรุ่น ${ex.version} แล้ว — รุ่น ${src.version} ที่ส่งมาเก่ากว่า ไม่บันทึก`);
+    await guardPayrollSource(database, a.companyId, url, src);
     // รุ่นสูงกว่า → แก้เอกสารเดิมด้วย API แก้ไขของเอกสารชนิดนั้น (ใบสำคัญถูกแทนตามปกติ)
     const putKey = `PUT ${url}/:id`;
     const put = handlers.get(putKey);
@@ -158,6 +179,7 @@ export async function withSource(database: Database, req: FastifyRequest, reply:
     reply.code(200);
     return { ...(out as object), ...res, source_version: src.version, updated: true };
   }
+  await guardPayrollSource(database, a.companyId, url, src);
   const out = await call() as { id?: unknown } | null;
   const id = typeof out?.id === 'string' ? out.id : null;
   const table = !id ? null : (await stamp(database, a.companyId, 'doc_header', id, src)) ? 'doc_header' : (await stamp(database, a.companyId, 'gl_journal', id, src)) ? 'gl_journal' : null;

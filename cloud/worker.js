@@ -25,7 +25,7 @@ const APP = {
   gates: {
     'buddy-api.worktruesolution.net': {
       prefixes: ['/api/v1/'],
-      open: ['/api/v1/sso/jwks', '/api/v1/health'],
+      open: ['/api/v1/sso/jwks', '/api/v1/sso/companies', '/api/v1/health'],
       bearer: /^Bearer\s+bk_/i,
       keyHelp: 'ต้องส่งกุญแจ API (Authorization: Bearer bk_…) — สร้างที่ อื่น ๆ › กุญแจ API ของ Buddy',
       notFound: 'ชื่อเว็บนี้สำหรับโปรแกรมเชื่อมต่อ Buddy Account เท่านั้น — เปิดหน้าจอที่ app.worktruesolution.net',

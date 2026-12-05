@@ -7112,6 +7112,14 @@
 ]
 },
 {
+"th": "ทำเงินเดือนที่",
+"n": 4,
+"files": [
+"apps/web/src/components/WtsConnect.tsx",
+"apps/server/src/modules/source.ts"
+]
+},
+{
 "th": "ที่ช่องรหัสว่าง = บันทึก/ยกเลิก",
 "n": 4,
 "files": [
@@ -7544,6 +7552,15 @@
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx",
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "ระบบเงินเดือน",
+"n": 4,
+"files": [
+"apps/web/src/components/ModuleSwitches.tsx",
+"packages/core/src/menu.ts",
+"packages/core/src/settings.ts"
 ]
 },
 {
@@ -8538,13 +8555,6 @@
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/SettleDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx"
-]
-},
-{
-"th": "คิดเงินเดือนที่",
-"n": 3,
-"files": [
-"apps/web/src/components/WtsConnect.tsx"
 ]
 },
 {
@@ -9776,14 +9786,6 @@
 "files": [
 "apps/web/src/pages/parties/Parties.tsx",
 "packages/core/src/doc-calc.ts"
-]
-},
-{
-"th": "ระบบเงินเดือน",
-"n": 3,
-"files": [
-"packages/core/src/menu.ts",
-"packages/core/src/settings.ts"
 ]
 },
 {
@@ -13902,6 +13904,14 @@
 ]
 },
 {
+"th": "บัตรผ่านไม่ถูกรูปแบบ",
+"n": 2,
+"files": [
+"apps/server/src/sso.ts",
+"apps/server/src/modules/hub.ts"
+]
+},
+{
 "th": "บัตรเครดิต",
 "n": 2,
 "files": [
@@ -14539,6 +14549,13 @@
 "files": [
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
+"th": "ผู้ดูแลระบบยังไม่ให้สิทธิ์คุณเปิด {0} — ขอสิทธิ์จากผู้ดูแลระบบของบริษัท (อื่น ๆ › ผู้ใช้งานและสิทธิ์ › โปรแกรมที่เปิดได้)",
+"n": 2,
+"files": [
+"apps/server/src/modules/hub.ts"
 ]
 },
 {
@@ -16888,6 +16905,13 @@
 "files": [
 "apps/web/src/pages/settings/Packages.tsx",
 "apps/server/src/modules/reports/stock.ts"
+]
+},
+{
+"th": "ส่ง token = บัตรผ่านที่ได้จาก Buddy (ส่วนหลัง #buddy_sso=)",
+"n": 2,
+"files": [
+"apps/server/src/modules/hub.ts"
 ]
 },
 {
@@ -20995,7 +21019,7 @@
 ]
 },
 {
-"th": "1 บริษัทคิดเงินเดือนที่เดียว — เลือก WTS-HR แล้วเมนูคิดเงินเดือนของบริษัทนี้ใน Buddy จะปิด (ข้อมูลเดิมไม่หาย)",
+"th": "1 บริษัทลงบัญชีเงินเดือนได้ที่เดียว — WTS-HR: เมนูเงินเดือนของบริษัทนี้ใน Buddy ปิด และรับใบสำคัญเงินเดือนจาก WTS-HR · Buddy: ไม่รับใบสำคัญเงินเดือนจาก WTS-HR (ข้อมูลเดิมไม่หาย)",
 "n": 1,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
@@ -22003,14 +22027,14 @@
 ]
 },
 {
-"th": "? เมนูคิดเงินเดือนของบริษัทนี้ใน Buddy จะปิดทันที — ใบสำคัญเงินเดือนให้ WTS-HR ส่งเข้ามาด้วยกุญแจ API",
+"th": "? เมนูเงินเดือนของบริษัทนี้ใน Buddy จะปิดทันที — ใบสำคัญเงินเดือนให้ WTS-HR ส่งเข้ามาด้วยกุญแจ API",
 "n": 1,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
 ]
 },
 {
-"th": "? เมนูเงินเดือนจะเปิด — ตรวจว่า WTS-HR เลิกส่งใบสำคัญของบริษัทนี้แล้ว",
+"th": "? เมนูเงินเดือนจะเปิด และไม่รับใบสำคัญเงินเดือนจาก WTS-HR อีก — ตรวจว่า WTS-HR เลิกส่งใบสำคัญของบริษัทนี้แล้ว",
 "n": 1,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
@@ -22234,17 +22258,17 @@
 ]
 },
 {
+"th": "Buddy (เมนูเงินเดือน)",
+"n": 1,
+"files": [
+"apps/web/src/components/WtsConnect.tsx"
+]
+},
+{
 "th": "Buddy Account (ระบบบัญชี)",
 "n": 1,
 "files": [
 "packages/core/src/tenant-modules.ts"
-]
-},
-{
-"th": "Buddy Account (เมนูเงินเดือน)",
-"n": 1,
-"files": [
-"apps/web/src/components/WtsConnect.tsx"
 ]
 },
 {
@@ -22840,13 +22864,6 @@
 "n": 1,
 "files": [
 "packages/core/src/tenant-modules.ts"
-]
-},
-{
-"th": "WTS-HR (ส่งใบสำคัญเงินเดือนเข้ามา)",
-"n": 1,
-"files": [
-"apps/web/src/components/WtsConnect.tsx"
 ]
 },
 {
@@ -25916,6 +25933,13 @@
 ]
 },
 {
+"th": "· เปลี่ยนได้เฉพาะผู้มีสิทธิ์แก้รายละเอียดกิจการ",
+"n": 1,
+"files": [
+"apps/web/src/components/WtsConnect.tsx"
+]
+},
+{
 "th": "· เลขที่บิล {0}",
 "n": 1,
 "files": [
@@ -26378,7 +26402,7 @@
 ]
 },
 {
-"th": "กลับมาคิดเงินเดือนใน",
+"th": "กลับมาทำเงินเดือนใน",
 "n": 1,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
@@ -26424,6 +26448,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/Dashboard.tsx"
+]
+},
+{
+"th": "กลับไปที่ Buddy แล้วกดเปิด WTS-HR จากหน้าเปิดโปรแกรมใหม่",
+"n": 1,
+"files": [
+"apps/server/src/modules/hub.ts"
 ]
 },
 {
@@ -38383,6 +38414,13 @@
 ]
 },
 {
+"th": "ทำเงินเดือนที่ Buddy หรือ WTS-HR: ตั้งที่แท็บ ระบบที่ใช้งาน",
+"n": 1,
+"files": [
+"apps/web/src/components/WtsConnect.tsx"
+]
+},
+{
 "th": "ทำแล้ว",
 "n": 1,
 "files": [
@@ -40658,6 +40696,13 @@
 ]
 },
 {
+"th": "บริษัทนี้ตั้งให้ทำเงินเดือนที่ Buddy (เมนูเงินเดือน) จึงรับใบสำคัญเงินเดือนจาก {0} ไม่ได้ (อ้างอิง {1}) — 1 บริษัททำเงินเดือนได้ที่เดียว · ถ้าจะทำเงินเดือนของบริษัทนี้ที่ {2}: ผู้ดูแลระบบเข้า Buddy › เริ่มระบบ › รายละเอียดกิจการ › แท็บ ระบบที่ใช้งาน › \"ทำเงินเดือนที่\" เลือก WTS-HR แล้วส่งใหม่",
+"n": 1,
+"files": [
+"apps/server/src/modules/source.ts"
+]
+},
+{
 "th": "บริษัทนี้บันทึกบัญชีสินค้าแบบ Perpetual — ไม่ต้องลงใบสำคัญปิดสินค้าคงเหลือ",
 "n": 1,
 "files": [
@@ -41603,6 +41648,13 @@
 ]
 },
 {
+"th": "บัตรผ่านนี้ไม่ได้ออกจากบริษัทของลูกค้า — เลือกบริษัทของลูกค้าใน Buddy แล้วกดเปิด WTS-HR ใหม่",
+"n": 1,
+"files": [
+"apps/server/src/modules/hub.ts"
+]
+},
+{
 "th": "บัตรผ่านหมดอายุ — กดเปิดจาก Hub ใหม่",
 "n": 1,
 "files": [
@@ -41624,10 +41676,24 @@
 ]
 },
 {
-"th": "บัตรผ่านไม่ถูกรูปแบบ",
+"th": "บัตรผ่านใช้ไม่ได้: {0} — {1}",
 "n": 1,
 "files": [
-"apps/server/src/sso.ts"
+"apps/server/src/modules/hub.ts"
+]
+},
+{
+"th": "บัตรผ่านไม่ตรงกับลูกค้าของผู้ใช้ — {0}",
+"n": 1,
+"files": [
+"apps/server/src/modules/hub.ts"
+]
+},
+{
+"th": "บัตรผ่านไม่ถูกรูปแบบ — {0}",
+"n": 1,
+"files": [
+"apps/server/src/modules/hub.ts"
 ]
 },
 {
@@ -42569,14 +42635,14 @@
 ]
 },
 {
-"th": "บันทึกแล้ว — คิดเงินเดือนที่ WTS-HR เมนูคิดเงินเดือนใน Buddy ถูกปิด",
+"th": "บันทึกแล้ว — ทำเงินเดือนที่ WTS-HR เมนูเงินเดือนใน Buddy ถูกปิด",
 "n": 1,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
 ]
 },
 {
-"th": "บันทึกแล้ว — คิดเงินเดือนใน Buddy",
+"th": "บันทึกแล้ว — ทำเงินเดือนใน Buddy ไม่รับใบสำคัญเงินเดือนจาก WTS-HR",
 "n": 1,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
@@ -45642,13 +45708,6 @@
 ]
 },
 {
-"th": "ผู้ดูแลระบบยังไม่ให้สิทธิ์คุณเปิด {0} — ขอสิทธิ์จากผู้ดูแลระบบของบริษัท (อื่น ๆ › ผู้ใช้งานและสิทธิ์ › โปรแกรมที่เปิดได้)",
-"n": 1,
-"files": [
-"apps/server/src/modules/hub.ts"
-]
-},
-{
 "th": "ผู้ดูแลสร้างที่สำนักงานใหญ่: เริ่มระบบ › เครื่องสาขา (ออฟไลน์)",
 "n": 1,
 "files": [
@@ -46115,6 +46174,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ผู้ใช้ในบัตรผ่านถูกระงับ ถูกลบ หรือลูกค้าหมดอายุการใช้งาน — ติดต่อผู้ดูแลระบบของบริษัท",
+"n": 1,
+"files": [
+"apps/server/src/modules/hub.ts"
 ]
 },
 {
@@ -58235,6 +58301,13 @@
 ]
 },
 {
+"th": "ลูกค้านี้ยังไม่ได้เปิดใช้ {0} หรือหมดอายุแล้ว — ติดต่อผู้ให้บริการ",
+"n": 1,
+"files": [
+"apps/server/src/modules/hub.ts"
+]
+},
+{
 "th": "ลูกค้านี้ไม่มีบริษัทที่ใช้งานอยู่",
 "n": 1,
 "files": [
@@ -67181,6 +67254,13 @@
 ]
 },
 {
+"th": "เดือน {0}/{1} มีใบสำคัญเงินเดือนจาก WTS-HR แล้ว ({2} อ้างอิง {3}) — 1 บริษัททำเงินเดือนได้ที่เดียว ไม่บันทึกรอบนี้เพื่อกันลงเงินเดือนซ้ำ · ถ้าจะทำเงินเดือนเดือนนี้ใน Buddy: ยกเลิกใบสำคัญนั้นที่ WTS-HR ก่อน แล้วบันทึกอีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/payroll/runs.ts"
+]
+},
+{
 "th": "เดือน/วัน ที่เริ่ม",
 "n": 1,
 "files": [
@@ -67692,7 +67772,7 @@
 ]
 },
 {
-"th": "เปลี่ยนที่คิดเงินเดือน",
+"th": "เปลี่ยนที่ทำเงินเดือน",
 "n": 1,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
@@ -78007,6 +78087,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/depositrefund.ts"
+]
+},
+{
+"th": "ไม่พบลูกค้าในบัตรผ่าน — {0}",
+"n": 1,
+"files": [
+"apps/server/src/modules/hub.ts"
 ]
 },
 {

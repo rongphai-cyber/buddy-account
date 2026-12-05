@@ -3746,6 +3746,8 @@ describe('Buddy Account API (PGlite)', () => {
     const book = (await call('GET', '/api/v1/gl/books')).body[0].id;
     const jv = (amt: string) => ({ journal_book_id: book, voucher_date: '2027-12-02', description: 'เงินเดือน ธ.ค.', lines: [{ account_id: expense, debit: amt }, { account_id: cash, credit: amt }] });
     const ref = { system: 'wts-sop', ref: 'sop:DEMO:2027-12' };
+    const paySrc = async (source: string) => expect((await call('PUT', '/api/v1/company/payroll-source', { source })).status).toBe(200);
+    await paySrc('wts-sop');   // wts-sop journals are accepted only when the company does payroll in WTS-HR
     // ครั้งแรกสร้าง 201 · ส่งซ้ำรุ่นเดิมได้เอกสารเดิม 200
     const a1 = await send('POST', '/api/v1/gl/journals', jv('1000.00'), { ...ref, version: '1' });
     expect([a1.status, a1.body.source_ref, a1.body.source_version]).toEqual([201, ref.ref, 1]);
@@ -3807,6 +3809,7 @@ describe('Buddy Account API (PGlite)', () => {
     // ข้ามบริษัท: เลขอ้างอิงเดียวกันในบริษัทอื่นเป็นคนละเอกสาร · บริษัทอื่นไม่เห็น/แตะเอกสารนี้ไม่ได้
     await call('POST', '/api/v1/auth/select', { company_id: otherCompanyId });
     const okey = (await call('POST', '/api/v1/api-keys', { name: 'WTS-HR B', user_id: adminId })).body.key as string;
+    await paySrc('wts-sop');
     const obook = (await call('GET', '/api/v1/gl/books')).body[0].id;
     const oacc = (await call('GET', '/api/v1/gl/accounts')).body.filter((x: { is_control: boolean; has_children: boolean; use_department: boolean; use_project: boolean; status: string }) => !x.is_control && !x.has_children && !x.use_department && !x.use_project && x.status === 'A').slice(0, 2).map((x: { id: string }) => x.id);
     const b1 = await send('POST', '/api/v1/gl/journals', { journal_book_id: obook, voucher_date: '2026-12-02', description: 'บริษัทอื่น', lines: [{ account_id: oacc[0], debit: '5.00' }, { account_id: oacc[1], credit: '5.00' }] }, { ...ref, version: '3' }, okey);
@@ -3814,6 +3817,7 @@ describe('Buddy Account API (PGlite)', () => {
     expect(b1.body.id).not.toBe(a4.body.id);
     expect((await call('PUT', `/api/v1/gl/journals/${a4.body.id}`, jv('1.00'))).status).toBe(404);
     expect((await send('POST', `/api/v1/cash-sales/${h1.body.id}/cancel`, { reason: 'x' }, pos, okey)).status).toBe(404);
+    await paySrc('buddy');
     await call('POST', '/api/v1/auth/select', { company_id: companyId });
     expect(await n(ref.ref)).toBe(1);
     // B0.2 ยอดต้นทาง: ตรงทุกสตางค์จึงบันทึก · ต่าง 0.01 → 422 ไม่บันทึกอะไรเลย (รวมแก้รุ่นใหม่)
@@ -3838,6 +3842,7 @@ describe('Buddy Account API (PGlite)', () => {
     // ล้างข้อมูลทดสอบ (ระบบต้นทางยกเลิกเอง)
     expect((await send('POST', `/api/v1/cash-sales/${liv.body.id}/cancel`, { reason: 'ล้างข้อมูลทดสอบ' }, { system: 'wts-living', ref: pos.ref })).status).toBe(200);
     expect((await send('POST', `/api/v1/gl/journals/${a4.body.id}/cancel`, { reason: 'ล้างข้อมูลทดสอบ' }, ref)).status).toBe(200);
+    await paySrc('buddy');
   });
   it('POS abbreviated tax invoices in daily cash sale (docs/17 B0.4) + VAT-inclusive base excludes VAT in the VAT file', async () => {
     const typeOf = async (cls: string) => (await call('GET', `/api/v1/trade-defaults/${cls}`)).body.types[0].id as string;

@@ -4,6 +4,7 @@ import type { ModuleSwitch } from '@buddy/core';
 import { api } from '../api';
 import { useCan, useSession } from '../session';
 import { Confirm, ErrorBox, toast } from '../ui';
+import { PayrollSource } from './WtsConnect';
 
 /**
  * ระบบที่ใช้งานของบริษัท (ข้อกำหนดเจ้าของ 30/10/2569: ปิดบางระบบไม่ให้เห็น/ใช้)
@@ -51,6 +52,8 @@ export function ModuleSwitches() {
           {dirty && <button type="button" onClick={() => setOff(saved)}>คืนค่าเดิม</button>}
         </div> : <p className="muted small">เปิด/ปิดระบบได้เฉพาะผู้มีสิทธิ์แก้รายละเอียดกิจการ</p>}
       </div>
+      <h2 className="section-title">ระบบเงินเดือน</h2>
+      <div className="card"><PayrollSource /></div>
       {ask && <Confirm title="ปิดระบบ" okText="ปิดระบบ" danger onOk={save} onClose={() => setAsk(null)}
         text={<>ปิด <b>{ask.map(label).join(', ')}</b> ทั้งบริษัท? เมนูจะหายจากทุกคนในบริษัททันที — ข้อมูลเดิมไม่หาย เปิดกลับได้ที่หน้านี้</>} />}
     </>

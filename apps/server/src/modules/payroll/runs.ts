@@ -35,6 +35,19 @@ export async function assertNotFiled(db: Db, companyId: string, taxMonth: string
     .where('form', 'in', ['PND1', 'SSO']).where('deleted_at', 'is', null).executeTakeFirst();
   if (f) throw badRequest(`เดือนนี้ยื่น${f.form === 'PND1' ? ' ภ.ง.ด.1 ' : 'ประกันสังคม'}แล้ว — แก้/ยกเลิกรอบเงินเดือนไม่ได้ (ถ้าต้องแก้: ยกเลิกการยื่นที่ เงินเดือน › ภาษีและประกันสังคม › การยื่น/นำส่ง แล้วยื่นใหม่ หรือทำรอบเพิ่มเติมแล้วยื่นเพิ่มเติม)`);
 }
+/**
+ * ทำเงินเดือนที่เดียว: เดือนนี้มีใบสำคัญเงินเดือนจาก WTS-HR (source_system wts-sop) ที่ยังใช้งานอยู่ → บันทึกรอบเงินเดือนของ Buddy ไม่ได้ (กันลงเงินเดือนซ้ำ)
+ * เดือนของใบจาก WTS-HR = เดือนในเลขอ้างอิง sop:<รหัสบริษัท>:<YYYY-MM>[:ADJn] (เดือนเงินเดือนที่ WTS-HR ส่ง — วันที่ใบสำคัญอาจเป็นวันจ่ายในเดือนถัดไป)
+ * เลขอ้างอิงไม่เป็นรูปแบบนี้ = ใช้เดือนของวันที่ใบสำคัญแทน · นับเฉพาะใบที่ไม่ยกเลิก (doc_status <> 'C') และไม่ลบ · เทียบกับ pay_run.tax_month
+ */
+export async function assertNoWtsHrPayroll(db: Db, companyId: string, taxMonth: string) {
+  const ym = taxMonth.slice(0, 7);
+  const j = (await sql<{ voucher_no: string; source_ref: string | null }>`SELECT voucher_no, source_ref FROM gl_journal
+    WHERE company_id = ${companyId} AND source_system = 'wts-sop' AND doc_status <> 'C' AND deleted_at IS NULL
+      AND coalesce(substring(source_ref from '^sop:.+:([0-9]{4}-[0-9]{2})(?::ADJ[0-9]+)?$'), to_char(voucher_date, 'YYYY-MM')) = ${ym}
+    ORDER BY voucher_no LIMIT 1`.execute(db)).rows[0];
+  if (j) throw conflict(`เดือน ${ym.slice(5)}/${Number(ym.slice(0, 4)) + 543} มีใบสำคัญเงินเดือนจาก WTS-HR แล้ว (${j.voucher_no} อ้างอิง ${j.source_ref ?? '-'}) — 1 บริษัททำเงินเดือนได้ที่เดียว ไม่บันทึกรอบนี้เพื่อกันลงเงินเดือนซ้ำ · ถ้าจะทำเงินเดือนเดือนนี้ใน Buddy: ยกเลิกใบสำคัญนั้นที่ WTS-HR ก่อน แล้วบันทึกอีกครั้ง`);
+}
 export const mustDraft = (r: Run) => {
   if (r.status !== 'D') throw badRequest(`รอบเงินเดือน ${r.doc_no ?? ''} ${RUN_STATUS_TH[r.status]} — กด "แก้ไข" (เปิดกลับเป็นร่าง) ก่อนจึงแก้ได้`.replace('  ', ' '));
 };
@@ -398,6 +411,7 @@ export function payrollRunRoutes(app: FastifyInstance, db: Db) {
     return db.transaction().execute(async (tx) => {
       const run = await loadRun(tx, a, id, true);
       mustDraft(run);
+      await assertNoWtsHrPayroll(tx, a.companyId, run.tax_month);
       await recalcAll(tx, a, run);
       const det = await runDetail(tx, a, id);
       if (!det.employees.length) throw badRequest('รอบนี้ยังไม่มีพนักงาน — เพิ่มพนักงานก่อนบันทึก');

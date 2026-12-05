@@ -425,4 +425,76 @@ describe('ระบบเงินเดือน', () => {
     expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM gl_default_account WHERE company_id = ${co} AND deleted_at IS NULL`.execute(database.db)).rows[0]!.n).toBe(before);
     cookie = platform;
   });
+
+  it('payroll in one place only: WTS-HR journals need pay.source wts-sop (re-posts stay idempotent) · Buddy run blocked when WTS-HR already posted that month', async () => {
+    await call('POST', '/api/v1/auth/select', { company_id: co });
+    const me = (await call('GET', '/api/v1/auth/me')).body;
+    const key = (await call('POST', '/api/v1/api-keys', { name: 'WTS-HR', user_id: me.user.id })).body.key as string;
+    const send = async (body: unknown, ref: string, version = '1') => {
+      const r = await app.inject({ method: 'POST', url: '/api/v1/gl/journals', payload: body as object,
+        headers: { authorization: `Bearer ${key}`, 'x-source-system': 'wts-sop', 'x-source-ref': ref, 'x-source-version': version } });
+      return { status: r.statusCode, body: JSON.parse(r.body) };
+    };
+    const cancel = async (id: string, ref: string) => (await app.inject({ method: 'POST', url: `/api/v1/gl/journals/${id}/cancel`, payload: { reason: 'ทดสอบ' },
+      headers: { authorization: `Bearer ${key}`, 'x-source-system': 'wts-sop', 'x-source-ref': ref } })).statusCode;
+    const book = (await call('GET', '/api/v1/gl/books')).body[0].id;
+    const salary = (await call('GET', '/api/v1/gl/accounts')).body.find((x: { id: string; is_control: boolean; has_children: boolean; use_department: boolean; use_project: boolean; status: string }) => x.id !== cash && !x.is_control && !x.has_children && !x.use_department && !x.use_project && x.status === 'A').id;
+    const jv = (date: string, amt = '1000.00') => ({ journal_book_id: book, voucher_date: date, description: 'เงินเดือนจาก WTS-HR', lines: [{ account_id: salary, debit: amt }, { account_id: cash, credit: amt }] });
+    const count = async (ref: string) => (await sql<{ n: number }>`SELECT count(*)::int AS n FROM gl_journal WHERE company_id = ${co} AND source_ref = ${ref} AND deleted_at IS NULL`.execute(database.db)).rows[0]!.n;
+    const APR = 'sop:PAYCO:2026-04';
+    // (a) บริษัททำเงินเดือนที่ Buddy (ค่าเริ่มต้น) → ไม่รับ + บอกวิธีแก้ · ไม่มีอะไรถูกบันทึก
+    expect((await call('GET', '/api/v1/company/modules')).body.payroll_source).toBe('buddy');
+    const no = await send(jv('2026-05-05'), APR);
+    expect([no.status, no.body.error.code]).toEqual([409, 'PAYROLL_SOURCE_BUDDY']);
+    expect(no.body.error.message).toMatch(/ทำเงินเดือนที่ Buddy.*เริ่มระบบ › รายละเอียดกิจการ › แท็บ ระบบที่ใช้งาน › "ทำเงินเดือนที่" เลือก WTS-HR/);
+    expect(await count(APR)).toBe(0);
+    // ตั้งเป็น WTS-HR → รับ · ส่งซ้ำได้ใบเดิม (เดือนเงินเดือน = เมษายน ตามเลขอ้างอิง แม้วันที่ใบสำคัญเป็น พ.ค.)
+    expect((await call('PUT', '/api/v1/company/payroll-source', { source: 'wts-sop' })).status).toBe(200);
+    const ok = await send(jv('2026-05-05'), APR);
+    expect(ok.status).toBe(201);
+    // บริษัทกลับมาทำเงินเดือนที่ Buddy: ส่งซ้ำรุ่นเดิมยังได้ใบเดิม (idempotent) · รุ่นใหม่ (แก้ใบ) ไม่รับ
+    expect((await call('PUT', '/api/v1/company/payroll-source', { source: 'buddy' })).status).toBe(200);
+    const dup = await send(jv('2026-05-05'), APR);
+    expect([dup.status, dup.body.id, dup.body.duplicate]).toEqual([200, ok.body.id, true]);
+    expect((await send(jv('2026-05-05', '1200.00'), APR, '2')).body.error.code).toBe('PAYROLL_SOURCE_BUDDY');
+    expect((await call('GET', `/api/v1/gl/journals/${ok.body.id}`)).body.total_debit).toBe('1000.00');
+    // ระบบอื่น (wts-pos) ไม่เกี่ยวกับด่านเงินเดือน
+    const pos = await app.inject({ method: 'POST', url: '/api/v1/gl/journals', payload: jv('2026-05-05', '5.00'), headers: { authorization: `Bearer ${key}`, 'x-source-system': 'wts-pos', 'x-source-ref': 'pos:x:1' } });
+    expect(pos.statusCode).toBe(201);
+    // (b) รอบเงินเดือนของ Buddy เดือนเดียวกัน (เม.ย.) บันทึกไม่ได้ · เดือนอื่นไม่ถูกกัน
+    const apr = (await call('POST', '/api/v1/pay/runs', { month: '2026-04' })).body.id;
+    const blocked = await call('POST', `/api/v1/pay/runs/${apr}/post`);
+    expect([blocked.status, blocked.body.error.message]).toEqual([409, expect.stringMatching(/เดือน 04\/2569 มีใบสำคัญเงินเดือนจาก WTS-HR แล้ว .*sop:PAYCO:2026-04.*ยกเลิกใบสำคัญนั้นที่ WTS-HR ก่อน/)]);
+    expect((await call('GET', `/api/v1/pay/runs/${apr}`)).body.status).toBe('D');
+    // ใบปรับปรุง (:ADJ1) นับเป็นเดือนเดียวกัน · เลขอ้างอิงรูปแบบอื่น = ใช้เดือนของวันที่ใบสำคัญ
+    expect((await call('PUT', '/api/v1/company/payroll-source', { source: 'wts-sop' })).status).toBe(200);
+    const adj = await send(jv('2026-06-03', '10.00'), 'sop:PAYCO:2026-05:ADJ1');
+    const odd = await send(jv('2026-07-10', '10.00'), 'sop-other-7');
+    expect([adj.status, odd.status]).toEqual([201, 201]);
+    expect((await call('PUT', '/api/v1/company/payroll-source', { source: 'buddy' })).status).toBe(200);
+    const may = (await call('POST', '/api/v1/pay/runs', { month: '2026-05' })).body.id;
+    expect((await call('POST', `/api/v1/pay/runs/${may}/post`)).body.error.message).toMatch(/เดือน 05\/2569 .*ADJ1/);
+    const jul = (await call('POST', '/api/v1/pay/runs', { month: '2026-07' })).body.id;
+    expect((await call('POST', `/api/v1/pay/runs/${jul}/post`)).body.error.message).toMatch(/เดือน 07\/2569 /);
+    const jun = (await call('POST', '/api/v1/pay/runs', { month: '2026-06' })).body.id;
+    const junPost = await call('POST', `/api/v1/pay/runs/${jun}/post`);
+    expect([junPost.status, junPost.body.error?.message]).toEqual([200, undefined]);   // ADJ1 ลงวันที่ มิ.ย. แต่เป็นเงินเดือน พ.ค.
+    // ทางกลับ: มิ.ย. บันทึกรอบใน Buddy แล้ว → เปลี่ยนมาทำที่ WTS-HR แล้วส่ง มิ.ย. ไม่รับ (กันซ้ำทั้งสองทาง)
+    expect((await call('PUT', '/api/v1/company/payroll-source', { source: 'wts-sop' })).status).toBe(200);
+    const junHr = await send(jv('2026-07-05'), 'sop:PAYCO:2026-06');
+    expect([junHr.status, junHr.body.error.code]).toEqual([409, 'PAYROLL_MONTH_IN_BUDDY']);
+    expect(junHr.body.error.message).toMatch(/เดือน 06\/2569 บันทึกรอบเงินเดือนใน Buddy แล้ว .*ยกเลิกรอบเงินเดือนนั้นใน Buddy/);
+    expect(await count('sop:PAYCO:2026-06')).toBe(0);
+    expect((await call('PUT', '/api/v1/company/payroll-source', { source: 'buddy' })).status).toBe(200);
+    // อีกบริษัทของลูกค้าเดียวกันไม่ถูกกันด้วยใบของบริษัทนี้
+    await call('POST', '/api/v1/auth/select', { company_id: other });
+    const oApr = (await call('POST', '/api/v1/pay/runs', { month: '2026-04' })).body.id;
+    const oPost = await call('POST', `/api/v1/pay/runs/${oApr}/post`);
+    expect(oPost.body.error?.message ?? '').not.toMatch(/WTS-HR/);
+    await call('POST', '/api/v1/auth/select', { company_id: co });
+    // ยกเลิกใบจาก WTS-HR แล้ว → บันทึกรอบ เม.ย. ใน Buddy ได้
+    for (const [id, ref] of [[ok.body.id, APR], [adj.body.id, 'sop:PAYCO:2026-05:ADJ1'], [odd.body.id, 'sop-other-7']] as const) expect(await cancel(id, ref)).toBe(200);
+    const aprPost = await call('POST', `/api/v1/pay/runs/${apr}/post`);
+    expect([aprPost.status, aprPost.body.error?.message]).toEqual([200, undefined]);
+  });
 });

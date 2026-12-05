@@ -7,7 +7,11 @@ import { Confirm, ErrorBox, toast } from '../ui';
 type Setup = { created: Record<'doc_types' | 'items' | 'warehouses' | 'customers', string[]>; existing: Record<'doc_types' | 'items' | 'warehouses' | 'customers', string[]>; hints: string[] };
 const GROUP: Record<keyof Setup['created'], string> = { doc_types: 'ประเภทเอกสาร', items: 'รหัสรายได้', warehouses: 'คลังระหว่างทาง', customers: 'ลูกค้าแพลตฟอร์ม' };
 
-/** คิดเงินเดือนที่ไหน (docs/17 D7 · B0.5): Buddy หรือ WTS-HR — WTS-HR = ปิดเมนูคิดเงินเดือนใน Buddy (SOP ส่งใบสำคัญเข้ามา) */
+/**
+ * ทำเงินเดือนที่ไหน (docs/17 D7 · B0.5): Buddy หรือ WTS-HR — 1 บริษัททำเงินเดือนได้ที่เดียว (สำนักงานบัญชี: แต่ละกิจการเลือกเอง)
+ * WTS-HR = ปิดเมนูเงินเดือนใน Buddy + รับใบสำคัญเงินเดือนจาก WTS-HR · Buddy = ไม่รับใบสำคัญเงินเดือนจาก WTS-HR (source.ts guardPayrollSource)
+ * อยู่ที่ เริ่มระบบ › รายละเอียดกิจการ › แท็บ ระบบที่ใช้งาน (ModuleSwitches) — ข้อความแจ้งของ API ชี้มาที่นี่
+ */
 export function PayrollSource() {
   const qc = useQueryClient();
   const { refresh } = useSession();
@@ -20,22 +24,23 @@ export function PayrollSource() {
     setAsk(null); setErr(null);
     try {
       await api.put('/api/v1/company/payroll-source', { source });
-      toast(source === 'wts-sop' ? 'บันทึกแล้ว — คิดเงินเดือนที่ WTS-HR เมนูคิดเงินเดือนใน Buddy ถูกปิด' : 'บันทึกแล้ว — คิดเงินเดือนใน Buddy');
+      toast(source === 'wts-sop' ? 'บันทึกแล้ว — ทำเงินเดือนที่ WTS-HR เมนูเงินเดือนใน Buddy ถูกปิด' : 'บันทึกแล้ว — ทำเงินเดือนใน Buddy ไม่รับใบสำคัญเงินเดือนจาก WTS-HR');
       await qc.invalidateQueries({ queryKey: ['company-modules'] }); await refresh();
     } catch (e) { setErr(e); }
   };
   return (
     <div className="pay-source">
       <ErrorBox error={err} />
-      <label className="inline"><b>คิดเงินเดือนที่</b>
-        <select value={cur} disabled={!edit || !q.data} onChange={(e) => setAsk(e.target.value as 'buddy' | 'wts-sop')} aria-label="คิดเงินเดือนที่">
-          <option value="buddy">Buddy Account (เมนูเงินเดือน)</option>
-          <option value="wts-sop">WTS-HR (ส่งใบสำคัญเงินเดือนเข้ามา)</option>
+      <label className="inline"><b>ทำเงินเดือนที่</b>
+        <select value={cur} disabled={!edit || !q.data} onChange={(e) => setAsk(e.target.value as 'buddy' | 'wts-sop')} aria-label="ทำเงินเดือนที่">
+          <option value="buddy">Buddy (เมนูเงินเดือน)</option>
+          <option value="wts-sop">WTS-HR</option>
         </select>
       </label>
-      <span className="muted small"> 1 บริษัทคิดเงินเดือนที่เดียว — เลือก WTS-HR แล้วเมนูคิดเงินเดือนของบริษัทนี้ใน Buddy จะปิด (ข้อมูลเดิมไม่หาย)</span>
-      {ask && ask !== cur && <Confirm title="เปลี่ยนที่คิดเงินเดือน" okText="เปลี่ยน" danger={ask === 'wts-sop'} onOk={() => save(ask)} onClose={() => setAsk(null)}
-        text={ask === 'wts-sop' ? <>คิดเงินเดือนที่ <b>WTS-HR</b>? เมนูคิดเงินเดือนของบริษัทนี้ใน Buddy จะปิดทันที — ใบสำคัญเงินเดือนให้ WTS-HR ส่งเข้ามาด้วยกุญแจ API</> : <>กลับมาคิดเงินเดือนใน <b>Buddy Account</b>? เมนูเงินเดือนจะเปิด — ตรวจว่า WTS-HR เลิกส่งใบสำคัญของบริษัทนี้แล้ว</>} />}
+      <span className="muted small"> 1 บริษัทลงบัญชีเงินเดือนได้ที่เดียว — WTS-HR: เมนูเงินเดือนของบริษัทนี้ใน Buddy ปิด และรับใบสำคัญเงินเดือนจาก WTS-HR · Buddy: ไม่รับใบสำคัญเงินเดือนจาก WTS-HR (ข้อมูลเดิมไม่หาย)</span>
+      {!edit && <span className="muted small"> · เปลี่ยนได้เฉพาะผู้มีสิทธิ์แก้รายละเอียดกิจการ</span>}
+      {ask && ask !== cur && <Confirm title="เปลี่ยนที่ทำเงินเดือน" okText="เปลี่ยน" danger={ask === 'wts-sop'} onOk={() => save(ask)} onClose={() => setAsk(null)}
+        text={ask === 'wts-sop' ? <>ทำเงินเดือนที่ <b>WTS-HR</b>? เมนูเงินเดือนของบริษัทนี้ใน Buddy จะปิดทันที — ใบสำคัญเงินเดือนให้ WTS-HR ส่งเข้ามาด้วยกุญแจ API</> : <>กลับมาทำเงินเดือนใน <b>Buddy</b>? เมนูเงินเดือนจะเปิด และไม่รับใบสำคัญเงินเดือนจาก WTS-HR อีก — ตรวจว่า WTS-HR เลิกส่งใบสำคัญของบริษัทนี้แล้ว</>} />}
     </div>
   );
 }
@@ -63,7 +68,7 @@ export function WtsPosSetup() {
         <p className="hint">ใช้กับ WTS-POS (หน้าร้าน ครัวกลาง แฟรนไชส์) — สร้างชุดเริ่มต้นที่ยังไม่มี: ประเภทเอกสารเบิกใช้ OUR ตามสูตร · OUW ของเสีย · OUS อาหารพนักงาน · OUQ ชิมคุณภาพ · ครัวกลาง OUP เบิกวัตถุดิบผลิต · JUP รับสินค้าผลิตเสร็จ ·
           รหัสรายได้ POS-FOOD POS-BEV POS-SVC · คลังระหว่างทางของทุกสาขา (TR…) · ลูกค้าแพลตฟอร์ม Grab LINE MAN foodpanda ShopeeFood Robinhood · กดซ้ำได้ (ข้ามที่มีแล้ว) · ระบบอื่นส่งเอกสารเข้ามาด้วยกุญแจ API (ขอจากผู้ให้บริการ)</p>
         <ErrorBox error={err} />
-        <PayrollSource />
+        <p className="muted small">ทำเงินเดือนที่ Buddy หรือ WTS-HR: ตั้งที่แท็บ ระบบที่ใช้งาน</p>
         {edit && <div className="theme-acts"><button type="button" className="primary" disabled={busy} onClick={() => setAsk(true)}>ตั้งค่าสำหรับ WTS-POS</button></div>}
         {res && <div className="wts-result">
           <table className="grid"><thead><tr><th>กลุ่ม</th><th>สร้างใหม่</th><th>มีอยู่แล้ว</th></tr></thead>
