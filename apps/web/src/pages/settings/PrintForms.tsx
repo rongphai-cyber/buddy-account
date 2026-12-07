@@ -171,9 +171,11 @@ export function PrintFormsPage() {
           <table className="grid pf-look"><thead><tr><th>ส่วน</th><th>ขนาดอักษร (pt)</th><th>สี</th></tr></thead><tbody>
             <tr><th>แถบหัวตาราง/ยอดรวมทั้งสิ้น</th><td className="muted small">—</td><td><ColorInput label="สีแถบ" dflt="#6f5db8" value={L.band_color} onChange={(v) => set({ band_color: v })} /></td></tr>
             <tr><th>ตัวอักษรบนแถบ</th><td className="muted small">—</td><td><ColorInput label="สีตัวอักษรบนแถบ" dflt="#ffffff" value={L.band_text_color} onChange={(v) => set({ band_text_color: v })} /></td></tr>
+            <tr><th>เส้นคั่น/ขอบกล่อง/เลขที่</th><td className="muted small">—</td><td><ColorInput label="สีเส้นและขอบ" dflt={(L.top_bar && L.top_bar !== 'none' ? L.top_bar : '') || '#6f5db8'} value={L.accent_color} onChange={(v) => set({ accent_color: v })} /></td></tr>
+            <tr><th>พื้นอ่อน (แถบสลับบรรทัด)</th><td className="muted small">—</td><td><ColorInput label="สีพื้นอ่อน" dflt="#f3eefc" value={L.stripe_color} onChange={(v) => set({ stripe_color: v })} /></td></tr>
             <tr><th>ตัวอักษรในตารางและยอดรวม</th><td><PtInput label="ขนาดตัวอักษรในตาราง" value={L.body_pt} onChange={(v) => set({ body_pt: v })} /></td><td><ColorInput label="สีตัวอักษรในตาราง" dflt="#1d1d24" value={L.body_color} onChange={(v) => set({ body_color: v })} /></td></tr>
           </tbody></table>
-          <p className="muted small">ว่าง/ตามต้นแบบ = หน้าตาเดิมของต้นแบบ (สีตามธีมบริษัท) · ขนาดอักษรทั้งแผ่นตั้งที่แท็บ ทั่วไป/กระดาษ · ตัวอย่างด้านขวาเปลี่ยนทันที</p>
+          <p className="muted small">ว่าง/ตามต้นแบบ = หน้าตาเดิมของต้นแบบ (สีตามธีมบริษัท) · เส้น/ขอบ ที่ไม่ตั้ง ใช้สีแถบบนสุด (หรือสีแถบหัวตารางถ้าเข้มพอ) · พื้นอ่อนที่ไม่ตั้ง ใช้โทนอ่อนของสีนั้น · ตั้งสีไว้ = เอกสารสีเดียวกันไม่ว่าใครพิมพ์ · แบบแถบสลับบรรทัด/เส้นบรรทัด/ว่าง เลือกที่แท็บ ลายเซ็นและท้ายเอกสาร › พื้นที่ว่างในตาราง · ขนาดอักษรทั้งแผ่นตั้งที่แท็บ ทั่วไป/กระดาษ · ตัวอย่างด้านขวาเปลี่ยนทันที</p>
           </>}
           {pt === 'parts' && <>
           <h3 className="small">ส่วนที่พิมพ์</h3>

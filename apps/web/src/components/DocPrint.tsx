@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { levelDeny, useDenyText } from '../readonly';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printPartyName, printTextEn, resolvePrintLang, sheetCopies, printLineText, payBankLines, promptPayPayload, formatPromptPayId, qrEncode, qrSvgPath, payQrChoice, type PrintPayInfo, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintLang, type PrintLangSource, type PrintVAlign, type YearSystem } from '@buddy/core';
+import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printPartyName, printTextEn, resolvePrintLang, sheetCopies, printLineText, payBankLines, promptPayPayload, formatPromptPayId, qrEncode, qrSvgPath, payQrChoice, printTone, type PrintPayInfo, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintLang, type PrintLangSource, type PrintVAlign, type YearSystem } from '@buddy/core';
 import { CloseScreen, DocDelete } from './DocDelete';
 import { api } from '../api';
 import type { CompanyImages } from './CompanyImages';
@@ -163,12 +163,16 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
   };
   // สีแถบหัวตาราง/ยอดรวมทั้งสิ้น · ตัวอักษรในตาราง · แถบบนสุด · แบบอักษร (ตัวแปร CSS ที่แผ่น — ไม่ได้ตั้ง = ไม่มี)
   const band = !!(L.band_color || L.band_text_color);
+  const tone = printTone(L);
   useEffect(() => { ensurePrintFont(L.font); }, [L.font]);
   const sheetStyle: CSSProperties = { fontSize: `${L.font_pt}pt`,
     ...(L.font ? { fontFamily: printFontStack(L.font) } : {}),
     ...(band ? { '--band': L.band_color || undefined, '--band-ink': L.band_text_color || (L.band_color ? inkOn(L.band_color) : undefined) } as CSSProperties : {}),
     ...(L.body_color ? { '--body-ink': L.body_color } as CSSProperties : {}),
-    ...(L.top_bar && L.top_bar !== 'none' ? { '--topbar': L.top_bar } as CSSProperties : {}) };
+    ...(L.top_bar && L.top_bar !== 'none' ? { '--topbar': L.top_bar } as CSSProperties : {}),
+    // สีเส้น/ขอบ (--pa) และพื้นอ่อน (--ps: แถบสลับบรรทัด กล่องเลขที่) — ตั้งเอง > โทนของสีแถบหัวตาราง > ธีมบริษัท (เจ้าของ 07/12/2569)
+    ...(tone.pa ? { '--pa': tone.pa } as CSSProperties : {}),
+    ...(tone.ps ? { '--ps': tone.ps } as CSSProperties : {}) };
   const sheetCls = `doc-sheet b-${form.base}${band ? ' has-band' : ''}${L.body_color ? ' has-body-ink' : ''}${L.top_bar === 'none' ? ' no-topbar' : ''}`;
   const bodySize: CSSProperties | undefined = L.body_pt >= 6 ? { fontSize: `${L.body_pt}pt` } : undefined;
   const amountText = data.amount_text ? (en ? bahtTextEn(totals.at(-1)?.value ?? '0') : data.amount_text) : '';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang, printLineText, lineNameEn, payBankLines, PAY_BOX_SCOPES, printDefaultSlot, printDefaultKey, payQrChoice } from './printforms.js';
+import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang, printLineText, lineNameEn, payBankLines, PAY_BOX_SCOPES, printDefaultSlot, printDefaultKey, payQrChoice, printTone } from './printforms.js';
 import { bahtTextEn } from './baht.js';
 import { formatDateEn } from './date.js';
 
@@ -47,6 +47,15 @@ describe('แบบฟอร์มพิมพ์เอกสาร (S-RD-01/02)
     expect(normalizeLayout('IV', 'pro', { pay_qr_src: 'image', sign_mm: 22 })).toMatchObject({ pay_qr_src: 'image', sign_mm: 22 });
     expect(normalizeLayout('IV', 'pro', { pay_qr_src: 'bogus', sign_mm: 99 })).toMatchObject({ pay_qr_src: 'auto', sign_mm: 30 });
     expect(normalizeLayout('IV', 'pro', { sign_mm: 2 }).sign_mm).toBe(8);
+    // สีเส้น/ขอบ และสีพื้นอ่อน (แถบสลับบรรทัด) — '' = อัตโนมัติ · รับเฉพาะ #rrggbb
+    expect(normalizeLayout('IV', 'pro', {})).toMatchObject({ accent_color: '', stripe_color: '' });
+    expect(normalizeLayout('IV', 'pro', { accent_color: '#F26522', stripe_color: 'red;}' })).toMatchObject({ accent_color: '#f26522', stripe_color: '' });
+    const T = (x: Partial<{ accent_color: string; stripe_color: string; band_color: string; top_bar: string }>) => printTone({ accent_color: '', stripe_color: '', band_color: '', top_bar: '', ...x });
+    expect(T({})).toEqual({ pa: null, ps: null });   // ไม่ตั้งอะไร = ธีมบริษัท (หน้าตาเดิม)
+    expect(T({ top_bar: '#f26522', band_color: '#f9c98f' })).toEqual({ pa: '#f26522', ps: 'color-mix(in srgb, #f26522 12%, #ffffff)' });
+    expect(T({ band_color: '#f9c98f' })).toEqual({ pa: null, ps: 'color-mix(in srgb, #f9c98f 22%, #ffffff)' });   // แถบสีอ่อน ไม่ใช้เป็นสีตัวอักษร
+    expect(T({ band_color: '#2f6fae', top_bar: 'none' }).pa).toBe('#2f6fae');
+    expect(T({ band_color: '#2f6fae', accent_color: '#111111', stripe_color: '#f1f1f1' })).toEqual({ pa: '#111111', ps: '#f1f1f1' });
   });
   it('ทำความสะอาดแบบฟอร์ม: คอลัมน์ที่ไม่รู้จักถูกตัด คอลัมน์ใหม่ต่อท้ายแบบซ่อน ค่าที่เกินช่วงใช้ค่าเริ่มต้น', () => {
     const l = normalizeLayout('IV', 'grid', { columns: [{ key: 'amount', label: 'Amount', width: 500 }, { key: 'hack', label: 'x' }, { key: 'name', show: false }], font_pt: 99, min_rows: -5, head_fields: ['due_date', 'bogus'], signatures: ['ก', '', 'ข'] });

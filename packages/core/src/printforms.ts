@@ -80,6 +80,26 @@ export interface PrintLayout {
   pay_qr_src: PayQrSrc;
   /** ความสูงรูปลายเซ็นขั้นต่ำ (มม.) — ช่องลงชื่อที่สูงกว่า (เช่น ข้างกล่องชำระเงิน) รูปขยายเต็มช่องเอง (เจ้าของ 07/12/2569 "ลายเซ็นเล็กไป") */
   sign_mm: number;
+  /**
+   * สีของต้นแบบมืออาชีพ (เจ้าของ 07/12/2569 "แถบสีบรรทัดแก้ได้จากไหน"): '' = อัตโนมัติ — ตั้งสีแถบหัวตารางไว้ = ใช้โทนเดียวกับแถบ · ไม่ตั้ง = สีธีมบริษัท
+   * accent_color = เส้นคั่น ขอบกล่อง เลขที่เอกสาร · stripe_color = พื้นอ่อน (แถบสลับบรรทัด กล่องเลขที่/วันที่ จำนวนเงินตัวอักษร ยอดรวม)
+   * ตั้งไว้ = เอกสารสีเดียวกันไม่ว่าใครพิมพ์ (เดิมตามสไตล์หน้าจอของผู้พิมพ์)
+   */
+  accent_color: string; stripe_color: string;
+}
+/**
+ * สีเส้น/ขอบ (pa) และพื้นอ่อน (ps) ของต้นแบบมืออาชีพ — null = ตามธีมบริษัท
+ * pa: ตั้งเอง > สีแถบบนสุด > สีแถบหัวตาราง (เฉพาะสีเข้มพออ่านตัวอักษรบนพื้นขาว) > ธีม
+ * ps: ตั้งเอง > สีอ่อนของ (pa ที่ได้ หรือสีแถบหัวตาราง) > ธีม
+ */
+export function printTone(L: Pick<PrintLayout, 'accent_color' | 'stripe_color' | 'band_color' | 'top_bar'>): { pa: string | null; ps: string | null } {
+  const hex = (v: string) => (/^#[0-9a-f]{6}$/i.test(v) ? v : '');
+  const dark = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255) <= 160; };
+  const band = hex(L.band_color);
+  const pa = hex(L.accent_color) || hex(L.top_bar) || (band && dark(band) ? band : '') || null;
+  const base = pa || band;
+  const ps = hex(L.stripe_color) || (base ? `color-mix(in srgb, ${base} ${pa ? 12 : 22}%, #ffffff)` : '') || null;
+  return { pa, ps };
 }
 export type PayQrSrc = 'auto' | 'promptpay' | 'image';
 export const PAY_QR_SOURCES: Array<{ key: PayQrSrc; label: string }> = [
@@ -360,7 +380,7 @@ export function defaultLayout(scope: string, base: PrintBase, title = ''): Print
     logo_v: 'top', co_v: 'top', title_v: 'top', co_name2_pt: 0, co_name2_color: '', top_bar: '', font: '',
     // กระดาษที่พิมพ์หัว/เส้นไว้แล้ว และกระดาษต่อเนื่อง ไม่พิมพ์เส้นเพิ่ม
     blank_area: base === 'plain' || base === 'cont' ? 'none' : 'lines',
-    pay_box: PAY_BOX_SCOPES.includes(scope), pay_qr: true, pay_note: '', pay_note_en: '', pay_qr_src: 'auto', sign_mm: 12,
+    pay_box: PAY_BOX_SCOPES.includes(scope), pay_qr: true, pay_note: '', pay_note_en: '', pay_qr_src: 'auto', sign_mm: 12, accent_color: '', stripe_color: '',
   };
 }
 
@@ -409,6 +429,7 @@ export function normalizeLayout(scope: string, base: PrintBase, raw: unknown): P
     pay_box: bool(x.pay_box, def.pay_box), pay_qr: bool(x.pay_qr, def.pay_qr), pay_note: str(x.pay_note, 300, '').trim(), pay_note_en: str(x.pay_note_en, 300, '').trim(),
     pay_qr_src: PAY_QR_SOURCES.some((o) => o.key === x.pay_qr_src) ? (x.pay_qr_src as PayQrSrc) : def.pay_qr_src,
     sign_mm: Number.isFinite(Number(x.sign_mm)) && x.sign_mm !== null && x.sign_mm !== '' ? Math.min(30, Math.max(8, Number(x.sign_mm))) : def.sign_mm,
+    accent_color: color(x.accent_color), stripe_color: color(x.stripe_color),
   };
 }
 

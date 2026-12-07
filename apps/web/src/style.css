@@ -868,7 +868,7 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .pf-checks label { display: inline-flex; gap: 4px; align-items: center; }
 .pf-cols input:not([type=checkbox]), .pf-cols select { width: 100%; }
 .pf-preview { position: sticky; top: 150px; }
-.pf-look { margin: 6px 0 10px; } .pf-look th { text-align: left; font-weight: 500; } .pf-look input[type=number] { width: 110px; }
+.pf-look { margin: 6px 0 10px; } .pf-look th { text-align: left; font-weight: 500; } .pf-look .pf-color { white-space: nowrap; } .pf-look input[type=number] { width: 110px; }
 .pf-color { display: inline-flex; align-items: center; gap: 8px; } .pf-color input[type=color] { width: 44px; height: 28px; padding: 2px; border: 1px solid var(--field-line); border-radius: 6px; background: var(--field-bg); cursor: pointer; }
 .pf-headon { display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; } .pf-why { margin: 0 0 8px; } .pf-color select { min-width: 0; }
 .pf-preview .ds-preview { max-height: calc(calc(100vh / var(--ui-zoom, 1)) - 140px); }

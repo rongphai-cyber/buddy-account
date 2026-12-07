@@ -5535,5 +5535,10 @@
  "อัตโนมัติ — มีรูป QR ของร้าน = ใช้รูป · ไม่มี = QR พร้อมเพย์ที่ระบบสร้าง": "Automatic — shop QR image if uploaded · otherwise the PromptPay QR made by the system",
  "เปลี่ยนรูป QR…": "Change QR image…",
  "— ใช้ได้ทุกแบบฟอร์ม · PNG/JPG (รูปใหญ่ย่อให้เอง) · ลายเซ็นแนะนำ PNG พื้นโปร่งใส (ขอบว่างรอบลายเซ็นตัดออกให้เอง)": "— usable on every form · PNG/JPG (large images are resized) · PNG with a transparent background is best for signatures (blank margins around a signature are trimmed automatically)",
- "⬆ อัปโหลดรูป QR…": "⬆ Upload QR image…"
+ "⬆ อัปโหลดรูป QR…": "⬆ Upload QR image…",
+ "พื้นอ่อน (แถบสลับบรรทัด)": "Light fill (alternating stripes)",
+ "ว่าง/ตามต้นแบบ = หน้าตาเดิมของต้นแบบ (สีตามธีมบริษัท) · เส้น/ขอบ ที่ไม่ตั้ง ใช้สีแถบบนสุด (หรือสีแถบหัวตารางถ้าเข้มพอ) · พื้นอ่อนที่ไม่ตั้ง ใช้โทนอ่อนของสีนั้น · ตั้งสีไว้ = เอกสารสีเดียวกันไม่ว่าใครพิมพ์ · แบบแถบสลับบรรทัด/เส้นบรรทัด/ว่าง เลือกที่แท็บ ลายเซ็นและท้ายเอกสาร › พื้นที่ว่างในตาราง · ขนาดอักษรทั้งแผ่นตั้งที่แท็บ ทั่วไป/กระดาษ · ตัวอย่างด้านขวาเปลี่ยนทันที": "Blank/template = the template's original look (company theme colours) · Lines/borders left unset use the top bar colour (or the table header band colour if dark enough) · An unset light fill uses a light shade of that colour · Setting a colour keeps documents the same colour whoever prints · Choose stripes/ruled lines/blank under the Signatures & footer tab › Blank area in table · Whole-sheet font size is set in the General/Paper tab · The preview on the right updates instantly",
+ "สีพื้นอ่อน": "Light fill colour",
+ "สีเส้นและขอบ": "Line and border colour",
+ "เส้นคั่น/ขอบกล่อง/เลขที่": "Dividers/box borders/doc number"
 }
