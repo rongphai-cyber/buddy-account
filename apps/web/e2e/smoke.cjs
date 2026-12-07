@@ -841,6 +841,9 @@ require('fs').mkdirSync(OUT, { recursive: true });
       await page.waitForSelector('.pf-preview .doc-sheet [data-testid=sign-row]', { timeout: 20000 });
       await page.click('button:has-text("ลายเซ็นและท้ายเอกสาร")');
       if ((await page.locator('[data-testid=sign-pos]').inputValue()) !== 'right' || (await page.locator('[data-testid=sign-frame]').isChecked())) throw new Error('sign settings not shown');
+      await page.click('button:has-text("ส่วนที่พิมพ์")');
+      if (!(await page.locator('label:has-text("หมายเหตุของบิล") input').isChecked())) throw new Error('bill-notes tick missing or off by default');
+      await page.click('button:has-text("ลายเซ็นและท้ายเอกสาร")');
       const r = await page.evaluate(() => {
         const all = [...document.querySelectorAll('.pf-preview .doc-sheet')].filter((x) => x.getBoundingClientRect().width > 0); const s = all[all.length - 1]; const b = s.getBoundingClientRect(); const mm = b.width / 210;
         const over = all.flatMap((x) => { const xr = x.getBoundingClientRect(); return [...x.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > xr.right + 1); }).map((e) => e.className || e.tagName).slice(0, 5);

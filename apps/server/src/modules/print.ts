@@ -150,7 +150,18 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
     // รายการสินค้า/บริการของทุกบิลเป็นแถวปกติ (คอลัมน์แบบใบแจ้งหนี้) · บิลไม่มีรายการ (ยกมา) = หนึ่งแถว · ใบลดหนี้ที่นำมาหัก = หนึ่งแถวยอดลบ
     const sign = (r: Row) => (r.express_rectype === '5' ? -1 : 1);
     let no = 0;
-    receiptItems = sr.flatMap((r) => {
+    // หมายเหตุของบิล (ช่องหมายเหตุ + หมายเหตุเอกสาร ตามที่พิมพ์บนใบแจ้งหนี้) ต่อท้ายรายการของบิลนั้น — แบบฟอร์มติ๊กซ่อนได้ (show_bill_notes · เจ้าของ 08/12/2569)
+    const billNotes = new Map<string, string[]>();
+    if (sr.length) {
+      for (const r of (await sql<Row>`SELECT id, remark FROM doc_header WHERE id IN (${sql.join(sr.map((r) => r.id))})`.execute(db)).rows) if (txt(r.remark)) billNotes.set(txt(r.id), [txt(r.remark)]);
+      for (const n of (await sql<Row>`SELECT header_id, text FROM doc_note WHERE header_id IN (${sql.join(sr.map((r) => r.id))}) AND line_id IS NULL AND deleted_at IS NULL ORDER BY seq`.execute(db)).rows)
+        if (txt(n.text)) billNotes.set(txt(n.header_id), [...(billNotes.get(txt(n.header_id)) ?? []), txt(n.text)]);
+    }
+    const withBillNote = (rows: Array<Record<string, string>>, r: Row) => {
+      const bn = (billNotes.get(txt(r.id)) ?? []).join(' · ');
+      return bn && rows.length ? [...rows.slice(0, -1), { ...rows[rows.length - 1]!, bill_note: bn }] : rows;
+    };
+    function receiptRowsOf(r: Row): Array<Record<string, string>> {
       const mine = items.filter((l) => l.header_id === r.id);
       const label = DOC_CLASSES[r.doc_class ?? '']?.label ?? '';
       if (sign(r) < 0 || !mine.length) return [{ no: String(++no), code: txt(r.doc_no), name: sign(r) < 0 ? `หัก${label} ${txt(r.doc_no)}` : `${label} ${txt(r.doc_no)}`.trim(), qty: '', unit: '', price: '', disc: '', amount: d(r.net_amount ?? 0).times(sign(r)).toFixed(2) }];
@@ -158,7 +169,8 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
         ...enOf(l.description, l.item_name, l.item_name_en, l.unit_en, !!l.is_free),
         qty: l.qty !== null && !d(l.qty).isZero() ? d(l.qty).toString() : '', unit: txt(l.unit), price: l.unit_price !== null && !d(l.unit_price).isZero() ? d(l.unit_price).toFixed(2) : '',
         disc: txt(l.discount_text), amount: money(l.line_amount) }));
-    });
+    }
+    receiptItems = sr.flatMap((r) => withBillNote(receiptRowsOf(r), r));
     // เลขที่บิลที่ชำระ = เอกสารอ้างอิงที่หัวเอกสาร (วันที่ ISO — หน้าจอพิมพ์ตามระบบปีของบริษัท) · ชำระไม่เต็มบิล = ชำระบางส่วน
     fields.ref_docs = sr.map((r) => `${txt(r.doc_no)} (${txt(r.doc_date).slice(0, 10)})${sign(r) > 0 && d(r.amount ?? 0).lt(d(r.net_amount ?? 0)) ? ' ชำระบางส่วน' : ''}`).join(', ');
     settleRows = sr;

@@ -1228,7 +1228,7 @@ describe('Buddy Account API (PGlite)', () => {
     const cpu = (await call('GET', '/api/v1/items?q=01-INTL')).body.rows[0].id;
     const mk = async (path: string, type: string, price: number, extra: object = {}) =>
       (await call('POST', path, { doc_type_id: type, doc_date: '2026-07-01', party_id: cus, price_type: '2', vat_rate: 7, lines: [{ item_id: cpu, qty: 1, unit_price: price }], ...extra })).body;
-    const iv1 = await mk('/api/v1/sales-invoices', ivType, 10000);   // 10,700
+    const iv1 = await mk('/api/v1/sales-invoices', ivType, 10000, { remark: 'ค่าบริการเดือน ก.ค.' });   // 10,700
     const iv2 = await mk('/api/v1/sales-invoices', ivType, 5000);    // 5,350
     const cn = await mk('/api/v1/ar-credit-notes', await typeOf('CN'), 1000, { ref_header_id: iv1.id });   // 1,070
     const open = async () => ((await call('GET', `/api/v1/ar-receipts/open-items?party_id=${cus}`)).body.rows as Row[]).map((o) => `${o.doc_no}:${o.outstanding}`).sort();
@@ -1268,6 +1268,10 @@ describe('Buddy Account API (PGlite)', () => {
     const rp = (await call('GET', `/api/v1/print/doc/${r.body.id}`)).body.data;
     expect(rp.payments.map((x: { amount: string; kind?: string }) => `${x.amount}:${x.kind ?? ''}`)).toEqual(['2400.00:', '9000.00:', '270.00:wht']);
     expect([rp.payments[0].method, rp.payments_total, rp.totals.some((t: { label: string }) => t.label === 'ภาษีหัก ณ ที่จ่าย')]).toEqual(['เงินสด', undefined, false]);
+    // ใบเสร็จแสดงรายการสินค้า: หมายเหตุของบิล (ช่องหมายเหตุ + หมายเหตุเอกสาร) ต่อท้ายรายการของบิลนั้น (เจ้าของ 08/12/2569)
+    expect((await call('PUT', `/api/v1/notes/doc/${iv1.id}`, { doc: ['ส่งรายงานทางอีเมล'] })).status).toBe(200);
+    const rp2 = (await call('GET', `/api/v1/print/doc/${r.body.id}`)).body.data;
+    expect(rp2.items.map((x: { bill_note?: string }) => x.bill_note ?? '')).toEqual(['ค่าบริการเดือน ก.ค. · ส่งรายงานทางอีเมล', '', '']);
     const j = (await call('GET', `/api/v1/docs/${r.body.id}/journal`)).body.journals;
     expect(j).toHaveLength(1);
     expect(j[0]).toMatchObject({ voucher_no: r.body.doc_no, total_debit: '12800.00' });

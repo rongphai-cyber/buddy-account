@@ -63,6 +63,8 @@ describe('แบบฟอร์มพิมพ์เอกสาร (S-RD-01/02)
     expect(normalizeLayout('RE', 'pro', {}).footer_en).toBe('');
     expect(normalizeLayout('RE', 'pro', {}).show_item_code).toBe(true);
     expect(normalizeLayout('RE', 'pro', { show_item_code: false }).show_item_code).toBe(false);
+    expect(normalizeLayout('RE', 'pro', {}).show_bill_notes).toBe(true);
+    expect(normalizeLayout('RE', 'pro', { show_bill_notes: false }).show_bill_notes).toBe(false);
     expect(printFooterLines({ footer: 'ไทย', footer_en: 'English' }, 'th')).toEqual(['ไทย', 'English']);
     expect(printFooterLines({ footer: 'ไทย', footer_en: 'English' }, 'en')).toEqual(['English']);
     expect(printFooterLines({ footer: 'ไทย', footer_en: ' ' }, 'en')).toEqual(['ไทย']);

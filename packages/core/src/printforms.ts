@@ -28,6 +28,8 @@ export interface PrintLayout {
   footer_en: string;
   /** ใบเสร็จที่แสดงรายการสินค้า/บริการของบิล: พิมพ์คอลัมน์รหัสสินค้า (เจ้าของ 07/12/2569 "ไม่มีให้เลือกจะเอารหัสสินค้าหรือไม่") — false = ซ่อน ให้ความกว้างแก่รายละเอียด */
   show_item_code: boolean;
+  /** ใบเสร็จที่แสดงรายการสินค้า: พิมพ์หมายเหตุของบิล (ใบแจ้งหนี้) ใต้รายการของบิลนั้น (เจ้าของ 08/12/2569) */
+  show_bill_notes: boolean;
   /** จำนวนบรรทัดขั้นต่ำของตาราง (เติมบรรทัดว่างให้แบบฟอร์มสูงเท่ากันทุกใบ) */
   min_rows: number;
   /** โลโก้บริษัทที่หัวเอกสาร (ข้อกำหนดเจ้าของ 30/10/2569) — แสดงเมื่อบริษัทมีโลโก้ · none = ไม่แสดง */
@@ -408,7 +410,7 @@ export function defaultLayout(scope: string, base: PrintBase, title = ''): Print
     // ขายสด/ซื้อสด ไม่มีวันครบกำหนด
     head_fields: scope === 'HS' || scope === 'HP' ? HEAD[fam].filter((k) => k !== 'due_date') : HEAD[fam], show_company: base !== 'plain', show_party: fam !== 'journal' && fam !== 'stock' && fam !== 'bank',
     show_amount_text: fam !== 'stock' && fam !== 'journal', show_totals: fam !== 'journal', show_payments: fam === 'settle' || fam === 'cash' || scope === 'HS' || scope === 'HP',
-    show_notes: true, show_journal: fam === 'journal', signatures: SIGN[fam], footer: '', footer_en: '', show_item_code: true, min_rows: small || base === 'pro' ? 0 : base === 'cont' ? 12 : 8,
+    show_notes: true, show_journal: fam === 'journal', signatures: SIGN[fam], footer: '', footer_en: '', show_item_code: true, show_bill_notes: true, min_rows: small || base === 'pro' ? 0 : base === 'cont' ? 12 : 8,
     // แบบไม่มีเส้น (พิมพ์ลงกระดาษที่มีหัวแล้ว) และกระดาษต่อเนื่อง ไม่พิมพ์โลโก้
     logo: base === 'plain' || base === 'cont' ? 'none' : 'left', logo_mm: base === 'half' ? 12 : 18, signature_images: [], settle_detail: 'auto',
     co_align: 'left', title_align: 'right', co_name_pt: 0, co_name_color: '', co_info_pt: 0, co_info_color: '', title_pt: 0, title_color: '',
@@ -446,7 +448,7 @@ export function normalizeLayout(scope: string, base: PrintBase, raw: unknown): P
     head_fields: list(x.head_fields, 12, def.head_fields).filter((k) => PRINT_HEAD_FIELDS.some((f) => f.key === k)),
     show_company: bool(x.show_company, def.show_company), show_party: bool(x.show_party, def.show_party), show_amount_text: bool(x.show_amount_text, def.show_amount_text),
     show_totals: bool(x.show_totals, def.show_totals), show_payments: bool(x.show_payments, def.show_payments), show_notes: bool(x.show_notes, def.show_notes),
-    show_journal: bool(x.show_journal, def.show_journal), signatures: list(x.signatures, 4, def.signatures), footer: str(x.footer, 300, ''), footer_en: str(x.footer_en, 300, ''), show_item_code: bool(x.show_item_code, def.show_item_code),
+    show_journal: bool(x.show_journal, def.show_journal), signatures: list(x.signatures, 4, def.signatures), footer: str(x.footer, 300, ''), footer_en: str(x.footer_en, 300, ''), show_item_code: bool(x.show_item_code, def.show_item_code), show_bill_notes: bool(x.show_bill_notes, def.show_bill_notes),
     min_rows: Math.min(40, Math.max(0, Math.trunc(Number(x.min_rows ?? def.min_rows)) || 0)),
     logo: PRINT_LOGO_POS.some((p) => p.key === x.logo) ? (x.logo as PrintLogoPos) : def.logo,
     logo_mm: Number.isFinite(Number(x.logo_mm)) ? Math.min(40, Math.max(6, Number(x.logo_mm))) : def.logo_mm,

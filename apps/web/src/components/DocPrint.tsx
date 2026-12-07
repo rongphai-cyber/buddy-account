@@ -101,7 +101,9 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
   // ใบเสร็จรับเงิน/ใบกำกับภาษี: แบบฟอร์มไม่มีคำกำกับ = แผ่นเดียวกำกับ "ต้นฉบับ" (พิมพ์ซ้ำ = "สำเนา" ตาม sheetCopies)
   const sc = sheetCopies(L, prior ?? data.print_count);
   const copies = data.receipt_tax && sc.length === 1 && !sc[0] ? [COPY_ORIGINAL] : sc;
-  const fill = Math.max(0, L.min_rows - lines.length - lines.filter((l) => l.note).length);
+  // ใบเสร็จที่แสดงรายการสินค้า: หมายเหตุของบิลต่อท้ายรายการของบิลนั้น (show_bill_notes · เจ้าของ 08/12/2569)
+  const billNote = (l: Record<string, string>) => (items && L.show_bill_notes ? l.bill_note ?? '' : '');
+  const fill = Math.max(0, L.min_rows - lines.length - lines.filter((l) => l.note).length - lines.filter((l) => billNote(l)).length);
   // หมายเหตุรายการเริ่มใต้คอลัมน์รายละเอียด (ไม่มี = ใต้คอลัมน์ที่ 2)
   const noteAt = Math.max(0, cols.findIndex((c) => c.key === 'name')) || Math.min(1, cols.length - 1);
   const heads = L.head_fields.map((k) => { const f = PRINT_HEAD_FIELDS.find((x) => x.key === k); return { k, label: (en ? f?.label_en : f?.label) ?? k, v: data.fields[k] ?? '' }; }).filter((x) => x.v);
@@ -245,7 +247,8 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
             <thead><tr>{cols.map((c) => <th key={c.key} className={c.align}>{en ? c.label_en || c.label : c.label}</th>)}</tr></thead>
             <tbody>
               {lines.map((l, i) => <Fragment key={i}><tr className={l.kind === 'bill' && items ? 'ds-bill' : l.kind === 'item' ? 'ds-item' : undefined}>{cols.map((c) => <td key={c.key} className={c.align}>{cellText(c.key, printLineText(l, c.key, en ? 'en' : 'th'), ys, en)}</td>)}</tr>
-                {l.note && <tr className="ds-line-note">{cols.slice(0, noteAt).map((c) => <td key={c.key} />)}<td colSpan={cols.length - noteAt}>{l.note}</td></tr>}</Fragment>)}
+                {l.note && <tr className="ds-line-note">{cols.slice(0, noteAt).map((c) => <td key={c.key} />)}<td colSpan={cols.length - noteAt}>{l.note}</td></tr>}
+                {billNote(l) && <tr className="ds-line-note" data-testid="bill-note">{cols.slice(0, noteAt).map((c) => <td key={c.key} />)}<td colSpan={cols.length - noteAt}>{billNote(l)}</td></tr>}</Fragment>)}
               {[...Array(fill).keys()].map((i) => <tr key={`f${i}`} className="ds-fill">{cols.map((c) => <td key={c.key}>&nbsp;</td>)}</tr>)}
             </tbody>
             {isJ && data.totals[0] && <tfoot><tr>{cols.map((c, i) => <td key={c.key} className={c.align}>{c.key === 'debit' ? fmt(data.totals[0]!.value) : c.key === 'credit' ? fmt(data.totals[0]!.value2 ?? '') : i === 0 ? (en ? EN.total : 'รวม') : ''}</td>)}</tr></tfoot>}

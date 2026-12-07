@@ -183,7 +183,7 @@ export function PrintFormsPage() {
             <label><input type="checkbox" checked={L.show_company} onChange={(e) => setHeader(e.target.checked)} /> ส่วนหัวบริษัท (ชื่อ ที่อยู่ โลโก้)</label>
             {([['show_party', 'ลูกค้า/ผู้จำหน่าย'], ['show_totals', 'ยอดรวมท้ายเอกสาร'], ['show_amount_text', 'จำนวนเงินตัวอักษร'],
               ['show_payments', 'วิธีรับ/จ่ายเงิน (เช่น รับโอน ธนาคาร…)'], ['show_notes', 'หมายเหตุ'], ['show_journal', 'รายการบัญชี (ใบสำคัญ)'],
-              ...(fam === 'settle' ? [['show_item_code', 'รหัสสินค้า (ใบเสร็จที่แสดงรายการสินค้า/บริการ)']] : [])] as Array<[keyof PrintLayout, string]>).map(([k, t]) =>
+              ...(fam === 'settle' ? [['show_item_code', 'รหัสสินค้า (ใบเสร็จที่แสดงรายการสินค้า/บริการ)'], ['show_bill_notes', 'หมายเหตุของบิล (ใบเสร็จที่แสดงรายการสินค้า/บริการ)']] : [])] as Array<[keyof PrintLayout, string]>).map(([k, t]) =>
               <label key={k}><input type="checkbox" checked={!!L[k]} onChange={(e) => set({ [k]: e.target.checked } as Partial<PrintLayout>)} /> {t}</label>)}
             {/* เจ้าของ 08/12/2569: ทุกแบบฟอร์มที่มีคอลัมน์รหัสสินค้า ติ๊กซ่อนได้ที่นี่ (ช่องเดียวกับ แสดง ในแท็บคอลัมน์ตาราง) */}
             {(fam === 'trade' || fam === 'stock') && L.columns.some((c) => c.key === 'code') &&
