@@ -215,7 +215,8 @@ export function PrintFormsPage() {
               <select value={L.sign_date} data-testid="sign-date-mode" onChange={(e) => set({ sign_date: e.target.value as SignDate })}>{SIGN_DATES.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></Field>
             <Field label="พื้นที่ว่างในตาราง" wide hint="ยอดรวม จำนวนเงินตัวอักษร และหมายเหตุ อยู่ชิดล่างเหนือช่องลงชื่อเสมอ — ที่ว่างระหว่างรายการกับยอดรวมแสดงเป็น">
               <select value={L.blank_area} onChange={(e) => set({ blank_area: e.target.value as PrintLayout['blank_area'] })}>{PRINT_BLANK_AREAS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></Field>
-            <Field label="ข้อความท้ายเอกสาร" wide><input value={L.footer} maxLength={300} placeholder="เช่น สินค้าซื้อแล้วไม่รับคืน" onChange={(e) => set({ footer: e.target.value })} /></Field>
+            <Field label="ข้อความท้ายเอกสาร (ภาษาไทย)" wide hint="พิมพ์ภาษาไทย = ข้อความไทย แล้วข้อความอังกฤษบรรทัดถัดไป"><input value={L.footer} maxLength={300} placeholder="เช่น สินค้าซื้อแล้วไม่รับคืน" onChange={(e) => set({ footer: e.target.value })} /></Field>
+            <Field label="ข้อความท้ายเอกสาร (ภาษาอังกฤษ)" wide hint="พิมพ์ภาษาอังกฤษ = ข้อความนี้บรรทัดเดียว · ว่าง = ใช้ข้อความไทย"><input value={L.footer_en} maxLength={300} placeholder="e.g. Goods sold are not returnable" data-testid="footer-en" onChange={(e) => set({ footer_en: e.target.value })} /></Field>
           </div>}
           {pt === 'pay' && <PayTab L={L} set={set} scope={scope} />}
         </div>

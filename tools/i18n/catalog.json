@@ -28689,7 +28689,14 @@
 ]
 },
 {
-"th": "ข้อความท้ายเอกสาร",
+"th": "ข้อความท้ายเอกสาร (ภาษาอังกฤษ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ข้อความท้ายเอกสาร (ภาษาไทย)",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
@@ -47166,6 +47173,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/Wht50.tsx"
+]
+},
+{
+"th": "พิมพ์ภาษาอังกฤษ = ข้อความนี้บรรทัดเดียว · ว่าง = ใช้ข้อความไทย",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "พิมพ์ภาษาไทย = ข้อความไทย แล้วข้อความอังกฤษบรรทัดถัดไป",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {

@@ -836,7 +836,7 @@ require('fs').mkdirSync(OUT, { recursive: true });
       return (await fetch('/api/v1/print-forms/RE/1', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: m.name, base: m.base, layout: { ...m.layout, ...extra } }) })).status;
     }, extra);
     try {
-      if ((await save({ font_pt: 16, signatures: ['ผู้รับเงิน'], sign_pos: 'right', sign_frame: false })) !== 200) throw new Error('save RE form');
+      if ((await save({ font_pt: 16, signatures: ['ผู้รับเงิน'], sign_pos: 'right', sign_frame: false, footer: 'ใบเสร็จฉบับนี้สมบูรณ์เมื่อมีลายเซ็นผู้รับเงิน', footer_en: 'Valid only when signed by the collector' })) !== 200) throw new Error('save RE form');
       await page.goto(BASE + '/settings/print-forms?scope=RE&slot=1');
       await page.waitForSelector('.pf-preview .doc-sheet [data-testid=sign-row]', { timeout: 20000 });
       await page.click('button:has-text("ลายเซ็นและท้ายเอกสาร")');
@@ -845,10 +845,10 @@ require('fs').mkdirSync(OUT, { recursive: true });
         const s = document.querySelector('.pf-preview .doc-sheet'); const b = s.getBoundingClientRect(); const mm = b.width / 210;
         const over = [...s.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > b.right + 1).map((e) => e.className || e.tagName).slice(0, 5);
         const cell = s.querySelector('[data-testid=sign-row] .ds-sign-cell'); const c = cell.getBoundingClientRect();
-        return { over, gap: (b.right - c.right) / mm, border: getComputedStyle(cell).borderTopWidth, signDate: cell.querySelector('[data-testid=sign-date]')?.textContent ?? '' };
+        return { over, gap: (b.right - c.right) / mm, border: getComputedStyle(cell).borderTopWidth, signDate: cell.querySelector('[data-testid=sign-date]')?.textContent ?? '', foot: [...s.querySelectorAll('[data-testid=doc-footer] > div')].map((d) => d.textContent), thVa: getComputedStyle(s.querySelector('table.ds-lines thead th')).verticalAlign };
       });
       // receipt prints the actual payment date under the signature (owner 07/12/2569), not the blank dotted date
-      if (r.over.length || r.gap > 14 || r.border !== '0px' || !/\d{2}\/\d{2}\/\d{4}/.test(r.signDate) || /\.\.\./.test(r.signDate)) throw new Error('RE 16pt ' + JSON.stringify(r));
+      if (r.over.length || r.gap > 14 || r.border !== '0px' || !/\d{2}\/\d{2}\/\d{4}/.test(r.signDate) || /\.\.\./.test(r.signDate) || r.foot.length !== 2 || !/^Valid/.test(r.foot[1] ?? '') || r.thVa !== 'middle') throw new Error('RE 16pt ' + JSON.stringify(r));
       await shot('15w-re-16pt-sign-right');
     } finally {
       await page.evaluate(async () => fetch('/api/v1/print-forms/RE/1', { method: 'DELETE' }));

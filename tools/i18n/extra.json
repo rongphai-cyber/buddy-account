@@ -5552,5 +5552,9 @@
  "พิมพ์วันที่ (รับ/จ่ายชำระหนี้ = วันที่รับ/จ่ายเงินจริง · เอกสารอื่น = วันที่เอกสาร)": "Print the date (receipts/payments = actual date received/paid · other documents = document date)",
  "วันที่ใต้ช่องลงชื่อ": "Date under the signature",
  "เว้นว่างให้เขียนเอง": "Leave blank to write by hand",
- "ใบเสร็จรับเงิน = วันที่รับเงินจริง (ไม่ได้ตั้งไว้ = วันที่เอกสาร) · เอกสารยกเลิกเว้นว่างเสมอ": "Receipt = actual date received (not set = document date) · cancelled documents are always left blank"
+ "ใบเสร็จรับเงิน = วันที่รับเงินจริง (ไม่ได้ตั้งไว้ = วันที่เอกสาร) · เอกสารยกเลิกเว้นว่างเสมอ": "Receipt = actual date received (not set = document date) · cancelled documents are always left blank",
+ "ข้อความท้ายเอกสาร (ภาษาอังกฤษ)": "Footer text (English)",
+ "ข้อความท้ายเอกสาร (ภาษาไทย)": "Footer text (Thai)",
+ "พิมพ์ภาษาอังกฤษ = ข้อความนี้บรรทัดเดียว · ว่าง = ใช้ข้อความไทย": "English print = this text only · blank = use the Thai text",
+ "พิมพ์ภาษาไทย = ข้อความไทย แล้วข้อความอังกฤษบรรทัดถัดไป": "Thai print = Thai text, then the English text on the next line"
 }

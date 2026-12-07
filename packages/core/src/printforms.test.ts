@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang, printLineText, lineNameEn, payBankLines, PAY_BOX_SCOPES, printDefaultSlot, printDefaultKey, payQrChoice, printTone, signDateOf } from './printforms.js';
+import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang, printLineText, lineNameEn, payBankLines, PAY_BOX_SCOPES, printDefaultSlot, printDefaultKey, payQrChoice, printTone, signDateOf, printFooterLines } from './printforms.js';
 import { bahtTextEn } from './baht.js';
 import { formatDateEn } from './date.js';
 
@@ -59,6 +59,13 @@ describe('แบบฟอร์มพิมพ์เอกสาร (S-RD-01/02)
     expect(signDateOf('doc', { payment_date: '' }, '2026-11-24T00:00:00')).toBe('2026-11-24');
     expect(signDateOf('blank', { payment_date: '2026-11-25' }, '2026-11-24')).toBeNull();
     expect(signDateOf('doc', {}, '')).toBeNull();
+    // ข้อความท้ายเอกสาร ไทย/อังกฤษ คนละกล่อง คนละบรรทัด
+    expect(normalizeLayout('RE', 'pro', {}).footer_en).toBe('');
+    expect(printFooterLines({ footer: 'ไทย', footer_en: 'English' }, 'th')).toEqual(['ไทย', 'English']);
+    expect(printFooterLines({ footer: 'ไทย', footer_en: 'English' }, 'en')).toEqual(['English']);
+    expect(printFooterLines({ footer: 'ไทย', footer_en: ' ' }, 'en')).toEqual(['ไทย']);
+    expect(printFooterLines({ footer: '', footer_en: 'English' }, 'th')).toEqual(['English']);
+    expect(printFooterLines({ footer: '', footer_en: '' }, 'th')).toEqual([]);
     // สีเส้น/ขอบ และสีพื้นอ่อน (แถบสลับบรรทัด) — '' = อัตโนมัติ · รับเฉพาะ #rrggbb
     expect(normalizeLayout('IV', 'pro', {})).toMatchObject({ accent_color: '', stripe_color: '' });
     expect(normalizeLayout('IV', 'pro', { accent_color: '#F26522', stripe_color: 'red;}' })).toMatchObject({ accent_color: '#f26522', stripe_color: '' });
