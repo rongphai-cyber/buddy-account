@@ -185,6 +185,10 @@ export function PrintFormsPage() {
               ['show_payments', 'วิธีรับ/จ่ายเงิน (เช่น รับโอน ธนาคาร…)'], ['show_notes', 'หมายเหตุ'], ['show_journal', 'รายการบัญชี (ใบสำคัญ)'],
               ...(fam === 'settle' ? [['show_item_code', 'รหัสสินค้า (ใบเสร็จที่แสดงรายการสินค้า/บริการ)']] : [])] as Array<[keyof PrintLayout, string]>).map(([k, t]) =>
               <label key={k}><input type="checkbox" checked={!!L[k]} onChange={(e) => set({ [k]: e.target.checked } as Partial<PrintLayout>)} /> {t}</label>)}
+            {/* เจ้าของ 08/12/2569: ทุกแบบฟอร์มที่มีคอลัมน์รหัสสินค้า ติ๊กซ่อนได้ที่นี่ (ช่องเดียวกับ แสดง ในแท็บคอลัมน์ตาราง) */}
+            {(fam === 'trade' || fam === 'stock') && L.columns.some((c) => c.key === 'code') &&
+              <label><input type="checkbox" data-testid="item-code-col" checked={!!L.columns.find((c) => c.key === 'code')?.show}
+                onChange={(e) => set({ columns: L.columns.map((x) => (x.key === 'code' ? { ...x, show: e.target.checked } : x)) })} /> รหัสสินค้า</label>}
           </div>
           <h3 className="small">ช่องหัวเอกสาร (นอกจากเลขที่/วันที่)</h3>
           <div className="pf-checks">{heads.map((f) => <label key={f.key}><input type="checkbox" checked={L.head_fields.includes(f.key)} onChange={(e) => set({ head_fields: e.target.checked ? [...L.head_fields, f.key] : L.head_fields.filter((x) => x !== f.key) })} /> {f.label}</label>)}</div>

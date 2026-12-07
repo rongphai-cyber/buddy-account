@@ -1831,6 +1831,30 @@
 ]
 },
 {
+"th": "รหัสสินค้า",
+"n": 25,
+"files": [
+"apps/web/src/components/AuxTools.tsx",
+"apps/web/src/components/ImportMapping.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/inventory/Counts.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/settings/PrintForms.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/reports/check.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "ลบบรรทัด",
 "n": 25,
 "files": [
@@ -1917,29 +1941,6 @@
 "apps/server/src/modules/reports/tax.ts",
 "packages/core/src/journal-import.ts",
 "packages/core/src/menu.ts"
-]
-},
-{
-"th": "รหัสสินค้า",
-"n": 24,
-"files": [
-"apps/web/src/components/AuxTools.tsx",
-"apps/web/src/components/ImportMapping.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/inventory/Counts.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/reports/check.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/reports.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {

@@ -86,7 +86,10 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
   // รายการสินค้าของบิล: ซ่อนรหัสสินค้าได้ (show_item_code) — ความกว้างไปที่รายละเอียด
   const ivCols = defaultLayout('IV', form.base).columns.filter((c) => c.show);
   const codeCol = items && !L.show_item_code ? ivCols.find((c) => c.key === 'code') : undefined;
-  const shown = items ? (codeCol ? ivCols.filter((c) => c !== codeCol).map((c) => (c.key === 'name' ? { ...c, width: c.width + codeCol.width } : c)) : ivCols) : L.columns.filter((c) => c.show);
+  // เอกสารขาย/ซื้อ/สินค้า: ซ่อนคอลัมน์รหัสสินค้า = ความกว้างไปที่รายละเอียด (เจ้าของ 08/12/2569)
+  const hidCode = !items && (data.family === 'trade' || data.family === 'stock') ? L.columns.find((c) => c.key === 'code' && !c.show) : undefined;
+  const shown = items ? (codeCol ? ivCols.filter((c) => c !== codeCol).map((c) => (c.key === 'name' ? { ...c, width: c.width + codeCol.width } : c)) : ivCols)
+    : L.columns.filter((c) => c.show).map((c) => (hidCode && c.key === 'name' ? { ...c, width: c.width + hidCode.width } : c));
   const totals = items && data.item_totals ? data.item_totals : data.totals;
   const refDocs = items ? (data.fields.ref_docs ?? '').split(', ').filter(Boolean) : [];
   // เจ้าของ 19/11/2569 "กรณีไม่มีส่วนลด ไม่ต้องแสดงส่วนลด": ไม่มีบรรทัดใดมีส่วนลด = ซ่อนคอลัมน์ส่วนลด ให้ความกว้างแก่รายละเอียด

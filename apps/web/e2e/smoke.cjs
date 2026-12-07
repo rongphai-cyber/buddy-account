@@ -854,6 +854,24 @@ require('fs').mkdirSync(OUT, { recursive: true });
       await page.evaluate(async () => fetch('/api/v1/print-forms/RE/1', { method: 'DELETE' }));
     }
   });
+  await step('Cash-sale form 1: item code can be hidden from ส่วนที่พิมพ์ · description takes its width (owner 08/12/2569)', async () => {
+    await page.goto(BASE + '/settings/print-forms?scope=HS&slot=1');
+    await page.waitForSelector('.pf-preview .doc-sheet table.ds-lines thead th', { timeout: 20000 });
+    await page.click('button:has-text("ส่วนที่พิมพ์")');
+    const box = page.locator('[data-testid=item-code-col]');
+    if (!(await box.isChecked())) throw new Error('item code not shown by default');
+    const cols = () => page.evaluate(() => { const s = [...document.querySelectorAll('.pf-preview .doc-sheet')].find((x) => x.getBoundingClientRect().width > 0);
+      return [...s.querySelectorAll('table.ds-lines thead th')].map((x) => [x.textContent.trim(), Math.round(x.getBoundingClientRect().width)]); });
+    const before = await cols();
+    await box.uncheck();
+    await page.waitForFunction(() => ![...document.querySelectorAll('.pf-preview .doc-sheet table.ds-lines thead th')].some((x) => x.textContent.includes('รหัสสินค้า')), null, { timeout: 10000 });
+    const after = await cols();
+    const w = (a, t) => (a.find((x) => x[0] === t) ?? [t, 0])[1];
+    if (!before.some((x) => x[0] === 'รหัสสินค้า') || w(after, 'รายละเอียด') <= w(before, 'รายละเอียด') + 20) throw new Error('HS code column ' + JSON.stringify({ before, after }));
+    await page.click('button:has-text("คอลัมน์ตาราง")');
+    if (await page.locator('[aria-label="แสดง รหัสสินค้า"]').isChecked()) throw new Error('column tab not in step');
+    await shot('15w-hs-no-item-code');
+  });
   await step('HANDOFF 212: อื่น ๆ › นำเข้าจากระบบบัญชีอื่น — menu names no program · choose the source program · Express shows its steps (nothing uploaded)', async () => {
     await page.goto(BASE + '/'); await page.waitForSelector('#menu-OT .menu-head', { timeout: 15000 });
     await page.click('#menu-OT .menu-head');
