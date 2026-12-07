@@ -1,13 +1,14 @@
 import type { FastifyInstance } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { bahtText, depositRefundPurpose, etaxPurposeText, fmt, receiptVatSummary, depositCreditNoteAmounts, checkApprove, checkPrint, checkUnapprove, copyMark, d, depositRefundParts, DOC_CLASSES, docMenuOf, findReport, formatDate, normalizeLayout, PRINT_BASES, printFamily, printMenu, printTitle, receiptItemTotals, lineNameEn, PRINT_WORDS_EN, parsePromptPayId, type PrintPayInfo, RD_CREDIT_NOTE_TITLE, type ApprovalRule, type ApprovalState, type Decimal } from '@buddy/core';
+import { bahtText, depositRefundPurpose, etaxPurposeText, fmt, receiptVatSummary, depositCreditNoteAmounts, checkApprove, checkPrint, checkUnapprove, copyMark, d, depositRefundParts, DOC_CLASSES, docMenuOf, findReport, formatDate, normalizeLayout, PRINT_BASES, printFamily, printMenu, printDefaultKey, printDefaultSlot, printTitle, receiptItemTotals, lineNameEn, PRINT_WORDS_EN, parsePromptPayId, type PrintPayInfo, RD_CREDIT_NOTE_TITLE, type ApprovalRule, type ApprovalState, type Decimal } from '@buddy/core';
 import type { Db } from '../db.js';
 import { AppError, badRequest, forbidden, notFound, parse, requireCompany, type AuthContext } from '../http.js';
 import { companyImages } from './company-images.js';
 import { logActivity } from '../audit.js';
 import { allowedFor } from './permissions.js';
 import { companyAddressAt } from './company-address.js';
+import { setSetting } from '../company-template.js';
 
 const uuid = z.string().uuid();
 const kindParam = z.object({ kind: z.enum(['doc', 'journal']), id: uuid });
@@ -302,13 +303,17 @@ export function printRoutes(app: FastifyInstance, db: Db) {
   const formsOf = async (a: Ctx, scope: string) => (await db.selectFrom('sys_print_form').select(['slot', 'name', 'base', 'layout', 'status', 'updated_at'])
     .where('company_id', '=', a.companyId).where('scope', '=', scope).where('deleted_at', 'is', null).orderBy('slot').execute())
     .map((f) => ({ ...f, layout: typeof f.layout === 'string' ? JSON.parse(f.layout) : f.layout }));
+  // แบบฟอร์มที่ปุ่มพิมพ์ใช้ประจำของบริษัทใน session (ค่าตั้ง rp.print_default.<ชนิด>)
+  const defaultSetting = async (a: Ctx, scope: string) => (await db.selectFrom('sys_setting').select('value').where('company_id', '=', a.companyId).where('branch_id', 'is', null)
+    .where('key', '=', printDefaultKey(scope)).where('deleted_at', 'is', null).executeTakeFirst())?.value ?? null;
 
   app.get('/api/v1/print/:kind/:id', async (req) => {
     const a = requireCompany(req);
     const { kind, id } = parse(kindParam, req.params);
     const data = await printData(db, a, kind, id);
     const H = await loadHead(db, a, kind, id);
-    return { data, forms: printMenu(data.scope, await formsOf(a, data.scope), data.title), rule: H.rule, block: checkPrint(H.rule, H.state, a.approvalLevel, a.isAdmin), images: await companyImages(db, a.companyId) };
+    const forms = printMenu(data.scope, await formsOf(a, data.scope), data.title);
+    return { data, forms, default_slot: printDefaultSlot(forms, await defaultSetting(a, data.scope)), rule: H.rule, block: checkPrint(H.rule, H.state, a.approvalLevel, a.isAdmin), images: await companyImages(db, a.companyId) };
   });
 
   /**
@@ -442,7 +447,19 @@ export function printRoutes(app: FastifyInstance, db: Db) {
     const latest = scope === 'GL'
       ? (await sql<{ id: string }>`SELECT id FROM gl_journal WHERE company_id = ${a.companyId} AND deleted_at IS NULL ORDER BY voucher_date DESC, created_at DESC LIMIT 1`.execute(db)).rows[0]
       : (await sql<{ id: string }>`SELECT id FROM doc_header WHERE company_id = ${a.companyId} AND doc_class = ${scope} AND deleted_at IS NULL ORDER BY doc_date DESC, created_at DESC LIMIT 1`.execute(db)).rows[0];
-    return { menu: printMenu(scope, rows), custom: rows, sample: latest ? { kind: scope === 'GL' ? 'journal' : 'doc', id: latest.id } : null };
+    const menu = printMenu(scope, rows);
+    return { menu, custom: rows, default_slot: printDefaultSlot(menu, await defaultSetting(a, scope)), sample: latest ? { kind: scope === 'GL' ? 'journal' : 'doc', id: latest.id } : null };
+  });
+  // ตั้งแบบฟอร์มที่ปุ่ม 🖨 พิมพ์ / Alt+P ใช้ประจำ ของเอกสารชนิดนี้ (ทั้งบริษัท · เจ้าของ 07/12/2569) — ต้องเป็นฟอร์มที่แสดงในเมนูพิมพ์
+  app.put('/api/v1/print-forms/:scope/default', async (req) => {
+    const a = requireCompany(req);
+    const { scope } = parse(z.object({ scope: z.string().regex(scopeRe, 'ชนิดเอกสารไม่ถูกต้อง') }), req.params);
+    const { slot } = parse(z.object({ slot: z.number().int().min(1).max(9) }), req.body ?? {});
+    const menu = printMenu(scope, await formsOf(a, scope));
+    if (!menu.some((f) => f.slot === slot)) throw badRequest(`ไม่มีแบบฟอร์มหมายเลข ${slot} ในเมนูพิมพ์ (ถูกซ่อนหรือยังไม่ได้สร้าง) — เลือกหมายเลขที่แสดงในเมนูพิมพ์ ▾`);
+    await setSetting(db, a.companyId, printDefaultKey(scope), slot, a.userId);
+    await logActivity(db, a, { module: 'RP', action: 'EDIT', docNo: `${scope}-${slot}`, table: 'sys_setting', detail: { print_default: slot } });
+    return { default_slot: slot };
   });
   app.put('/api/v1/print-forms/:scope/:slot', async (req) => {
     const a = requireCompany(req);

@@ -422,6 +422,15 @@ export function printMenu(scope: string, userForms: Array<{ slot: number; name: 
   return [...out.values()].sort((a, b) => a.slot - b.slot);
 }
 
+/** ค่าตั้งของบริษัท: แบบฟอร์มที่ปุ่ม 🖨 พิมพ์ / Alt+P ใช้ประจำ ของเอกสารแต่ละชนิด (เจ้าของ 07/12/2569) */
+export const printDefaultKey = (scope: string) => `rp.print_default.${scope}`;
+/** หมายเลขแบบฟอร์มที่ปุ่มพิมพ์ใช้: ที่ตั้งไว้ (ถ้ายังอยู่ในเมนู) > ฟอร์ม 1 > ฟอร์มแรกในเมนู · ฟอร์มที่ตั้งไว้ถูกซ่อน/ลบ = กลับไปค่าเริ่มต้นเอง */
+export function printDefaultSlot(menu: Array<{ slot: number }>, setting: unknown): number {
+  const n = Number(setting);
+  if (Number.isInteger(n) && menu.some((f) => f.slot === n)) return n;
+  return menu.some((f) => f.slot === 1) ? 1 : menu[0]?.slot ?? 1;
+}
+
 /**
  * การรับรองเอกสาร/พิมพ์ซ้ำ (คู่มือ S-UI-11 · กำหนดที่ประเภทเอกสาร/สมุดรายวัน S-DN-01/S-GL-10)
  * approveLevel 0 = ไม่ต้องรับรอง · method 1 = พิมพ์ก่อนรับรอง · 2 = รับรองก่อนพิมพ์ · reprintLevel = ระดับที่พิมพ์ซ้ำได้

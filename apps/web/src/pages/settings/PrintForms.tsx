@@ -10,7 +10,7 @@ import { PagedSheets } from '../../printPages';
 import { CompanyImagesPanel, useCompanyImages } from '../../components/CompanyImages';
 import { confirmLeave, useUnsaved } from '../../unsaved';
 
-type FormsResp = { menu: PrintFormEntry[]; custom: Array<{ slot: number; name: string; base: string; status: string }>; sample: { kind: 'doc' | 'journal'; id: string } | null };
+type FormsResp = { menu: PrintFormEntry[]; default_slot?: number; custom: Array<{ slot: number; name: string; base: string; status: string }>; sample: { kind: 'doc' | 'journal'; id: string } | null };
 const SCOPES = [...Object.entries(DOC_CLASSES).map(([k, v]) => ({ k, label: `${k} ${v.label}` })), { k: 'GL', label: 'GL ใบสำคัญ (สมุดรายวัน)' }];
 const list = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -78,6 +78,16 @@ export function PrintFormsPage() {
       qc.invalidateQueries({ queryKey: ['print-forms', scope] }); qc.invalidateQueries({ queryKey: ['print'] });
     } catch (e) { setErr(e); }
   };
+  // แบบฟอร์มที่ปุ่ม 🖨 พิมพ์ / Alt+P ใช้ประจำ ของเอกสารชนิดนี้ (เจ้าของ 07/12/2569)
+  const defSlot = forms.data?.default_slot ?? 1;
+  const makeDefault = async () => {
+    setErr(null);
+    try {
+      await api.put(`/api/v1/print-forms/${scope}/default`, { slot });
+      toast(`ปุ่มพิมพ์ (Alt+P) ของเอกสารชนิดนี้ใช้แบบฟอร์ม ${slot} แล้ว`);
+      qc.invalidateQueries({ queryKey: ['print-forms', scope] }); qc.invalidateQueries({ queryKey: ['print'] });
+    } catch (e) { setErr(e); }
+  };
   const remove = async () => {
     setAskDel(false);
     try { await api.del(`/api/v1/print-forms/${scope}/${slot}`); toast('ลบแบบฟอร์มของบริษัทแล้ว — กลับไปใช้ต้นแบบในโปรแกรม'); qc.invalidateQueries({ queryKey: ['print-forms', scope] }); qc.invalidateQueries({ queryKey: ['print'] }); }
@@ -93,12 +103,14 @@ export function PrintFormsPage() {
 
   return (
     <div className="page" data-tone="settings">
-      <PageHead eyebrow="รายงาน › แบบฟอร์มพิมพ์เอกสาร" title="แบบฟอร์มพิมพ์เอกสาร" lead="ฟอร์ม 1–4 เป็นต้นแบบในโปรแกรม (มีเส้น/ไม่มีเส้น/ครึ่งหน้า/ต่อเนื่อง) — บันทึกทับหมายเลขเดิมหรือเพิ่มหมายเลข 5–9 ได้ เมนูพิมพ์ของเอกสารแสดงตามลำดับหมายเลข (Alt+P = ฟอร์ม 1)" />
+      <PageHead eyebrow="รายงาน › แบบฟอร์มพิมพ์เอกสาร" title="แบบฟอร์มพิมพ์เอกสาร" lead="ฟอร์ม 1–4 เป็นต้นแบบในโปรแกรม (มีเส้น/ไม่มีเส้น/ครึ่งหน้า/ต่อเนื่อง) — บันทึกทับหมายเลขเดิมหรือเพิ่มหมายเลข 5–9 ได้ เมนูพิมพ์ของเอกสารแสดงตามลำดับหมายเลข · ปุ่มพิมพ์ (Alt+P) ใช้ฟอร์มที่มี ★ (เริ่มต้น = ฟอร์ม 1)" />
       <div className="toolbar">
         <label>ชนิดเอกสาร <select value={scope} onChange={(e) => { const v = e.target.value; void confirmLeave().then((ok) => { if (ok) { setSp({ scope: v }); setSlot(1); } }); }}>{SCOPES.map((s) => <option key={s.k} value={s.k}>{s.label}</option>)}</select></label>
         <label>หมายเลขฟอร์ม <select value={slot} onChange={(e) => { const v = Number(e.target.value); void confirmLeave().then((ok) => { if (ok) setSlot(v); }); }}>
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => { const m = forms.data?.menu.find((f) => f.slot === n); const c = forms.data?.custom.find((f) => f.slot === n); return <option key={n} value={n}>{n}. {m?.name ?? c?.name ?? '(ว่าง)'}{c ? ' — ของบริษัท' : m ? ' — ต้นแบบ' : ''}{c?.status === 'I' ? ' (ซ่อน)' : ''}</option>; })}
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => { const m = forms.data?.menu.find((f) => f.slot === n); const c = forms.data?.custom.find((f) => f.slot === n); return <option key={n} value={n}>{n}. {m?.name ?? c?.name ?? '(ว่าง)'}{c ? ' — ของบริษัท' : m ? ' — ต้นแบบ' : ''}{c?.status === 'I' ? ' (ซ่อน)' : ''}{m && n === defSlot ? ' ★ ใช้ประจำ' : ''}</option>; })}
         </select></label>
+        {slot === defSlot && cur ? <span className="chip on" title="ปุ่มพิมพ์ (Alt+P) ของเอกสารชนิดนี้ใช้แบบฟอร์มนี้">★ ปุ่มพิมพ์ใช้ฟอร์มนี้</span>
+          : <button disabled={!can('edit') || !cur || dirty} onClick={makeDefault} title={!cur ? 'บันทึกแบบฟอร์มหมายเลขนี้ก่อน' : dirty ? 'บันทึกการแก้ไขก่อน' : `ให้ปุ่มพิมพ์ (Alt+P) ใช้แบบฟอร์ม ${slot} แทนฟอร์ม ${defSlot} — ทั้งบริษัท`}>☆ ใช้เป็นแบบประจำของปุ่มพิมพ์</button>}
         <button className="primary" disabled={!can('edit') || !L} onClick={save}>บันทึก <kbd>F9</kbd></button>
         <button disabled={!isCustom || !can('delete')} onClick={() => setAskDel(true)} title="ลบฟอร์มของบริษัท กลับไปใช้ต้นแบบ">กลับไปใช้ต้นแบบ</button>
         <label>คัดลอกจาก <select value={copyFrom} onChange={(e) => { const f = forms.data?.menu.find((x) => String(x.slot) === e.target.value); if (f) { setL(f.layout); setBase(f.base); setDirty(true); } setCopyFrom(''); }}>

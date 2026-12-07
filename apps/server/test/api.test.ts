@@ -3110,6 +3110,12 @@ describe('Buddy Account API (PGlite)', () => {
     const p2 = (await call('GET', `/api/v1/print/doc/${iv.id}`)).body;
     expect(p2.forms.map((f: { slot: number; custom: boolean }) => `${f.slot}${f.custom ? '*' : ''}`)).toEqual(['1*', '2', '3', '4', '6', '7*']);
     expect(p2.forms[0].layout.title).toBe('ใบกำกับภาษี');
+    // ปุ่มพิมพ์ใช้แบบฟอร์มประจำที่บริษัทตั้ง (เจ้าของ 07/12/2569): เริ่มต้น = ฟอร์ม 1 · ตั้งได้เฉพาะหมายเลขที่อยู่ในเมนู
+    expect(p2.default_slot).toBe(1);
+    expect((await call('PUT', '/api/v1/print-forms/IV/default', { slot: 5 })).body.error.message).toMatch(/ไม่มีแบบฟอร์มหมายเลข 5/);
+    expect((await call('PUT', '/api/v1/print-forms/IV/default', { slot: 7 })).body).toEqual({ default_slot: 7 });
+    expect((await call('GET', `/api/v1/print/doc/${iv.id}`)).body.default_slot).toBe(7);
+    expect((await call('GET', '/api/v1/print-forms?scope=IV')).body.default_slot).toBe(7);
     expect(p2.forms[0].layout.columns.filter((c: { show: boolean }) => c.show).map((c: { key: string; label: string }) => `${c.key}:${c.label}`)).toEqual(['name:รายละเอียด', 'amount:Amount']);
     // พิมพ์ออกเครื่องพิมพ์นับครั้ง
     const first = (await call('POST', `/api/v1/print/doc/${iv.id}/printed`, { slot: 1 })).body;
@@ -3121,6 +3127,7 @@ describe('Buddy Account API (PGlite)', () => {
     expect(blocked.status).toBe(409); expect(blocked.body.error.message).toMatch(/ต้องรับรองก่อนพิมพ์/);
     await as('boss5', 'boss5pass');
     expect((await call('PUT', '/api/v1/print-forms/IV/2', { name: 'x', base: 'grid', layout: {} })).status).toBe(403);
+    expect((await call('PUT', '/api/v1/print-forms/IV/default', { slot: 2 })).status).toBe(403);
     expect((await call('POST', '/api/v1/rpt-custom', { code: 'B5', base_code: '7.6', name: 'x' })).status).toBe(403);
     const low = await call('POST', `/api/v1/approve/doc/${iv.id}`, {});
     expect(low.status).toBe(409); expect(low.body.error.message).toMatch(/ตั้งแต่ 6/);
@@ -3163,14 +3170,18 @@ describe('Buddy Account API (PGlite)', () => {
     expect((await call('GET', `/api/v1/print/doc/${iv.id}`)).status).toBe(404);
     expect((await call('POST', `/api/v1/approve/doc/${iv.id}`, {})).status).toBe(404);
     expect((await call('GET', `/api/v1/record-info/doc/${iv.id}`)).status).toBe(404);
-    expect((await call('GET', '/api/v1/print-forms?scope=IV')).body.custom).toEqual([]);
+    expect((await call('GET', '/api/v1/print-forms?scope=IV')).body).toMatchObject({ custom: [], default_slot: 1 });
     expect((await call('GET', '/api/v1/rpt-custom')).body).toEqual([]);
     expect((await call('DELETE', '/api/v1/print-forms/IV/7')).status).toBe(404);
     await call('POST', '/api/v1/auth/select', { company_id: companyId });
     // ล้างข้อมูลทดสอบ
     await sql`UPDATE md_doc_type SET approve_level = 0, approve_method = NULL, reprint_level = NULL WHERE id = ${ivType}`.execute(database.db);
     for (const s of [1, 7]) expect((await call('DELETE', `/api/v1/print-forms/IV/${s}`)).status).toBe(200);
-    expect((await call('GET', `/api/v1/print/doc/${iv.id}`)).body.forms.every((f: { custom: boolean }) => !f.custom)).toBe(true);
+    const p3 = (await call('GET', `/api/v1/print/doc/${iv.id}`)).body;
+    expect(p3.forms.every((f: { custom: boolean }) => !f.custom)).toBe(true);
+    // ฟอร์มประจำถูกลบ = กลับไปฟอร์ม 1 เอง
+    expect(p3.default_slot).toBe(1);
+    await sql`DELETE FROM sys_setting WHERE key = 'rp.print_default.IV'`.execute(database.db);
     expect((await call('DELETE', `/api/v1/rpt-custom/${cr.body.id}`)).status).toBe(200);
     for (const x of [iv, iv2]) expect((await call('POST', `/api/v1/sales-invoices/${x.id}/cancel`, { reason: 'ล้างข้อมูลทดสอบ' })).status).toBe(200);
   });

@@ -5501,5 +5501,20 @@
  "เลขประจำตัวผู้เสียภาษีของพร้อมเพย์ไม่ถูกต้อง (หลักตรวจสอบไม่ตรง) — ตรวจเลข 13 หลักอีกครั้ง": "The PromptPay tax ID is invalid (check digit does not match) — check the 13 digits again",
  "แก้ข้อมูลรับเงินต้องมีสิทธิ์แก้ไข ค่าเริ่มต้นระบบ": "Editing payment details needs edit rights on Module Defaults",
  "ใช้เมื่อพิมพ์เป็นภาษาอังกฤษ · ว่าง = ใช้ข้อความภาษาไทย": "Used when printing in English · blank = use the Thai text",
- "— ไม่พิมพ์บัญชีธนาคาร —": "— No bank account printed —"
+ "— ไม่พิมพ์บัญชีธนาคาร —": "— No bank account printed —",
+ "★ ใช้ประจำ": "★ Default",
+ "ตั้งเป็นแบบที่ปุ่มพิมพ์ (Alt+P) ใช้ประจำ — ทั้งบริษัท เฉพาะเอกสารชนิดนี้": "Make this the form the Print button (Alt+P) uses — whole company, this document type only",
+ "ตั้งแบบฟอร์ม {0} เป็นแบบใช้ประจำ": "Make form {0} the default",
+ "ตั้งแล้ว — ปุ่มพิมพ์ (Alt+P) ของเอกสารชนิดนี้ใช้แบบฟอร์ม {0}. {1} ทุกเครื่องในบริษัท": "Done — the Print button (Alt+P) for this document type now uses form {0}. {1} on every computer in the company",
+ "บันทึกการแก้ไขก่อน": "Save your changes first",
+ "บันทึกแบบฟอร์มหมายเลขนี้ก่อน": "Save this form number first",
+ "ปุ่มพิมพ์ (Alt+P) ของเอกสารชนิดนี้ใช้แบบฟอร์ม {0} แล้ว": "The Print button (Alt+P) for this document type now uses form {0}",
+ "ปุ่มพิมพ์ (Alt+P) ของเอกสารชนิดนี้ใช้แบบฟอร์มนี้": "The Print button (Alt+P) for this document type uses this form",
+ "ปุ่มพิมพ์ (Alt+P) ใช้แบบฟอร์มนี้": "The Print button (Alt+P) uses this form",
+ "พิมพ์แบบฟอร์ม {0}{1} (Alt+P) — เปลี่ยนแบบที่ใช้ประจำได้ที่ ☆ ในเมนู ▾{2}": "Print form {0}{1} (Alt+P) — change the default with ☆ in the ▾ menu{2}",
+ "ฟอร์ม 1–4 เป็นต้นแบบในโปรแกรม (มีเส้น/ไม่มีเส้น/ครึ่งหน้า/ต่อเนื่อง) — บันทึกทับหมายเลขเดิมหรือเพิ่มหมายเลข 5–9 ได้ เมนูพิมพ์ของเอกสารแสดงตามลำดับหมายเลข · ปุ่มพิมพ์ (Alt+P) ใช้ฟอร์มที่มี ★ (เริ่มต้น = ฟอร์ม 1)": "Forms 1–4 are built-in templates (grid/no grid/half page/continuous) — save over a number or add numbers 5–9. The document print menu lists forms by number · The Print button (Alt+P) uses the form marked ★ (default = form 1)",
+ "ให้ปุ่มพิมพ์ (Alt+P) ใช้แบบฟอร์ม {0} แทนฟอร์ม {1} — ทั้งบริษัท": "Make the Print button (Alt+P) use form {0} instead of form {1} — whole company",
+ "ไม่มีแบบฟอร์มหมายเลข {0} ในเมนูพิมพ์ (ถูกซ่อนหรือยังไม่ได้สร้าง) — เลือกหมายเลขที่แสดงในเมนูพิมพ์ ▾": "Form {0} is not in the print menu (hidden or not created) — choose a number shown in the print menu ▾",
+ "★ ปุ่มพิมพ์ใช้ฟอร์มนี้": "★ Print button uses this form",
+ "☆ ใช้เป็นแบบประจำของปุ่มพิมพ์": "☆ Make default for the Print button"
 }

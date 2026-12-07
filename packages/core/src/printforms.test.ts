@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang, printLineText, lineNameEn, payBankLines, PAY_BOX_SCOPES } from './printforms.js';
+import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang, printLineText, lineNameEn, payBankLines, PAY_BOX_SCOPES, printDefaultSlot, printDefaultKey } from './printforms.js';
 import { bahtTextEn } from './baht.js';
 import { formatDateEn } from './date.js';
 
@@ -32,6 +32,11 @@ describe('แบบฟอร์มพิมพ์เอกสาร (S-RD-01/02)
     expect(m.map((x) => `${x.slot}${x.custom ? '*' : ''}:${x.base}`)).toEqual(['1*:plain', '2:plain', '3:half', '6:grid', '7*:half']);
     expect(m[0]!.layout.title).toBe('ใบกำกับภาษี');
     expect(m[4]!.layout.title).toBe('ขายเงินเชื่อ');
+    // ปุ่มพิมพ์ใช้ฟอร์มที่บริษัทตั้งประจำ — ฟอร์มที่ถูกซ่อน/ไม่มี กลับไปฟอร์ม 1 (ไม่มีฟอร์ม 1 = ฟอร์มแรก)
+    expect([printDefaultSlot(m, 6), printDefaultSlot(m, '7'), printDefaultSlot(m, 4), printDefaultSlot(m, null), printDefaultSlot(m, 'x')]).toEqual([6, 7, 1, 1, 1]);
+    expect(printDefaultSlot(m.filter((x) => x.slot !== 1), null)).toBe(2);
+    expect(printDefaultSlot([], 3)).toBe(1);
+    expect(printDefaultKey('IV')).toBe('rp.print_default.IV');
   });
   it('ทำความสะอาดแบบฟอร์ม: คอลัมน์ที่ไม่รู้จักถูกตัด คอลัมน์ใหม่ต่อท้ายแบบซ่อน ค่าที่เกินช่วงใช้ค่าเริ่มต้น', () => {
     const l = normalizeLayout('IV', 'grid', { columns: [{ key: 'amount', label: 'Amount', width: 500 }, { key: 'hack', label: 'x' }, { key: 'name', show: false }], font_pt: 99, min_rows: -5, head_fields: ['due_date', 'bogus'], signatures: ['ก', '', 'ข'] });

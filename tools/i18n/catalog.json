@@ -6672,6 +6672,16 @@
 ]
 },
 {
+"th": "กำลังบันทึก…",
+"n": 4,
+"files": [
+"apps/web/src/components/ItemImages.tsx",
+"apps/web/src/pages/Invite.tsx",
+"apps/web/src/pages/settings/PrintForms.tsx",
+"apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
 "th": "กิจการ",
 "n": 4,
 "files": [
@@ -6866,6 +6876,14 @@
 "apps/server/src/modules/doc-import.ts",
 "apps/server/src/modules/import-map.ts",
 "apps/server/src/modules/trade-import.ts"
+]
+},
+{
+"th": "ชนิดเอกสารไม่ถูกต้อง",
+"n": 4,
+"files": [
+"apps/server/src/modules/ai.ts",
+"apps/server/src/modules/print.ts"
 ]
 },
 {
@@ -8396,15 +8414,6 @@
 ]
 },
 {
-"th": "กำลังบันทึก…",
-"n": 3,
-"files": [
-"apps/web/src/components/ItemImages.tsx",
-"apps/web/src/pages/Invite.tsx",
-"apps/web/src/pages/settings/Users.tsx"
-]
-},
-{
 "th": "กำหนดบริษัทใหม่",
 "n": 3,
 "files": [
@@ -8737,14 +8746,6 @@
 "apps/web/src/pages/payroll/Runs.tsx",
 "packages/core/src/activity-actions.ts",
 "packages/core/src/gl-link.ts"
-]
-},
-{
-"th": "ชนิดเอกสารไม่ถูกต้อง",
-"n": 3,
-"files": [
-"apps/server/src/modules/ai.ts",
-"apps/server/src/modules/print.ts"
 ]
 },
 {
@@ -19322,6 +19323,14 @@
 "files": [
 "apps/web/src/pages/settings/Users.tsx",
 "apps/server/src/modules/company.ts"
+]
+},
+{
+"th": "★ ใช้ประจำ",
+"n": 2,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -36486,6 +36495,13 @@
 ]
 },
 {
+"th": "ตั้งเป็นแบบที่ปุ่มพิมพ์ (Alt+P) ใช้ประจำ — ทั้งบริษัท เฉพาะเอกสารชนิดนี้",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
+]
+},
+{
 "th": "ตั้งเมื่อ",
 "n": 1,
 "files": [
@@ -36518,6 +36534,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ตั้งแบบฟอร์ม {0} เป็นแบบใช้ประจำ",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
+]
+},
+{
+"th": "ตั้งแล้ว — ปุ่มพิมพ์ (Alt+P) ของเอกสารชนิดนี้ใช้แบบฟอร์ม {0}. {1} ทุกเครื่องในบริษัท",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
 ]
 },
 {
@@ -41946,6 +41976,13 @@
 ]
 },
 {
+"th": "บันทึกการแก้ไขก่อน",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "บันทึกการแก้ไขแล้ว",
 "n": 1,
 "files": [
@@ -42731,6 +42768,13 @@
 },
 {
 "th": "บันทึกแบบฟอร์ม {0} หมายเลข {1} แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "บันทึกแบบฟอร์มหมายเลขนี้ก่อน",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
@@ -44421,6 +44465,27 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ThemePicker.tsx"
+]
+},
+{
+"th": "ปุ่มพิมพ์ (Alt+P) ของเอกสารชนิดนี้ใช้แบบฟอร์ม {0} แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ปุ่มพิมพ์ (Alt+P) ของเอกสารชนิดนี้ใช้แบบฟอร์มนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ปุ่มพิมพ์ (Alt+P) ใช้แบบฟอร์มนี้",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
 ]
 },
 {
@@ -47175,7 +47240,7 @@
 ]
 },
 {
-"th": "พิมพ์แบบฟอร์ม 1 (Alt+P){0}",
+"th": "พิมพ์แบบฟอร์ม {0}{1} (Alt+P) — เปลี่ยนแบบที่ใช้ประจำได้ที่ ☆ ในเมนู ▾{2}",
 "n": 1,
 "files": [
 "apps/web/src/components/DocPrint.tsx"
@@ -47301,7 +47366,7 @@
 ]
 },
 {
-"th": "ฟอร์ม 1–4 เป็นต้นแบบในโปรแกรม (มีเส้น/ไม่มีเส้น/ครึ่งหน้า/ต่อเนื่อง) — บันทึกทับหมายเลขเดิมหรือเพิ่มหมายเลข 5–9 ได้ เมนูพิมพ์ของเอกสารแสดงตามลำดับหมายเลข (Alt+P = ฟอร์ม 1)",
+"th": "ฟอร์ม 1–4 เป็นต้นแบบในโปรแกรม (มีเส้น/ไม่มีเส้น/ครึ่งหน้า/ต่อเนื่อง) — บันทึกทับหมายเลขเดิมหรือเพิ่มหมายเลข 5–9 ได้ เมนูพิมพ์ของเอกสารแสดงตามลำดับหมายเลข · ปุ่มพิมพ์ (Alt+P) ใช้ฟอร์มที่มี ★ (เริ่มต้น = ฟอร์ม 1)",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
@@ -77569,6 +77634,13 @@
 ]
 },
 {
+"th": "ให้ปุ่มพิมพ์ (Alt+P) ใช้แบบฟอร์ม {0} แทนฟอร์ม {1} — ทั้งบริษัท",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "ให้ผู้ใช้ตั้งรหัสผ่านเองจากลิงก์เชิญ (แนะนำ — ส่งทาง LINE · ผู้ดูแลไม่เห็นรหัสผ่าน)",
 "n": 1,
 "files": [
@@ -79578,6 +79650,13 @@
 ]
 },
 {
+"th": "ไม่มีแบบฟอร์มหมายเลข {0} ในเมนูพิมพ์ (ถูกซ่อนหรือยังไม่ได้สร้าง) — เลือกหมายเลขที่แสดงในเมนูพิมพ์ ▾",
+"n": 1,
+"files": [
+"apps/server/src/modules/print.ts"
+]
+},
+{
 "th": "ไม่มีแบบฟอร์มหมายเลข {0} — เลือกจากเมนูพิมพ์ ▾",
 "n": 1,
 "files": [
@@ -81010,6 +81089,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
+"th": "★ ปุ่มพิมพ์ใช้ฟอร์มนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "☆ ใช้เป็นแบบประจำของปุ่มพิมพ์",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {

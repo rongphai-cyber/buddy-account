@@ -662,6 +662,15 @@ table.report tr.rpt-detail > td:first-child { padding-left: 18px; }
 .pop-menu li { display: flex; align-items: center; gap: 4px; }
 .pop-menu li > button:first-child { flex: 1; text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 6px; }
 .pop-menu li > button:first-child:hover, .pop-menu li > button:first-child:focus { background: color-mix(in srgb, var(--tone) 16%, transparent); }
+/* แบบฟอร์มที่ปุ่มพิมพ์ใช้ประจำ (★) · ☆ = ตั้งเป็นแบบประจำ */
+.pop-menu li.pm-default > button:first-child { background: color-mix(in srgb, var(--tone) 10%, transparent); }
+.pop-menu .pm-def-tag { margin-left: 6px; font-size: .82em; font-weight: 600; color: #8a6d1f; white-space: nowrap; }
+.pop-menu .pm-star { color: #c9a227; }
+/* มือถือ: เมนูพิมพ์ ▾ เต็มความกว้างจอ (เดิมล้นขอบขวา ปุ่ม ☆/👁 มองไม่เห็น) */
+@media (max-width: 640px) {
+  .split-btn .pop-menu { position: fixed; left: 8px; right: 8px; top: auto; bottom: 8px; min-width: 0; max-height: 75vh; overflow-y: auto; margin: 0; z-index: 60; }
+  .pop-menu li > button.icon-btn { min-width: 40px; min-height: 40px; }
+}
 /* ภาษาเอกสารตอนพิมพ์ ไทย/English (HANDOFF 210) — เมนูพิมพ์ ▾ · ดูทางจอภาพ · ตัวอย่างในหน้าออกแบบ */
 .print-lang { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
 .pop-menu li.pm-lang { padding: 4px 8px 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }

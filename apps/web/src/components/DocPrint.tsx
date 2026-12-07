@@ -30,7 +30,7 @@ export interface PrintData {
   /** กล่องรายละเอียดการชำระเงิน (เจ้าของ 07/12/2569): พร้อมเพย์ บัญชีธนาคาร ยอดใน QR — จากค่าเริ่มต้นระบบการเงินของบริษัท */
   pay?: PrintPayInfo;
 }
-type PrintResp = { data: PrintData; forms: PrintFormEntry[]; rule: { approveLevel: number; method: string | null; reprintLevel: number }; block: string | null; images?: CompanyImages };
+type PrintResp = { data: PrintData; forms: PrintFormEntry[]; default_slot?: number; rule: { approveLevel: number; method: string | null; reprintLevel: number }; block: string | null; images?: CompanyImages };
 
 const MONEY_KEYS = new Set(['price', 'amount', 'ref_amount', 'debit', 'credit']);
 const DATE_KEYS = new Set(['ref_date', 'due_date', 'date']);
@@ -273,6 +273,9 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
   const r = q.data;
   const approved = !!r?.data.approved;
   const screenOnly = me?.perms?.[menu]?.print === 'S';
+  // แบบฟอร์มที่ปุ่ม 🖨 พิมพ์ / Alt+P ใช้ประจำ — บริษัทตั้งเองต่อชนิดเอกสาร (☆ ในเมนูพิมพ์ ▾ · เจ้าของ 07/12/2569) · ยังไม่ตั้ง = ฟอร์ม 1
+  const defSlot = r?.default_slot ?? 1;
+  const defForm = r?.forms.find((f) => f.slot === defSlot) ?? r?.forms[0];
 
   useEffect(() => { if (!open) return; const close = () => setOpen(false); window.addEventListener('click', close); return () => window.removeEventListener('click', close); }, [open]);
 
@@ -288,6 +291,14 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
       qc.invalidateQueries({ queryKey: ['print', kind, id] });
     } catch (e) { toastError(e); }
   };
+  const setDefault = async (f: PrintFormEntry) => {
+    if (!r) return;
+    try {
+      await api.put(`/api/v1/print-forms/${r.data.scope}/default`, { slot: f.slot });
+      toast(`ตั้งแล้ว — ปุ่มพิมพ์ (Alt+P) ของเอกสารชนิดนี้ใช้แบบฟอร์ม ${f.slot}. ${f.name} ทุกเครื่องในบริษัท`);
+      qc.invalidateQueries({ queryKey: ['print'] }); qc.invalidateQueries({ queryKey: ['print-forms', r.data.scope] });
+    } catch (e) { toastError(e); }
+  };
   const approve = async (undo: boolean) => {
     if (!id) return;
     try {
@@ -297,7 +308,7 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
     } catch (e) { toastError(e); }
   };
   useHotkeys({
-    'Alt+P': id && can('print') ? () => doPrint(1) : undefined,
+    'Alt+P': id && can('print') ? () => doPrint(defSlot) : undefined,
     'Alt+Shift+P': id && can('print') ? () => setOpen(true) : undefined,
     'Alt+O': id && can('approve') && !approved ? () => approve(false) : undefined,
     'Ctrl+O': id && can('approve') && approved ? () => approve(true) : undefined,
@@ -324,11 +335,12 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
       {/* ใบใหม่: แสดงเป็นสีเทา (ยังไม่มีเลขที่ให้เลื่อนไป — HANDOFF 211) */}
       <span className="doc-nav">{navBtn('first', '⏮', 'เอกสารแรก')}{navBtn('prev', '◀', 'ก่อนหน้า')}{navBtn('next', '▶', 'ถัดไป')}{navBtn('last', '⏭', 'เอกสารสุดท้าย')}</span>
       <span className="split-btn" onClick={(e) => e.stopPropagation()}>
-        <button disabled={!id || !r || !can('print')} onClick={() => doPrint(1)} title={denyWhy('print') ?? r?.block ?? `พิมพ์แบบฟอร์ม 1 (Alt+P)${r && r.data.print_count > 0 ? ` · พิมพ์แล้ว ${r.data.print_count} ครั้ง` : ''}`}>🖨 พิมพ์ <kbd>Alt+P</kbd>{r && r.data.print_count > 0 && <span className="badge" aria-label={`พิมพ์แล้ว ${r.data.print_count} ครั้ง`}>{r.data.print_count}</span>}</button>
+        <button disabled={!id || !r || !can('print')} onClick={() => doPrint(defSlot)} title={denyWhy('print') ?? r?.block ?? `พิมพ์แบบฟอร์ม ${defSlot}${defForm ? ` ${defForm.name}` : ''} (Alt+P) — เปลี่ยนแบบที่ใช้ประจำได้ที่ ☆ ในเมนู ▾${r && r.data.print_count > 0 ? ` · พิมพ์แล้ว ${r.data.print_count} ครั้ง` : ''}`}>🖨 พิมพ์ <kbd>Alt+P</kbd>{r && r.data.print_count > 0 && <span className="badge" aria-label={`พิมพ์แล้ว ${r.data.print_count} ครั้ง`}>{r.data.print_count}</span>}</button>
         <button className="caret" disabled={!id || !r || !can('print')} onClick={() => setOpen((x) => !x)} title="เลือกแบบฟอร์ม (Shift+Alt+P)" aria-haspopup="menu" aria-expanded={open}>▾</button>
         {open && r && <ul className="pop-menu" role="menu">
-          {r.forms[0] && <li role="none" className="pm-lang"><PrintLangPick data={r.data} form={r.forms.find((f) => f.slot === 1) ?? r.forms[0]} pick={pick} onPick={setPick} /></li>}
-          {r.forms.map((f) => <li key={f.slot} role="none"><button role="menuitem" onClick={() => doPrint(f.slot)}><b>{f.slot}</b> {f.name}{f.custom && <span className="muted small"> (ของบริษัท)</span>}</button>
+          {defForm && <li role="none" className="pm-lang"><PrintLangPick data={r.data} form={defForm} pick={pick} onPick={setPick} /></li>}
+          {r.forms.map((f) => <li key={f.slot} role="none" className={f.slot === defSlot ? 'pm-default' : undefined}><button role="menuitem" onClick={() => doPrint(f.slot)}><b>{f.slot}</b> {f.name}{f.custom && <span className="muted small"> (ของบริษัท)</span>}{f.slot === defSlot && <span className="pm-def-tag" title="ปุ่มพิมพ์ (Alt+P) ใช้แบบฟอร์มนี้"> ★ ใช้ประจำ</span>}</button>
+            {canForm('edit') && f.slot !== defSlot && <button className="icon-btn pm-star" title="ตั้งเป็นแบบที่ปุ่มพิมพ์ (Alt+P) ใช้ประจำ — ทั้งบริษัท เฉพาะเอกสารชนิดนี้" aria-label={`ตั้งแบบฟอร์ม ${f.slot} เป็นแบบใช้ประจำ`} onClick={() => { setOpen(false); void setDefault(f); }}>☆</button>}
             <button className="icon-btn" title="ดูทางจอภาพ (ไม่นับครั้งที่พิมพ์)" onClick={() => { setOpen(false); setPreview(f); }}>👁</button></li>)}
           {canForm('edit') && <li role="none"><button role="menuitem" onClick={() => nav(`/settings/print-forms?scope=${r.data.scope}`)}>✎ แก้ไขแบบฟอร์ม…</button></li>}
         </ul>}
