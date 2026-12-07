@@ -83,7 +83,10 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
   // HANDOFF 153: แถวสินค้า/บริการตามบิลเดิม (คอลัมน์แบบใบแจ้งหนี้ของต้นแบบเดียวกัน) · เลขที่บิลเป็นเอกสารอ้างอิงที่หัวเอกสาร · ยอดรวมตามบิลเดิม (item_totals)
   const items = data.family === 'settle' && !!data.items && (L.settle_detail === 'items' || (L.settle_detail !== 'bills' && !!data.receipt_tax));
   const lines = items ? data.items! : data.lines;
-  const shown = items ? defaultLayout('IV', form.base).columns.filter((c) => c.show) : L.columns.filter((c) => c.show);
+  // รายการสินค้าของบิล: ซ่อนรหัสสินค้าได้ (show_item_code) — ความกว้างไปที่รายละเอียด
+  const ivCols = defaultLayout('IV', form.base).columns.filter((c) => c.show);
+  const codeCol = items && !L.show_item_code ? ivCols.find((c) => c.key === 'code') : undefined;
+  const shown = items ? (codeCol ? ivCols.filter((c) => c !== codeCol).map((c) => (c.key === 'name' ? { ...c, width: c.width + codeCol.width } : c)) : ivCols) : L.columns.filter((c) => c.show);
   const totals = items && data.item_totals ? data.item_totals : data.totals;
   const refDocs = items ? (data.fields.ref_docs ?? '').split(', ').filter(Boolean) : [];
   // เจ้าของ 19/11/2569 "กรณีไม่มีส่วนลด ไม่ต้องแสดงส่วนลด": ไม่มีบรรทัดใดมีส่วนลด = ซ่อนคอลัมน์ส่วนลด ให้ความกว้างแก่รายละเอียด
@@ -185,6 +188,11 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
   // แหล่ง QR: รูป QR ของร้านที่อัปโหลด (เช่น K SHOP — ลูกค้าใส่ยอดเอง) หรือ QR พร้อมเพย์ที่ระบบสร้าง (ยอดตามเอกสาร) — payQrChoice
   const qrImg = images?.payqr ?? null;
   const footLines = printFooterLines(L, en ? 'en' : 'th');
+  // วิธีรับ/จ่ายเงิน: ไม่พิมพ์คอลัมน์ที่ว่างทุกแถว ให้ข้อความวิธีรับเงินยาวบรรทัดเดียว (เจ้าของ 07/12/2569)
+  const payRef = data.payments.some((p) => !!p.ref);
+  const payDate = data.payments.some((p) => !!p.date);
+  // เลขบัญชี 203-3-97501-8 ไม่ตัดที่ขีด (ขีดไม่ตัดบรรทัด U+2011) — ตัดบรรทัดได้เฉพาะช่องว่าง
+  const noBreakNo = (t: string) => t.replace(/(\d)-(?=\d)/g, '$1\u2011');
   // วันที่ใต้ช่องลงชื่อ: รับชำระหนี้ = วันที่รับเงินจริง (เจ้าของ 07/12/2569) — signDateOf
   const signDay = data.cancelled ? null : signDateOf(L.sign_date, data.fields, data.doc_date);
   const qrKind = pay ? payQrChoice(L.pay_qr_src, { on: L.pay_qr, cancelled: !!data.cancelled, hasImage: !!qrImg, hasPromptPay: !!(pay.promptpay && pay.amount) }) : null;
@@ -239,7 +247,7 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
           <div className="ds-sum">
             <div className="ds-left">
               {L.show_amount_text && amountText && <div className="ds-baht">({amountText})</div>}
-              {L.show_payments && data.payments.length > 0 && <table className="ds-pay"><tbody>{data.payments.map((p, i) => <tr key={i}><td>{lab(p.method)}</td><td>{p.ref}</td><td>{p.date ? dateOf(p.date, ys, en) : ''}</td><td className="r">{fmt(p.amount)}</td></tr>)}</tbody></table>}
+              {L.show_payments && data.payments.length > 0 && <table className="ds-pay" data-testid="pay-lines"><tbody>{data.payments.map((p, i) => <tr key={i}><td className="ds-pay-m">{noBreakNo(lab(p.method))}</td>{payRef && <td>{p.ref}</td>}{payDate && <td>{p.date ? dateOf(p.date, ys, en) : ''}</td>}<td className="r">{fmt(p.amount)}</td></tr>)}</tbody></table>}
               {L.show_notes && (data.notes.length > 0 || (data.fields.remark && !L.head_fields.includes('remark'))) && <div className="ds-notes">{en ? EN.remarks : 'หมายเหตุ'}: {[data.fields.remark, ...data.notes].filter(Boolean).join(' · ')}</div>}
             </div>
             {L.show_totals && !isJ && <table className="ds-totals" style={bodySize}><tbody>{totals.map((t, i) => <tr key={i} className={i === totals.length - 1 ? 'ds-net' : ''}><th>{lab(t.label)}</th><td className="r">{fmt(t.value)}</td></tr>)}</tbody></table>}

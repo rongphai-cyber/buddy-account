@@ -714,6 +714,8 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .doc-sheet .ds-totals tr.ds-net th, .doc-sheet .ds-totals tr.ds-net td { font-weight: 700; border-top: 1px solid #000; border-bottom: 3px double #000; }
 .doc-sheet .ds-pay, .doc-sheet .ds-jnl { border-collapse: collapse; margin-top: 2mm; }
 .doc-sheet .ds-pay td { padding: 0 3mm 0 0; }
+/* วิธีรับ/จ่ายเงิน เช่น "รับโอน ธ.กสิกรไทย 203-3-97501-8" — เลขบัญชีไม่ตัดกลาง (ขีดไม่ตัด ใน DocPrint) · ยอดเงินบรรทัดเดียว (เจ้าของ 07/12/2569) */
+.doc-sheet .ds-pay td.r { white-space: nowrap; }
 .doc-sheet .ds-jnl { width: 100%; }
 .doc-sheet .ds-jnl th, .doc-sheet .ds-jnl td { border: 1px solid #000; padding: .4mm 1.5mm; font-size: .9em; }
 .doc-sheet .ds-notes { margin-top: 2mm; }
@@ -835,8 +837,9 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .doc-sheet.ds-page { position: relative; }
 /* HANDOFF 178: ยอดรวมชิดล่างเหนือช่องลงชื่อ (.ds-sum margin-top:auto) · ที่ว่างเติมบรรทัด (printPages.tsx fillBlank) · ตัวเลขไม่ตัดบรรทัด (ย่ออักษร) */
 .doc-sheet table.ds-lines td.r, .doc-sheet .ds-totals td { white-space: nowrap; }
-/* large font (owner 07/12/2569): headings wrap inside their column instead of running into the next one */
-.doc-sheet table.ds-lines thead th { overflow-wrap: break-word; vertical-align: middle; }
+/* large font (owner 07/12/2569): headings wrap between words only ("ลำดับ" is never split) · vertically centred in the band */
+.doc-sheet table.ds-lines thead th { overflow-wrap: normal; word-break: normal; vertical-align: middle; }
+.doc-sheet.b-pro table.ds-lines thead th { padding-left: 1.2mm; padding-right: 1.2mm; }
 .doc-sheet[data-blank="lines"] table.ds-lines tbody tr.ds-blank td { border-bottom: 1px solid #c9c9d3; background: transparent; }
 .doc-sheet[data-blank="zebra"] table.ds-lines tbody tr:nth-child(even) td { background: var(--ps, #eef0f8); }
 .doc-sheet[data-blank="zebra"] table.ds-lines tbody tr.ds-blank td { border-bottom: 0; }

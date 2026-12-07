@@ -54169,6 +54169,13 @@
 ]
 },
 {
+"th": "รหัสสินค้า (ใบเสร็จที่แสดงรายการสินค้า/บริการ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "รหัสสินค้านี้มีอยู่แล้ว (อาจมีผู้เพิ่มพร้อมกันจากอีกเครื่อง) — เปลี่ยนรหัสสินค้าแล้วบันทึกอีกครั้ง",
 "n": 1,
 "files": [
@@ -56105,13 +56112,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/sync/branch.ts"
-]
-},
-{
-"th": "รายการรับ/จ่ายเงิน",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -60123,6 +60123,13 @@
 "n": 1,
 "files": [
 "apps/server/src/owned.ts"
+]
+},
+{
+"th": "วิธีรับ/จ่ายเงิน (เช่น รับโอน ธนาคาร…)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {

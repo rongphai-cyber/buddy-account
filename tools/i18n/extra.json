@@ -5556,5 +5556,7 @@
  "ข้อความท้ายเอกสาร (ภาษาอังกฤษ)": "Footer text (English)",
  "ข้อความท้ายเอกสาร (ภาษาไทย)": "Footer text (Thai)",
  "พิมพ์ภาษาอังกฤษ = ข้อความนี้บรรทัดเดียว · ว่าง = ใช้ข้อความไทย": "English print = this text only · blank = use the Thai text",
- "พิมพ์ภาษาไทย = ข้อความไทย แล้วข้อความอังกฤษบรรทัดถัดไป": "Thai print = Thai text, then the English text on the next line"
+ "พิมพ์ภาษาไทย = ข้อความไทย แล้วข้อความอังกฤษบรรทัดถัดไป": "Thai print = Thai text, then the English text on the next line",
+ "รหัสสินค้า (ใบเสร็จที่แสดงรายการสินค้า/บริการ)": "Item code (receipts that list goods/services)",
+ "วิธีรับ/จ่ายเงิน (เช่น รับโอน ธนาคาร…)": "Payment method (e.g. bank transfer…)"
 }

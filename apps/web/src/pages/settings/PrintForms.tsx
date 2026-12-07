@@ -182,7 +182,8 @@ export function PrintFormsPage() {
           <div className="pf-checks">
             <label><input type="checkbox" checked={L.show_company} onChange={(e) => setHeader(e.target.checked)} /> ส่วนหัวบริษัท (ชื่อ ที่อยู่ โลโก้)</label>
             {([['show_party', 'ลูกค้า/ผู้จำหน่าย'], ['show_totals', 'ยอดรวมท้ายเอกสาร'], ['show_amount_text', 'จำนวนเงินตัวอักษร'],
-              ['show_payments', 'รายการรับ/จ่ายเงิน'], ['show_notes', 'หมายเหตุ'], ['show_journal', 'รายการบัญชี (ใบสำคัญ)']] as Array<[keyof PrintLayout, string]>).map(([k, t]) =>
+              ['show_payments', 'วิธีรับ/จ่ายเงิน (เช่น รับโอน ธนาคาร…)'], ['show_notes', 'หมายเหตุ'], ['show_journal', 'รายการบัญชี (ใบสำคัญ)'],
+              ...(fam === 'settle' ? [['show_item_code', 'รหัสสินค้า (ใบเสร็จที่แสดงรายการสินค้า/บริการ)']] : [])] as Array<[keyof PrintLayout, string]>).map(([k, t]) =>
               <label key={k}><input type="checkbox" checked={!!L[k]} onChange={(e) => set({ [k]: e.target.checked } as Partial<PrintLayout>)} /> {t}</label>)}
           </div>
           <h3 className="small">ช่องหัวเอกสาร (นอกจากเลขที่/วันที่)</h3>
