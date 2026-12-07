@@ -84,6 +84,8 @@ export interface PrintLayout {
   sign_pos: SignPos;
   /** กรอบสี่เหลี่ยมรอบช่องลงชื่อ (ต้นแบบมืออาชีพ) — false = ไม่มีกรอบ (เจ้าของ 07/12/2569 "ไม่ต้องมีขอบกรอบสี่เหลี่ยม") */
   sign_frame: boolean;
+  /** วันที่ใต้ช่องลงชื่อ (เจ้าของ 07/12/2569 "เอกสารรับชำระหนี้ วันที่ให้อ้างอิงจากวันที่รับเงินจริง"): blank = เว้นให้เขียน · doc = พิมพ์วันที่ — ดู SIGN_DATES / signDateOf · ค่าเริ่มต้น doc เฉพาะรับ/จ่ายชำระหนี้ */
+  sign_date: SignDate;
   /**
    * สีของต้นแบบมืออาชีพ (เจ้าของ 07/12/2569 "แถบสีบรรทัดแก้ได้จากไหน"): '' = อัตโนมัติ — ตั้งสีแถบหัวตารางไว้ = ใช้โทนเดียวกับแถบ · ไม่ตั้ง = สีธีมบริษัท
    * accent_color = เส้นคั่น ขอบกล่อง เลขที่เอกสาร · stripe_color = พื้นอ่อน (แถบสลับบรรทัด กล่องเลขที่/วันที่ จำนวนเงินตัวอักษร ยอดรวม)
@@ -111,6 +113,17 @@ export const SIGN_POSITIONS: Array<{ key: SignPos; label: string }> = [
   { key: 'right', label: 'ชิดขวา' },
   { key: 'left', label: 'ชิดซ้าย' },
 ];
+export type SignDate = 'blank' | 'doc';
+export const SIGN_DATES: Array<{ key: SignDate; label: string }> = [
+  { key: 'blank', label: 'เว้นว่างให้เขียนเอง' },
+  { key: 'doc', label: 'พิมพ์วันที่ (รับ/จ่ายชำระหนี้ = วันที่รับ/จ่ายเงินจริง · เอกสารอื่น = วันที่เอกสาร)' },
+];
+/** วันที่ที่พิมพ์ใต้ช่องลงชื่อ (YYYY-MM-DD) — วันที่รับ/จ่ายเงินจริง (payment_date) ถ้ามี ไม่มี = วันที่เอกสาร · blank = null (เส้นประให้เขียน) */
+export function signDateOf(mode: SignDate, fields: Record<string, string | undefined>, docDate: string): string | null {
+  if (mode !== 'doc') return null;
+  const d = (fields.payment_date || docDate || '').slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+}
 export type PayQrSrc = 'auto' | 'promptpay' | 'image';
 export const PAY_QR_SOURCES: Array<{ key: PayQrSrc; label: string }> = [
   { key: 'auto', label: 'อัตโนมัติ — มีรูป QR ของร้าน = ใช้รูป · ไม่มี = QR พร้อมเพย์ที่ระบบสร้าง' },
@@ -390,7 +403,7 @@ export function defaultLayout(scope: string, base: PrintBase, title = ''): Print
     logo_v: 'top', co_v: 'top', title_v: 'top', co_name2_pt: 0, co_name2_color: '', top_bar: '', font: '',
     // กระดาษที่พิมพ์หัว/เส้นไว้แล้ว และกระดาษต่อเนื่อง ไม่พิมพ์เส้นเพิ่ม
     blank_area: base === 'plain' || base === 'cont' ? 'none' : 'lines',
-    pay_box: PAY_BOX_SCOPES.includes(scope), pay_qr: true, pay_note: '', pay_note_en: '', pay_qr_src: 'auto', sign_mm: 12, sign_pos: 'spread', sign_frame: true, accent_color: '', stripe_color: '',
+    pay_box: PAY_BOX_SCOPES.includes(scope), pay_qr: true, pay_note: '', pay_note_en: '', pay_qr_src: 'auto', sign_mm: 12, sign_pos: 'spread', sign_frame: true, sign_date: fam === 'settle' ? 'doc' : 'blank', accent_color: '', stripe_color: '',
   };
 }
 
@@ -440,6 +453,7 @@ export function normalizeLayout(scope: string, base: PrintBase, raw: unknown): P
     pay_qr_src: PAY_QR_SOURCES.some((o) => o.key === x.pay_qr_src) ? (x.pay_qr_src as PayQrSrc) : def.pay_qr_src,
     sign_mm: Number.isFinite(Number(x.sign_mm)) && x.sign_mm !== null && x.sign_mm !== '' ? Math.min(30, Math.max(8, Number(x.sign_mm))) : def.sign_mm,
     sign_pos: SIGN_POSITIONS.some((o) => o.key === x.sign_pos) ? (x.sign_pos as SignPos) : def.sign_pos, sign_frame: bool(x.sign_frame, def.sign_frame),
+    sign_date: SIGN_DATES.some((o) => o.key === x.sign_date) ? (x.sign_date as SignDate) : def.sign_date,
     accent_color: color(x.accent_color), stripe_color: color(x.stripe_color),
   };
 }

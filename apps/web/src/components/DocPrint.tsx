@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { levelDeny, useDenyText } from '../readonly';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printPartyName, printTextEn, resolvePrintLang, sheetCopies, printLineText, payBankLines, promptPayPayload, formatPromptPayId, qrEncode, qrSvgPath, payQrChoice, printTone, type PrintPayInfo, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintLang, type PrintLangSource, type PrintVAlign, type YearSystem } from '@buddy/core';
+import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printPartyName, printTextEn, resolvePrintLang, sheetCopies, printLineText, payBankLines, promptPayPayload, signDateOf, formatPromptPayId, qrEncode, qrSvgPath, payQrChoice, printTone, type PrintPayInfo, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintLang, type PrintLangSource, type PrintVAlign, type YearSystem } from '@buddy/core';
 import { CloseScreen, DocDelete } from './DocDelete';
 import { api } from '../api';
 import type { CompanyImages } from './CompanyImages';
@@ -184,6 +184,8 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
   const payNote = (en ? L.pay_note_en || L.pay_note : L.pay_note).trim();
   // แหล่ง QR: รูป QR ของร้านที่อัปโหลด (เช่น K SHOP — ลูกค้าใส่ยอดเอง) หรือ QR พร้อมเพย์ที่ระบบสร้าง (ยอดตามเอกสาร) — payQrChoice
   const qrImg = images?.payqr ?? null;
+  // วันที่ใต้ช่องลงชื่อ: รับชำระหนี้ = วันที่รับเงินจริง (เจ้าของ 07/12/2569) — signDateOf
+  const signDay = data.cancelled ? null : signDateOf(L.sign_date, data.fields, data.doc_date);
   const qrKind = pay ? payQrChoice(L.pay_qr_src, { on: L.pay_qr, cancelled: !!data.cancelled, hasImage: !!qrImg, hasPromptPay: !!(pay.promptpay && pay.amount) }) : null;
   const payQr = qrKind === 'promptpay' && pay ? promptPayPayload(pay.promptpay, pay.amount) : null;
   const payBox = pay && (payBank.length > 0 || payNote || pay.promptpay || qrKind === 'image') ? <div className="ds-paybox" data-testid="pay-box">
@@ -243,7 +245,7 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
           </div>
           {L.show_journal && !isJ && data.journal.length > 0 && <table className="ds-jnl"><thead><tr><th>{en ? EN.accountNo : 'เลขที่บัญชี'}</th><th>{en ? EN.accountName : 'ชื่อบัญชี'}</th><th className="r">{en ? EN.debit : 'เดบิต'}</th><th className="r">{en ? EN.credit : 'เครดิต'}</th></tr></thead>
             <tbody>{data.journal.map((j, i) => <tr key={i}><td>{j.code}</td><td>{j.name}</td><td className="r">{j.debit && fmt(j.debit)}</td><td className="r">{j.credit && fmt(j.credit)}</td></tr>)}</tbody></table>}
-          {(L.signatures.length > 0 || payBox) && <div className={`ds-sign${payBox ? ' has-pay' : ''}${L.sign_pos !== 'spread' ? ` sp-${L.sign_pos}` : ''}${L.sign_frame ? '' : ' no-frame'}`} data-testid="sign-row">{payBox}{L.signatures.map((s, i) => <div key={i} className="ds-sign-cell">{signOf(i) ? <div className="ds-sign-pic" style={{ '--sign-h': `${L.sign_mm}mm` } as CSSProperties}><img className="ds-sign-img" src={signOf(i)!} alt="" /></div> : null}<div className="ds-line" /><div>{en ? L.signatures_en[i] || s : s}</div><div className="ds-muted">{en ? EN.signDate : 'วันที่ ......../......../........'}</div></div>)}</div>}
+          {(L.signatures.length > 0 || payBox) && <div className={`ds-sign${payBox ? ' has-pay' : ''}${L.sign_pos !== 'spread' ? ` sp-${L.sign_pos}` : ''}${L.sign_frame ? '' : ' no-frame'}`} data-testid="sign-row">{payBox}{L.signatures.map((s, i) => <div key={i} className="ds-sign-cell">{signOf(i) ? <div className="ds-sign-pic" style={{ '--sign-h': `${L.sign_mm}mm` } as CSSProperties}><img className="ds-sign-img" src={signOf(i)!} alt="" /></div> : null}<div className="ds-line" /><div>{en ? L.signatures_en[i] || s : s}</div><div className="ds-muted" data-testid="sign-date">{signDay ? `${en ? EN.date : 'วันที่'} ${dateOf(signDay, ys, en)}` : en ? EN.signDate : 'วันที่ ......../......../........'}</div></div>)}</div>}
           {L.footer && <div className="ds-footer">{L.footer}</div>}
         </div>
       ))}

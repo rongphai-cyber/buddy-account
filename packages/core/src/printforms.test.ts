@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang, printLineText, lineNameEn, payBankLines, PAY_BOX_SCOPES, printDefaultSlot, printDefaultKey, payQrChoice, printTone } from './printforms.js';
+import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang, printLineText, lineNameEn, payBankLines, PAY_BOX_SCOPES, printDefaultSlot, printDefaultKey, payQrChoice, printTone, signDateOf } from './printforms.js';
 import { bahtTextEn } from './baht.js';
 import { formatDateEn } from './date.js';
 
@@ -50,6 +50,15 @@ describe('แบบฟอร์มพิมพ์เอกสาร (S-RD-01/02)
     expect(normalizeLayout('RE', 'pro', {})).toMatchObject({ sign_pos: 'spread', sign_frame: true });
     expect(normalizeLayout('RE', 'pro', { sign_pos: 'right', sign_frame: false })).toMatchObject({ sign_pos: 'right', sign_frame: false });
     expect(normalizeLayout('RE', 'pro', { sign_pos: 'top', sign_frame: 'no' })).toMatchObject({ sign_pos: 'spread', sign_frame: true });
+    // วันที่ใต้ช่องลงชื่อ: รับ/จ่ายชำระหนี้พิมพ์วันที่เป็นค่าเริ่มต้น (ฟอร์มที่บันทึกไว้ก่อนก็ได้ด้วย) · เอกสารอื่นเว้นว่าง
+    expect(normalizeLayout('RE', 'pro', {}).sign_date).toBe('doc');
+    expect(normalizeLayout('IV', 'pro', {}).sign_date).toBe('blank');
+    expect(normalizeLayout('RE', 'pro', { sign_date: 'blank' }).sign_date).toBe('blank');
+    expect(normalizeLayout('IV', 'pro', { sign_date: 'x' }).sign_date).toBe('blank');
+    expect(signDateOf('doc', { payment_date: '2026-11-25' }, '2026-11-24')).toBe('2026-11-25');
+    expect(signDateOf('doc', { payment_date: '' }, '2026-11-24T00:00:00')).toBe('2026-11-24');
+    expect(signDateOf('blank', { payment_date: '2026-11-25' }, '2026-11-24')).toBeNull();
+    expect(signDateOf('doc', {}, '')).toBeNull();
     // สีเส้น/ขอบ และสีพื้นอ่อน (แถบสลับบรรทัด) — '' = อัตโนมัติ · รับเฉพาะ #rrggbb
     expect(normalizeLayout('IV', 'pro', {})).toMatchObject({ accent_color: '', stripe_color: '' });
     expect(normalizeLayout('IV', 'pro', { accent_color: '#F26522', stripe_color: 'red;}' })).toMatchObject({ accent_color: '#f26522', stripe_color: '' });

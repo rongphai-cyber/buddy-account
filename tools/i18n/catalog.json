@@ -219,7 +219,7 @@
 },
 {
 "th": "วันที่",
-"n": 118,
+"n": 119,
 "files": [
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/components/DocTaxTabs.tsx",
@@ -47246,6 +47246,13 @@
 ]
 },
 {
+"th": "พิมพ์วันที่ (รับ/จ่ายชำระหนี้ = วันที่รับ/จ่ายเงินจริง · เอกสารอื่น = วันที่เอกสาร)",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
+]
+},
+{
 "th": "พิมพ์วันที่ {0}",
 "n": 1,
 "files": [
@@ -59703,6 +59710,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/tenant-modules.ts"
+]
+},
+{
+"th": "วันที่ใต้ช่องลงชื่อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -72537,6 +72551,13 @@
 ]
 },
 {
+"th": "เว้นว่างให้เขียนเอง",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
+]
+},
+{
 "th": "เว้นไว้ = เลขอัตโนมัติ {0}",
 "n": 1,
 "files": [
@@ -77455,6 +77476,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/DepositOpening.tsx"
+]
+},
+{
+"th": "ใบเสร็จรับเงิน = วันที่รับเงินจริง (ไม่ได้ตั้งไว้ = วันที่เอกสาร) · เอกสารยกเลิกเว้นว่างเสมอ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {

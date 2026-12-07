@@ -5548,5 +5548,9 @@
  "ช่องเดียว เช่น ผู้รับเงิน — ชิดขวา = อยู่มุมขวาล่าง · มีกล่องรายละเอียดการชำระเงิน = ช่องลงชื่ออยู่ขวาเสมอ": "One box, e.g. Received by — Right = bottom-right corner · with the payment details box, signature boxes are always on the right",
  "ตำแหน่งช่องลงชื่อ": "Signature box position",
  "มีกรอบสี่เหลี่ยมรอบช่องลงชื่อ": "Draw a frame around signature boxes",
- "ไม่ติ๊ก = ไม่มีกรอบสี่เหลี่ยม เหลือเส้นลงชื่อ ชื่อ และวันที่": "Unticked = no frame; only the signature line, name and date"
+ "ไม่ติ๊ก = ไม่มีกรอบสี่เหลี่ยม เหลือเส้นลงชื่อ ชื่อ และวันที่": "Unticked = no frame; only the signature line, name and date",
+ "พิมพ์วันที่ (รับ/จ่ายชำระหนี้ = วันที่รับ/จ่ายเงินจริง · เอกสารอื่น = วันที่เอกสาร)": "Print the date (receipts/payments = actual date received/paid · other documents = document date)",
+ "วันที่ใต้ช่องลงชื่อ": "Date under the signature",
+ "เว้นว่างให้เขียนเอง": "Leave blank to write by hand",
+ "ใบเสร็จรับเงิน = วันที่รับเงินจริง (ไม่ได้ตั้งไว้ = วันที่เอกสาร) · เอกสารยกเลิกเว้นว่างเสมอ": "Receipt = actual date received (not set = document date) · cancelled documents are always left blank"
 }

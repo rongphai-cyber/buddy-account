@@ -845,9 +845,10 @@ require('fs').mkdirSync(OUT, { recursive: true });
         const s = document.querySelector('.pf-preview .doc-sheet'); const b = s.getBoundingClientRect(); const mm = b.width / 210;
         const over = [...s.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > b.right + 1).map((e) => e.className || e.tagName).slice(0, 5);
         const cell = s.querySelector('[data-testid=sign-row] .ds-sign-cell'); const c = cell.getBoundingClientRect();
-        return { over, gap: (b.right - c.right) / mm, border: getComputedStyle(cell).borderTopWidth };
+        return { over, gap: (b.right - c.right) / mm, border: getComputedStyle(cell).borderTopWidth, signDate: cell.querySelector('[data-testid=sign-date]')?.textContent ?? '' };
       });
-      if (r.over.length || r.gap > 14 || r.border !== '0px') throw new Error('RE 16pt ' + JSON.stringify(r));
+      // receipt prints the actual payment date under the signature (owner 07/12/2569), not the blank dotted date
+      if (r.over.length || r.gap > 14 || r.border !== '0px' || !/\d{2}\/\d{2}\/\d{4}/.test(r.signDate) || /\.\.\./.test(r.signDate)) throw new Error('RE 16pt ' + JSON.stringify(r));
       await shot('15w-re-16pt-sign-right');
     } finally {
       await page.evaluate(async () => fetch('/api/v1/print-forms/RE/1', { method: 'DELETE' }));

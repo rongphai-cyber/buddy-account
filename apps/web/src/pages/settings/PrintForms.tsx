@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
-import { DOC_CLASSES, normalizeLayout, PRINT_BASES, PRINT_BLANK_AREAS, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, PRINT_HEAD_FIELDS, printFamily, SETTLE_DETAILS, PAY_BOX_SCOPES, PAY_QR_SOURCES, SIGN_POSITIONS, promptPayIdError, formatPromptPayId, type PayQrSrc, type SignPos, type PrintAlign, type PrintBase, type PrintFormEntry, type PrintLang, type PrintLayout, type PrintVAlign } from '@buddy/core';
+import { DOC_CLASSES, normalizeLayout, PRINT_BASES, PRINT_BLANK_AREAS, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, PRINT_HEAD_FIELDS, printFamily, SETTLE_DETAILS, PAY_BOX_SCOPES, PAY_QR_SOURCES, SIGN_POSITIONS, SIGN_DATES, promptPayIdError, formatPromptPayId, type PayQrSrc, type SignPos, type SignDate, type PrintAlign, type PrintBase, type PrintFormEntry, type PrintLang, type PrintLayout, type PrintVAlign } from '@buddy/core';
 import { api } from '../../api';
 import { useCan } from '../../session';
 import { Confirm, ErrorBox, Field, PageHead, Tabs, toast, useHotkeys, useYearSystem } from '../../ui';
@@ -211,6 +211,8 @@ export function PrintFormsPage() {
             <Field label="ตำแหน่งช่องลงชื่อ" hint="ช่องเดียว เช่น ผู้รับเงิน — ชิดขวา = อยู่มุมขวาล่าง · มีกล่องรายละเอียดการชำระเงิน = ช่องลงชื่ออยู่ขวาเสมอ">
               <select value={L.sign_pos} data-testid="sign-pos" onChange={(e) => set({ sign_pos: e.target.value as SignPos })}>{SIGN_POSITIONS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></Field>
             {base === 'pro' ? <Field label="กรอบช่องลงชื่อ" hint="ไม่ติ๊ก = ไม่มีกรอบสี่เหลี่ยม เหลือเส้นลงชื่อ ชื่อ และวันที่"><label className="check"><input type="checkbox" checked={L.sign_frame} data-testid="sign-frame" onChange={(e) => set({ sign_frame: e.target.checked })} /> มีกรอบสี่เหลี่ยมรอบช่องลงชื่อ</label></Field> : null}
+            <Field label="วันที่ใต้ช่องลงชื่อ" hint="ใบเสร็จรับเงิน = วันที่รับเงินจริง (ไม่ได้ตั้งไว้ = วันที่เอกสาร) · เอกสารยกเลิกเว้นว่างเสมอ">
+              <select value={L.sign_date} data-testid="sign-date-mode" onChange={(e) => set({ sign_date: e.target.value as SignDate })}>{SIGN_DATES.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></Field>
             <Field label="พื้นที่ว่างในตาราง" wide hint="ยอดรวม จำนวนเงินตัวอักษร และหมายเหตุ อยู่ชิดล่างเหนือช่องลงชื่อเสมอ — ที่ว่างระหว่างรายการกับยอดรวมแสดงเป็น">
               <select value={L.blank_area} onChange={(e) => set({ blank_area: e.target.value as PrintLayout['blank_area'] })}>{PRINT_BLANK_AREAS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></Field>
             <Field label="ข้อความท้ายเอกสาร" wide><input value={L.footer} maxLength={300} placeholder="เช่น สินค้าซื้อแล้วไม่รับคืน" onChange={(e) => set({ footer: e.target.value })} /></Field>
