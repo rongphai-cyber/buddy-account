@@ -80,6 +80,10 @@ export interface PrintLayout {
   pay_qr_src: PayQrSrc;
   /** ความสูงรูปลายเซ็นขั้นต่ำ (มม.) — ช่องลงชื่อที่สูงกว่า (เช่น ข้างกล่องชำระเงิน) รูปขยายเต็มช่องเอง (เจ้าของ 07/12/2569 "ลายเซ็นเล็กไป") */
   sign_mm: number;
+  /** ตำแหน่งช่องลงชื่อ (เจ้าของ 07/12/2569 "กล่องลายเซ็นผู้รับเงินขอขยับติดขวามือ"): spread = กระจายเต็มแถว (เดิม) · right = ชิดขวา · left = ชิดซ้าย — ดู SIGN_POSITIONS */
+  sign_pos: SignPos;
+  /** กรอบสี่เหลี่ยมรอบช่องลงชื่อ (ต้นแบบมืออาชีพ) — false = ไม่มีกรอบ (เจ้าของ 07/12/2569 "ไม่ต้องมีขอบกรอบสี่เหลี่ยม") */
+  sign_frame: boolean;
   /**
    * สีของต้นแบบมืออาชีพ (เจ้าของ 07/12/2569 "แถบสีบรรทัดแก้ได้จากไหน"): '' = อัตโนมัติ — ตั้งสีแถบหัวตารางไว้ = ใช้โทนเดียวกับแถบ · ไม่ตั้ง = สีธีมบริษัท
    * accent_color = เส้นคั่น ขอบกล่อง เลขที่เอกสาร · stripe_color = พื้นอ่อน (แถบสลับบรรทัด กล่องเลขที่/วันที่ จำนวนเงินตัวอักษร ยอดรวม)
@@ -101,6 +105,12 @@ export function printTone(L: Pick<PrintLayout, 'accent_color' | 'stripe_color' |
   const ps = hex(L.stripe_color) || (base ? `color-mix(in srgb, ${base} ${pa ? 12 : 22}%, #ffffff)` : '') || null;
   return { pa, ps };
 }
+export type SignPos = 'spread' | 'right' | 'left';
+export const SIGN_POSITIONS: Array<{ key: SignPos; label: string }> = [
+  { key: 'spread', label: 'กระจายเต็มแถว' },
+  { key: 'right', label: 'ชิดขวา' },
+  { key: 'left', label: 'ชิดซ้าย' },
+];
 export type PayQrSrc = 'auto' | 'promptpay' | 'image';
 export const PAY_QR_SOURCES: Array<{ key: PayQrSrc; label: string }> = [
   { key: 'auto', label: 'อัตโนมัติ — มีรูป QR ของร้าน = ใช้รูป · ไม่มี = QR พร้อมเพย์ที่ระบบสร้าง' },
@@ -380,7 +390,7 @@ export function defaultLayout(scope: string, base: PrintBase, title = ''): Print
     logo_v: 'top', co_v: 'top', title_v: 'top', co_name2_pt: 0, co_name2_color: '', top_bar: '', font: '',
     // กระดาษที่พิมพ์หัว/เส้นไว้แล้ว และกระดาษต่อเนื่อง ไม่พิมพ์เส้นเพิ่ม
     blank_area: base === 'plain' || base === 'cont' ? 'none' : 'lines',
-    pay_box: PAY_BOX_SCOPES.includes(scope), pay_qr: true, pay_note: '', pay_note_en: '', pay_qr_src: 'auto', sign_mm: 12, accent_color: '', stripe_color: '',
+    pay_box: PAY_BOX_SCOPES.includes(scope), pay_qr: true, pay_note: '', pay_note_en: '', pay_qr_src: 'auto', sign_mm: 12, sign_pos: 'spread', sign_frame: true, accent_color: '', stripe_color: '',
   };
 }
 
@@ -429,6 +439,7 @@ export function normalizeLayout(scope: string, base: PrintBase, raw: unknown): P
     pay_box: bool(x.pay_box, def.pay_box), pay_qr: bool(x.pay_qr, def.pay_qr), pay_note: str(x.pay_note, 300, '').trim(), pay_note_en: str(x.pay_note_en, 300, '').trim(),
     pay_qr_src: PAY_QR_SOURCES.some((o) => o.key === x.pay_qr_src) ? (x.pay_qr_src as PayQrSrc) : def.pay_qr_src,
     sign_mm: Number.isFinite(Number(x.sign_mm)) && x.sign_mm !== null && x.sign_mm !== '' ? Math.min(30, Math.max(8, Number(x.sign_mm))) : def.sign_mm,
+    sign_pos: SIGN_POSITIONS.some((o) => o.key === x.sign_pos) ? (x.sign_pos as SignPos) : def.sign_pos, sign_frame: bool(x.sign_frame, def.sign_frame),
     accent_color: color(x.accent_color), stripe_color: color(x.stripe_color),
   };
 }

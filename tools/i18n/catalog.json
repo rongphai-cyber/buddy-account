@@ -8313,15 +8313,6 @@
 ]
 },
 {
-"th": "{0} บาท",
-"n": 3,
-"files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Forms.tsx"
-]
-},
-{
 "th": "· ยังไม่ได้ป้อน {0}",
 "n": 3,
 "files": [
@@ -11656,6 +11647,14 @@
 "files": [
 "apps/web/src/pages/tools/DocImport.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
+"th": "{0} บาท",
+"n": 2,
+"files": [
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Forms.tsx"
 ]
 },
 {
@@ -26331,6 +26330,20 @@
 ]
 },
 {
+"th": "กรอบช่องลงชื่อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "กระจายเต็มแถว",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
+]
+},
+{
 "th": "กระจายเท่ากัน 12 งวด",
 "n": 1,
 "files": [
@@ -33905,6 +33918,20 @@
 ]
 },
 {
+"th": "ชิดขวา",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
+]
+},
+{
+"th": "ชิดซ้าย",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
+]
+},
+{
 "th": "ชิมคุณภาพ OC (WTS-POS)",
 "n": 1,
 "files": [
@@ -34746,6 +34773,13 @@
 },
 {
 "th": "ช่องหัวเอกสาร (นอกจากเลขที่/วันที่)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ช่องเดียว เช่น ผู้รับเงิน — ชิดขวา = อยู่มุมขวาล่าง · มีกล่องรายละเอียดการชำระเงิน = ช่องลงชื่ออยู่ขวาเสมอ",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
@@ -37063,6 +37097,13 @@
 },
 {
 "th": "ตำแหน่งชื่อบริษัท/ที่อยู่",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ตำแหน่งช่องลงชื่อ",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
@@ -48518,6 +48559,13 @@
 "n": 1,
 "files": [
 "packages/core/src/journal-import.ts"
+]
+},
+{
+"th": "มีกรอบสี่เหลี่ยมรอบช่องลงชื่อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -78058,6 +78106,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/FsLayouts.tsx"
+]
+},
+{
+"th": "ไม่ติ๊ก = ไม่มีกรอบสี่เหลี่ยม เหลือเส้นลงชื่อ ชื่อ และวันที่",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {

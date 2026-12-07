@@ -829,6 +829,30 @@ require('fs').mkdirSync(OUT, { recursive: true });
       await put({ 'fn.promptpay_id': before?.['fn.promptpay_id'] ?? '', 'fn.payment_bank': before?.['fn.payment_bank'] ?? '' });
     }
   });
+  await step('Receipt at 16 pt stays inside the paper · reference date may wrap · signature right-aligned without frame (owner 07/12/2569)', async () => {
+    const save = (extra) => page.evaluate(async (extra) => {
+      const f = await (await fetch('/api/v1/print-forms?scope=RE')).json();
+      const m = f.menu.find((x) => x.slot === 1);
+      return (await fetch('/api/v1/print-forms/RE/1', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: m.name, base: m.base, layout: { ...m.layout, ...extra } }) })).status;
+    }, extra);
+    try {
+      if ((await save({ font_pt: 16, signatures: ['ผู้รับเงิน'], sign_pos: 'right', sign_frame: false })) !== 200) throw new Error('save RE form');
+      await page.goto(BASE + '/settings/print-forms?scope=RE&slot=1');
+      await page.waitForSelector('.pf-preview .doc-sheet [data-testid=sign-row]', { timeout: 20000 });
+      await page.click('button:has-text("ลายเซ็นและท้ายเอกสาร")');
+      if ((await page.locator('[data-testid=sign-pos]').inputValue()) !== 'right' || (await page.locator('[data-testid=sign-frame]').isChecked())) throw new Error('sign settings not shown');
+      const r = await page.evaluate(() => {
+        const s = document.querySelector('.pf-preview .doc-sheet'); const b = s.getBoundingClientRect(); const mm = b.width / 210;
+        const over = [...s.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > b.right + 1).map((e) => e.className || e.tagName).slice(0, 5);
+        const cell = s.querySelector('[data-testid=sign-row] .ds-sign-cell'); const c = cell.getBoundingClientRect();
+        return { over, gap: (b.right - c.right) / mm, border: getComputedStyle(cell).borderTopWidth };
+      });
+      if (r.over.length || r.gap > 14 || r.border !== '0px') throw new Error('RE 16pt ' + JSON.stringify(r));
+      await shot('15w-re-16pt-sign-right');
+    } finally {
+      await page.evaluate(async () => fetch('/api/v1/print-forms/RE/1', { method: 'DELETE' }));
+    }
+  });
   await step('HANDOFF 212: อื่น ๆ › นำเข้าจากระบบบัญชีอื่น — menu names no program · choose the source program · Express shows its steps (nothing uploaded)', async () => {
     await page.goto(BASE + '/'); await page.waitForSelector('#menu-OT .menu-head', { timeout: 15000 });
     await page.click('#menu-OT .menu-head');

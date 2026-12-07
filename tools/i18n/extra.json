@@ -5540,5 +5540,13 @@
  "ว่าง/ตามต้นแบบ = หน้าตาเดิมของต้นแบบ (สีตามธีมบริษัท) · เส้น/ขอบ ที่ไม่ตั้ง ใช้สีแถบบนสุด (หรือสีแถบหัวตารางถ้าเข้มพอ) · พื้นอ่อนที่ไม่ตั้ง ใช้โทนอ่อนของสีนั้น · ตั้งสีไว้ = เอกสารสีเดียวกันไม่ว่าใครพิมพ์ · แบบแถบสลับบรรทัด/เส้นบรรทัด/ว่าง เลือกที่แท็บ ลายเซ็นและท้ายเอกสาร › พื้นที่ว่างในตาราง · ขนาดอักษรทั้งแผ่นตั้งที่แท็บ ทั่วไป/กระดาษ · ตัวอย่างด้านขวาเปลี่ยนทันที": "Blank/template = the template's original look (company theme colours) · Lines/borders left unset use the top bar colour (or the table header band colour if dark enough) · An unset light fill uses a light shade of that colour · Setting a colour keeps documents the same colour whoever prints · Choose stripes/ruled lines/blank under the Signatures & footer tab › Blank area in table · Whole-sheet font size is set in the General/Paper tab · The preview on the right updates instantly",
  "สีพื้นอ่อน": "Light fill colour",
  "สีเส้นและขอบ": "Line and border colour",
- "เส้นคั่น/ขอบกล่อง/เลขที่": "Dividers/box borders/doc number"
+ "เส้นคั่น/ขอบกล่อง/เลขที่": "Dividers/box borders/doc number",
+ "กรอบช่องลงชื่อ": "Signature box frame",
+ "กระจายเต็มแถว": "Spread across the row",
+ "ชิดขวา": "Right",
+ "ชิดซ้าย": "Left",
+ "ช่องเดียว เช่น ผู้รับเงิน — ชิดขวา = อยู่มุมขวาล่าง · มีกล่องรายละเอียดการชำระเงิน = ช่องลงชื่ออยู่ขวาเสมอ": "One box, e.g. Received by — Right = bottom-right corner · with the payment details box, signature boxes are always on the right",
+ "ตำแหน่งช่องลงชื่อ": "Signature box position",
+ "มีกรอบสี่เหลี่ยมรอบช่องลงชื่อ": "Draw a frame around signature boxes",
+ "ไม่ติ๊ก = ไม่มีกรอบสี่เหลี่ยม เหลือเส้นลงชื่อ ชื่อ และวันที่": "Unticked = no frame; only the signature line, name and date"
 }

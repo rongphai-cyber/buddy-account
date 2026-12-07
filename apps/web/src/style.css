@@ -688,7 +688,7 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .doc-sheet .ds-title h1 { margin: 0; font-size: 1.6em; }
 .doc-sheet .ds-copy { display: inline-block; margin-top: 1mm; border: 1px solid #000; padding: 0 3mm; }
 .doc-sheet .ds-void { color: #b00; font-weight: 700; font-size: 1.3em; border: 2px solid #b00; padding: 0 3mm; display: inline-block; margin-left: 2mm; }
-.doc-sheet .ds-info { display: grid; grid-template-columns: 1fr auto; gap: 6mm; }
+.doc-sheet .ds-info { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(50%); gap: 6mm; }
 .doc-sheet .ds-party { border: 1px solid #000; border-radius: 2mm; padding: 2mm 3mm; }
 .doc-sheet.b-plain .ds-party { border: 0; padding: 0; }
 .doc-sheet .ds-meta { border-collapse: collapse; }
@@ -734,7 +734,7 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .doc-sheet.b-pro .ds-en { font-size: .82em; letter-spacing: 1.6px; text-transform: uppercase; color: #555; font-weight: 600; }
 .doc-sheet.b-pro .ds-copy { border: 1px solid var(--pa); color: var(--pa); border-radius: 10mm; padding: 0 3.5mm; font-size: .85em; font-weight: 600; }
 .doc-sheet.b-pro .ds-void { border-radius: 2mm; }
-.doc-sheet.b-pro .ds-info { grid-template-columns: 1fr 70mm; gap: 4mm; border-top: 1.5px solid var(--pa); padding-top: 3mm; }
+.doc-sheet.b-pro .ds-info { grid-template-columns: minmax(0, 1fr) max(70mm, min(16.5em, 48%)); gap: 4mm; border-top: 1.5px solid var(--pa); padding-top: 3mm; }
 .doc-sheet.b-pro .ds-info:has(> div:empty:first-child) { grid-template-columns: 1fr 95mm; }
 .doc-sheet.b-pro .ds-party { border: 1px solid #d5d5de; border-left: 1.2mm solid var(--pa); border-radius: 1.5mm; padding: 2mm 3.5mm; }
 .doc-sheet.b-pro .ds-label { display: block; font-size: .78em; font-weight: 700; color: var(--pa); letter-spacing: .4px; margin-bottom: .5mm; }
@@ -750,7 +750,7 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .doc-sheet.b-pro table.ds-lines tbody tr:nth-child(even) td { background: #f8f8fb; }
 .doc-sheet.b-pro table.ds-lines tbody tr.ds-line-note td { background: transparent; color: #555; font-size: .92em; padding-top: 0; }
 .doc-sheet.b-pro table.ds-lines tbody tr:last-child td { border-bottom: 1.5px solid var(--pa); }
-.doc-sheet.b-pro table.ds-lines td.l:nth-child(2) { white-space: nowrap; font-size: .93em; }
+.doc-sheet.b-pro table.ds-lines td.l:nth-child(2) { font-size: .93em; overflow-wrap: anywhere; }
 .doc-sheet.b-pro table.ds-lines td.c { white-space: normal; }
 .doc-sheet.b-pro table.ds-lines tfoot td { border-top: 1.5px solid var(--pa); border-bottom: 0; background: var(--ps); }
 .doc-sheet.b-pro .ds-sum { gap: 5mm; }
@@ -834,7 +834,9 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 /* เอกสารหลายหน้า (HANDOFF 153 · printPages.tsx): หนึ่งแผ่นต่อหน้ากระดาษ + เลขหน้ามุมขวาล่าง · อ้างอิงเลขที่บิลของใบเสร็จ (เลขที่+วันที่ไม่ตัดบรรทัด) */
 .doc-sheet.ds-page { position: relative; }
 /* HANDOFF 178: ยอดรวมชิดล่างเหนือช่องลงชื่อ (.ds-sum margin-top:auto) · ที่ว่างเติมบรรทัด (printPages.tsx fillBlank) · ตัวเลขไม่ตัดบรรทัด (ย่ออักษร) */
-.doc-sheet table.ds-lines td.r, .doc-sheet table.ds-lines th.r, .doc-sheet .ds-totals td { white-space: nowrap; }
+.doc-sheet table.ds-lines td.r, .doc-sheet .ds-totals td { white-space: nowrap; }
+/* large font (owner 07/12/2569): headings wrap inside their column instead of running into the next one */
+.doc-sheet table.ds-lines thead th { overflow-wrap: anywhere; vertical-align: bottom; }
 .doc-sheet[data-blank="lines"] table.ds-lines tbody tr.ds-blank td { border-bottom: 1px solid #c9c9d3; background: transparent; }
 .doc-sheet[data-blank="zebra"] table.ds-lines tbody tr:nth-child(even) td { background: var(--ps, #eef0f8); }
 .doc-sheet[data-blank="zebra"] table.ds-lines tbody tr.ds-blank td { border-bottom: 0; }
@@ -921,6 +923,10 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .doc-sheet .ds-sign-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 .doc-sheet .ds-sign.has-pay .ds-sign-cell { justify-content: flex-end; }
 .doc-sheet .ds-sign.has-pay .ds-sign-pic { max-height: 32mm; }
+/* ตำแหน่งช่องลงชื่อ ชิดขวา/ชิดซ้าย และไม่มีกรอบ (เจ้าของ 07/12/2569 — ใบเสร็จรับเงิน "ผู้รับเงินขอขยับติดขวามือ ไม่ต้องมีขอบกรอบสี่เหลี่ยม") */
+.doc-sheet .ds-sign.sp-right { justify-content: flex-end; }
+.doc-sheet .ds-sign.sp-left { justify-content: flex-start; }
+.doc-sheet.b-pro .ds-sign.no-frame > div.ds-sign-cell { border: 0; border-radius: 0; padding-left: 0; padding-right: 0; }
 .ci-panel { margin: 8px 0 12px; padding: 10px 14px; }
 .ci-panel summary { cursor: pointer; }
 .ci-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }

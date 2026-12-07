@@ -47,6 +47,9 @@ describe('แบบฟอร์มพิมพ์เอกสาร (S-RD-01/02)
     expect(normalizeLayout('IV', 'pro', { pay_qr_src: 'image', sign_mm: 22 })).toMatchObject({ pay_qr_src: 'image', sign_mm: 22 });
     expect(normalizeLayout('IV', 'pro', { pay_qr_src: 'bogus', sign_mm: 99 })).toMatchObject({ pay_qr_src: 'auto', sign_mm: 30 });
     expect(normalizeLayout('IV', 'pro', { sign_mm: 2 }).sign_mm).toBe(8);
+    expect(normalizeLayout('RE', 'pro', {})).toMatchObject({ sign_pos: 'spread', sign_frame: true });
+    expect(normalizeLayout('RE', 'pro', { sign_pos: 'right', sign_frame: false })).toMatchObject({ sign_pos: 'right', sign_frame: false });
+    expect(normalizeLayout('RE', 'pro', { sign_pos: 'top', sign_frame: 'no' })).toMatchObject({ sign_pos: 'spread', sign_frame: true });
     // สีเส้น/ขอบ และสีพื้นอ่อน (แถบสลับบรรทัด) — '' = อัตโนมัติ · รับเฉพาะ #rrggbb
     expect(normalizeLayout('IV', 'pro', {})).toMatchObject({ accent_color: '', stripe_color: '' });
     expect(normalizeLayout('IV', 'pro', { accent_color: '#F26522', stripe_color: 'red;}' })).toMatchObject({ accent_color: '#f26522', stripe_color: '' });

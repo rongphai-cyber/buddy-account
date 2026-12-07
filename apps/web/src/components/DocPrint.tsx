@@ -214,10 +214,11 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
               <tr><th>{en ? EN.no : 'เลขที่'}</th><td>{data.doc_no}</td></tr>
               <tr><th>{en ? EN.date : 'วันที่'}</th><td>{dateOf(data.doc_date, ys, en)}</td></tr>
               {refDocs.length > 0 && <tr><th>{en ? EN.refDocs : 'อ้างอิง'}</th><td className="ds-refs">{refDocs.map((r, i) => {
-                // "IV0000137 (04/11/2569)" never breaks · a "partly paid" note after it may wrap
+                // "IV0000137" and "(04/11/2569)" each never break, but the date may drop to the next line (owner 07/12/2569: large font ran off the paper) · a "partly paid" note after it may wrap
                 const t = (en ? printTextEn(r) : r).replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (x) => dateOf(x, ys, en));
                 const k = t.indexOf(')') + 1;
-                return <span key={i}>{i > 0 && ', '}<span className="nw">{k > 0 ? t.slice(0, k) : t}</span>{k > 0 && t.slice(k)}</span>;
+                const o = k > 0 ? t.lastIndexOf(' (', k) : -1;
+                return <span key={i}>{i > 0 && ', '}{o > 0 ? <><span className="nw">{t.slice(0, o)}</span> <span className="nw">{t.slice(o + 1, k)}</span></> : <span className="nw">{k > 0 ? t.slice(0, k) : t}</span>}{k > 0 && t.slice(k)}</span>;
               })}</td></tr>}
               {heads.map((h) => <tr key={h.k}><th>{h.label}</th><td>{DATE_FIELDS.has(h.k) ? dateOf(h.v, ys, en) : h.v.replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (x) => dateOf(x, ys, en))}</td></tr>)}
             </tbody></table>
@@ -242,7 +243,7 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
           </div>
           {L.show_journal && !isJ && data.journal.length > 0 && <table className="ds-jnl"><thead><tr><th>{en ? EN.accountNo : 'เลขที่บัญชี'}</th><th>{en ? EN.accountName : 'ชื่อบัญชี'}</th><th className="r">{en ? EN.debit : 'เดบิต'}</th><th className="r">{en ? EN.credit : 'เครดิต'}</th></tr></thead>
             <tbody>{data.journal.map((j, i) => <tr key={i}><td>{j.code}</td><td>{j.name}</td><td className="r">{j.debit && fmt(j.debit)}</td><td className="r">{j.credit && fmt(j.credit)}</td></tr>)}</tbody></table>}
-          {(L.signatures.length > 0 || payBox) && <div className={`ds-sign${payBox ? ' has-pay' : ''}`}>{payBox}{L.signatures.map((s, i) => <div key={i} className="ds-sign-cell">{signOf(i) ? <div className="ds-sign-pic" style={{ '--sign-h': `${L.sign_mm}mm` } as CSSProperties}><img className="ds-sign-img" src={signOf(i)!} alt="" /></div> : null}<div className="ds-line" /><div>{en ? L.signatures_en[i] || s : s}</div><div className="ds-muted">{en ? EN.signDate : 'วันที่ ......../......../........'}</div></div>)}</div>}
+          {(L.signatures.length > 0 || payBox) && <div className={`ds-sign${payBox ? ' has-pay' : ''}${L.sign_pos !== 'spread' ? ` sp-${L.sign_pos}` : ''}${L.sign_frame ? '' : ' no-frame'}`} data-testid="sign-row">{payBox}{L.signatures.map((s, i) => <div key={i} className="ds-sign-cell">{signOf(i) ? <div className="ds-sign-pic" style={{ '--sign-h': `${L.sign_mm}mm` } as CSSProperties}><img className="ds-sign-img" src={signOf(i)!} alt="" /></div> : null}<div className="ds-line" /><div>{en ? L.signatures_en[i] || s : s}</div><div className="ds-muted">{en ? EN.signDate : 'วันที่ ......../......../........'}</div></div>)}</div>}
           {L.footer && <div className="ds-footer">{L.footer}</div>}
         </div>
       ))}
