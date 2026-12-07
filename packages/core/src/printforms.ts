@@ -70,6 +70,12 @@ export interface PrintLayout {
    * lines = เติมบรรทัดว่างมีเส้น · zebra = แถบสีสลับบรรทัด · none = ว่าง
    */
   blank_area: PrintBlankArea;
+  /**
+   * กล่องรายละเอียดการชำระเงิน (เจ้าของ 07/12/2569): ซ้ายของช่องลงชื่อ — บัญชีธนาคาร/พร้อมเพย์จากค่าเริ่มต้นระบบการเงิน (fn.payment_bank · fn.promptpay_id)
+   * pay_box = แสดงกล่อง (ค่าเริ่มต้นเปิดที่ใบแจ้งหนี้ ใบเพิ่มหนี้ ใบวางบิล — PAY_BOX_SCOPES) · pay_qr = QR พร้อมเพย์ยอดตามจำนวนเงินรวมทั้งสิ้น
+   * pay_note/pay_note_en = ข้อความเพิ่มเติมในกล่อง (ไทย/อังกฤษ · อังกฤษว่าง = ใช้ข้อความไทย) · ไม่มีบัญชี ไม่มีพร้อมเพย์ ไม่มีข้อความ = ไม่พิมพ์กล่อง
+   */
+  pay_box: boolean; pay_qr: boolean; pay_note: string; pay_note_en: string;
 }
 export type PrintAlign = 'left' | 'center' | 'right';
 export const PRINT_ALIGNS: Array<{ key: PrintAlign; label: string }> = [{ key: 'left', label: 'ซ้าย' }, { key: 'center', label: 'กลาง' }, { key: 'right', label: 'ขวา' }];
@@ -123,6 +129,22 @@ export function printPartyName(p: { name: string; name_en?: string | null }, lan
   const en = (p.name_en ?? '').trim();
   return lang === 'en' && en ? en : p.name;
 }
+/**
+ * ชื่อสินค้า/บริการและหน่วยบนแผ่นอังกฤษ (เจ้าของ 07/12/2569): ข้อมูลพิมพ์ส่ง name_en/unit_en เมื่อแฟ้มสินค้า/หน่วยนับมีชื่อภาษาอังกฤษ
+ * (name_en เฉพาะเมื่อรายละเอียดในบรรทัดเป็นชื่อเดียวกับในแฟ้ม — รายละเอียดที่คีย์เปลี่ยนเองพิมพ์ตามที่คีย์) · ไม่มีภาษาอังกฤษ = ตามที่คีย์
+ */
+export function printLineText(line: Record<string, string | undefined>, key: string, lang: PrintLang): string {
+  const v = line[key] ?? '';
+  if (lang !== 'en' || (key !== 'name' && key !== 'unit')) return v;
+  return (line[`${key}_en`] ?? '').trim() || v;
+}
+/** รายละเอียดบรรทัดภาษาอังกฤษจากแฟ้ม: ชื่อในบรรทัดว่าง/ตรงกับชื่อไทยในแฟ้ม (หรือชื่ออังกฤษอยู่แล้ว) = ชื่ออังกฤษ · คีย์เปลี่ยนเอง = '' (พิมพ์ตามที่คีย์) */
+export function lineNameEn(description: string | null | undefined, masterTh: string | null | undefined, masterEn: string | null | undefined): string {
+  const en = (masterEn ?? '').trim();
+  if (!en) return '';
+  const desc = (description ?? '').trim();
+  return !desc || desc === (masterTh ?? '').trim() || desc === en ? en : '';
+}
 export type SettleDetail = 'auto' | 'bills' | 'items';
 export const SETTLE_DETAILS: Array<{ key: SettleDetail; label: string }> = [
   { key: 'auto', label: 'อัตโนมัติ (ใบเสร็จรับเงิน/ใบกำกับภาษีแสดงรายการสินค้า · ใบเสร็จแสดงเลขที่บิล)' }, { key: 'bills', label: 'แสดงเลขที่บิลที่ชำระเป็นแถวในตาราง' },
@@ -133,6 +155,28 @@ export const PRINT_LOGO_POS: Array<{ key: PrintLogoPos; label: string }> = [
   { key: 'left', label: 'ซ้าย (หน้าชื่อบริษัท)' }, { key: 'center', label: 'กลางหน้า (เหนือชื่อบริษัท)' }, { key: 'right', label: 'ขวา' }, { key: 'none', label: 'ไม่แสดงโลโก้' },
 ];
 export interface PrintFormEntry { slot: number; name: string; base: PrintBase; layout: PrintLayout; custom: boolean }
+/** เอกสารเรียกเก็บเงินที่ต้นแบบพิมพ์กล่องรายละเอียดการชำระเงิน (ใบแจ้งหนี้ ใบเพิ่มหนี้ ใบวางบิล) — ชนิดอื่นเปิดเองได้ที่แบบฟอร์ม */
+export const PAY_BOX_SCOPES: string[] = ['IV', 'DR', 'BS'];
+/**
+ * ข้อมูลการชำระเงินที่พิมพ์ในกล่อง (GET /api/v1/print · ค่าเริ่มต้นระบบการเงินของบริษัท)
+ * promptpay = เลขพร้อมเพย์ที่ตรวจแล้ว ('' = ไม่มี) · amount = ยอดใน QR (จำนวนเงินรวมทั้งสิ้นของเอกสาร · '' = เอกสารยกเลิก/ยอดศูนย์ → ไม่พิมพ์ QR)
+ */
+export interface PrintPayInfo {
+  promptpay: string; amount: string;
+  bank: { bank: string; bank_en: string; branch: string; number: string; account_name: string; account_name_en: string } | null;
+}
+/** บรรทัดบัญชีธนาคารในกล่องรายละเอียดการชำระเงิน */
+export function payBankLines(p: PrintPayInfo, lang: PrintLang): string[] {
+  const b = p.bank;
+  if (!b) return [];
+  const en = lang === 'en';
+  const bank = (en && b.bank_en) || b.bank;
+  return [
+    [bank, b.branch && (en ? `${PRINT_WORDS_EN.branch} ${b.branch}` : `สาขา${b.branch}`)].filter(Boolean).join(' '),
+    b.number && `${en ? PRINT_WORDS_EN.accountNo : 'เลขที่บัญชี'} ${b.number}`,
+    `${en ? PRINT_WORDS_EN.accountName : 'ชื่อบัญชี'} ${(en && b.account_name_en) || b.account_name}`,
+  ].filter((x): x is string => !!x && !!x.trim());
+}
 
 export const PRINT_BASES: Array<{ key: PrintBase; label: string; hint: string }> = [
   { key: 'pro', label: 'มืออาชีพ สีตามธีมบริษัท (A4)', hint: 'กระดาษ A4 แนวตั้ง หัวเอกสารและยอดรวมใช้สีธีมของบริษัท (เจ้าของ 04/11/2569: แบบฟอร์มสวยงามแบบมืออาชีพ) — พิมพ์ขาวดำก็อ่านชัด' },
@@ -296,6 +340,7 @@ export function defaultLayout(scope: string, base: PrintBase, title = ''): Print
     logo_v: 'top', co_v: 'top', title_v: 'top', co_name2_pt: 0, co_name2_color: '', top_bar: '', font: '',
     // กระดาษที่พิมพ์หัว/เส้นไว้แล้ว และกระดาษต่อเนื่อง ไม่พิมพ์เส้นเพิ่ม
     blank_area: base === 'plain' || base === 'cont' ? 'none' : 'lines',
+    pay_box: PAY_BOX_SCOPES.includes(scope), pay_qr: true, pay_note: '', pay_note_en: '',
   };
 }
 
@@ -341,6 +386,7 @@ export function normalizeLayout(scope: string, base: PrintBase, raw: unknown): P
     top_bar: x.top_bar === 'none' ? 'none' : color(x.top_bar),
     font: PRINT_FONTS.some((f) => f.key === x.font) ? (x.font as string) : '',
     blank_area: PRINT_BLANK_AREAS.some((o) => o.key === x.blank_area) ? (x.blank_area as PrintBlankArea) : def.blank_area,
+    pay_box: bool(x.pay_box, def.pay_box), pay_qr: bool(x.pay_qr, def.pay_qr), pay_note: str(x.pay_note, 300, '').trim(), pay_note_en: str(x.pay_note_en, 300, '').trim(),
   };
 }
 
@@ -408,6 +454,7 @@ export function checkUnapprove(rule: ApprovalRule, s: ApprovalState, userLevel: 
 export const PRINT_WORDS_EN = {
   no: 'No.', date: 'Date', tel: 'Tel.', taxId: 'Tax ID', remarks: 'Remarks', total: 'Total', cancelled: 'CANCELLED', signDate: 'Date ......../......../........',
   accountNo: 'Account No.', accountName: 'Account Name', debit: 'Debit', credit: 'Credit', customer: 'Customer', supplier: 'Supplier', refDocs: 'Ref. Invoices', page: 'Page',
+  payTitle: 'Payment Details', scanPay: 'Scan to pay with PromptPay', promptPay: 'PromptPay', branch: 'Branch', baht: 'Baht', free: '(Free)',
 } as const;
 /** คำกำกับสำเนา/สาขา (ต้นฉบับ → ORIGINAL · สำเนา → COPY · สำนักงานใหญ่ → Head Office · สาขาที่ n → Branch n) */
 export function printTextEn(th: string): string {

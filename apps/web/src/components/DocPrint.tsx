@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { levelDeny, useDenyText } from '../readonly';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printPartyName, printTextEn, resolvePrintLang, sheetCopies, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintLang, type PrintLangSource, type PrintVAlign, type YearSystem } from '@buddy/core';
+import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printPartyName, printTextEn, resolvePrintLang, sheetCopies, printLineText, payBankLines, promptPayPayload, formatPromptPayId, qrEncode, qrSvgPath, type PrintPayInfo, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintLang, type PrintLangSource, type PrintVAlign, type YearSystem } from '@buddy/core';
 import { CloseScreen, DocDelete } from './DocDelete';
 import { api } from '../api';
 import type { CompanyImages } from './CompanyImages';
@@ -27,6 +27,8 @@ export interface PrintData {
   receipt_tax?: boolean; detail?: Array<Record<string, string>>;
   /** ใบเสร็จแบบรายการสินค้า (HANDOFF 153): แถวสินค้า/บริการของบิล (คอลัมน์แบบใบแจ้งหนี้) + ยอดรวมตามบิลเดิม · เลขที่บิลอยู่ที่ fields.ref_docs */
   items?: Array<Record<string, string>>; item_totals?: Array<{ label: string; value: string }>;
+  /** กล่องรายละเอียดการชำระเงิน (เจ้าของ 07/12/2569): พร้อมเพย์ บัญชีธนาคาร ยอดใน QR — จากค่าเริ่มต้นระบบการเงินของบริษัท */
+  pay?: PrintPayInfo;
 }
 type PrintResp = { data: PrintData; forms: PrintFormEntry[]; rule: { approveLevel: number; method: string | null; reprintLevel: number }; block: string | null; images?: CompanyImages };
 
@@ -36,6 +38,11 @@ const DATE_FIELDS = new Set(['due_date', 'delivery_date', 'appointment_date', 'p
 /** วันที่บนแผ่น: ไทย = ตามระบบปีของบริษัท (dd/mm/พ.ศ.) · อังกฤษ = 19 Nov 2026 */
 const dateOf = (v: string, ys: YearSystem, en: boolean) => (en ? formatDateEn(v) : formatDate(v, ys));
 const cellText = (key: string, v: string | undefined, ys: YearSystem, en = false) => (!v ? '' : MONEY_KEYS.has(key) ? fmt(v) : DATE_KEYS.has(key) ? dateOf(v, ys, en) : v);
+/** QR สแกนจ่าย (ดำบนขาวเสมอ ให้กล้องอ่านได้) */
+function PayQr({ text }: { text: string }) {
+  const qr = qrSvgPath(qrEncode(text).modules, 2);
+  return <svg className="ds-qr" viewBox={qr.viewBox} role="img" aria-label="QR PromptPay" shapeRendering="crispEdges"><rect width="100%" height="100%" fill="#fff" /><path d={qr.d} fill="#000" /></svg>;
+}
 /** ขนาด/สีเฉพาะส่วนของแบบฟอร์ม — ไม่ได้ตั้ง = undefined (DOM เหมือนเดิม) */
 const sty = (pt: number, color: string): CSSProperties | undefined => (pt >= 6 || color ? { ...(pt >= 6 ? { fontSize: `${pt}pt` } : {}), ...(color ? { color } : {}) } : undefined);
 /** สีตัวอักษรบนแถบสี (ไม่ได้ตั้ง) = ดำ/ขาวตามความสว่างของแถบ */
@@ -166,6 +173,22 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
   const bodySize: CSSProperties | undefined = L.body_pt >= 6 ? { fontSize: `${L.body_pt}pt` } : undefined;
   const amountText = data.amount_text ? (en ? bahtTextEn(totals.at(-1)?.value ?? '0') : data.amount_text) : '';
   const lab = (th: string) => (en ? printLabelEn(th) : th);
+  // กล่องรายละเอียดการชำระเงิน + QR พร้อมเพย์สแกนจ่าย (เจ้าของ 07/12/2569) — ซ้ายของช่องลงชื่อ · ไม่มีบัญชี/พร้อมเพย์/ข้อความ = ไม่พิมพ์กล่อง
+  // QR ยอดตามจำนวนเงินรวมทั้งสิ้นของเอกสาร (สร้างในเครื่อง ไม่เรียกบริการภายนอก) · เอกสารยกเลิกไม่พิมพ์ QR
+  const pay = L.pay_box && !isJ ? data.pay : undefined;
+  const payBank = pay ? payBankLines(pay, en ? 'en' : 'th') : [];
+  const payNote = (en ? L.pay_note_en || L.pay_note : L.pay_note).trim();
+  const payQr = pay && L.pay_qr && pay.promptpay && pay.amount && !data.cancelled ? promptPayPayload(pay.promptpay, pay.amount) : null;
+  const payBox = pay && (payBank.length > 0 || payNote || pay.promptpay) ? <div className="ds-paybox" data-testid="pay-box">
+    {payQr && <div className="ds-qr-wrap"><PayQr text={payQr} /><div className="ds-qr-cap">{en ? EN.scanPay : 'สแกนจ่ายด้วยพร้อมเพย์'}</div></div>}
+    <div className="ds-pay-txt">
+      <div className="ds-pay-h">{en ? EN.payTitle : 'รายละเอียดการชำระเงิน'}</div>
+      {payBank.map((t, i) => <div key={i}>{t}</div>)}
+      {pay.promptpay && <div>{en ? EN.promptPay : 'พร้อมเพย์'} {formatPromptPayId(pay.promptpay)}</div>}
+      {payQr && <div className="ds-pay-amt">{en ? `${fmt(pay.amount)} ${EN.baht}` : `${fmt(pay.amount)} บาท`}</div>}
+      {payNote && <div className="ds-pay-note">{payNote}</div>}
+    </div>
+  </div> : null;
   return (
     <>
       {copies.map((cp, ci) => (
@@ -196,7 +219,7 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
             <colgroup>{cols.map((c) => <col key={c.key} style={{ width: `${(c.width / totalW) * 100}%` }} />)}</colgroup>
             <thead><tr>{cols.map((c) => <th key={c.key} className={c.align}>{en ? c.label_en || c.label : c.label}</th>)}</tr></thead>
             <tbody>
-              {lines.map((l, i) => <Fragment key={i}><tr className={l.kind === 'bill' && items ? 'ds-bill' : l.kind === 'item' ? 'ds-item' : undefined}>{cols.map((c) => <td key={c.key} className={c.align}>{cellText(c.key, l[c.key], ys, en)}</td>)}</tr>
+              {lines.map((l, i) => <Fragment key={i}><tr className={l.kind === 'bill' && items ? 'ds-bill' : l.kind === 'item' ? 'ds-item' : undefined}>{cols.map((c) => <td key={c.key} className={c.align}>{cellText(c.key, printLineText(l, c.key, en ? 'en' : 'th'), ys, en)}</td>)}</tr>
                 {l.note && <tr className="ds-line-note">{cols.slice(0, noteAt).map((c) => <td key={c.key} />)}<td colSpan={cols.length - noteAt}>{l.note}</td></tr>}</Fragment>)}
               {[...Array(fill).keys()].map((i) => <tr key={`f${i}`} className="ds-fill">{cols.map((c) => <td key={c.key}>&nbsp;</td>)}</tr>)}
             </tbody>
@@ -212,7 +235,7 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
           </div>
           {L.show_journal && !isJ && data.journal.length > 0 && <table className="ds-jnl"><thead><tr><th>{en ? EN.accountNo : 'เลขที่บัญชี'}</th><th>{en ? EN.accountName : 'ชื่อบัญชี'}</th><th className="r">{en ? EN.debit : 'เดบิต'}</th><th className="r">{en ? EN.credit : 'เครดิต'}</th></tr></thead>
             <tbody>{data.journal.map((j, i) => <tr key={i}><td>{j.code}</td><td>{j.name}</td><td className="r">{j.debit && fmt(j.debit)}</td><td className="r">{j.credit && fmt(j.credit)}</td></tr>)}</tbody></table>}
-          {L.signatures.length > 0 && <div className="ds-sign">{L.signatures.map((s, i) => <div key={i}>{signOf(i) ? <img className="ds-sign-img" src={signOf(i)!} alt="" /> : null}<div className="ds-line" /><div>{en ? L.signatures_en[i] || s : s}</div><div className="ds-muted">{en ? EN.signDate : 'วันที่ ......../......../........'}</div></div>)}</div>}
+          {(L.signatures.length > 0 || payBox) && <div className={`ds-sign${payBox ? ' has-pay' : ''}`}>{payBox}{L.signatures.map((s, i) => <div key={i}>{signOf(i) ? <img className="ds-sign-img" src={signOf(i)!} alt="" /> : null}<div className="ds-line" /><div>{en ? L.signatures_en[i] || s : s}</div><div className="ds-muted">{en ? EN.signDate : 'วันที่ ......../......../........'}</div></div>)}</div>}
           {L.footer && <div className="ds-footer">{L.footer}</div>}
         </div>
       ))}

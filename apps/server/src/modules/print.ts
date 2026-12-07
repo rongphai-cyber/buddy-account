@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { bahtText, depositRefundPurpose, etaxPurposeText, fmt, receiptVatSummary, depositCreditNoteAmounts, checkApprove, checkPrint, checkUnapprove, copyMark, d, depositRefundParts, DOC_CLASSES, docMenuOf, findReport, formatDate, normalizeLayout, PRINT_BASES, printFamily, printMenu, printTitle, receiptItemTotals, RD_CREDIT_NOTE_TITLE, type ApprovalRule, type ApprovalState, type Decimal } from '@buddy/core';
+import { bahtText, depositRefundPurpose, etaxPurposeText, fmt, receiptVatSummary, depositCreditNoteAmounts, checkApprove, checkPrint, checkUnapprove, copyMark, d, depositRefundParts, DOC_CLASSES, docMenuOf, findReport, formatDate, normalizeLayout, PRINT_BASES, printFamily, printMenu, printTitle, receiptItemTotals, lineNameEn, PRINT_WORDS_EN, parsePromptPayId, type PrintPayInfo, RD_CREDIT_NOTE_TITLE, type ApprovalRule, type ApprovalState, type Decimal } from '@buddy/core';
 import type { Db } from '../db.js';
 import { AppError, badRequest, forbidden, notFound, parse, requireCompany, type AuthContext } from '../http.js';
 import { companyImages } from './company-images.js';
@@ -50,6 +50,22 @@ async function journalLines(db: Db, journalIds: string[]) {
       debit: d(l.debit ?? 0).isZero() ? '' : money(l.debit), credit: d(l.credit ?? 0).isZero() ? '' : money(l.credit), ...(l.note ? { note: txt(l.note) } : {}) }));
 }
 
+/**
+ * กล่องรายละเอียดการชำระเงิน (เจ้าของ 07/12/2569): พร้อมเพย์ (fn.promptpay_id — ตรวจรูปแบบแล้วเท่านั้น) และบัญชีเงินฝากที่แจ้งลูกค้าโอน (fn.payment_bank)
+ * ของบริษัทใน session · ชื่อบัญชี = ชื่อกิจการ · amount = ยอดใน QR (จำนวนเงินรวมทั้งสิ้น · เอกสารยกเลิก/ยอดไม่เกินศูนย์ = '' ไม่พิมพ์ QR)
+ */
+async function payInfo(db: Db, companyId: string, company: { name: string; name_en: string }, total: string): Promise<PrintPayInfo> {
+  const set = new Map((await db.selectFrom('sys_setting').select(['key', 'value']).where('company_id', '=', companyId).where('branch_id', 'is', null).where('deleted_at', 'is', null)
+    .where('key', 'in', ['fn.promptpay_id', 'fn.payment_bank']).execute()).map((r) => [r.key, typeof r.value === 'string' ? r.value : '']));
+  const pp = parsePromptPayId(set.get('fn.promptpay_id'));
+  const code = (set.get('fn.payment_bank') ?? '').trim();
+  const b = code ? (await sql<Row>`SELECT a.name, a.branch, a.account_number, k.name_th AS bank_th, k.name_en AS bank_en FROM md_bank_account a LEFT JOIN md_bank k ON k.id = a.bank_id AND k.company_id = a.company_id
+      WHERE a.company_id = ${companyId} AND a.code = ${code} AND a.deleted_at IS NULL AND a.status = 'A'`.execute(db)).rows[0] : undefined;
+  const amt = d(total || 0);
+  return { promptpay: pp?.value ?? '', amount: amt.gt(0) ? amt.toFixed(2) : '',
+    bank: b ? { bank: txt(b.bank_th) || txt(b.name), bank_en: txt(b.bank_en), branch: txt(b.branch), number: txt(b.account_number), account_name: company.name, account_name_en: company.name_en } : null };
+}
+
 /** ข้อมูลสำหรับพิมพ์เอกสาร (รูปแบบเดียวทุกชนิดเอกสาร — แบบฟอร์มเลือกคอลัมน์/ช่องที่จะแสดง) */
 async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
   const H = await loadHead(db, a, kind, id);
@@ -95,6 +111,11 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
     payment_date: h.payment_date && txt(h.payment_date).slice(0, 10) !== txt(h.doc_date).slice(0, 10) ? txt(h.payment_date).slice(0, 10) : '',
   };
 
+  /** ชื่อสินค้า/บริการ (หรือชื่อบัญชี) และหน่วยภาษาอังกฤษจากแฟ้ม สำหรับแผ่นอังกฤษ (เจ้าของ 07/12/2569 · printLineText) — รายละเอียดที่คีย์เปลี่ยนเองไม่ส่ง */
+  const enOf = (desc: string | null | undefined, th: string | null | undefined, en: string | null | undefined, unitEn: string | null | undefined, free: boolean) => {
+    const name = lineNameEn(desc, th, en);
+    return { ...(name ? { name_en: name + (free ? ` ${PRINT_WORDS_EN.free}` : '') } : {}), ...(txt(unitEn).trim() ? { unit_en: txt(unitEn).trim() } : {}) };
+  };
   let lines: Array<Record<string, string>> = [];
   /** ใบเสร็จ: รายการสินค้า/บริการของทุกบิลที่ชำระ (แบบฟอร์มเลือกแสดงแทนเลขที่บิล) */
   let detail: Array<Record<string, string>> | undefined;
@@ -118,7 +139,7 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
     for (const x of sum.rates) vatRates.add(x);
     const billRow = (r: Row, i: number) => ({ no: String(i + 1), code: txt(r.doc_no), ref_date: txt(r.doc_date), due_date: txt(r.due_date), name: DOC_CLASSES[r.doc_class ?? '']?.label ?? '', ref_amount: money(r.net_amount), amount: money(r.amount) });
     lines = sr.map((r, i) => ({ ...billRow(r, i), ...(r.note ? { note: txt(r.note) } : {}) }));
-    const items = sr.length ? (await sql<Row>`SELECT l.header_id, it.code AS item_code, l.description, l.qty, u.name_th AS unit, l.unit_price, l.discount_text, l.line_amount, l.is_free, CASE WHEN l.line_note_print THEN l.line_note END AS note
+    const items = sr.length ? (await sql<Row>`SELECT l.header_id, it.code AS item_code, it.name_th AS item_name, it.name_en AS item_name_en, l.description, l.qty, u.name_th AS unit, u.name_en AS unit_en, l.unit_price, l.discount_text, l.line_amount, l.is_free, CASE WHEN l.line_note_print THEN l.line_note END AS note
         FROM doc_line l LEFT JOIN md_item it ON it.id = l.item_id LEFT JOIN md_unit u ON u.id = l.unit_id
        WHERE l.header_id IN (${sql.join(sr.map((r) => r.id))}) AND l.deleted_at IS NULL AND l.line_kind <> 'K' ORDER BY l.line_no`.execute(db)).rows : [];
     detail = sr.flatMap((r, i) => [{ ...billRow(r, i), kind: 'bill', name: `${DOC_CLASSES[r.doc_class ?? '']?.label ?? ''}${d(r.amount ?? 0).lt(d(r.net_amount ?? 0)) ? ' (ชำระบางส่วน)' : ''}` },
@@ -133,6 +154,7 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
       const label = DOC_CLASSES[r.doc_class ?? '']?.label ?? '';
       if (sign(r) < 0 || !mine.length) return [{ no: String(++no), code: txt(r.doc_no), name: sign(r) < 0 ? `หัก${label} ${txt(r.doc_no)}` : `${label} ${txt(r.doc_no)}`.trim(), qty: '', unit: '', price: '', disc: '', amount: d(r.net_amount ?? 0).times(sign(r)).toFixed(2) }];
       return mine.map((l) => ({ no: String(++no), code: txt(l.item_code), name: txt(l.description) + (l.is_free ? ' (ของแถม)' : ''), ...(l.note ? { note: txt(l.note) } : {}),
+        ...enOf(l.description, l.item_name, l.item_name_en, l.unit_en, !!l.is_free),
         qty: l.qty !== null && !d(l.qty).isZero() ? d(l.qty).toString() : '', unit: txt(l.unit), price: l.unit_price !== null && !d(l.unit_price).isZero() ? d(l.unit_price).toFixed(2) : '',
         disc: txt(l.discount_text), amount: money(l.line_amount) }));
     });
@@ -144,7 +166,8 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
         WHERE b.bill_header_id = ${id} AND b.deleted_at IS NULL ORDER BY i.doc_date, i.doc_no`.execute(db)).rows
       .map((r, i) => ({ no: String(i + 1), code: txt(r.doc_no), ref_date: txt(r.doc_date), due_date: txt(r.due_date), name: DOC_CLASSES[r.doc_class ?? '']?.label ?? '', amount: money(r.amount) }));
   } else {
-    const rows = (await sql<Row & { is_free: boolean }>`SELECT l.id AS line_id, l.line_kind, it.code AS item_code, g.account_no, g.name_th AS account_name, l.description, w.code AS wh, l.qty, u.name_th AS unit,
+    const rows = (await sql<Row & { is_free: boolean }>`SELECT l.id AS line_id, l.line_kind, it.code AS item_code, it.name_th AS item_name, it.name_en AS item_name_en, g.account_no, g.name_th AS account_name, g.name_en AS account_name_en,
+          l.description, w.code AS wh, l.qty, u.name_th AS unit, u.name_en AS unit_en,
           l.unit_price, l.discount_text, l.line_amount, l.cost_unit, l.cost_amount, l.is_free, dp.code AS dept, CASE WHEN l.line_note_print THEN l.line_note END AS note
         FROM doc_line l LEFT JOIN md_item it ON it.id = l.item_id LEFT JOIN gl_account g ON g.id = l.account_id LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
         LEFT JOIN md_unit u ON u.id = l.unit_id LEFT JOIN md_department dp ON dp.id = l.department_id
@@ -152,6 +175,7 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
     const stockCost = fam === 'stock';
     lines = rows.map((r, i) => ({
       no: String(i + 1), code: txt(r.item_code || r.account_no), name: txt(r.description || r.account_name) + (r.is_free ? ' (ของแถม)' : ''), ...(r.note ? { note: txt(r.note) } : {}), wh: txt(r.wh), dept: txt(r.dept),
+      ...(r.item_code ? enOf(r.description, r.item_name, r.item_name_en, r.unit_en, r.is_free) : enOf(r.description, r.account_name, r.account_name_en, r.unit_en, r.is_free)),
       qty: r.qty !== null && !d(r.qty).isZero() ? d(r.qty).toString() : '', unit: txt(r.unit),
       price: stockCost ? (r.cost_unit ? d(r.cost_unit).toFixed(2) : '') : r.unit_price !== null && !d(r.unit_price).isZero() ? d(r.unit_price).toFixed(2) : '',
       disc: txt(r.discount_text), amount: stockCost ? (r.cost_amount ? money(r.cost_amount) : '') : money(r.line_amount),
@@ -264,7 +288,8 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
   // ใบคืนเงินมัดจำที่มี VAT ต้องมีคำว่า "ใบลดหนี้" เสมอ (แม้บริษัทตั้งชื่อประเภทเอกสารเอง)
   const title = H.scope === 'RE' ? (receiptTax ? 'ใบเสร็จรับเงิน/ใบกำกับภาษี' : 'ใบเสร็จรับเงิน') : H.scope === 'PS' ? 'ใบสำคัญจ่าย' : rdVat ? RD_CREDIT_NOTE_TITLE : std.th || DOC_CLASSES[H.scope]?.label || 'เอกสาร';
   const titleEn = H.scope === 'RE' ? (receiptTax ? 'RECEIPT / TAX INVOICE' : 'RECEIPT') : H.scope === 'PS' ? 'PAYMENT VOUCHER' : rdVat ? 'CREDIT NOTE / DEPOSIT REFUND' : std.en;
-  return { kind, scope: H.scope, family: fam, title, title_en: titleEn, doc_no: txt(h.doc_no), doc_date: txt(h.doc_date), receipt_tax: receiptTax, ...(detail ? { detail } : {}),
+  const pay = await payInfo(db, a.companyId, company, h.doc_status === 'C' ? '0' : net);
+  return { kind, scope: H.scope, family: fam, title, title_en: titleEn, doc_no: txt(h.doc_no), doc_date: txt(h.doc_date), receipt_tax: receiptTax, ...(detail ? { detail } : {}), pay,
     ...(receiptItems ? { items: receiptItems, item_totals: itemTotals } : {}),
     cancelled: h.doc_status === 'C', company, party: partyOut, fields, lines, totals, amount_text: fam === 'stock' ? '' : bahtText(net), payments, notes, journal: jl,
     print_count: H.state.printCount, approved: H.state.approved, source_system: txt(h.source_system) || null };

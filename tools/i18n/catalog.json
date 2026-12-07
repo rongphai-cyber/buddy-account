@@ -807,7 +807,7 @@
 },
 {
 "th": "เลขที่บัญชี",
-"n": 55,
+"n": 56,
 "files": [
 "apps/web/src/components/AccountCell.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -1508,6 +1508,35 @@
 ]
 },
 {
+"th": "ชื่อบัญชี",
+"n": 31,
+"files": [
+"apps/web/src/components/AccountCell.tsx",
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/PostingTab.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/web/src/pages/gl/Jobs.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/reports/AccountDetail.tsx",
+"apps/web/src/pages/reports/JobCost.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/payroll-import.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "ผู้ใช้",
 "n": 31,
 "files": [
@@ -1568,34 +1597,6 @@
 "packages/core/src/journal-import.ts",
 "packages/core/src/list-export.ts",
 "packages/core/src/printforms.ts",
-"packages/core/src/prior-year-import.ts"
-]
-},
-{
-"th": "ชื่อบัญชี",
-"n": 30,
-"files": [
-"apps/web/src/components/AccountCell.tsx",
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/PostingTab.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/Jobs.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/Opening.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/reports/AccountDetail.tsx",
-"apps/web/src/pages/reports/JobCost.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/payroll-import.ts",
 "packages/core/src/prior-year-import.ts"
 ]
 },
@@ -8294,6 +8295,15 @@
 ]
 },
 {
+"th": "{0} บาท",
+"n": 3,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Forms.tsx"
+]
+},
+{
 "th": "· ยังไม่ได้ป้อน {0}",
 "n": 3,
 "files": [
@@ -11648,14 +11658,6 @@
 ]
 },
 {
-"th": "{0} บาท",
-"n": 2,
-"files": [
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Forms.tsx"
-]
-},
-{
 "th": "{0} รอบ",
 "n": 2,
 "files": [
@@ -14755,6 +14757,14 @@
 "files": [
 "apps/web/src/pages/tools/DocImport.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
+"th": "พร้อมเพย์",
+"n": 2,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"packages/core/src/bank-statement.ts"
 ]
 },
 {
@@ -23652,6 +23662,13 @@
 ]
 },
 {
+"th": "{0} · ไม่มีบัญชีธนาคาร พร้อมเพย์ และข้อความเพิ่มเติม = ไม่พิมพ์กล่อง · เอกสารที่ยกเลิกไม่พิมพ์ QR",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "{0} · 🔍/F4 เลือกต้นแบบ · 📋/Ctrl+F6 คัดลอกจากใบสำคัญอื่น",
 "n": 1,
 "files": [
@@ -26746,6 +26763,13 @@
 ]
 },
 {
+"th": "กล่องรายละเอียดการชำระเงิน (แบบฟอร์มนี้)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "กว้าง",
 "n": 1,
 "files": [
@@ -26897,6 +26921,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Employees.tsx"
+]
+},
+{
+"th": "การชำระเงิน/QR",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -28671,6 +28702,20 @@
 ]
 },
 {
+"th": "ข้อความเพิ่มเติมภาษาอังกฤษ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ข้อความเพิ่มเติมในกล่อง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "ข้อความในรายการ",
 "n": 1,
 "files": [
@@ -28962,6 +29007,20 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ListExport.tsx"
+]
+},
+{
+"th": "ข้อมูลรับเงินของบริษัท (ใช้กับทุกแบบฟอร์ม)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ข้อมูลรับเงินยังไม่บันทึก (ปุ่มบันทึกแบบฟอร์ม F9 ไม่รวมส่วนนี้)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -37414,6 +37473,13 @@
 ]
 },
 {
+"th": "ต้นแบบของเอกสารชนิดนี้เปิดกล่องไว้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "ต้นแบบธุรกิจ (ข้อมูลตั้งต้น)",
 "n": 1,
 "files": [
@@ -37425,6 +37491,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/templates.ts"
+]
+},
+{
+"th": "ต้นแบบเปิดกล่องเฉพาะใบแจ้งหนี้ ใบเพิ่มหนี้ และใบวางบิล — เอกสารชนิดนี้ติ๊กเปิดเองได้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -41614,6 +41687,13 @@
 ]
 },
 {
+"th": "บัญชีเงินฝากที่แจ้งลูกค้าโอน",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "บัญชีเงินฝากธนาคาร",
 "n": 1,
 "files": [
@@ -41926,6 +42006,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "บันทึกข้อมูลรับเงินของบริษัท",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "บันทึกข้อมูลรับเงินของบริษัทแล้ว — ใช้กับทุกแบบฟอร์ม",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -46731,10 +46825,31 @@
 ]
 },
 {
-"th": "พร้อมเพย์",
+"th": "พร้อมเพย์ต้องเป็นเบอร์มือถือ 10 หลักขึ้นต้นด้วย 0 หรือเลขประจำตัวผู้เสียภาษี 13 หลัก หรือ e-Wallet 15 หลัก (ป้อนมา {0} หลัก)",
 "n": 1,
 "files": [
-"packages/core/src/bank-statement.ts"
+"packages/core/src/promptpay.ts"
+]
+},
+{
+"th": "พร้อมเพย์ป้อนเป็นตัวเลขเท่านั้น — เบอร์มือถือ 10 หลัก หรือเลขประจำตัวผู้เสียภาษี 13 หลัก",
+"n": 1,
+"files": [
+"packages/core/src/promptpay.ts"
+]
+},
+{
+"th": "พร้อมเพย์รับเงิน",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "พร้อมเพย์รับเงิน (พิมพ์ QR สแกนจ่ายในเอกสาร)",
+"n": 1,
+"files": [
+"packages/core/src/settings.ts"
 ]
 },
 {
@@ -46780,6 +46895,20 @@
 ]
 },
 {
+"th": "พิมพ์ QR พร้อมเพย์สแกนจ่าย (ยอดตามจำนวนเงินรวมทั้งสิ้นของเอกสาร)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "พิมพ์กล่องรายละเอียดการชำระเงิน (ซ้ายของช่องลงชื่อ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "พิมพ์ก่อนรับรอง",
 "n": 1,
 "files": [
@@ -46822,6 +46951,13 @@
 ]
 },
 {
+"th": "พิมพ์ชื่อธนาคาร สาขา เลขที่บัญชี ในกล่องรายละเอียดการชำระเงิน (ทะเบียนบัญชีเงินฝาก) · ว่าง = ไม่พิมพ์บัญชีธนาคาร",
+"n": 1,
+"files": [
+"packages/core/src/settings.ts"
+]
+},
+{
 "th": "พิมพ์ชื่อผู้ติดต่อ",
 "n": 1,
 "files": [
@@ -46861,6 +46997,13 @@
 "n": 1,
 "files": [
 "packages/core/src/pdpa.ts"
+]
+},
+{
+"th": "พิมพ์ธนาคาร สาขา เลขที่บัญชี และชื่อบัญชี (ชื่อกิจการ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -46994,6 +47137,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "พิมพ์เป็น {0} · ว่าง = ไม่พิมพ์ QR",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -50973,6 +51123,13 @@
 ]
 },
 {
+"th": "ยังไม่มีบัญชีเงินฝาก — เพิ่มที่ ธนาคาร › บัญชีเงินฝาก",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "ยังไม่มีบัญชีเงินฝากที่ผูกเลขที่บัญชี — กำหนดที่ รายละเอียดบัญชีเงินฝาก",
 "n": 1,
 "files": [
@@ -53329,6 +53486,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/banking.ts"
+]
+},
+{
+"th": "รหัสบัญชีเงินฝากที่แจ้งลูกค้าโอนเงิน",
+"n": 1,
+"files": [
+"packages/core/src/settings.ts"
 ]
 },
 {
@@ -56157,6 +56321,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Cheques.tsx"
+]
+},
+{
+"th": "รายละเอียดการชำระเงิน",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
 ]
 },
 {
@@ -60892,6 +61063,13 @@
 ]
 },
 {
+"th": "สาขา{0}",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
+]
+},
+{
 "th": "สาขาของคู่ค้า (ว่าง = สำนักงานใหญ่)",
 "n": 1,
 "files": [
@@ -61820,6 +61998,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/TwoFactor.tsx"
+]
+},
+{
+"th": "สแกนจ่ายด้วยพร้อมเพย์",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
 ]
 },
 {
@@ -66926,6 +67111,13 @@
 ]
 },
 {
+"th": "เช่น กรุณาชำระภายในวันครบกำหนด ส่งหลักฐานการโอนทางอีเมล",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "เช่น ค่า GP 30% · ค่าคอมมิชชั่น · ค่าโฆษณา",
 "n": 1,
 "files": [
@@ -67665,6 +67857,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/MoneyParts.tsx"
+]
+},
+{
+"th": "เบอร์มือถือ 10 หลัก หรือเลขประจำตัวผู้เสียภาษี 13 หลัก ที่ผูกพร้อมเพย์ไว้ · QR มียอดตามจำนวนเงินรวมทั้งสิ้นของเอกสาร · ว่าง = ไม่พิมพ์ QR",
+"n": 1,
+"files": [
+"packages/core/src/settings.ts"
+]
+},
+{
+"th": "เบอร์มือถือ 10 หลัก หรือเลขประจำตัวผู้เสียภาษี 13 หลัก ที่ผูกพร้อมเพย์ไว้ · ว่าง = ไม่พิมพ์ QR",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -70706,6 +70912,13 @@
 ]
 },
 {
+"th": "เลขประจำตัวผู้เสียภาษีของพร้อมเพย์ไม่ถูกต้อง (หลักตรวจสอบไม่ตรง) — ตรวจเลข 13 หลักอีกครั้ง",
+"n": 1,
+"files": [
+"packages/core/src/promptpay.ts"
+]
+},
+{
 "th": "เลขประจำตัวผู้เสียภาษีต้องมี 13 หลัก (ป้อนมา {0} หลัก)",
 "n": 1,
 "files": [
@@ -72768,6 +72981,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/master-import.ts"
+]
+},
+{
+"th": "แก้ข้อมูลรับเงินต้องมีสิทธิ์แก้ไข ค่าเริ่มต้นระบบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -75862,6 +76082,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "ใช้เมื่อพิมพ์เป็นภาษาอังกฤษ · ว่าง = ใช้ข้อความภาษาไทย",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -80503,6 +80730,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Defaults.tsx"
+]
+},
+{
+"th": "— ไม่พิมพ์บัญชีธนาคาร —",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {

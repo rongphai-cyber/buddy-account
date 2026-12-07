@@ -794,6 +794,39 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await shot('15u-210-customer-lang');
     await page.keyboard.press('Escape');
   });
+  await step('Payment box + PromptPay QR left of the signature · English sheet uses English item/unit names (owner 07/12/2569)', async () => {
+    // set the company payment details for this step only, then put the old values back (preview only — print count untouched)
+    const before = await page.evaluate(async () => (await (await fetch('/api/v1/settings')).json()).values);
+    const put = (values) => page.evaluate(async (v) => (await fetch('/api/v1/settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ values: v }) })).status, values);
+    const bank = (await page.evaluate(async () => (await (await fetch('/api/v1/bank-accounts')).json())))?.find((b) => b.status === 'A' && b.account_number);
+    try {
+      if ((await put({ 'fn.promptpay_id': '12345' })) !== 400) throw new Error('bad PromptPay accepted');
+      if ((await put({ 'fn.promptpay_id': '0000000000', 'fn.payment_bank': bank?.code ?? '' })) !== 200) throw new Error('save payment details');
+      const iv = (await page.evaluate(async () => (await (await fetch('/api/v1/sales-invoices?limit=5')).json()).rows))?.[0];
+      if (!iv) throw new Error('no IV to preview');
+      await page.goto(BASE + '/sa/invoices/' + iv.id); await page.waitForSelector('button.caret[aria-haspopup=menu]:not([disabled])', { timeout: 15000 });
+      await page.click('button.caret[aria-haspopup=menu]'); await page.waitForSelector('.pop-menu [data-testid=print-lang]');
+      await page.locator('.pop-menu li').nth(1).locator('.icon-btn').click(); await page.waitForSelector('.modal .doc-sheet', { timeout: 15000 });
+      await page.locator('.modal [data-testid=print-lang] .seg button').nth(1).click(); await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const s = document.querySelector('.modal .doc-sheet');
+        const head = [...(s?.querySelectorAll('table.ds-lines thead th') ?? [])].map((x) => x.textContent);
+        const ui = head.indexOf('Unit');
+        const units = [...(s?.querySelectorAll('table.ds-lines tbody tr:not(.ds-line-note):not(.ds-fill)') ?? [])].map((tr) => tr.children[ui]?.textContent ?? '').filter(Boolean);
+        const box = s?.querySelector('.ds-sign [data-testid=pay-box]');
+        return { lang: s?.getAttribute('lang'), units, box: !!box, first: box?.parentElement?.firstElementChild === box, qr: !!box?.querySelector('svg.ds-qr path'), text: box?.textContent ?? '' };
+      });
+      if (r.lang !== 'en' || !r.box || !r.first || !r.qr || !/Payment Details/.test(r.text) || !/PromptPay 000-000-0000/.test(r.text)) throw new Error('pay box ' + JSON.stringify(r));
+      if (!r.units.length || r.units.some((u) => /[฀-๿]/.test(u))) throw new Error('English units ' + JSON.stringify(r.units));
+      await shot('15v-paybox-en');
+      await page.locator('.modal [data-testid=print-lang] .seg button').first().click(); await page.waitForTimeout(300);
+      const th = await page.evaluate(() => document.querySelector('.modal .doc-sheet [data-testid=pay-box]')?.textContent ?? '');
+      if (!/รายละเอียดการชำระเงิน/.test(th) || !/สแกนจ่ายด้วยพร้อมเพย์/.test(th)) throw new Error('Thai pay box ' + th);
+      await page.keyboard.press('Escape');
+    } finally {
+      await put({ 'fn.promptpay_id': before?.['fn.promptpay_id'] ?? '', 'fn.payment_bank': before?.['fn.payment_bank'] ?? '' });
+    }
+  });
   await step('HANDOFF 212: อื่น ๆ › นำเข้าจากระบบบัญชีอื่น — menu names no program · choose the source program · Express shows its steps (nothing uploaded)', async () => {
     await page.goto(BASE + '/'); await page.waitForSelector('#menu-OT .menu-head', { timeout: 15000 });
     await page.click('#menu-OT .menu-head');

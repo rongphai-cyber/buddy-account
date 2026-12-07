@@ -6,6 +6,8 @@
  * แปลงค่าจาก ISINFO (from): yn = Y/T/1 เป็นจริง · num · int · str · level = 0–9 หรือว่าง · yearthai = '1' พ.ศ.
  * perpetual = Y → PERPETUAL · list:F1,F2 = ตัวเลขหลายช่อง · tiers · udf · petty — ดู tools/express-import/migrate_express.py
  */
+import { promptPayIdError } from './promptpay.js';
+
 export type SettingType =
   | { t: 'bool' }
   | { t: 'int'; min: number; max: number }
@@ -22,6 +24,8 @@ export type SettingType =
 export interface SettingDef {
   key: string; module: string; no: string; label: string; type: SettingType; default: unknown;
   hint?: string; from?: string; assumed?: boolean;
+  /** ตรวจเพิ่มจากชนิด (เช่น เลขพร้อมเพย์) — คืนข้อความผิดพลาดหรือ null */
+  check?: (v: unknown) => string | null;
 }
 export interface SettingSection { code: string; screen: string; title: string; defs: SettingDef[] }
 
@@ -119,6 +123,11 @@ export const SETTING_SECTIONS: SettingSection[] = [
     S('fn.compensation_fund_no', '5.', 'เลขใบอนุญาตกองทุนทดแทน', { t: 'text', max: 20 }, '', 'POVDNTID:str'),
     S('fn.cheque_received_aging', '', 'ช่วงวิเคราะห์อายุเช็ครับ (วัน)', { t: 'days', n: 3 }, [15, 30, 60], 'QROVR1,QROVR2,QROVR3:list', { hint: 'ฟิลด์ใน ISINFO ที่ไม่อยู่บนหน้าจอบทที่ 5' }),
     S('fn.cheque_paid_aging', '', 'ช่วงวิเคราะห์อายุเช็คจ่าย (วัน)', { t: 'days', n: 3 }, [15, 30, 60], 'QPOVR1,QPOVR2,QPOVR3:list', { hint: 'ฟิลด์ใน ISINFO ที่ไม่อยู่บนหน้าจอบทที่ 5' }),
+    // กล่องรายละเอียดการชำระเงิน + QR สแกนจ่าย ในใบแจ้งหนี้/เอกสารขาย (เจ้าของ 07/12/2569) — เปิด/ปิดและข้อความเพิ่มเติมตั้งที่แบบฟอร์มพิมพ์
+    S('fn.promptpay_id', '', 'พร้อมเพย์รับเงิน (พิมพ์ QR สแกนจ่ายในเอกสาร)', { t: 'text', max: 20 }, '', undefined,
+      { hint: 'เบอร์มือถือ 10 หลัก หรือเลขประจำตัวผู้เสียภาษี 13 หลัก ที่ผูกพร้อมเพย์ไว้ · QR มียอดตามจำนวนเงินรวมทั้งสิ้นของเอกสาร · ว่าง = ไม่พิมพ์ QR', check: (v) => promptPayIdError(String(v ?? '')) }),
+    S('fn.payment_bank', '', 'รหัสบัญชีเงินฝากที่แจ้งลูกค้าโอนเงิน', { t: 'text', max: 10 }, '', undefined,
+      { hint: 'พิมพ์ชื่อธนาคาร สาขา เลขที่บัญชี ในกล่องรายละเอียดการชำระเงิน (ทะเบียนบัญชีเงินฝาก) · ว่าง = ไม่พิมพ์บัญชีธนาคาร' }),
   ] },
   { code: 'GL', screen: 'S-SET-10', title: 'ระบบบัญชี', defs: [
     S('gl.account_mask', '1.', 'รูปแบบของรหัสบัญชี', { t: 'mask', max: 20 }, '9999-99', 'GLPICT:str', { hint: 'ผังบัญชีมาตรฐานใช้ 9999-99 — ศึกษาก่อนเปลี่ยน' }),
@@ -161,6 +170,10 @@ export function normalizeSetting(d: SettingDef, v: unknown): unknown {
 
 /** ตรวจค่าก่อนบันทึก — คืนข้อความผิดพลาดภาษาไทย (บอกวิธีแก้) หรือ null */
 export function validateSetting(d: SettingDef, v: unknown): string | null {
+  const err = validateType(d, v);
+  return err ?? (d.check ? d.check(v) : null);
+}
+function validateType(d: SettingDef, v: unknown): string | null {
   const name = `${d.no ? d.no + ' ' : ''}${d.label}`;
   const ty = d.type;
   switch (ty.t) {

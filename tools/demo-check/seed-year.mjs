@@ -207,6 +207,8 @@ const PMP = Object.fromEntries((await get('/api/v1/payment-methods/P')).map((p) 
 await ok('PUT', '/api/v1/settings', { values: {
   'ic.main_warehouse': '01', 'gen.vat_rate': 7, 'gen.price_type': '2', 'ar.service_vat_basis': '1', 'fa.depreciate_on_entry': 'false', 'fa.depreciate_monthly': 'true',
   'fn.default_deposit_bank': 'B01', 'fn.default_paid_bank': 'B01', 'fn.wht_min_amount': 1000, 'fn.wht_default_rate': 3, 'fn.social_security_no': '1000123456', 'fn.compensation_fund_no': '1000123456',
+  // payment box on invoices (owner 07/12/2569): demo PromptPay = the test number 000-000-0000 (not a real person) + KBank savings account
+  'fn.promptpay_id': '0000000000', 'fn.payment_bank': 'B02',
   'ic.use_barcode': true, 'ic.allow_negative': 'N', 'ic.negative_check_level': '1', 'ar.warn_below_cost': true, 'ar.allow_over_credit': false, 'ic.warn_below_reorder': true,
 } });
 

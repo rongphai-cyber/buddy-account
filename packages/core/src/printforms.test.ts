@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang } from './printforms.js';
+import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang, printLineText, lineNameEn, payBankLines, PAY_BOX_SCOPES } from './printforms.js';
 import { bahtTextEn } from './baht.js';
 import { formatDateEn } from './date.js';
 
@@ -196,5 +196,38 @@ describe('ภาษาที่พิมพ์ (HANDOFF 210 เจ้าขอ�
     for (const scope of ['IV', 'RE', 'PS', 'GL', 'RL', 'BT', 'DP', 'BS', 'HS']) expect(printMenu(scope, []).every((f) => f.layout.lang === 'auto')).toBe(true);
     // ฟอร์มที่บริษัทตั้งอังกฤษไว้ยังเป็นอังกฤษ
     expect(printMenu('IV', [{ slot: 7, name: 'EN', base: 'pro', layout: { lang: 'en' } }]).find((f) => f.slot === 7)!.layout.lang).toBe('en');
+  });
+});
+
+describe('payment box and English line text (owner 07/12/2569)', () => {
+  it('payment box is on by default for invoice / debit note / billing note forms only', () => {
+    expect(PAY_BOX_SCOPES).toEqual(['IV', 'DR', 'BS']);
+    for (const s of ['IV', 'DR', 'BS']) expect(defaultLayout(s, 'pro')).toMatchObject({ pay_box: true, pay_qr: true, pay_note: '', pay_note_en: '' });
+    for (const s of ['HS', 'RE', 'QT', 'RR', 'GL']) expect(defaultLayout(s, 'pro').pay_box).toBe(false);
+    // older saved forms (no pay fields) get the default · saved values are kept and cleaned
+    expect(normalizeLayout('IV', 'pro', {}).pay_box).toBe(true);
+    const n = normalizeLayout('IV', 'pro', { pay_box: false, pay_qr: false, pay_note: '  x  ', pay_note_en: 7 });
+    expect([n.pay_box, n.pay_qr, n.pay_note, n.pay_note_en]).toEqual([false, false, 'x', '']);
+    expect(normalizeLayout('QT', 'pro', { pay_box: true }).pay_box).toBe(true);
+  });
+
+  it('bank lines in Thai / English', () => {
+    const p = { promptpay: '', amount: '', bank: { bank: 'Bank A TH', bank_en: 'Bank A', branch: 'B1', number: '123-4-56789-0', account_name: 'Co TH', account_name_en: 'Co EN' } };
+    expect(payBankLines(p, 'en')).toEqual(['Bank A Branch B1', 'Account No. 123-4-56789-0', 'Account Name Co EN']);
+    expect(payBankLines(p, 'th')[1]).toBe('เลขที่บัญชี 123-4-56789-0');
+    expect(payBankLines({ ...p, bank: { ...p.bank, bank_en: '', account_name_en: '', branch: '' } }, 'en')).toEqual(['Bank A TH', 'Account No. 123-4-56789-0', 'Account Name Co TH']);
+    expect(payBankLines({ ...p, bank: null }, 'th')).toEqual([]);
+  });
+
+  it('English sheet uses English item / unit names when present, else as keyed', () => {
+    const l = { name: 'ค่าบริการ', name_en: 'Service fee', unit: 'เดือน', unit_en: 'Month', qty: '1' };
+    expect([printLineText(l, 'name', 'en'), printLineText(l, 'unit', 'en'), printLineText(l, 'qty', 'en')]).toEqual(['Service fee', 'Month', '1']);
+    expect([printLineText(l, 'name', 'th'), printLineText(l, 'unit', 'th')]).toEqual(['ค่าบริการ', 'เดือน']);
+    expect(printLineText({ name: 'สินค้า', unit: 'ชิ้น', unit_en: ' ' }, 'unit', 'en')).toBe('ชิ้น');
+    // English name only when the line description is the master name (edited descriptions print as keyed)
+    expect(lineNameEn('ค่าบริการ', 'ค่าบริการ', 'Service fee')).toBe('Service fee');
+    expect(lineNameEn('', 'ค่าบริการ', 'Service fee')).toBe('Service fee');
+    expect(lineNameEn('ค่าบริการ เดือน ม.ค.', 'ค่าบริการ', 'Service fee')).toBe('');
+    expect(lineNameEn('ค่าบริการ', 'ค่าบริการ', null)).toBe('');
   });
 });

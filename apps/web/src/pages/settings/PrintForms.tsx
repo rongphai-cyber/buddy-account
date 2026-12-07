@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
-import { DOC_CLASSES, normalizeLayout, PRINT_BASES, PRINT_BLANK_AREAS, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, PRINT_HEAD_FIELDS, printFamily, SETTLE_DETAILS, type PrintAlign, type PrintBase, type PrintFormEntry, type PrintLang, type PrintLayout, type PrintVAlign } from '@buddy/core';
+import { DOC_CLASSES, normalizeLayout, PRINT_BASES, PRINT_BLANK_AREAS, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, PRINT_HEAD_FIELDS, printFamily, SETTLE_DETAILS, PAY_BOX_SCOPES, promptPayIdError, formatPromptPayId, type PrintAlign, type PrintBase, type PrintFormEntry, type PrintLang, type PrintLayout, type PrintVAlign } from '@buddy/core';
 import { api } from '../../api';
 import { useCan } from '../../session';
 import { Confirm, ErrorBox, Field, PageHead, Tabs, toast, useHotkeys, useYearSystem } from '../../ui';
@@ -110,7 +110,7 @@ export function PrintFormsPage() {
       <CompanyImagesPanel />
       {L && <div className="pf-layout">
         <div className="pf-side">
-          <Tabs active={pt} onChange={setPt} tabs={[{ key: 'gen', label: 'ทั่วไป/กระดาษ' }, { key: 'look', label: 'หัวเอกสาร/สี' }, { key: 'parts', label: 'ส่วนที่พิมพ์' }, { key: 'cols', label: 'คอลัมน์ตาราง', badge: L.columns.filter((c) => c.show).length }, { key: 'sign', label: 'ลายเซ็นและท้ายเอกสาร' }]} />
+          <Tabs active={pt} onChange={setPt} tabs={[{ key: 'gen', label: 'ทั่วไป/กระดาษ' }, { key: 'look', label: 'หัวเอกสาร/สี' }, { key: 'parts', label: 'ส่วนที่พิมพ์' }, { key: 'cols', label: 'คอลัมน์ตาราง', badge: L.columns.filter((c) => c.show).length }, { key: 'sign', label: 'ลายเซ็นและท้ายเอกสาร' }, { key: 'pay', label: 'การชำระเงิน/QR' }]} />
           {pt === 'gen' && <div className="form-grid">
             <Field label="ชื่อแบบฟอร์ม (ในเมนูพิมพ์)" req wide><input value={name} maxLength={120} onChange={(e) => { setName(e.target.value); setDirty(true); }} /></Field>
             <Field label="ต้นแบบ / ขนาดกระดาษ" wide hint={PRINT_BASES.find((b) => b.key === base)?.hint}><select value={base} onChange={(e) => { setBase(e.target.value as PrintBase); setDirty(true); }}>{PRINT_BASES.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}</select></Field>
@@ -197,6 +197,7 @@ export function PrintFormsPage() {
               <select value={L.blank_area} onChange={(e) => set({ blank_area: e.target.value as PrintLayout['blank_area'] })}>{PRINT_BLANK_AREAS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></Field>
             <Field label="ข้อความท้ายเอกสาร" wide><input value={L.footer} maxLength={300} placeholder="เช่น สินค้าซื้อแล้วไม่รับคืน" onChange={(e) => set({ footer: e.target.value })} /></Field>
           </div>}
+          {pt === 'pay' && <PayTab L={L} set={set} scope={scope} />}
         </div>
         <div className="pf-preview">
           <p className="muted small">{sampleData ? `ตัวอย่างจากเอกสารล่าสุด ${sampleData.doc_no}` : sample.isLoading ? 'กำลังโหลดตัวอย่าง…' : 'ยังไม่มีเอกสารชนิดนี้ — ตัวอย่างจะแสดงเมื่อมีเอกสาร'}</p>
@@ -210,4 +211,60 @@ export function PrintFormsPage() {
       {askDel && <Confirm title="กลับไปใช้ต้นแบบ" danger text={`ลบแบบฟอร์มของบริษัท ${scope} หมายเลข ${slot} (${cur?.name ?? ''})?`} okText="ลบ" onOk={remove} onClose={() => setAskDel(false)} />}
     </div>
   );
+}
+
+/**
+ * แท็บ การชำระเงิน/QR (เจ้าของ 07/12/2569): เปิด/ปิดกล่องรายละเอียดการชำระเงินและ QR ของแบบฟอร์มนี้ + ข้อความเพิ่มเติม (บันทึกกับแบบฟอร์ม F9)
+ * ข้อมูลรับเงินของบริษัท (พร้อมเพย์ · บัญชีเงินฝาก) = ค่าเริ่มต้นระบบการเงิน fn.promptpay_id / fn.payment_bank — บันทึกแยก (สิทธิ์ SET.DEF)
+ */
+function PayTab({ L, set, scope }: { L: PrintLayout; set: (p: Partial<PrintLayout>) => void; scope: string }) {
+  const qc = useQueryClient();
+  const canSet = useCan('SET.DEF');
+  const st = useQuery({ queryKey: ['settings'], queryFn: () => api.get<{ values: Record<string, unknown> }>('/api/v1/settings') });
+  const banks = useQuery({ queryKey: ['bank-accounts'], queryFn: () => api.get<Array<{ code: string; name: string; branch: string | null; account_number: string | null; bank_name: string | null; status: string }>>('/api/v1/bank-accounts') });
+  const [pp, setPp] = useState<string | null>(null);
+  const [bank, setBank] = useState<string | null>(null);
+  const [err, setErr] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const curPp = String(st.data?.values['fn.promptpay_id'] ?? '');
+  const curBank = String(st.data?.values['fn.payment_bank'] ?? '');
+  const ppV = pp ?? curPp, bankV = bank ?? curBank;
+  const ppErr = promptPayIdError(ppV);
+  const changed = ppV !== curPp || bankV !== curBank;
+  const saveCo = async () => {
+    setErr(null); setBusy(true);
+    try {
+      await api.put('/api/v1/settings', { values: { 'fn.promptpay_id': ppV.replace(/[\s-]/g, ''), 'fn.payment_bank': bankV } });
+      toast('บันทึกข้อมูลรับเงินของบริษัทแล้ว — ใช้กับทุกแบบฟอร์ม'); setPp(null); setBank(null);
+      qc.invalidateQueries({ queryKey: ['settings'] }); qc.invalidateQueries({ queryKey: ['print'] }); qc.invalidateQueries({ queryKey: ['print-sample'] });
+    } catch (e) { setErr(e); } finally { setBusy(false); }
+  };
+  return <>
+    <h3 className="small">กล่องรายละเอียดการชำระเงิน (แบบฟอร์มนี้)</h3>
+    <div className="pf-checks">
+      <label><input type="checkbox" checked={L.pay_box} onChange={(e) => set({ pay_box: e.target.checked })} /> พิมพ์กล่องรายละเอียดการชำระเงิน (ซ้ายของช่องลงชื่อ)</label>
+      <label><input type="checkbox" checked={L.pay_qr} disabled={!L.pay_box} onChange={(e) => set({ pay_qr: e.target.checked })} /> พิมพ์ QR พร้อมเพย์สแกนจ่าย (ยอดตามจำนวนเงินรวมทั้งสิ้นของเอกสาร)</label>
+    </div>
+    <p className="muted small">{PAY_BOX_SCOPES.includes(scope) ? 'ต้นแบบของเอกสารชนิดนี้เปิดกล่องไว้' : 'ต้นแบบเปิดกล่องเฉพาะใบแจ้งหนี้ ใบเพิ่มหนี้ และใบวางบิล — เอกสารชนิดนี้ติ๊กเปิดเองได้'} · ไม่มีบัญชีธนาคาร พร้อมเพย์ และข้อความเพิ่มเติม = ไม่พิมพ์กล่อง · เอกสารที่ยกเลิกไม่พิมพ์ QR</p>
+    <div className="form-grid">
+      <Field label="ข้อความเพิ่มเติมในกล่อง" wide hint="เช่น กรุณาชำระภายในวันครบกำหนด ส่งหลักฐานการโอนทางอีเมล"><input value={L.pay_note} maxLength={300} disabled={!L.pay_box} onChange={(e) => set({ pay_note: e.target.value })} /></Field>
+      <Field label="ข้อความเพิ่มเติมภาษาอังกฤษ" wide hint="ใช้เมื่อพิมพ์เป็นภาษาอังกฤษ · ว่าง = ใช้ข้อความภาษาไทย"><input value={L.pay_note_en} maxLength={300} disabled={!L.pay_box} placeholder="Please pay by the due date" onChange={(e) => set({ pay_note_en: e.target.value })} /></Field>
+    </div>
+    <h3 className="small">ข้อมูลรับเงินของบริษัท (ใช้กับทุกแบบฟอร์ม)</h3>
+    <ErrorBox error={err ?? st.error} />
+    <div className="form-grid">
+      <Field label="พร้อมเพย์รับเงิน" hint={ppErr ?? (ppV ? `พิมพ์เป็น ${formatPromptPayId(ppV)} · ว่าง = ไม่พิมพ์ QR` : 'เบอร์มือถือ 10 หลัก หรือเลขประจำตัวผู้เสียภาษี 13 หลัก ที่ผูกพร้อมเพย์ไว้ · ว่าง = ไม่พิมพ์ QR')}>
+        <input value={ppV} maxLength={20} inputMode="numeric" disabled={!canSet('edit')} aria-invalid={!!ppErr} placeholder="0812345678" onChange={(e) => setPp(e.target.value)} /></Field>
+      <Field label="บัญชีเงินฝากที่แจ้งลูกค้าโอน" hint={banks.data && !banks.data.length ? 'ยังไม่มีบัญชีเงินฝาก — เพิ่มที่ ธนาคาร › บัญชีเงินฝาก' : 'พิมพ์ธนาคาร สาขา เลขที่บัญชี และชื่อบัญชี (ชื่อกิจการ)'}>
+        <select value={bankV} disabled={!canSet('edit')} onChange={(e) => setBank(e.target.value)}>
+          <option value="">— ไม่พิมพ์บัญชีธนาคาร —</option>
+          {banks.data?.filter((b) => b.status === 'A' || b.code === bankV).map((b) => <option key={b.code} value={b.code}>{b.code} {b.bank_name || b.name}{b.account_number ? ` ${b.account_number}` : ''}</option>)}
+        </select></Field>
+    </div>
+    <div className="toolbar">
+      <button disabled={busy || !canSet('edit') || !changed || !!ppErr} aria-busy={busy} onClick={saveCo}>{busy ? 'กำลังบันทึก…' : 'บันทึกข้อมูลรับเงินของบริษัท'}</button>
+      {!canSet('edit') && <span className="muted small">แก้ข้อมูลรับเงินต้องมีสิทธิ์แก้ไข ค่าเริ่มต้นระบบ</span>}
+      {changed && canSet('edit') && <span className="muted small">ข้อมูลรับเงินยังไม่บันทึก (ปุ่มบันทึกแบบฟอร์ม F9 ไม่รวมส่วนนี้)</span>}
+    </div>
+  </>;
 }

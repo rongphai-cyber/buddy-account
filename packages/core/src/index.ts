@@ -42,6 +42,7 @@ export * from './i18n.js';
 export * from './password.js';
 export * from './pdpa.js';
 export * from './qr.js';
+export * from './promptpay.js';
 export * from './sync.js';
 export * from './payroll.js';
 export * from './payroll-forms.js';

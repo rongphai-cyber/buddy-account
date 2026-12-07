@@ -9256,6 +9256,59 @@ describe('HANDOFF 210: print language follows the screen + the customer (owner 2
   });
 });
 
+describe('Payment box + PromptPay QR + English item/unit names on printed documents (owner 07/12/2569)', () => {
+  it('company PromptPay/bank settings validated and carried in print data · English names only when the line uses the master name · other tenant cannot see', async () => {
+    cookie = '';
+    expect((await call('POST', '/api/v1/auth/login', { username: 'admin', password: 'secret123' })).status).toBe(200);
+    const co = (await call('GET', '/api/v1/auth/me')).body.companies.find((c: { code: string }) => c.code === 'DEMO').id;
+    await call('POST', '/api/v1/auth/select', { company_id: co });
+    // wrong PromptPay = 400 with how to fix · nothing saved
+    const bad = await call('PUT', '/api/v1/settings', { values: { 'fn.promptpay_id': '12345' } });
+    expect(bad.status).toBe(400);
+    expect(JSON.stringify(bad.body)).toMatch(/ป้อนมา 5 หลัก/);
+    const acc = (await call('GET', '/api/v1/bank-accounts')).body[0] as { code: string; account_number: string | null };
+    expect(acc).toBeTruthy();
+    const ok = await call('PUT', '/api/v1/settings', { values: { 'fn.promptpay_id': '0812345678', 'fn.payment_bank': acc.code } });
+    expect(ok.status, JSON.stringify(ok.body)).toBe(200);
+    expect((await call('GET', '/api/v1/settings')).body.values['fn.promptpay_id']).toBe('0812345678');
+    // item + unit English names in master data
+    const cpu = (await call('GET', '/api/v1/items?q=01-INTL')).body.rows[0].id as string;
+    const m = (await sql<{ name_th: string; unit: string | null }>`SELECT name_th, coalesce(sales_unit_id, base_unit_id) AS unit FROM md_item WHERE id = ${cpu}`.execute(database.db)).rows[0]!;
+    await sql`UPDATE md_item SET name_en = 'Intel CPU' WHERE id = ${cpu}`.execute(database.db);
+    if (m.unit) await sql`UPDATE md_unit SET name_en = 'Piece' WHERE id = ${m.unit}`.execute(database.db);
+    const qtT = (await call('GET', '/api/v1/trade-defaults/QT')).body.types[0].id;
+    const cus = (await call('GET', '/api/v1/customers?q=C210')).body.rows?.[0]?.id ?? (await call('POST', '/api/v1/customers', { code: 'C250', name: 'customer 250', tax_id: tid(9250) })).body.id;
+    const qt = await call('POST', '/api/v1/quotations', { doc_type_id: qtT, doc_date: '2026-12-07', party_id: cus, price_type: '2', vat_rate: 7,
+      lines: [{ item_id: cpu, qty: 1, unit_price: 1000 }, { item_id: cpu, qty: 2, unit_price: 500, description: 'custom keyed text' }] });
+    expect(qt.status, JSON.stringify(qt.body)).toBe(200);
+    const pr = (await call('GET', `/api/v1/print/doc/${qt.body.id}`)).body;
+    const [l1, l2] = pr.data.lines as Array<Record<string, string>>;
+    expect([l1!.name, l1!.name_en]).toEqual([m.name_th, 'Intel CPU']);
+    expect([l2!.name, l2!.name_en]).toEqual(['custom keyed text', undefined]);
+    if (m.unit) expect([l1!.unit_en, l2!.unit_en]).toEqual(['Piece', 'Piece']);
+    // pay info: PromptPay, amount = grand total, bank account of the setting
+    expect(pr.data.pay.promptpay).toBe('0812345678');
+    expect(pr.data.pay.amount).toBe(pr.data.totals.at(-1).value);
+    expect(pr.data.pay.amount).toBe('2140.00');
+    expect(pr.data.pay.bank.number).toBe(acc.account_number ?? '');
+    // QT default form: box off · invoice forms: box on
+    expect(pr.forms.find((f: { slot: number }) => f.slot === 1).layout.pay_box).toBe(false);
+    expect((await call('GET', '/api/v1/print-forms?scope=IV')).body.menu.find((f: { slot: number }) => f.slot === 1).layout.pay_box).toBe(true);
+    // other tenant: cannot read the print data, own settings unaffected
+    cookie = '';
+    expect((await call('POST', '/api/v1/auth/login', { username: 'b.admin', password: 'passB1234' })).status).toBe(200);
+    await call('POST', '/api/v1/auth/select', { company_id: (await call('GET', '/api/v1/auth/me')).body.companies[0].id });
+    expect((await call('GET', `/api/v1/print/doc/${qt.body.id}`)).status).toBe(404);
+    expect((await call('GET', '/api/v1/settings')).body.values['fn.promptpay_id']).toBe('');
+    // clean up for later tests
+    cookie = '';
+    expect((await call('POST', '/api/v1/auth/login', { username: 'admin', password: 'secret123' })).status).toBe(200);
+    await call('POST', '/api/v1/auth/select', { company_id: co });
+    expect((await call('PUT', '/api/v1/settings', { values: { 'fn.promptpay_id': '', 'fn.payment_bank': '' } })).status).toBe(200);
+    await sql`UPDATE md_item SET name_en = NULL WHERE id = ${cpu}`.execute(database.db);
+  });
+});
+
 describe('HANDOFF 212/213: import from another accounting program — the provider opens it per customer, then only that customer\'s ADMIN group (owner 29/11 + 30/11/2569)', () => {
   const put = async (url: string, body: Buffer) => { const r = await app.inject({ method: 'PUT', url, payload: body, headers: { cookie, 'content-type': 'application/octet-stream' } }); return { status: r.statusCode, body: JSON.parse(r.body) }; };
   const login = async (u: string, p: string) => { cookie = ''; expect([u, (await call('POST', '/api/v1/auth/login', { username: u, password: p })).status]).toEqual([u, 200]); return cookie; };
