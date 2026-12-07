@@ -193,7 +193,6 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
       <div className="ds-pay-h">{en ? EN.payTitle : 'รายละเอียดการชำระเงิน'}</div>
       {payBank.map((t, i) => <div key={i}>{t}</div>)}
       {pay.promptpay && <div>{en ? EN.promptPay : 'พร้อมเพย์'} {formatPromptPayId(pay.promptpay)}</div>}
-      {qrKind && pay.amount && <div className="ds-pay-amt">{en ? `${fmt(pay.amount)} ${EN.baht}` : `${fmt(pay.amount)} บาท`}</div>}
       {payNote && <div className="ds-pay-note">{payNote}</div>}
     </div>
   </div> : null;

@@ -770,22 +770,21 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .doc-sheet.b-pro .ds-sign > div > div:not(.ds-line):not(.ds-muted) { font-weight: 600; color: #333; }
 .doc-sheet.b-pro .ds-line { border-bottom: 1px solid #888; height: 11mm; }
 .doc-sheet.b-pro .ds-footer { border-top: 1px solid #dcdce4; color: #555; }
-/* กล่องรายละเอียดการชำระเงิน + QR พร้อมเพย์ (เจ้าของ 07/12/2569) — ซ้ายของช่องลงชื่อ · ช่องลงชื่อหลายช่องย่อ/ขึ้นแถวใหม่ได้ · QR ดำบนขาว 26 มม. */
+/* กล่องรายละเอียดการชำระเงิน + QR พร้อมเพย์ (เจ้าของ 07/12/2569) — ซ้ายของช่องลงชื่อ · ขยายเต็มที่ว่างจนชิดช่องลงชื่อ ไม่พิมพ์ยอดเงินในกล่อง (เจ้าของ 07/12) · ช่องลงชื่อหลายช่องย่อ/ขึ้นแถวใหม่ได้ · QR ดำบนขาว 26 มม. */
 .doc-sheet .ds-sign.has-pay { justify-content: space-between; flex-wrap: wrap; align-items: stretch; }
-.doc-sheet .ds-sign.has-pay > div { flex: 1 1 0; min-width: 26mm; }
-.doc-sheet .ds-sign.has-pay > div.ds-paybox { flex: 0 0 84mm; min-width: 0; max-width: 84mm; display: flex; gap: 3mm; align-items: center; text-align: left; border: 1px solid #000; padding: 2mm 3mm; font-size: .9em; line-height: 1.35; }
+.doc-sheet .ds-sign.has-pay > div { flex: 1 1 26mm; min-width: 26mm; }
+.doc-sheet .ds-sign.has-pay > div.ds-paybox { flex: 1 1 84mm; min-width: 0; max-width: none; display: flex; gap: 3mm; align-items: center; text-align: left; border: 1px solid #000; padding: 2mm 3mm; font-size: .9em; line-height: 1.35; }
 .doc-sheet .ds-paybox .ds-qr-wrap { flex: none; width: 26mm; text-align: center; }
 .doc-sheet .ds-paybox .ds-qr-img img { display: block; width: 100%; max-height: 34mm; object-fit: contain; }
 .doc-sheet .ds-qr { display: block; width: 26mm; height: 26mm; }
 .doc-sheet .ds-qr-cap { font-size: .8em; line-height: 1.2; margin-top: .5mm; }
 .doc-sheet .ds-pay-txt { min-width: 0; overflow-wrap: anywhere; }
 .doc-sheet .ds-pay-h { font-weight: 700; margin-bottom: .5mm; }
-.doc-sheet .ds-pay-amt { font-weight: 700; }
 .doc-sheet .ds-pay-note { margin-top: .5mm; white-space: pre-line; }
-.doc-sheet.b-half .ds-sign.has-pay > div.ds-paybox { flex-basis: 76mm; max-width: 76mm; }
+.doc-sheet.b-half .ds-sign.has-pay > div.ds-paybox { flex-basis: 76mm; }
 .doc-sheet.b-half .ds-paybox .ds-qr-wrap, .doc-sheet.b-half .ds-qr { width: 21mm; }
 .doc-sheet.b-half .ds-qr { height: 21mm; }
-.doc-sheet.b-pro .ds-sign.has-pay > div.ds-paybox { border: 1px solid #dcdce4; border-left: 1.2mm solid var(--pa); border-radius: 1.5mm; padding: 2mm 3mm; max-width: 84mm; }
+.doc-sheet.b-pro .ds-sign.has-pay > div.ds-paybox { border: 1px solid #dcdce4; border-left: 1.2mm solid var(--pa); border-radius: 1.5mm; padding: 2mm 3mm; }
 .doc-sheet.b-pro .ds-sign.has-pay > .ds-paybox > div.ds-pay-txt, .doc-sheet.b-pro .ds-sign.has-pay > .ds-paybox > div.ds-qr-wrap { font-weight: 400; color: #1d1d24; }
 .doc-sheet.b-pro .ds-pay-h { color: var(--pa); }
 .doc-sheet.b-pro .ds-pay-note { color: #444; }
