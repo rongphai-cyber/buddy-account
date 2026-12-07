@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang, printLineText, lineNameEn, payBankLines, PAY_BOX_SCOPES, printDefaultSlot, printDefaultKey } from './printforms.js';
+import { checkApprove, checkPrint, checkUnapprove, copyMark, defaultLayout, sheetCopies, docMenuOf, docPath, normalizeLayout, printFamily, printMenu, printLabelEn, printPartyLabel, printTextEn, printTitle, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, printPartyName, receiptItemTotals, resolvePrintLang, printLineText, lineNameEn, payBankLines, PAY_BOX_SCOPES, printDefaultSlot, printDefaultKey, payQrChoice } from './printforms.js';
 import { bahtTextEn } from './baht.js';
 import { formatDateEn } from './date.js';
 
@@ -37,6 +37,16 @@ describe('แบบฟอร์มพิมพ์เอกสาร (S-RD-01/02)
     expect(printDefaultSlot(m.filter((x) => x.slot !== 1), null)).toBe(2);
     expect(printDefaultSlot([], 3)).toBe(1);
     expect(printDefaultKey('IV')).toBe('rp.print_default.IV');
+  });
+  it('QR ในกล่องชำระเงิน: รูป QR ของร้าน (K SHOP) / พร้อมเพย์ที่ระบบสร้าง · ขนาดลายเซ็น (เจ้าของ 07/12/2569)', () => {
+    const o = { on: true, cancelled: false, hasImage: true, hasPromptPay: true };
+    expect([payQrChoice('auto', o), payQrChoice('promptpay', o), payQrChoice('image', o)]).toEqual(['image', 'promptpay', 'image']);
+    expect([payQrChoice('auto', { ...o, hasImage: false }), payQrChoice('image', { ...o, hasImage: false }), payQrChoice('promptpay', { ...o, hasPromptPay: false })]).toEqual(['promptpay', null, null]);
+    expect([payQrChoice('auto', { ...o, cancelled: true }), payQrChoice('image', { ...o, on: false })]).toEqual([null, null]);
+    expect(normalizeLayout('IV', 'pro', {})).toMatchObject({ pay_qr_src: 'auto', sign_mm: 12 });
+    expect(normalizeLayout('IV', 'pro', { pay_qr_src: 'image', sign_mm: 22 })).toMatchObject({ pay_qr_src: 'image', sign_mm: 22 });
+    expect(normalizeLayout('IV', 'pro', { pay_qr_src: 'bogus', sign_mm: 99 })).toMatchObject({ pay_qr_src: 'auto', sign_mm: 30 });
+    expect(normalizeLayout('IV', 'pro', { sign_mm: 2 }).sign_mm).toBe(8);
   });
   it('ทำความสะอาดแบบฟอร์ม: คอลัมน์ที่ไม่รู้จักถูกตัด คอลัมน์ใหม่ต่อท้ายแบบซ่อน ค่าที่เกินช่วงใช้ค่าเริ่มต้น', () => {
     const l = normalizeLayout('IV', 'grid', { columns: [{ key: 'amount', label: 'Amount', width: 500 }, { key: 'hack', label: 'x' }, { key: 'name', show: false }], font_pt: 99, min_rows: -5, head_fields: ['due_date', 'bogus'], signatures: ['ก', '', 'ข'] });

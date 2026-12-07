@@ -625,7 +625,7 @@
 },
 {
 "th": "ลบ",
-"n": 63,
+"n": 65,
 "files": [
 "apps/web/src/readonly.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -21725,6 +21725,13 @@
 ]
 },
 {
+"th": "8–30 · เริ่มต้น 12 · ช่องลงชื่อข้างกล่องรายละเอียดการชำระเงินขยายรูปเต็มช่องเอง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "9 = ตัวเลข · X = ตัวอักษรใด ๆ · ! = เหมือน X แต่เป็นตัวใหญ่ · อื่น ๆ = ตัวคั่น",
 "n": 1,
 "files": [
@@ -22751,6 +22758,34 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/TwoFactor.tsx"
+]
+},
+{
+"th": "QR จากแอปธนาคาร/ร้านค้า เช่น K SHOP แม่มณี — บันทึกภาพ QR จากแอปแล้วอัปโหลดที่นี่ (PNG/JPG) · ลูกค้าสแกนแล้วใส่ยอดเอง ยอดที่ต้องชำระพิมพ์ใต้ข้อมูลบัญชี · ครอปให้เหลือเฉพาะ QR จะพิมพ์ได้ชัดกว่า",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "QR ที่พิมพ์",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "QR พร้อมเพย์ที่ระบบสร้าง (ใส่ยอดเงินของเอกสารให้)",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
+]
+},
+{
+"th": "QR รับเงินของร้าน",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -29765,6 +29800,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ความสูงรูปลายเซ็น (มม.)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -42480,6 +42522,13 @@
 ]
 },
 {
+"th": "บันทึกรูป QR รับเงินแล้ว — ใช้กับทุกแบบฟอร์ม",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "บันทึกรูปแบบรายงาน",
 "n": 1,
 "files": [
@@ -46960,7 +47009,7 @@
 ]
 },
 {
-"th": "พิมพ์ QR พร้อมเพย์สแกนจ่าย (ยอดตามจำนวนเงินรวมทั้งสิ้นของเอกสาร)",
+"th": "พิมพ์ QR สแกนจ่าย",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
@@ -51430,6 +51479,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
+"th": "ยังไม่มีรูป QR",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ยังไม่มีรูป QR ของร้าน — อัปโหลดด้านล่าง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -56627,6 +56690,20 @@
 ]
 },
 {
+"th": "รูป QR ของร้านที่อัปโหลด (เช่น K SHOP — ลูกค้าใส่ยอดเอง)",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
+]
+},
+{
+"th": "รูป QR รับเงินของร้าน (ใช้กับทุกแบบฟอร์ม)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "รูปขนาด {0} KB ใหญ่เกิน 300 KB — ย่อรูปก่อน",
 "n": 1,
 "files": [
@@ -57842,6 +57919,27 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/ReportCenter.tsx"
+]
+},
+{
+"th": "ลบรูป QR รับเงิน",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ลบรูป QR รับเงินของร้าน? แบบฟอร์มที่ตั้ง QR อัตโนมัติจะกลับไปใช้ QR พร้อมเพย์ที่ระบบสร้าง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ลบรูป QR รับเงินแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -64495,6 +64593,13 @@
 ]
 },
 {
+"th": "อัตโนมัติ — มีรูป QR ของร้าน = ใช้รูป · ไม่มี = QR พร้อมเพย์ที่ระบบสร้าง",
+"n": 1,
+"files": [
+"packages/core/src/printforms.ts"
+]
+},
+{
 "th": "อัปเดตล่าสุด {0} · รีเฟรชเองทุก 30 วินาที",
 "n": 1,
 "files": [
@@ -68174,6 +68279,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "เปลี่ยนรูป QR…",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -80791,7 +80903,7 @@
 ]
 },
 {
-"th": "— ใช้ได้ทุกแบบฟอร์ม · PNG/JPG (รูปใหญ่ย่อให้เอง) · ลายเซ็นแนะนำ PNG พื้นโปร่งใส",
+"th": "— ใช้ได้ทุกแบบฟอร์ม · PNG/JPG (รูปใหญ่ย่อให้เอง) · ลายเซ็นแนะนำ PNG พื้นโปร่งใส (ขอบว่างรอบลายเซ็นตัดออกให้เอง)",
 "n": 1,
 "files": [
 "apps/web/src/components/CompanyImages.tsx"
@@ -81537,6 +81649,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "⬆ อัปโหลดรูป QR…",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {

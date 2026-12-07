@@ -360,7 +360,7 @@ add(T('sys_print_form', 'แบบฟอร์มพิมพ์เอกสา�
 ], uniq=[('company_id','scope','slot')]))
 
 add(T('sys_company_image', 'รูปของบริษัทสำหรับพิมพ์เอกสาร: โลโก้ และลายเซ็นผู้มีอำนาจ (ข้อกำหนดเจ้าของ 30/10/2569) — PNG/JPEG ไม่เกิน 300 KB', 'sys', express='(ใหม่)', cols=[
-  C('kind', 'code10', nn=True, th='LOGO=โลโก้บริษัท SIGN=ลายเซ็น', chk="kind IN ('LOGO','SIGN')"),
+  C('kind', 'code10', nn=True, th='LOGO=โลโก้บริษัท SIGN=ลายเซ็น PAYQR=รูป QR รับเงินของร้าน (เช่น K SHOP · มีได้รูปเดียว)', chk="kind IN ('LOGO','SIGN','PAYQR')"),
   C('name', 'str120', nn=True, th='ชื่อ เช่น ลายเซ็นกรรมการผู้จัดการ (โลโก้ = LOGO)'),
   C('mime', 'code30', nn=True, th='image/png หรือ image/jpeg'),
   C('data', 'text', nn=True, th='รูป (base64) — ว่างเมื่อเก็บในที่เก็บไฟล์ (storage_key)'),

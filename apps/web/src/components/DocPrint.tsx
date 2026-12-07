@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } fro
 import { levelDeny, useDenyText } from '../readonly';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printPartyName, printTextEn, resolvePrintLang, sheetCopies, printLineText, payBankLines, promptPayPayload, formatPromptPayId, qrEncode, qrSvgPath, type PrintPayInfo, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintLang, type PrintLangSource, type PrintVAlign, type YearSystem } from '@buddy/core';
+import { bahtTextEn, COPY_ORIGINAL, defaultLayout, fmt, formatDate, formatDateEn, PRINT_HEAD_FIELDS, PRINT_WORDS_EN as EN, printLabelEn, printPartyLabel, printPartyName, printTextEn, resolvePrintLang, sheetCopies, printLineText, payBankLines, promptPayPayload, formatPromptPayId, qrEncode, qrSvgPath, payQrChoice, type PrintPayInfo, type PrintAlign, type PrintFamily, type PrintFormEntry, type PrintLang, type PrintLangSource, type PrintVAlign, type YearSystem } from '@buddy/core';
 import { CloseScreen, DocDelete } from './DocDelete';
 import { api } from '../api';
 import type { CompanyImages } from './CompanyImages';
@@ -178,14 +178,18 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
   const pay = L.pay_box && !isJ ? data.pay : undefined;
   const payBank = pay ? payBankLines(pay, en ? 'en' : 'th') : [];
   const payNote = (en ? L.pay_note_en || L.pay_note : L.pay_note).trim();
-  const payQr = pay && L.pay_qr && pay.promptpay && pay.amount && !data.cancelled ? promptPayPayload(pay.promptpay, pay.amount) : null;
-  const payBox = pay && (payBank.length > 0 || payNote || pay.promptpay) ? <div className="ds-paybox" data-testid="pay-box">
+  // แหล่ง QR: รูป QR ของร้านที่อัปโหลด (เช่น K SHOP — ลูกค้าใส่ยอดเอง) หรือ QR พร้อมเพย์ที่ระบบสร้าง (ยอดตามเอกสาร) — payQrChoice
+  const qrImg = images?.payqr ?? null;
+  const qrKind = pay ? payQrChoice(L.pay_qr_src, { on: L.pay_qr, cancelled: !!data.cancelled, hasImage: !!qrImg, hasPromptPay: !!(pay.promptpay && pay.amount) }) : null;
+  const payQr = qrKind === 'promptpay' && pay ? promptPayPayload(pay.promptpay, pay.amount) : null;
+  const payBox = pay && (payBank.length > 0 || payNote || pay.promptpay || qrKind === 'image') ? <div className="ds-paybox" data-testid="pay-box">
     {payQr && <div className="ds-qr-wrap"><PayQr text={payQr} /><div className="ds-qr-cap">{en ? EN.scanPay : 'สแกนจ่ายด้วยพร้อมเพย์'}</div></div>}
+    {qrKind === 'image' && qrImg && <div className="ds-qr-wrap ds-qr-img"><img src={qrImg} alt="" data-testid="pay-qr-img" /></div>}
     <div className="ds-pay-txt">
       <div className="ds-pay-h">{en ? EN.payTitle : 'รายละเอียดการชำระเงิน'}</div>
       {payBank.map((t, i) => <div key={i}>{t}</div>)}
       {pay.promptpay && <div>{en ? EN.promptPay : 'พร้อมเพย์'} {formatPromptPayId(pay.promptpay)}</div>}
-      {payQr && <div className="ds-pay-amt">{en ? `${fmt(pay.amount)} ${EN.baht}` : `${fmt(pay.amount)} บาท`}</div>}
+      {qrKind && pay.amount && <div className="ds-pay-amt">{en ? `${fmt(pay.amount)} ${EN.baht}` : `${fmt(pay.amount)} บาท`}</div>}
       {payNote && <div className="ds-pay-note">{payNote}</div>}
     </div>
   </div> : null;
@@ -235,7 +239,7 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
           </div>
           {L.show_journal && !isJ && data.journal.length > 0 && <table className="ds-jnl"><thead><tr><th>{en ? EN.accountNo : 'เลขที่บัญชี'}</th><th>{en ? EN.accountName : 'ชื่อบัญชี'}</th><th className="r">{en ? EN.debit : 'เดบิต'}</th><th className="r">{en ? EN.credit : 'เครดิต'}</th></tr></thead>
             <tbody>{data.journal.map((j, i) => <tr key={i}><td>{j.code}</td><td>{j.name}</td><td className="r">{j.debit && fmt(j.debit)}</td><td className="r">{j.credit && fmt(j.credit)}</td></tr>)}</tbody></table>}
-          {(L.signatures.length > 0 || payBox) && <div className={`ds-sign${payBox ? ' has-pay' : ''}`}>{payBox}{L.signatures.map((s, i) => <div key={i}>{signOf(i) ? <img className="ds-sign-img" src={signOf(i)!} alt="" /> : null}<div className="ds-line" /><div>{en ? L.signatures_en[i] || s : s}</div><div className="ds-muted">{en ? EN.signDate : 'วันที่ ......../......../........'}</div></div>)}</div>}
+          {(L.signatures.length > 0 || payBox) && <div className={`ds-sign${payBox ? ' has-pay' : ''}`}>{payBox}{L.signatures.map((s, i) => <div key={i} className="ds-sign-cell">{signOf(i) ? <div className="ds-sign-pic" style={{ '--sign-h': `${L.sign_mm}mm` } as CSSProperties}><img className="ds-sign-img" src={signOf(i)!} alt="" /></div> : null}<div className="ds-line" /><div>{en ? L.signatures_en[i] || s : s}</div><div className="ds-muted">{en ? EN.signDate : 'วันที่ ......../......../........'}</div></div>)}</div>}
           {L.footer && <div className="ds-footer">{L.footer}</div>}
         </div>
       ))}

@@ -76,6 +76,26 @@ export interface PrintLayout {
    * pay_note/pay_note_en = ข้อความเพิ่มเติมในกล่อง (ไทย/อังกฤษ · อังกฤษว่าง = ใช้ข้อความไทย) · ไม่มีบัญชี ไม่มีพร้อมเพย์ ไม่มีข้อความ = ไม่พิมพ์กล่อง
    */
   pay_box: boolean; pay_qr: boolean; pay_note: string; pay_note_en: string;
+  /** แหล่ง QR ในกล่องชำระเงิน (เจ้าของ 07/12/2569 "ใส่ QR จาก Kshop หรือ อื่นๆ เองได้"): ดู PAY_QR_SOURCES / payQrChoice */
+  pay_qr_src: PayQrSrc;
+  /** ความสูงรูปลายเซ็นขั้นต่ำ (มม.) — ช่องลงชื่อที่สูงกว่า (เช่น ข้างกล่องชำระเงิน) รูปขยายเต็มช่องเอง (เจ้าของ 07/12/2569 "ลายเซ็นเล็กไป") */
+  sign_mm: number;
+}
+export type PayQrSrc = 'auto' | 'promptpay' | 'image';
+export const PAY_QR_SOURCES: Array<{ key: PayQrSrc; label: string }> = [
+  { key: 'auto', label: 'อัตโนมัติ — มีรูป QR ของร้าน = ใช้รูป · ไม่มี = QR พร้อมเพย์ที่ระบบสร้าง' },
+  { key: 'promptpay', label: 'QR พร้อมเพย์ที่ระบบสร้าง (ใส่ยอดเงินของเอกสารให้)' },
+  { key: 'image', label: 'รูป QR ของร้านที่อัปโหลด (เช่น K SHOP — ลูกค้าใส่ยอดเอง)' },
+];
+/**
+ * QR ที่พิมพ์ในกล่องชำระเงิน: image = รูป QR ของร้าน · promptpay = QR พร้อมเพย์ยอดตามเอกสาร · null = ไม่พิมพ์
+ * เอกสารยกเลิก/ปิด QR = ไม่พิมพ์ · auto = รูปก่อน ไม่มีรูปจึงใช้พร้อมเพย์ · เลือกแหล่งที่ไม่มีข้อมูล = ไม่พิมพ์ (ไม่สลับไปอีกแบบเอง)
+ */
+export function payQrChoice(src: PayQrSrc, o: { on: boolean; cancelled: boolean; hasImage: boolean; hasPromptPay: boolean }): 'image' | 'promptpay' | null {
+  if (!o.on || o.cancelled) return null;
+  if (src === 'image') return o.hasImage ? 'image' : null;
+  if (src === 'promptpay') return o.hasPromptPay ? 'promptpay' : null;
+  return o.hasImage ? 'image' : o.hasPromptPay ? 'promptpay' : null;
 }
 export type PrintAlign = 'left' | 'center' | 'right';
 export const PRINT_ALIGNS: Array<{ key: PrintAlign; label: string }> = [{ key: 'left', label: 'ซ้าย' }, { key: 'center', label: 'กลาง' }, { key: 'right', label: 'ขวา' }];
@@ -340,7 +360,7 @@ export function defaultLayout(scope: string, base: PrintBase, title = ''): Print
     logo_v: 'top', co_v: 'top', title_v: 'top', co_name2_pt: 0, co_name2_color: '', top_bar: '', font: '',
     // กระดาษที่พิมพ์หัว/เส้นไว้แล้ว และกระดาษต่อเนื่อง ไม่พิมพ์เส้นเพิ่ม
     blank_area: base === 'plain' || base === 'cont' ? 'none' : 'lines',
-    pay_box: PAY_BOX_SCOPES.includes(scope), pay_qr: true, pay_note: '', pay_note_en: '',
+    pay_box: PAY_BOX_SCOPES.includes(scope), pay_qr: true, pay_note: '', pay_note_en: '', pay_qr_src: 'auto', sign_mm: 12,
   };
 }
 
@@ -387,6 +407,8 @@ export function normalizeLayout(scope: string, base: PrintBase, raw: unknown): P
     font: PRINT_FONTS.some((f) => f.key === x.font) ? (x.font as string) : '',
     blank_area: PRINT_BLANK_AREAS.some((o) => o.key === x.blank_area) ? (x.blank_area as PrintBlankArea) : def.blank_area,
     pay_box: bool(x.pay_box, def.pay_box), pay_qr: bool(x.pay_qr, def.pay_qr), pay_note: str(x.pay_note, 300, '').trim(), pay_note_en: str(x.pay_note_en, 300, '').trim(),
+    pay_qr_src: PAY_QR_SOURCES.some((o) => o.key === x.pay_qr_src) ? (x.pay_qr_src as PayQrSrc) : def.pay_qr_src,
+    sign_mm: Number.isFinite(Number(x.sign_mm)) && x.sign_mm !== null && x.sign_mm !== '' ? Math.min(30, Math.max(8, Number(x.sign_mm))) : def.sign_mm,
   };
 }
 

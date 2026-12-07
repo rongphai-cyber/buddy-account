@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
 import type { Db } from '../db.js';
@@ -15,7 +15,8 @@ import { fileKey, fileStore, offloadFiles, scopedStore } from '../storage/index.
  */
 export const MAX_IMAGE_BYTES = 300 * 1024;
 export const imageDataUrl = z.string().max(Math.ceil(MAX_IMAGE_BYTES * 1.4) + 100, 'รูปใหญ่เกิน 300 KB — ย่อรูปก่อน').regex(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/, 'ใช้รูป PNG หรือ JPG เท่านั้น');
-export type CompanyImages = { logo: string | null; signs: Record<string, { name: string; data: string }> };
+/** payqr = รูป QR รับเงินของร้าน (เช่น K SHOP · เจ้าของ 07/12/2569) พิมพ์ในกล่องรายละเอียดการชำระเงิน */
+export type CompanyImages = { logo: string | null; signs: Record<string, { name: string; data: string }>; payqr: string | null };
 
 /** ตรวจว่าเป็นรูปจริง (ลายเซ็นแฟ้ม) และขนาดไม่เกิน */
 export function decodeImage(url: string) {
@@ -58,7 +59,8 @@ export async function companyImages(db: Db, companyId: string): Promise<CompanyI
       WHERE company_id = ${companyId} AND deleted_at IS NULL ORDER BY kind, name`.execute(db)).rows);
   const url = (r: { mime: string; data: string }) => `data:${r.mime};base64,${r.data}`;
   const logo = rows.find((r) => r.kind === 'LOGO');
-  return { logo: logo ? url(logo) : null, signs: Object.fromEntries(rows.filter((r) => r.kind === 'SIGN').map((r) => [r.id, { name: r.name, data: url(r) }])) };
+  const payqr = rows.find((r) => r.kind === 'PAYQR');
+  return { logo: logo ? url(logo) : null, payqr: payqr ? url(payqr) : null, signs: Object.fromEntries(rows.filter((r) => r.kind === 'SIGN').map((r) => [r.id, { name: r.name, data: url(r) }])) };
 }
 
 export function companyImageRoutes(app: FastifyInstance, db: Db) {
@@ -68,19 +70,21 @@ export function companyImageRoutes(app: FastifyInstance, db: Db) {
         WHERE company_id = ${a.companyId} AND deleted_at IS NULL ORDER BY kind, name`.execute(db)).rows))
       .map(({ storage_key: _k, ...r }) => ({ ...r, data: `data:${r.mime};base64,${r.data}` }));
   });
-  /** โลโก้: มีได้รูปเดียว — อัปโหลดใหม่แทนรูปเดิม */
-  app.put('/api/v1/company-images/logo', async (req) => {
+  /** โลโก้ / รูป QR รับเงินของร้าน (PAYQR): มีได้อย่างละรูปเดียว — อัปโหลดใหม่แทนรูปเดิม */
+  const putSingle = (kind: 'LOGO' | 'PAYQR', folder: string, action: string) => async (req: FastifyRequest) => {
     const a = requireCompany(req);
     const { data } = parse(z.object({ data: imageDataUrl }), req.body);
     const img = decodeImage(data);
-    const cur = (await sql<{ id: string; storage_key: string | null }>`SELECT id, storage_key FROM sys_company_image WHERE company_id = ${a.companyId} AND kind = 'LOGO' AND deleted_at IS NULL`.execute(db)).rows[0];
-    const st = await storeImage(a.companyId, 'logo', img);
+    const cur = (await sql<{ id: string; storage_key: string | null }>`SELECT id, storage_key FROM sys_company_image WHERE company_id = ${a.companyId} AND kind = ${kind} AND deleted_at IS NULL`.execute(db)).rows[0];
+    const st = await storeImage(a.companyId, folder, img);
     if (cur) await sql`UPDATE sys_company_image SET mime = ${img.mime}, data = ${st.data}, storage_key = ${st.key}, bytes = ${img.bytes}, updated_by = ${a.userId} WHERE id = ${cur.id}`.execute(db);
-    else await sql`INSERT INTO sys_company_image (company_id, kind, name, mime, data, storage_key, bytes, created_by) VALUES (${a.companyId}, 'LOGO', 'LOGO', ${img.mime}, ${st.data}, ${st.key}, ${img.bytes}, ${a.userId})`.execute(db);
+    else await sql`INSERT INTO sys_company_image (company_id, kind, name, mime, data, storage_key, bytes, created_by) VALUES (${a.companyId}, ${kind}, ${kind}, ${img.mime}, ${st.data}, ${st.key}, ${img.bytes}, ${a.userId})`.execute(db);
     await dropStored(a.companyId, cur?.storage_key);
-    await logActivity(db, a, { module: 'RP', action: 'SET_LOGO', detail: { bytes: img.bytes } });
+    await logActivity(db, a, { module: 'RP', action, detail: { bytes: img.bytes } });
     return { ok: true };
-  });
+  };
+  app.put('/api/v1/company-images/logo', putSingle('LOGO', 'logo', 'SET_LOGO'));
+  app.put('/api/v1/company-images/payqr', putSingle('PAYQR', 'payqr', 'SET_PAYQR'));
   /** ลายเซ็น: ตั้งชื่อได้หลายรูป (เช่น กรรมการผู้จัดการ ผู้รับเงิน) — แบบฟอร์มเลือกรูปให้แต่ละช่องลงชื่อ */
   app.post('/api/v1/company-images/signs', async (req) => {
     const a = requireCompany(req);

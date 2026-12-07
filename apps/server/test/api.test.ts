@@ -6035,8 +6035,15 @@ describe('โลโก้และลายเซ็นในแบบฟอร�
     const list = (await call('GET', '/api/v1/company-images')).body as Array<{ kind: string; name: string; data: string }>;
     expect(list.map((x) => `${x.kind}:${x.name}`)).toEqual(['LOGO:LOGO', 'SIGN:กรรมการผู้จัดการ']);
     const jid = (await sql<{ id: string }>`SELECT id FROM gl_journal WHERE company_id = ${co} AND deleted_at IS NULL LIMIT 1`.execute(database.db)).rows[0]!.id;
+    expect((await call('GET', `/api/v1/print/journal/${jid}`)).body.images.payqr).toBeNull();
+    // รูป QR รับเงินของร้าน (K SHOP · เจ้าของ 07/12/2569): มีได้รูปเดียว อัปโหลดใหม่แทนรูปเดิม · ตรวจชนิดรูปเหมือนโลโก้
+    expect((await call('PUT', '/api/v1/company-images/payqr', { data: 'data:image/png;base64,' + Buffer.from('not a png').toString('base64') })).body.error.message).toMatch(/ไม่ใช่รูป/);
+    expect((await call('PUT', '/api/v1/company-images/payqr', { data: PNG })).status).toBe(200);
+    expect((await call('PUT', '/api/v1/company-images/payqr', { data: PNG })).status).toBe(200);
+    expect(((await call('GET', '/api/v1/company-images')).body as Array<{ kind: string }>).filter((x) => x.kind === 'PAYQR').length).toBe(1);
     const pr = (await call('GET', `/api/v1/print/journal/${jid}`)).body;
     expect(pr.images.logo).toBe(PNG);
+    expect(pr.images.payqr).toBe(PNG);
     expect(pr.images.signs[s1.body.id].name).toBe('กรรมการผู้จัดการ');
     expect(pr.forms[0].layout).toMatchObject({ logo: 'left', logo_mm: 18, signature_images: [] });
     // แบบฟอร์มเลือกรูปลายเซ็นให้ช่องลงชื่อ (รหัสที่ไม่ใช่ uuid ถูกตัดทิ้ง)
@@ -6051,12 +6058,17 @@ describe('โลโก้และลายเซ็นในแบบฟอร�
     await call('POST', '/api/v1/auth/select', { company_id: bCo });
     expect((await call('GET', '/api/v1/company-images')).body).toEqual([]);
     expect((await call('DELETE', `/api/v1/company-images/${s1.body.id}`)).status).toBe(404);
+    // อัปโหลด QR ของบริษัท B ไม่ทับของบริษัทแรก
+    expect((await call('PUT', '/api/v1/company-images/payqr', { data: PNG })).status).toBe(200);
+    expect(((await call('GET', '/api/v1/company-images')).body as Array<{ kind: string }>).map((x) => x.kind)).toEqual(['PAYQR']);
     // ลบแล้วรูปถูกล้าง (ลายเซ็นเป็นข้อมูลส่วนบุคคล)
     cookie = '';
     await call('POST', '/api/v1/auth/login', { username: 'admin', password: 'secret123' });
     await call('POST', '/api/v1/auth/select', { company_id: co });
     expect((await call('DELETE', `/api/v1/company-images/${s1.body.id}`)).status).toBe(200);
     expect((await sql<{ data: string }>`SELECT data FROM sys_company_image WHERE id = ${s1.body.id}`.execute(database.db)).rows[0]!.data).toBe('');
+    const qr = ((await call('GET', '/api/v1/company-images')).body as Array<{ id: string; kind: string }>).find((x) => x.kind === 'PAYQR')!;
+    expect((await call('DELETE', `/api/v1/company-images/${qr.id}`)).status).toBe(200);
     expect((await call('GET', '/api/v1/company-images')).body.map((x: { kind: string }) => x.kind)).toEqual(['LOGO']);
   });
 });

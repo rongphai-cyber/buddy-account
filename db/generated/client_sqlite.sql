@@ -305,7 +305,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_sys_print_form_company_scope_slot ON sys_pr
 CREATE TABLE IF NOT EXISTS sys_company_image (
   id TEXT PRIMARY KEY,
   company_id TEXT NOT NULL REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED,
-  kind TEXT NOT NULL CHECK (kind IN ('LOGO','SIGN')),
+  kind TEXT NOT NULL CHECK (kind IN ('LOGO','SIGN','PAYQR')),
   name TEXT NOT NULL,
   mime TEXT NOT NULL,
   data TEXT NOT NULL,

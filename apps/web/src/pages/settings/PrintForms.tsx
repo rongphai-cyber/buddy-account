@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
-import { DOC_CLASSES, normalizeLayout, PRINT_BASES, PRINT_BLANK_AREAS, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, PRINT_HEAD_FIELDS, printFamily, SETTLE_DETAILS, PAY_BOX_SCOPES, promptPayIdError, formatPromptPayId, type PrintAlign, type PrintBase, type PrintFormEntry, type PrintLang, type PrintLayout, type PrintVAlign } from '@buddy/core';
+import { DOC_CLASSES, normalizeLayout, PRINT_BASES, PRINT_BLANK_AREAS, PRINT_FONTS, PRINT_LANGS, PRINT_POS9, PRINT_HEAD_FIELDS, printFamily, SETTLE_DETAILS, PAY_BOX_SCOPES, PAY_QR_SOURCES, promptPayIdError, formatPromptPayId, type PayQrSrc, type PrintAlign, type PrintBase, type PrintFormEntry, type PrintLang, type PrintLayout, type PrintVAlign } from '@buddy/core';
 import { api } from '../../api';
 import { useCan } from '../../session';
 import { Confirm, ErrorBox, Field, PageHead, Tabs, toast, useHotkeys, useYearSystem } from '../../ui';
 import { PrintSheet, sheetLang, type PrintData } from '../../components/DocPrint';
 import { PagedSheets } from '../../printPages';
-import { CompanyImagesPanel, useCompanyImages } from '../../components/CompanyImages';
+import { CompanyImagesPanel, readImage, useCompanyImages } from '../../components/CompanyImages';
 import { confirmLeave, useUnsaved } from '../../unsaved';
 
 type FormsResp = { menu: PrintFormEntry[]; default_slot?: number; custom: Array<{ slot: number; name: string; base: string; status: string }>; sample: { kind: 'doc' | 'journal'; id: string } | null };
@@ -205,6 +205,7 @@ export function PrintFormsPage() {
             {L.signatures.map((s, i) => <Field key={`sg${i}${s}`} label={`รูปลายเซ็นช่อง "${s}"`} hint={signList.length ? undefined : 'เพิ่มรูปลายเซ็นด้านบนก่อน'}>
               <select value={L.signature_images[i] ?? ''} onChange={(e) => { const arr = L.signatures.map((_, k) => L.signature_images[k] ?? null); arr[i] = e.target.value || null; set({ signature_images: arr }); }}>
                 <option value="">— เว้นว่างให้เซ็นมือ —</option>{signList.map(([id, x]) => <option key={id} value={id}>{x.name}</option>)}</select></Field>)}
+            <Field label="ความสูงรูปลายเซ็น (มม.)" hint="8–30 · เริ่มต้น 12 · ช่องลงชื่อข้างกล่องรายละเอียดการชำระเงินขยายรูปเต็มช่องเอง"><input type="number" min={8} max={30} value={L.sign_mm} onChange={(e) => set({ sign_mm: Number(e.target.value) || 12 })} /></Field>
             <Field label="พื้นที่ว่างในตาราง" wide hint="ยอดรวม จำนวนเงินตัวอักษร และหมายเหตุ อยู่ชิดล่างเหนือช่องลงชื่อเสมอ — ที่ว่างระหว่างรายการกับยอดรวมแสดงเป็น">
               <select value={L.blank_area} onChange={(e) => set({ blank_area: e.target.value as PrintLayout['blank_area'] })}>{PRINT_BLANK_AREAS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></Field>
             <Field label="ข้อความท้ายเอกสาร" wide><input value={L.footer} maxLength={300} placeholder="เช่น สินค้าซื้อแล้วไม่รับคืน" onChange={(e) => set({ footer: e.target.value })} /></Field>
@@ -238,6 +239,21 @@ function PayTab({ L, set, scope }: { L: PrintLayout; set: (p: Partial<PrintLayou
   const [bank, setBank] = useState<string | null>(null);
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  // รูป QR รับเงินของร้าน (K SHOP แม่มณี ฯลฯ · มีได้รูปเดียว · สิทธิ์แก้แบบฟอร์ม เหมือนโลโก้)
+  const { q: imgs } = useCompanyImages();
+  const canForm = useCan('RP.FORM');
+  const qrRow = imgs.data?.find((x) => x.kind === 'PAYQR');
+  const qrImg = qrRow?.data ?? null;
+  const [askQrDel, setAskQrDel] = useState(false);
+  const reloadImgs = () => { qc.invalidateQueries({ queryKey: ['company-images'] }); qc.invalidateQueries({ queryKey: ['print'] }); qc.invalidateQueries({ queryKey: ['print-sample'] }); };
+  const upQr = async (f: File | undefined) => {
+    if (!f) return; setErr(null);
+    try { await api.put('/api/v1/company-images/payqr', { data: await readImage(f) }); toast('บันทึกรูป QR รับเงินแล้ว — ใช้กับทุกแบบฟอร์ม'); reloadImgs(); } catch (e) { setErr(e); }
+  };
+  const delQr = async () => {
+    setAskQrDel(false); if (!qrRow) return;
+    try { await api.del(`/api/v1/company-images/${qrRow.id}`); toast('ลบรูป QR รับเงินแล้ว'); reloadImgs(); } catch (e) { setErr(e); }
+  };
   const curPp = String(st.data?.values['fn.promptpay_id'] ?? '');
   const curBank = String(st.data?.values['fn.payment_bank'] ?? '');
   const ppV = pp ?? curPp, bankV = bank ?? curBank;
@@ -255,7 +271,11 @@ function PayTab({ L, set, scope }: { L: PrintLayout; set: (p: Partial<PrintLayou
     <h3 className="small">กล่องรายละเอียดการชำระเงิน (แบบฟอร์มนี้)</h3>
     <div className="pf-checks">
       <label><input type="checkbox" checked={L.pay_box} onChange={(e) => set({ pay_box: e.target.checked })} /> พิมพ์กล่องรายละเอียดการชำระเงิน (ซ้ายของช่องลงชื่อ)</label>
-      <label><input type="checkbox" checked={L.pay_qr} disabled={!L.pay_box} onChange={(e) => set({ pay_qr: e.target.checked })} /> พิมพ์ QR พร้อมเพย์สแกนจ่าย (ยอดตามจำนวนเงินรวมทั้งสิ้นของเอกสาร)</label>
+      <label><input type="checkbox" checked={L.pay_qr} disabled={!L.pay_box} onChange={(e) => set({ pay_qr: e.target.checked })} /> พิมพ์ QR สแกนจ่าย</label>
+    </div>
+    <div className="form-grid">
+      <Field label="QR ที่พิมพ์" wide hint={L.pay_qr_src !== 'promptpay' && !qrImg ? 'ยังไม่มีรูป QR ของร้าน — อัปโหลดด้านล่าง' : undefined}>
+        <select value={L.pay_qr_src} disabled={!L.pay_box || !L.pay_qr} onChange={(e) => set({ pay_qr_src: e.target.value as PayQrSrc })}>{PAY_QR_SOURCES.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></Field>
     </div>
     <p className="muted small">{PAY_BOX_SCOPES.includes(scope) ? 'ต้นแบบของเอกสารชนิดนี้เปิดกล่องไว้' : 'ต้นแบบเปิดกล่องเฉพาะใบแจ้งหนี้ ใบเพิ่มหนี้ และใบวางบิล — เอกสารชนิดนี้ติ๊กเปิดเองได้'} · ไม่มีบัญชีธนาคาร พร้อมเพย์ และข้อความเพิ่มเติม = ไม่พิมพ์กล่อง · เอกสารที่ยกเลิกไม่พิมพ์ QR</p>
     <div className="form-grid">
@@ -278,5 +298,15 @@ function PayTab({ L, set, scope }: { L: PrintLayout; set: (p: Partial<PrintLayou
       {!canSet('edit') && <span className="muted small">แก้ข้อมูลรับเงินต้องมีสิทธิ์แก้ไข ค่าเริ่มต้นระบบ</span>}
       {changed && canSet('edit') && <span className="muted small">ข้อมูลรับเงินยังไม่บันทึก (ปุ่มบันทึกแบบฟอร์ม F9 ไม่รวมส่วนนี้)</span>}
     </div>
+    <h3 className="small">รูป QR รับเงินของร้าน (ใช้กับทุกแบบฟอร์ม)</h3>
+    <p className="muted small">QR จากแอปธนาคาร/ร้านค้า เช่น K SHOP แม่มณี — บันทึกภาพ QR จากแอปแล้วอัปโหลดที่นี่ (PNG/JPG) · ลูกค้าสแกนแล้วใส่ยอดเอง ยอดที่ต้องชำระพิมพ์ใต้ข้อมูลบัญชี · ครอปให้เหลือเฉพาะ QR จะพิมพ์ได้ชัดกว่า</p>
+    <div className="ci-row">
+      <div className="ci-box">
+        {qrImg ? <img src={qrImg} alt="QR รับเงินของร้าน" className="ci-img" data-testid="payqr-preview" /> : <div className="ci-empty">ยังไม่มีรูป QR</div>}
+        {canForm('edit') && <div className="ci-acts"><label className="btn">{qrImg ? 'เปลี่ยนรูป QR…' : '⬆ อัปโหลดรูป QR…'}<input type="file" accept="image/png,image/jpeg" hidden data-testid="payqr-file" onChange={(e) => { void upQr(e.target.files?.[0]); e.target.value = ''; }} /></label>
+          {qrRow && canForm('delete') && <button type="button" onClick={() => setAskQrDel(true)}>ลบ</button>}</div>}
+      </div>
+    </div>
+    {askQrDel && <Confirm title="ลบรูป QR รับเงิน" danger text="ลบรูป QR รับเงินของร้าน? แบบฟอร์มที่ตั้ง QR อัตโนมัติจะกลับไปใช้ QR พร้อมเพย์ที่ระบบสร้าง" okText="ลบ" onOk={delQr} onClose={() => setAskQrDel(false)} />}
   </>;
 }

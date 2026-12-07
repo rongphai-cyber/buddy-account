@@ -945,7 +945,7 @@ export interface SysCompanyImageTable {
   id: Gen<string>;
   /** บริษัท */
   company_id: string;
-  /** LOGO=โลโก้บริษัท SIGN=ลายเซ็น */
+  /** LOGO=โลโก้บริษัท SIGN=ลายเซ็น PAYQR=รูป QR รับเงินของร้าน (เช่น K SHOP · มีได้รูปเดียว) */
   kind: string;
   /** ชื่อ เช่น ลายเซ็นกรรมการผู้จัดการ (โลโก้ = LOGO) */
   name: string;

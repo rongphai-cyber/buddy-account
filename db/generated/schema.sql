@@ -1040,7 +1040,7 @@ CREATE UNIQUE INDEX uq_sys_print_form_company_scope_slot ON sys_print_form (comp
 CREATE TABLE sys_company_image (
   id uuid DEFAULT gen_random_uuid() NOT NULL,
   company_id uuid NOT NULL,
-  kind varchar(10) NOT NULL CHECK (kind IN ('LOGO','SIGN')),
+  kind varchar(10) NOT NULL CHECK (kind IN ('LOGO','SIGN','PAYQR')),
   name varchar(120) NOT NULL,
   mime varchar(30) NOT NULL,
   data text NOT NULL,
@@ -1058,7 +1058,7 @@ CREATE TABLE sys_company_image (
 COMMENT ON TABLE sys_company_image IS 'รูปของบริษัทสำหรับพิมพ์เอกสาร: โลโก้ และลายเซ็นผู้มีอำนาจ (ข้อกำหนดเจ้าของ 30/10/2569) — PNG/JPEG ไม่เกิน 300 KB | Express: (ใหม่)';
 COMMENT ON COLUMN sys_company_image.id IS 'รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน)';
 COMMENT ON COLUMN sys_company_image.company_id IS 'บริษัท';
-COMMENT ON COLUMN sys_company_image.kind IS 'LOGO=โลโก้บริษัท SIGN=ลายเซ็น';
+COMMENT ON COLUMN sys_company_image.kind IS 'LOGO=โลโก้บริษัท SIGN=ลายเซ็น PAYQR=รูป QR รับเงินของร้าน (เช่น K SHOP · มีได้รูปเดียว)';
 COMMENT ON COLUMN sys_company_image.name IS 'ชื่อ เช่น ลายเซ็นกรรมการผู้จัดการ (โลโก้ = LOGO)';
 COMMENT ON COLUMN sys_company_image.mime IS 'image/png หรือ image/jpeg';
 COMMENT ON COLUMN sys_company_image.data IS 'รูป (base64) — ว่างเมื่อเก็บในที่เก็บไฟล์ (storage_key)';
