@@ -716,6 +716,9 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .doc-sheet .ds-pay td { padding: 0 3mm 0 0; }
 /* วิธีรับ/จ่ายเงิน เช่น "รับโอน ธ.กสิกรไทย 203-3-97501-8" — เลขบัญชีไม่ตัดกลาง (ขีดไม่ตัด ใน DocPrint) · ยอดเงินบรรทัดเดียว (เจ้าของ 07/12/2569) */
 .doc-sheet .ds-pay td.r { white-space: nowrap; }
+/* แถวรวมวิธีรับชำระ (= ยอดหนี้ที่ตัดชำระ) */
+.doc-sheet .ds-pay tr.ds-pay-sum td { border-top: 1px solid #000; font-weight: 700; }
+.doc-sheet.b-pro .ds-pay tr.ds-pay-sum td { border-top-color: var(--pa); }
 .doc-sheet .ds-jnl { width: 100%; }
 .doc-sheet .ds-jnl th, .doc-sheet .ds-jnl td { border: 1px solid #000; padding: .4mm 1.5mm; font-size: .9em; }
 .doc-sheet .ds-notes { margin-top: 2mm; }

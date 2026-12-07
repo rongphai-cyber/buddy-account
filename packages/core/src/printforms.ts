@@ -558,7 +558,7 @@ const LABEL_EN: Array<[RegExp, string]> = [
   [/^ส่วนลด\s*(.*)$/, 'Discount $1'], [/^หักเงินมัดจำ$/, 'Less Deposit'], [/^หักค่าบริการแพลตฟอร์ม$/, 'Less Platform Fees'],
   [/^มูลค่าสินค้า\/บริการที่มีภาษีมูลค่าเพิ่ม$/, 'Value Subject to VAT'], [/^มูลค่าที่ไม่มีภาษีมูลค่าเพิ่ม$/, 'Non-VAT Value'], [/^มูลค่าสินค้า\/บริการ$/, 'Value of Goods/Services'],
   [/^มูลค่าก่อนภาษี$/, 'Amount before VAT'], [/^ภาษีมูลค่าเพิ่มของผลต่าง\s*(.*)$/, 'VAT on Difference $1'], [/^ภาษีมูลค่าเพิ่ม\s*(.*)$/, 'VAT $1'],
-  [/^ภาษีหัก ณ ที่จ่าย$/, 'Withholding Tax'], [/^มูลค่าสินค้าตามใบกำกับเดิม$/, 'Original Invoice Value'], [/^มูลค่าตามใบกำกับภาษีเดิม$/, 'Original Tax Invoice Value'],
+  [/^ภาษีหัก ณ ที่จ่าย$/, 'Withholding Tax'], [/^เงินสด$/, 'Cash'], [/^มูลค่าสินค้าตามใบกำกับเดิม$/, 'Original Invoice Value'], [/^มูลค่าตามใบกำกับภาษีเดิม$/, 'Original Tax Invoice Value'],
   [/^ลดหนี้ครั้งก่อน$/, 'Previous Credit Notes'], [/^มูลค่าที่ถูกต้อง$/, 'Correct Value'], [/^ผลต่าง$/, 'Difference'], [/^ดอกเบี้ย$/, 'Interest'],
   [/^กำไรจากอัตราแลกเปลี่ยน$/, 'Exchange Gain'], [/^ขาดทุนจากอัตราแลกเปลี่ยน$/, 'Exchange Loss'],
 ];

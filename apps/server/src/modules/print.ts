@@ -209,7 +209,9 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
     // รหัสเหตุผล e-Tax ที่เลือก (ใบเดิม = CDNS04 · HANDOFF ข้อ 90) ต่อด้วยข้อความเหตุผล
     fields.remark = `เหตุผลที่ลดหนี้: ${etaxPurposeText(depositRefundPurpose(txt(h.etax_purpose_code)))} — ${txt(h.remark)}`;
   } else if (H.scope === 'RD') lines = depUsed.map((r, i) => ({ no: String(i + 1), code: txt(r.doc_no), name: `คืนเงินมัดจำ ${txt(r.doc_no)} ลงวันที่ ${txt(r.doc_date)}`, qty: '', amount: money(r.amount) }));
-  const payments = (await sql<Row>`SELECT m.name_th AS method, p.reference_no, p.amount, c.cheque_no, c.cheque_date, c.bank_branch FROM doc_payment p
+  // วิธีรับ/จ่ายชำระ (เจ้าของ 07/12/2569): มัดจำ · เงินสด · วิธีอื่น · ภาษีหัก ณ ที่จ่าย · ค่าบริการแพลตฟอร์ม — รวมแล้ว = ยอดหนี้ที่ตัดชำระ (payments_total)
+  type PayRow = { method: string; ref: string; date: string; amount: string; kind?: 'wht' | 'fee' };
+  const payments: PayRow[] = (await sql<Row>`SELECT m.name_th AS method, p.reference_no, p.amount, c.cheque_no, c.cheque_date, c.bank_branch FROM doc_payment p
       LEFT JOIN md_payment_method m ON m.id = p.payment_method_id LEFT JOIN fin_cheque c ON c.id = p.cheque_id
      WHERE p.header_id = ${id} AND p.deleted_at IS NULL ORDER BY p.line_no`.execute(db)).rows
     .map((p) => ({ method: txt(p.method), ref: txt(p.cheque_no || p.reference_no), date: txt(p.cheque_date), amount: money(p.amount) }));
@@ -218,6 +220,8 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
   const jl = h.journal_id ? await journalLines(db, [h.journal_id]) : [];
 
   const nz = (v: unknown) => !d(String(v ?? 0)).isZero();
+  // ใบเสร็จ/จ่ายชำระ: ส่วนที่รับ/จ่ายเป็นเงินสดอยู่ที่หัวเอกสาร (cash_amount) — พิมพ์เป็นแถวแรกต่อจากมัดจำ
+  if (fam === 'settle' && nz(h.cash_amount)) payments.splice(H.scope === 'RE' ? depUsed.length : 0, 0, { method: 'เงินสด', ref: '', date: '', amount: money(h.cash_amount) });
   const totals: Array<{ label: string; value: string }> = [];
   // ใบเพิ่มหนี้/ใบลดหนี้ (ประมวลรัษฎากร ม.86/9 86/10 · คู่มือ S-PU-04a): พิมพ์ใบกำกับเดิม มูลค่าตามใบกำกับเดิม มูลค่าที่ถูกต้อง และผลต่าง
   if (fam === 'trade' && ['CN', 'DR', 'DN', 'CP'].includes(H.scope) && h.ref_no) {
@@ -262,10 +266,11 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
       if (!issued.isZero()) vatBlock.push({ label: 'ชำระตามใบกำกับภาษีที่ออกแล้ว', value: issued.toFixed(2) });
       if (!nonVat.isZero()) vatBlock.push({ label: 'มูลค่าที่ไม่มีภาษีมูลค่าเพิ่ม', value: nonVat.toFixed(2) });
     }
-    if (nz(h.wht_amount)) adjAfter.push({ label: 'ภาษีหัก ณ ที่จ่าย', value: money(h.wht_amount) });
+    // ภาษีหัก ณ ที่จ่าย/ค่าบริการแพลตฟอร์ม พิมพ์ใต้วิธีรับชำระ ไม่อยู่ในยอดรวม (เจ้าของ 07/12/2569 — ยอดสุทธิ = ยอดหนี้ที่ตัดชำระ)
+    if (nz(h.wht_amount)) payments.push({ method: 'ภาษีหัก ณ ที่จ่าย', ref: '', date: '', amount: money(h.wht_amount), kind: 'wht' });
     // รายการที่แพลตฟอร์มหักก่อนโอน (ค่าบริการ + VAT ในประเทศ)
     const fee = d((await sql<{ v: string }>`SELECT coalesce(sum(amount + CASE WHEN vat_type = '1' THEN vat_amount ELSE 0 END), 0) AS v FROM doc_charge WHERE header_id = ${id} AND company_id = ${a.companyId} AND deleted_at IS NULL`.execute(db)).rows[0]!.v);
-    if (!fee.isZero()) adjAfter.push({ label: PLATFORM_FEE_LABEL, value: fee.toFixed(2) });
+    if (!fee.isZero()) payments.push({ method: PLATFORM_FEE_LABEL, ref: '', date: '', amount: fee.toFixed(2), kind: 'fee' });
     totals.push({ label: 'รวมยอดชำระ', value: lines.reduce((s, l) => s.plus(d(l.amount || 0)), d(0)).toFixed(2) }, ...adjBefore, ...vatBlock, ...adjAfter, { label: 'ยอดสุทธิ', value: money(h.net_amount) });
     if (receiptItems) itemTotals = receiptItemTotals(settleRows as unknown as Parameters<typeof receiptItemTotals>[0], { paid: paidTotal, vatDue, issued, net: d(String(h.net_amount ?? 0)), vatBlock, adjBefore, adjAfter });
   } else if (fam === 'stock') {
@@ -290,9 +295,12 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
   const title = H.scope === 'RE' ? (receiptTax ? 'ใบเสร็จรับเงิน/ใบกำกับภาษี' : 'ใบเสร็จรับเงิน') : H.scope === 'PS' ? 'ใบสำคัญจ่าย' : rdVat ? RD_CREDIT_NOTE_TITLE : std.th || DOC_CLASSES[H.scope]?.label || 'เอกสาร';
   const titleEn = H.scope === 'RE' ? (receiptTax ? 'RECEIPT / TAX INVOICE' : 'RECEIPT') : H.scope === 'PS' ? 'PAYMENT VOUCHER' : rdVat ? 'CREDIT NOTE / DEPOSIT REFUND' : std.en;
   const pay = await payInfo(db, a.companyId, company, h.doc_status === 'C' ? '0' : net);
+  // แถวรวมวิธีรับ/จ่ายชำระ พิมพ์เมื่อรวมแล้วเท่ากับยอดหนี้ที่ตัดชำระจริง (มีส่วนลดเงินสด/ดอกเบี้ย = ไม่เท่า ไม่พิมพ์แถวรวม)
+  const payTotal = payments.reduce((s, p) => s.plus(d(p.amount || 0)), d(0));
   return { kind, scope: H.scope, family: fam, title, title_en: titleEn, doc_no: txt(h.doc_no), doc_date: txt(h.doc_date), receipt_tax: receiptTax, ...(detail ? { detail } : {}), pay,
     ...(receiptItems ? { items: receiptItems, item_totals: itemTotals } : {}),
-    cancelled: h.doc_status === 'C', company, party: partyOut, fields, lines, totals, amount_text: fam === 'stock' ? '' : bahtText(net), payments, notes, journal: jl,
+    cancelled: h.doc_status === 'C', company, party: partyOut, fields, lines, totals, amount_text: fam === 'stock' ? '' : bahtText(net), payments,
+    ...(fam === 'settle' && payTotal.eq(d(String(h.net_amount ?? 0))) ? { payments_total: payTotal.toFixed(2) } : {}), notes, journal: jl,
     print_count: H.state.printCount, approved: H.state.approved, source_system: txt(h.source_system) || null };
 }
 

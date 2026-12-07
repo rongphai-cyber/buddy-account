@@ -21,7 +21,7 @@ export interface PrintData {
   /** doc_lang = ภาษาเอกสารในแฟ้มลูกค้า/ผู้จำหน่าย (HANDOFF 210 · '' = ตามแบบฟอร์ม) · name_en = ชื่อภาษาอังกฤษในแฟ้ม (แผ่นอังกฤษ HANDOFF 212) */
   party: { code: string; name: string; address: string; phone: string; tax_id: string; branch: string; doc_lang?: string; name_en?: string } | null;
   fields: Record<string, string>; lines: Array<Record<string, string>>; totals: Array<{ label: string; value: string; value2?: string }>;
-  amount_text: string; payments: Array<{ method: string; ref: string; date: string; amount: string }>; notes: string[];
+  amount_text: string; payments: Array<{ method: string; ref: string; date: string; amount: string; kind?: 'wht' | 'fee' }>; payments_total?: string; notes: string[];
   journal: Array<Record<string, string>>; print_count: number; approved: boolean;
   /** ใบเสร็จ: ตัดบิลภาษีเกณฑ์เงินสด = ใบเสร็จรับเงิน/ใบกำกับภาษี · detail = บิลพร้อมรายการสินค้า/บริการ (kind bill/item) */
   receipt_tax?: boolean; detail?: Array<Record<string, string>>;
@@ -189,8 +189,11 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
   const qrImg = images?.payqr ?? null;
   const footLines = printFooterLines(L, en ? 'en' : 'th');
   // วิธีรับ/จ่ายเงิน: ไม่พิมพ์คอลัมน์ที่ว่างทุกแถว ให้ข้อความวิธีรับเงินยาวบรรทัดเดียว (เจ้าของ 07/12/2569)
-  const payRef = data.payments.some((p) => !!p.ref);
-  const payDate = data.payments.some((p) => !!p.date);
+  // ภาษีหัก ณ ที่จ่าย/ค่าบริการแพลตฟอร์มพิมพ์เสมอ (ไม่อยู่ในยอดรวมแล้ว) · ปิดวิธีรับ/จ่ายเงิน = เหลือเฉพาะแถวนี้ · หลายแถว = มีแถวรวม (= ยอดหนี้ที่ตัดชำระ)
+  const payRows = L.show_payments ? data.payments : data.payments.filter((p) => !!p.kind);
+  const paySum = L.show_payments && payRows.length > 1 && data.payments_total ? data.payments_total : null;
+  const payRef = payRows.some((p) => !!p.ref);
+  const payDate = payRows.some((p) => !!p.date);
   // เลขบัญชี 203-3-97501-8 ไม่ตัดที่ขีด (ขีดไม่ตัดบรรทัด U+2011) — ตัดบรรทัดได้เฉพาะช่องว่าง
   const noBreakNo = (t: string) => t.replace(/(\d)-(?=\d)/g, '$1\u2011');
   // วันที่ใต้ช่องลงชื่อ: รับชำระหนี้ = วันที่รับเงินจริง (เจ้าของ 07/12/2569) — signDateOf
@@ -247,7 +250,7 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
           <div className="ds-sum">
             <div className="ds-left">
               {L.show_amount_text && amountText && <div className="ds-baht">({amountText})</div>}
-              {L.show_payments && data.payments.length > 0 && <table className="ds-pay" data-testid="pay-lines"><tbody>{data.payments.map((p, i) => <tr key={i}><td className="ds-pay-m">{noBreakNo(lab(p.method))}</td>{payRef && <td>{p.ref}</td>}{payDate && <td>{p.date ? dateOf(p.date, ys, en) : ''}</td>}<td className="r">{fmt(p.amount)}</td></tr>)}</tbody></table>}
+              {payRows.length > 0 && <table className="ds-pay" data-testid="pay-lines"><tbody>{payRows.map((p, i) => <tr key={i} className={p.kind ? 'ds-pay-adj' : undefined}><td className="ds-pay-m">{noBreakNo(lab(p.method))}</td>{payRef && <td>{p.ref}</td>}{payDate && <td>{p.date ? dateOf(p.date, ys, en) : ''}</td>}<td className="r">{fmt(p.amount)}</td></tr>)}{paySum && <tr className="ds-pay-sum" data-testid="pay-sum"><td>{lab('รวม')}</td>{payRef && <td />}{payDate && <td />}<td className="r">{fmt(paySum)}</td></tr>}</tbody></table>}
               {L.show_notes && (data.notes.length > 0 || (data.fields.remark && !L.head_fields.includes('remark'))) && <div className="ds-notes">{en ? EN.remarks : 'หมายเหตุ'}: {[data.fields.remark, ...data.notes].filter(Boolean).join(' · ')}</div>}
             </div>
             {L.show_totals && !isJ && <table className="ds-totals" style={bodySize}><tbody>{totals.map((t, i) => <tr key={i} className={i === totals.length - 1 ? 'ds-net' : ''}><th>{lab(t.label)}</th><td className="r">{fmt(t.value)}</td></tr>)}</tbody></table>}

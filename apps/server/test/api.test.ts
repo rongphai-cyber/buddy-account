@@ -1264,6 +1264,10 @@ describe('Buddy Account API (PGlite)', () => {
     expect(det).toMatchObject({ wht_amount: '270.00', cash_discount_amount: '60.00', interest_amount: '100.00', cheque_amount: '9000.00', editable: true, party_code: 'C200' });
     expect(String(det.payment_date).slice(0, 10)).toBe('2026-07-21');
     expect(det.payments[0]).toMatchObject({ reference_no: 'CQ1001', cheque_status: '00' });
+    // พิมพ์: เงินสด 2,400 + เช็ค 9,000 + ภาษีหัก ณ ที่จ่าย 270 ใต้วิธีรับชำระ · มีส่วนลดเงินสด/ดอกเบี้ย รวมไม่เท่ายอดหนี้ 11,630 → ไม่พิมพ์แถวรวม
+    const rp = (await call('GET', `/api/v1/print/doc/${r.body.id}`)).body.data;
+    expect(rp.payments.map((x: { amount: string; kind?: string }) => `${x.amount}:${x.kind ?? ''}`)).toEqual(['2400.00:', '9000.00:', '270.00:wht']);
+    expect([rp.payments[0].method, rp.payments_total, rp.totals.some((t: { label: string }) => t.label === 'ภาษีหัก ณ ที่จ่าย')]).toEqual(['เงินสด', undefined, false]);
     const j = (await call('GET', `/api/v1/docs/${r.body.id}/journal`)).body.journals;
     expect(j).toHaveLength(1);
     expect(j[0]).toMatchObject({ voucher_no: r.body.doc_no, total_debit: '12800.00' });
@@ -1304,6 +1308,10 @@ describe('Buddy Account API (PGlite)', () => {
     expect(p1.body).toMatchObject({ net_amount: '1605.00', cash_amount: '1560.00' });
     const pd = (await call('GET', `/api/v1/ap-payments/${p1.body.id}`)).body;
     expect(pd).toMatchObject({ wht_amount: '45.00' });
+    // พิมพ์ (เจ้าของ 07/12/2569): เงินสด + ภาษีหัก ณ ที่จ่ายอยู่ใต้วิธีจ่ายชำระ ไม่อยู่ในยอดรวม · รวม = ยอดหนี้ที่ตัดชำระ 1,605
+    const pp = (await call('GET', `/api/v1/print/doc/${p1.body.id}`)).body.data;
+    expect(pp.payments.map((x: { method: string; amount: string; kind?: string }) => `${x.method}:${x.amount}:${x.kind ?? ''}`)).toEqual(['เงินสด:1560.00:', 'ภาษีหัก ณ ที่จ่าย:45.00:wht']);
+    expect([pp.payments_total, pp.totals.some((t: { label: string }) => t.label === 'ภาษีหัก ณ ที่จ่าย'), pp.totals.at(-1).value]).toEqual(['1605.00', false, '1605.00']);
     expect(pd.wht[0]).toMatchObject({ form_type: 'S53', certificate_no: p1.body.doc_no, tax_amount: '45.00' });
     expect((await call('GET', `/api/v1/docs/${p1.body.id}/journal`)).body.journals[0].lines.map((l: { posting_role: string; debit: string; credit: string }) => `${l.posting_role}:${l.debit}:${l.credit}`))
       .toEqual(['AP:1605.00:0.00', 'WHT:0.00:45.00', 'CASH:0.00:1560.00']);
