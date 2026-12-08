@@ -321,6 +321,8 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
   const doPrint = async (slot: number) => {
     setOpen(false);
     if (!id || !r) return;
+    // แก้แล้วยังไม่กด F9 → ไม่พิมพ์ข้อมูลเดิมออกไปโดยไม่รู้ตัว (เจ้าของ 08/12/2569 แก้หมายเหตุรายการ กดตกลง แล้วพิมพ์ทันที)
+    if (dirty) return toast('มีการแก้ไขที่ยังไม่บันทึก — กด F9 บันทึกก่อน แล้วจึงพิมพ์ (เอกสารที่พิมพ์ใช้ข้อมูลที่บันทึกแล้ว)', 'warn');
     // ข้อมูลล่าสุดเสมอ: แก้เอกสารแล้ว F9 แล้วพิมพ์ทันที ต้องได้ข้อมูลที่แก้ (เจ้าของ 08/12/2569 — เดิมต้องรีเฟรชหน้าก่อน)
     const fresh = (await q.refetch()).data ?? r;
     const f = fresh.forms.find((x) => x.slot === slot);

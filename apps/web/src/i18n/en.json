@@ -5398,6 +5398,7 @@
 "มีการเพิ่มราคาค่าสินค้า (สินค้าเกินกว่าจำนวนที่ตกลงกัน)": "Price of goods increased (goods exceed the agreed quantity)",
 "มีการแก้ไขที่ยังไม่บันทึก": "You have unsaved changes",
 "มีการแก้ไขที่ยังไม่บันทึก ต้องการออกโดยไม่บันทึกหรือไม่?": "You have unsaved changes. Leave without saving?",
+"มีการแก้ไขที่ยังไม่บันทึก — กด F9 บันทึกก่อน แล้วจึงพิมพ์ (เอกสารที่พิมพ์ใช้ข้อมูลที่บันทึกแล้ว)": "There are unsaved changes — press F9 to save first, then print (printing uses the saved data)",
 "มีการแก้ไขที่ยังไม่บันทึก — ทิ้งการแก้ไข?": "There are unsaved changes — discard them?",
 "มีการแก้ไขที่ยังไม่บันทึก — ปิดหน้าจอโดยไม่บันทึก?": "There are unsaved changes — close the screen without saving?",
 "มีการแก้ไขที่ยังไม่บันทึก — ออกโดยไม่บันทึก?": "You have unsaved changes — leave without saving?",
