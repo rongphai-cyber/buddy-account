@@ -377,7 +377,6 @@ export function SettleFormPage({ path }: { path: string }) {
               toast(sel.length ? `เลือกบิลตาม ${b.doc_no} ${sel.length} ใบ` : `บิลใน ${b.doc_no} ชำระครบแล้ว`, sel.length ? 'ok' : 'warn');
             }}><option value="">—</option>{bills.data?.rows.map((b) => <option key={b.id} value={b.id}>{b.doc_no} · {b.invoice_ids.length} ใบ · {fmt(b.total)}</option>)}</select></Field>}
             <Field label="อ้างอิง/หมายเหตุสั้น"><input value={h.your_ref} maxLength={60} disabled={ro} onChange={(e) => set({ your_ref: e.target.value })} /></Field>
-            {K.module === 'AR' && <Field label="พนักงานเก็บเงิน"><AddWrap kind="slm"><select value={h.salesperson_id} disabled={ro} onChange={(e) => set({ salesperson_id: e.target.value })}><option value="">—</option>{slms.data?.filter((x) => x.status === 'A' || x.id === h.salesperson_id).map((x) => <option key={x.id} value={x.id}>{x.code} {x.name}</option>)}</select></AddWrap></Field>}
           </div>
           <div className="col">
             
@@ -386,6 +385,8 @@ export function SettleFormPage({ path }: { path: string }) {
             <Field label={K.cls === 'RE' ? 'วันที่ใบเสร็จ' : 'วันที่ทำเอกสาร'} req><DateInput value={h.doc_date} disabled={ro} onChange={(v) => set({ doc_date: v, ...(h.payment_date === h.doc_date ? { payment_date: v } : {}) })} /></Field>
             <Field label={`วันที่${rp(K)}เงิน`} hint="วันรับ/จ่ายเงินจริง ไม่ต้องตรงวันที่เอกสาร"><DateInput value={h.payment_date} disabled={ro} onChange={(v) => set({ payment_date: v })} /></Field>
             <Field label="แผนก"><AddWrap kind="dept"><select value={h.department_id} disabled={ro} onChange={(e) => set({ department_id: e.target.value })}><option value="">—</option>{depts.data?.filter((x) => x.status === 'A' || x.id === h.department_id).map((x) => <option key={x.id} value={x.id}>{x.code} {x.name_th}</option>)}</select></AddWrap></Field>
+            {/* พนักงานเก็บเงินอยู่กล่องขวาข้างแผนก — หัวเอกสารเตี้ยลง ตารางกลางเห็นได้หลายบรรทัดขึ้น (เจ้าของ 09/12/2569) */}
+            {K.module === 'AR' && <Field label="พนักงานเก็บเงิน"><AddWrap kind="slm"><select value={h.salesperson_id} disabled={ro} onChange={(e) => set({ salesperson_id: e.target.value })}><option value="">—</option>{slms.data?.filter((x) => x.status === 'A' || x.id === h.salesperson_id).map((x) => <option key={x.id} value={x.id}>{x.code} {x.name}</option>)}</select></AddWrap></Field>}
           </div>
         </div>
         {!id && !readOnly && <HoldNote party={K.party} partyId={h.party?.id} cls={K.cls} />}
@@ -429,10 +430,10 @@ export function SettleFormPage({ path }: { path: string }) {
         {tab === 'vat' && id && isRe && charges.some((c) => c.vat_type === '1') && <><h3 className="section-title">ภาษีซื้อจากรายการที่แพลตฟอร์มหัก</h3><DocVatTab headerId={id} cls="OE" /></>}
         {tab === 'gl' && <PostingTab id={id} path={K.path} editing={!ro} bodyOf={bodyOf} />}
         {tab === 'files' && <AttachmentsTab kind="doc" id={id} />}
-        <div className="trade-foot">
+        {/* ส่วนท้าย 3 คอลัมน์: หมายเหตุ | รายการปรับยอด | ยอดรับ/จ่าย — ไม่ยาวลงล่าง (เจ้าของ 09/12/2569) */}
+        <div className="trade-foot settle-foot">
           <Field label="หมายเหตุ"><textarea data-enterend="" title="Enter = ช่องถัดไป · Shift+Enter = ขึ้นบรรทัดใหม่" rows={2} value={h.remark} maxLength={2000} disabled={ro} onChange={(e) => set({ remark: e.target.value })} /></Field>
           <table className="totals-table"><tbody>
-            <tr><td>ยอดชำระตามใบกำกับ</td><td className="r"><Money v={t.billed} /></td></tr>
             <tr><td>{K.direction === 'R' ? 'ดอกเบี้ยรับ (รับเกิน)' : 'ดอกเบี้ยจ่าย (จ่ายล่าช้า)'}</td><td><MoneyInput value={h.interest} disabled={ro} onChange={(v) => set({ interest: v })} aria-label="ดอกเบี้ย" /></td></tr>
             <tr><td>{K.direction === 'R' ? 'หัก ส่วนลดเงินสด' : 'หัก ส่วนลดเงินสดรับ'}</td><td><MoneyInput value={h.discount} disabled={ro} onChange={(v) => set({ discount: v })} aria-label="ส่วนลดเงินสด" /></td></tr>
             <tr><td>หัก {K.direction === 'R' ? 'ภาษีถูกหัก ณ ที่จ่าย' : <a href="#wht" onClick={(e) => { e.preventDefault(); setTab('wht'); }}>ภาษีหัก ณ ที่จ่าย</a>}</td>
@@ -440,6 +441,9 @@ export function SettleFormPage({ path }: { path: string }) {
             {isRe && id && <tr><td colSpan={2} className="r"><WhtCert docId={id} wht={String(cur.data?.wht_amount ?? '')} certNo={cur.data?.wht_cert_no as string | null} certDate={cur.data?.wht_cert_date as string | null} cancelled={cur.data?.doc_status === 'C'} onSaved={() => cur.refetch()} /></td></tr>}
             {isRe && (charges.length > 0 || !ro) && <tr><td>หัก <a href="#fee" onClick={(e) => { e.preventDefault(); setTab('fee'); }}>รายการที่แพลตฟอร์มหัก (GP/ค่าธรรมเนียม)</a></td><td className="r num">{fmt(feeTotal)}</td></tr>}
             <tr><td title="กำไรป้อนยอดบวก ขาดทุนป้อนยอดติดลบ — ลงบัญชีกำไร(ขาดทุน)จากอัตราแลกเปลี่ยน (เริ่มระบบ › บัญชีเพื่อลงรายวัน)">กำไร(ขาดทุน)อัตราแลกเปลี่ยน</td><td><MoneyInput value={h.fx} disabled={ro} onChange={(v) => set({ fx: v })} aria-label="ผลต่างอัตราแลกเปลี่ยน" /></td></tr>
+          </tbody></table>
+          <table className="totals-table"><tbody>
+            <tr><td>ยอดชำระตามใบกำกับ</td><td className="r"><Money v={t.billed} /></td></tr>
             <tr className="grand"><td>ยอดที่ต้อง{rp(K)}</td><td className="r"><Money v={t.due} /></td></tr>
             <tr><td>ชำระโดยอื่น ๆ (เช็ค/โอน)</td><td className="r"><Money v={t.other} /></td></tr>
             {isRe && (d(depTotal).gt(0) || depUsable > 0) && <tr><td><a href="#deposit" onClick={(e) => { e.preventDefault(); setTab('deposit'); }}>หักเงินมัดจำ</a></td><td className="r"><Money v={depTotal} /></td></tr>}

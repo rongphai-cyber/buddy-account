@@ -366,6 +366,7 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
   .doc-fit > .doc-body > * { flex: none; }
   .doc-fit > .doc-body > .table-wrap.lines { flex: 1 1 0; min-height: 110px; overflow: auto; }
   .doc-fit > .doc-body > .trade-foot { margin-top: auto; gap: 10px; grid-template-columns: minmax(0, 1fr) 340px; }
+  .doc-fit > .doc-body > .trade-foot.settle-foot { grid-template-columns: minmax(0, 1fr) auto auto; }
   .doc-fit .trade-foot textarea { min-height: 0; }
   .doc-fit .totals-table td { padding: 1px 6px; font-size: 13.5px; }
   .doc-fit .totals-table tr.grand td { font-size: 15px; }
@@ -400,6 +401,13 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
 /* footer: totals come first in the keying order (discount, VAT … → remarks → lines) but remarks stay on the left (owner 18/11/2569) */
 .trade-foot > .field { order: 1; }
 .trade-foot > .totals-table { order: 2; }
+/* รับ/จ่ายชำระ: หมายเหตุ | รายการปรับยอด | ยอดรับ/จ่าย เคียงกัน (เจ้าของ 09/12/2569 "ส่วนท้ายยาว พื้นที่ว่างด้านล่างเยอะ") — จอแคบเรียงบนล่าง */
+.trade-foot.settle-foot { grid-template-columns: minmax(0, 1fr) auto auto; }
+.settle-foot .totals-table td:first-child { white-space: nowrap; }
+.settle-foot .totals-table td:last-child { width: 130px; }
+.settle-foot .totals-table td[colspan] { white-space: normal; width: auto; }
+@media (max-width: 1100px) { .trade-foot.settle-foot, .doc-fit > .doc-body > .trade-foot.settle-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .trade-foot.settle-foot > .field { grid-column: 1 / -1; } }
+@media (max-width: 700px) { .trade-foot.settle-foot, .doc-fit > .doc-body > .trade-foot.settle-foot { grid-template-columns: 1fr; } }
 /* กระทบยอดอัตโนมัติจาก Bank statement (HANDOFF 229): ธนาคาร | บัญชี เคียงกัน — จอแคบเรียงบนล่าง */
 .bsr-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .bsr-two h3 { font-size: 14px; margin: 4px 0 6px; }
