@@ -550,7 +550,7 @@ export function TradeFormPage({ path }: { path: string }) {
   const shipOpts = (pd.data?.ship_tos ?? []).filter((x) => !x.branch_no || x.branch_no === billBr || x.id === h?.ship_to_id);
   const needWh = (l: Line) => !!l.item_id;
   const srcOrders = useMemo(() => [...new Map(lines.filter((l) => l.source_header_id && l.source_no).map((l) => [l.source_header_id!, { id: l.source_header_id!, no: l.source_no! }])).values()], [lines]);
-  const dn = useDocNo(dtCode, id ? cur.data?.doc_no : undefined, { disabled: readOnly, resetKey: h ? 'on' : 'off' });
+  const dn = useDocNo(dtCode, id ? cur.data?.doc_no : undefined, { disabled: readOnly, resetKey: h ? 'on' : 'off', date: h?.doc_date });
   const cancelled = cur.data?.doc_status === 'C';
   const jobs = useJobs();
   const jobOn = showJob(jobs.enabled, h?.project_id, ...lines.map((l) => l.project_id));

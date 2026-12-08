@@ -16,7 +16,7 @@ export function withPrefix(prefix: string, raw: string) {
   return prefix + v.slice(k);
 }
 
-export function useDocNo(type: { code: string; next_no?: string | number | null; no_format?: string | null } | undefined, saved: string | null | undefined, opts: { disabled?: boolean; resetKey?: unknown; label?: string } = {}) {
+export function useDocNo(type: { code: string; next_no?: string | number | null; no_format?: string | null } | undefined, saved: string | null | undefined, opts: { disabled?: boolean; resetKey?: unknown; label?: string; date?: string | null } = {}) {
   const [txt, setTxt] = useState('');
   /** ผ่านช่องไปโดยไม่คีย์ → แสดงเลขอัตโนมัติในช่อง */
   const [shown, setShown] = useState(false);
@@ -32,6 +32,7 @@ export function useDocNo(type: { code: string; next_no?: string | number | null;
   cur.current = typed;
   const auto = !typed || typed.toUpperCase() === prefix.toUpperCase();
   // รูปแบบเลขที่ของกิจการ (เจ้าของ 08/12/2569): แสดงเลขตามรูปแบบ ส่วนลำดับเป็น x — ออกเลขจริงตอนบันทึกตามวันที่เอกสาร
+  // ตัวอย่างตามวันที่เอกสารที่คีย์ ไม่ใช่วันนี้ (เจ้าของ 08/12/2569 "คีย์ใบรับชำระย้อนหลัง ทำให้ Auto เป็นแค่ของปัจจุบัน")
   /** ตรวจเลขซ้ำ: ซ้ำ = แจ้งติดช่อง + ให้เคอร์เซอร์อยู่ช่องเลขที่จนกว่าจะแก้ (เจ้าของ 08/12/2569: Enter ห้ามผ่านไปช่องอื่น) */
   const check = (el: HTMLInputElement, no: string, onFree?: () => void) => {
     void api.get<{ used: { doc_no: string; doc_date: string } | null }>('/api/v1/doc-no/check', { no }).then((r) => {
@@ -43,7 +44,7 @@ export function useDocNo(type: { code: string; next_no?: string | number | null;
     }).catch(() => onFree?.());
   };
   const fmt = type?.no_format?.trim() && !checkDocNoFormat(prefix, type.no_format) ? type.no_format : '';
-  const preview = prefix && fmt ? docNoPatternPreview(prefix, fmt, todayIso()) : prefix && type?.next_no != null ? formatDocNo(prefix, String(type.next_no)) : '';
+  const preview = prefix && fmt ? docNoPatternPreview(prefix, fmt, opts.date || todayIso()) : prefix && type?.next_no != null ? formatDocNo(prefix, String(type.next_no)) : '';
   const field = (
     <Field label={opts.label ?? 'เลขที่เอกสาร'} error={!saved && !auto ? dup ?? undefined : undefined} hint={saved ? undefined : auto ? `เว้นไว้ = เลขอัตโนมัติ ${preview}`.trim() : `คีย์เลขเอง — ขึ้นต้นด้วย ${prefix} เสมอ ห้ามซ้ำกับเอกสารอื่น`}>
       <input className={'mono' + (shown && auto && !saved ? ' auto-no' : '')} value={saved ?? (shown && auto && preview ? preview : txt || prefix)} disabled={!!saved || opts.disabled} maxLength={30} aria-label={opts.label ?? 'เลขที่เอกสาร'}

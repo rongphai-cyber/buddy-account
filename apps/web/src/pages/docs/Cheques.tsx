@@ -332,7 +332,7 @@ export function ChequeSlipFormPage() {
   }
   const ro = !!id && (!cur.data?.editable || !can('edit'));
   const bq = useQuery({ queryKey: ['trade-defaults', 'BQ'], queryFn: () => api.get<{ types: Array<{ id: string; code: string; next_no: string }> }>('/api/v1/trade-defaults/BQ') });
-  const dn = useDocNo(bq.data?.types[0], id ? cur.data?.doc_no : undefined, { disabled: ro, resetKey: h ? 'on' : 'off' });
+  const dn = useDocNo(bq.data?.types[0], id ? cur.data?.doc_no : undefined, { disabled: ro, resetKey: h ? 'on' : 'off', date: h?.date });
   const pool: Row[] = [...(cur.data?.cheques ?? []).map((x) => ({ ...x, direction: 'R', status: x.status } as unknown as Row)), ...(open.data?.rows ?? [])];
   const chosen = pool.filter((r, i) => sel.has(r.id) && pool.findIndex((p) => p.id === r.id) === i);
   const total = chosen.reduce((s, r) => s.plus(d(r.amount)), d(0));

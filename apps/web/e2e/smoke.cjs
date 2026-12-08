@@ -889,6 +889,25 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await shot('15w-doc-no-format');
     await page.keyboard.press('Escape');
   });
+  await step('Automatic number follows the document date, not today — back-dated receipt shows last month (owner 08/12/2569)', async () => {
+    await page.goto(BASE + '/settings/doc-types');
+    await page.locator('tr.row-open', { hasText: 'รับชำระหนี้' }).first().click();
+    const box = page.locator('[data-testid=no-format]');
+    await box.waitFor({ timeout: 15000 });
+    await box.fill('-YYYYMMxxx');
+    await page.keyboard.press('F9');
+    await page.waitForSelector('.modal', { state: 'detached', timeout: 10000 });
+    const now = new Date(), p = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+    const ym = (x) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}`;
+    await page.goto(BASE + '/fi/ar/receipts/new');
+    const hint = () => page.evaluate(() => document.querySelector('input[aria-label="เลขที่เอกสาร"]')?.closest('label.field')?.textContent ?? '');
+    await page.waitForFunction(() => /เลขอัตโนมัติ RE-\d{6}x/.test(document.querySelector('input[aria-label="เลขที่เอกสาร"]')?.closest('label.field')?.textContent ?? ''), null, { timeout: 15000 });
+    if (!(await hint()).includes(`RE-${ym(now)}xxx`)) throw new Error('today hint ' + (await hint()));
+    const date = page.locator('label.field:has-text("วันที่ใบเสร็จ") input').first();
+    await date.fill(`15/${String(p.getMonth() + 1).padStart(2, '0')}/${p.getFullYear() + 543}`); await date.press('Tab');
+    await page.waitForFunction((t) => (document.querySelector('input[aria-label="เลขที่เอกสาร"]')?.closest('label.field')?.textContent ?? '').includes(t), `RE-${ym(p)}xxx`, { timeout: 10000 });
+    await shot('15w-doc-no-by-date');
+  });
   await step('Typed doc number that already exists: warned when leaving the field, before saving (owner 08/12/2569)', async () => {
     const used = await page.evaluate(async () => ((await (await fetch('/api/v1/ar-receipts?limit=50')).json()).rows ?? []).find((r) => r.doc_no)?.doc_no);
     if (!used) throw new Error('no receipt to reuse');

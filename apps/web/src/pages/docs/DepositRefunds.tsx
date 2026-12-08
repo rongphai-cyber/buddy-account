@@ -161,7 +161,7 @@ export function DepositRefundFormPage() {
   const purposeRow = PURPOSE_ROWS.find((p) => p.code === (h?.purpose || ETAX_DEPOSIT_REFUND_PURPOSE)) ?? null;
   const purpose99 = !!purposeRow?.code.endsWith('99');
   const tCur = defs.data?.types.find((x) => x.id === h?.doc_type_id);
-  const dn = useDocNo(tCur, id ? cur.data?.doc_no : undefined, { disabled: ro, resetKey: h ? 'on' : 'off' });
+  const dn = useDocNo(tCur, id ? cur.data?.doc_no : undefined, { disabled: ro, resetKey: h ? 'on' : 'off', date: h?.doc_date });
   const pickParty = (p: { id: string; code: string; name: string } | null) => { setDeps({}); set({ party: p }); if (p) setTab('deposits'); };
   const bodyOf = () => h && ({ branch_id: br.body, doc_type_id: h.doc_type_id, doc_no: dn.value, doc_date: h.doc_date, party_id: h.party?.id, department_id: h.department_id || null, salesperson_id: h.salesperson_id || null,
     your_ref: h.your_ref || null, remark: h.remark || null, etax_purpose_code: rt.hasVat ? h.purpose || ETAX_DEPOSIT_REFUND_PURPOSE : null, deposits: depositsBody(deps), cash_amount: h.cash === '' ? null : h.cash, payments: paysBody(pays) });
