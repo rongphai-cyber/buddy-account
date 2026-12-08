@@ -11763,6 +11763,14 @@
 ]
 },
 {
+"th": "· ยกเลิกแล้ว",
+"n": 2,
+"files": [
+"apps/web/src/components/DocNo.tsx",
+"apps/web/src/components/SubstituteReceipt.tsx"
+]
+},
+{
 "th": "· เลขประจำตัวผู้เสียภาษี {0}",
 "n": 2,
 "files": [
@@ -19319,14 +19327,6 @@
 ]
 },
 {
-"th": "ไม่ได้คีย์เลขที่เอง — ใช้เลขที่อัตโนมัติ {0} (ออกเลขจริงตอนบันทึก · ต้องการเลขเองให้คลิกช่องแล้วพิมพ์)",
-"n": 2,
-"files": [
-"apps/web/src/components/DocNo.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx"
-]
-},
-{
 "th": "ไม่ได้ใช้งานสักพัก",
 "n": 2,
 "files": [
@@ -19492,6 +19492,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "('/api/v1/doc-no/next', {0}) }); const after = fmt && nx.data?.after ? ` · ต่อจาก ${1} (${2}${3})` : fmt && nx.data && !nx.data.after ? ' · เลขแรกของรอบนี้' : ''; const preview = prefix && fmt ? (nx.data?.no ?? docNoPatternPreview(prefix, fmt, onDate)) : prefix && type?.next_no != null ? formatDocNo(prefix, String(type.next_no)) : ''; const field = (",
+"n": 1,
+"files": [
+"apps/web/src/components/DocNo.tsx"
 ]
 },
 {
@@ -25711,6 +25718,13 @@
 ]
 },
 {
+"th": "· ต่อจาก {0} ({1}{2})",
+"n": 1,
+"files": [
+"apps/web/src/components/DocNo.tsx"
+]
+},
+{
 "th": "· ต่างจากคงเหลือสิ้นปี {0} {1}",
 "n": 1,
 "files": [
@@ -25806,13 +25820,6 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DocTaxTabs.tsx"
-]
-},
-{
-"th": "· ยกเลิกแล้ว",
-"n": 1,
-"files": [
-"apps/web/src/components/SubstituteReceipt.tsx"
 ]
 },
 {
@@ -26114,6 +26121,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/ai.ts"
+]
+},
+{
+"th": "· เลขแรกของรอบนี้",
+"n": 1,
+"files": [
+"apps/web/src/components/DocNo.tsx"
 ]
 },
 {
@@ -72905,7 +72919,7 @@
 ]
 },
 {
-"th": "เว้นไว้ = เลขอัตโนมัติ {0}",
+"th": "เว้นไว้ = เลขอัตโนมัติ {0}{1}",
 "n": 1,
 "files": [
 "apps/web/src/components/DocNo.tsx"
@@ -80819,6 +80833,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "ไม่ได้คีย์เลขที่เอง — ใช้เลขที่อัตโนมัติ {0} (ออกเลขจริงตอนบันทึก · ต้องการเลขเองให้คลิกช่องแล้วพิมพ์)",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "ไม่ได้คีย์เลขที่เอง — ใช้เลขที่อัตโนมัติ {0}{1} (ออกเลขจริงตอนบันทึก · ต้องการเลขเองให้คลิกช่องแล้วพิมพ์)",
+"n": 1,
+"files": [
+"apps/web/src/components/DocNo.tsx"
 ]
 },
 {

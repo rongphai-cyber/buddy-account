@@ -48,10 +48,12 @@ export function useDocNo(type: { code: string; next_no?: string | number | null;
   // เลขถัดไปจริงจากเซิร์ฟเวอร์ (นับเลขที่คีย์เองด้วย — เจ้าของ 08/12/2569 "คีย์เอง 001 2 3 แล้ว Enter ให้ Auto ต้องได้ 004") · ยังไม่ได้ผล = รูปแบบ xxx
   const onDate = opts.date || todayIso();
   const nx = useQuery({ enabled: !!fmt && !saved && !opts.disabled, queryKey: ['doc-no-next', prefix, onDate, opts.resetKey], staleTime: 0,
-    queryFn: () => api.get<{ no: string | null }>('/api/v1/doc-no/next', { code: prefix, date: onDate }) });
+    queryFn: () => api.get<{ no: string | null; after: { doc_no: string; doc_date: string; cancelled: boolean } | null }>('/api/v1/doc-no/next', { code: prefix, date: onDate }) });
+  /** เลขถัดไปต่อจากใบไหน — ให้เห็นที่มา (เจ้าของ 08/12/2569 เดือน 11 ขึ้น 010) · ยกเลิกแล้วยังกันเลข */
+  const after = fmt && nx.data?.after ? ` · ต่อจาก ${nx.data.after.doc_no} (${formatDate(nx.data.after.doc_date, ys)}${nx.data.after.cancelled ? ' · ยกเลิกแล้ว' : ''})` : fmt && nx.data && !nx.data.after ? ' · เลขแรกของรอบนี้' : '';
   const preview = prefix && fmt ? (nx.data?.no ?? docNoPatternPreview(prefix, fmt, onDate)) : prefix && type?.next_no != null ? formatDocNo(prefix, String(type.next_no)) : '';
   const field = (
-    <Field label={opts.label ?? 'เลขที่เอกสาร'} error={!saved && !auto ? dup ?? undefined : undefined} hint={saved ? undefined : auto ? `เว้นไว้ = เลขอัตโนมัติ ${preview}`.trim() : `คีย์เลขเอง — ขึ้นต้นด้วย ${prefix} เสมอ ห้ามซ้ำกับเอกสารอื่น`}>
+    <Field label={opts.label ?? 'เลขที่เอกสาร'} error={!saved && !auto ? dup ?? undefined : undefined} hint={saved ? undefined : auto ? `เว้นไว้ = เลขอัตโนมัติ ${preview}${after}`.trim() : `คีย์เลขเอง — ขึ้นต้นด้วย ${prefix} เสมอ ห้ามซ้ำกับเอกสารอื่น`}>
       <input className={'mono' + (shown && auto && !saved ? ' auto-no' : '')} value={saved ?? (shown && auto && preview ? preview : txt || prefix)} disabled={!!saved || opts.disabled} maxLength={30} aria-label={opts.label ?? 'เลขที่เอกสาร'}
         placeholder={preview} onChange={(e) => { setShown(false); setDup(null); setTxt(withPrefix(prefix, e.target.value)); }}
         onKeyDown={(e) => {
@@ -67,7 +69,7 @@ export function useDocNo(type: { code: string; next_no?: string | number | null;
           else if (prefix && (e.key === 'Home' || (e.key === 'ArrowLeft' && a <= prefix.length && a === b))) { e.preventDefault(); el.setSelectionRange(prefix.length, prefix.length); }
         }}
         onFocus={(e) => { setShown(false); const el = e.currentTarget; setTimeout(() => { const n = el.value.length; el.setSelectionRange(n, n); }, 0); }}
-        onBlur={(e) => { if (!saved && !opts.disabled && auto) { setShown(true); if (fmt) void nx.refetch(); toast(`ไม่ได้คีย์เลขที่เอง — ใช้เลขที่อัตโนมัติ ${preview} (ออกเลขจริงตอนบันทึก · ต้องการเลขเองให้คลิกช่องแล้วพิมพ์)`, 'warn', e.currentTarget); }
+        onBlur={(e) => { if (!saved && !opts.disabled && auto) { setShown(true); if (fmt) void nx.refetch(); toast(`ไม่ได้คีย์เลขที่เอง — ใช้เลขที่อัตโนมัติ ${preview}${after} (ออกเลขจริงตอนบันทึก · ต้องการเลขเองให้คลิกช่องแล้วพิมพ์)`, 'warn', e.currentTarget); }
           else if (!saved && !opts.disabled && typed && okNo.current !== typed) {
             // Tab/คลิกช่องอื่น: ตรวจซ้ำ — ซ้ำ = ดึงเคอร์เซอร์กลับมาช่องเลขที่
             const el = e.currentTarget;

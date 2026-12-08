@@ -7,7 +7,7 @@ import { badRequest, conflict, notFound, parse, requireCompany, type AuthContext
 import { logActivity } from '../audit.js';
 import { companySettings, setSetting } from '../company-template.js';
 import { checkAccount } from './parties.js';
-import { nextPatternNo } from './docs/engine.js';
+import { lastPatternDoc, nextPatternNo } from './docs/engine.js';
 
 type Ctx = AuthContext & { companyId: string };
 const uuid = z.string().uuid();
@@ -59,7 +59,9 @@ export function docTypeRoutes(app: FastifyInstance, db: Db) {
     const a = requireCompany(req);
     const q = parse(z.object({ code: z.string().trim().min(1).max(10), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }), req.query);
     const t = await db.selectFrom('md_doc_type').select(['code', 'no_format']).where('company_id', '=', a.companyId).where('code', '=', q.code).where('deleted_at', 'is', null).executeTakeFirst();
-    return { no: t?.no_format?.trim() ? await nextPatternNo(db, a.companyId, t.code, t.no_format, q.date ?? null) : null };
+    if (!t?.no_format?.trim()) return { no: null, after: null };
+    const last = await lastPatternDoc(db, a.companyId, t.code, t.no_format, q.date ?? null);
+    return { no: await nextPatternNo(db, a.companyId, t.code, t.no_format, q.date ?? null), after: last && { doc_no: last.no, doc_date: last.date.slice(0, 10), cancelled: last.cancelled } };
   });
   app.get('/api/v1/doc-types', async (req) => {
     const a = requireCompany(req);

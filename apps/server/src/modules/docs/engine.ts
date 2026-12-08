@@ -59,6 +59,17 @@ export async function nextPatternNo(db: Db, companyId: string, code: string, for
   return head + String(Number(max ?? 0) + 1).padStart(width, '0') + tail;
 }
 
+/** เอกสารเลขสูงสุดของรอบที่เลขถัดไปต่อจาก — แสดงบนจอให้เห็นที่มา (เจ้าของ 08/12/2569 เดือน 11 ขึ้น 010 ไม่รู้ว่าต่อจากใบไหน) · ยกเลิกแล้วยังกันเลข · ลบแล้วไม่นับ */
+export async function lastPatternDoc(db: Db, companyId: string, code: string, format: string, docDate?: string | null) {
+  const { head, tail } = docNoParts(code, format, String(docDate ?? new Date().toISOString()).slice(0, 10));
+  const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\/-]/g, (c) => '\\' + c);
+  const re = `^${esc(head)}([0-9]+)${esc(tail)}$`;
+  return (await sql<{ no: string; date: string; cancelled: boolean; journal: boolean }>`SELECT no, date::text AS date, cancelled, journal FROM (
+      SELECT doc_no AS no, doc_date AS date, doc_status = 'C' AS cancelled, false AS journal FROM doc_header WHERE company_id = ${companyId} AND deleted_at IS NULL AND doc_no LIKE ${head + '%'}
+      UNION ALL SELECT voucher_no, voucher_date, doc_status = 'C', true FROM gl_journal WHERE company_id = ${companyId} AND deleted_at IS NULL AND voucher_no LIKE ${head + '%'}) u
+    WHERE no ~ ${re} ORDER BY substring(no FROM ${re})::bigint DESC, journal LIMIT 1`.execute(db)).rows[0] ?? null;
+}
+
 /** ช่องเลขที่เอกสาร (ข้อกำหนดเจ้าของ): ว่าง = ออกเลขอัตโนมัติ · ป้อนเอง = ตัวอักษร/ตัวเลข / - . _ ไม่เกิน 30 ตัว */
 /** หมายเหตุรายการ (ข้อกำหนดเจ้าของ 30/10/2569): คีย์ตอนคีย์รายการ หลายบรรทัด + ติ๊กพิมพ์ใต้บรรทัดในเอกสาร — แยกจากหมายเหตุเอกสาร */
 export const lineNoteFields = {

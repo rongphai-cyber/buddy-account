@@ -1056,9 +1056,9 @@ describe('Buddy Account API (PGlite)', () => {
     expect((await call('GET', '/api/v1/doc-no/check?no=IZ-209901001')).body.used).toBeNull();
     expect((await call('GET', `/api/v1/doc-no/check?no=IZ-202711007&except=${ids[2]}`)).body.used).toBeNull();
     // เลขอัตโนมัติถัดไปแสดงบนจอก่อนบันทึก — ต่อจากเลขสูงสุดของเดือนนั้น รวมเลขที่คีย์เอง (เจ้าของ 08/12/2569 "คีย์เอง 001 2 3 แล้ว Enter ให้ Auto ต้องได้ 004")
-    expect((await call('GET', '/api/v1/doc-no/next?code=IZ&date=2027-11-15')).body.no).toBe('IZ-202711010');
+    expect((await call('GET', '/api/v1/doc-no/next?code=IZ&date=2027-11-15')).body).toEqual({ no: 'IZ-202711010', after: { doc_no: 'IZ-202711009', doc_date: '2027-11-30', cancelled: false } });   // บอกว่าต่อจากใบไหน
     expect((await call('GET', '/api/v1/doc-no/next?code=IZ&date=2027-12-15')).body.no).toBe('IZ-202712002');
-    expect((await call('GET', '/api/v1/doc-no/next?code=IZ&date=2028-01-02')).body.no).toBe('IZ-202801001');
+    expect((await call('GET', '/api/v1/doc-no/next?code=IZ&date=2028-01-02')).body).toEqual({ no: 'IZ-202801001', after: null });
     expect((await call('GET', '/api/v1/doc-no/next?code=IV&date=2027-11-15')).body.no).toBeNull();   // ไม่มีรูปแบบ = ใช้เลขถัดไปของประเภทเอกสาร
     await call('POST', '/api/v1/auth/select', { company_id: otherCompanyId });
     expect((await call('GET', '/api/v1/doc-no/check?no=IZ-202711007')).body.used).toBeNull();
