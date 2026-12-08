@@ -996,6 +996,11 @@ require('fs').mkdirSync(OUT, { recursive: true });
     // ส่วนลดเป็นจำนวนเงินยาว — ช่องส่วนลดในหน้าพิมพ์ต้องกว้างพอ ไม่ตัดตัวเลข (เจ้าของ 08/12/2569 "18,000.0C")
     const disc = page.locator('input[aria-label="ส่วนลด"]').first();
     await disc.fill('18000'); await disc.press('Tab');
+    // ยังไม่บันทึก กดพิมพ์ (Alt+P) → เตือนให้ F9 ก่อน ไม่พิมพ์ข้อมูลเก่า (HANDOFF 278)
+    await page.keyboard.press('Alt+P');
+    await page.waitForFunction(() => document.body.innerText.includes('กด F9 บันทึกก่อน แล้วจึงพิมพ์'), null, { timeout: 5000 })
+      .catch(() => { throw new Error('printing with unsaved edits gave no warning'); });
+    await shot('15y0-278-print-unsaved-warns');
     await page.keyboard.press('F9');
     await page.waitForFunction(() => !document.body.innerText.includes('มีการแก้ไขที่ยังไม่บันทึก'), null, { timeout: 15000 });
     await page.waitForTimeout(800);
