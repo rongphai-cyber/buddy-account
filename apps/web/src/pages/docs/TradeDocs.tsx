@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { billAsExpense, billWhtRow, computeDoc, d, descriptionAfterPick, docHeadCols, dueDate, fillRowCount, fmt, isStockItemType, lineUnitMissing, requiredLineIssues, TRADE_KINDS, todayIso, UNIT_ENTER_HINT, partyWhtFill, type PartyRecord, type TradeKind } from '@buddy/core';
+import { billAsExpense, billWhtRow, computeDoc, d, descriptionAfterPick, docHeadCols, dueDate, fillRowCount, fmt, isStockItemType, lineUnitMissing, requiredLineIssues, SETTLE_KINDS, TRADE_KINDS, todayIso, UNIT_ENTER_HINT, partyWhtFill, type PartyRecord, type TradeKind } from '@buddy/core';
 import { PartyAddress, savedPartyOf, usePartyDetail } from '../../components/PartyAddress';
 import { api } from '../../api';
 import { HoldNote, holdTag } from './HoldNote';
@@ -306,6 +306,9 @@ export function TradeFormPage({ path }: { path: string }) {
   const [notFree, setNotFree] = useState<Set<number>>(new Set());
   const [reason, setReason] = useState('');
   const [dirty, setDirty] = useState(false);
+  /** ไปรับ/จ่ายชำระบิลนี้ได้ทันที (เจ้าของ 08/12/2569) — ใบเสร็จ/ใบจ่ายใหม่ ลูกค้า/ผู้จำหน่ายเดียวกัน ติ๊กบิลนี้ไว้แล้ว เพิ่มบิลอื่นของรายเดียวกันได้ */
+  const stK = SETTLE_KINDS.find((x) => x.module === K.module);
+  const canSettle = useCan(stK?.menu ?? K.menu);
   const br = useDocBranch(id, cur.data?.branch_id);
   const date0 = me?.work_date ?? todayIso();
   if (!h && !id && defs.data) {
@@ -662,7 +665,10 @@ export function TradeFormPage({ path }: { path: string }) {
         </div>}
         {tab === 'settle' && cur.data && <table className="grid"><thead><tr><th>เลขที่</th><th>วันที่</th><th className="r">จำนวนเงิน</th><th>สถานะ</th></tr></thead>
           <tbody>{cur.data.settlements.map((s) => <tr key={s.id}><td><DocLink id={s.id} no={s.doc_no} cls={s.doc_class} /></td><td><DateText v={s.doc_date} /></td><td className="r"><Money v={s.amount} /></td><td>{s.doc_status === 'C' ? 'ยกเลิก' : ''}</td></tr>)}
-            {!cur.data.settlements.length && <tr><td colSpan={4} className="empty">ยังไม่มีการชำระ · ค้างชำระ <Money v={cur.data.outstanding} /></td></tr>}</tbody></table>}
+            {!cur.data.settlements.length && <tr><td colSpan={4} className="empty">ยังไม่มีการชำระ · ค้างชำระ <Money v={cur.data.outstanding} /></td></tr>}</tbody>
+          {stK && K.cls !== stK.neg && cur.data.doc_status !== 'C' && d(String(cur.data.outstanding ?? 0)).gt(0) && canSettle('add') && h?.party && !dirty &&
+            <tfoot><tr><td colSpan={4}><button type="button" className="primary" data-testid="settle-now" onClick={() => nav(`${stK.route}/new`, { state: { settleBill: { id, party: h.party } } })}>
+              ＋ {K.module === 'AR' ? 'รับชำระบิลนี้' : 'จ่ายชำระบิลนี้'}</button> <span className="muted small">เปิดใบ{stK.label}ใหม่ ติ๊กบิลนี้ไว้ให้ — เพิ่มบิลอื่นของ{K.module === 'AR' ? 'ลูกค้า' : 'ผู้จำหน่าย'}รายนี้ได้ (F5)</span></td></tr></tfoot>}</table>}
         {tab === 'delivered' && cur.data && <div>
           <table className="grid"><thead><tr><th>เอกสาร</th><th>วันที่</th><th>บรรทัดใบสั่ง</th><th>รหัส</th><th className="r">จำนวน</th></tr></thead>
             <tbody>{cur.data.deliveries.map((x, i) => <tr key={i}><td><DocLink id={x.id} no={x.doc_no} cls={x.doc_class} /></td><td><DateText v={x.doc_date} /></td><td>{x.order_line_no}</td><td className="mono">{x.item_code}</td><td className="r">{d(x.qty).toString()}</td></tr>)}

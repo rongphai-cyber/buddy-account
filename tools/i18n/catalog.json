@@ -276,7 +276,7 @@
 },
 {
 "th": "ลูกค้า",
-"n": 103,
+"n": 104,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/ListExport.tsx",
@@ -533,7 +533,7 @@
 },
 {
 "th": "ผู้จำหน่าย",
-"n": 71,
+"n": 72,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -33535,6 +33535,13 @@
 ]
 },
 {
+"th": "จ่ายชำระบิลนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
 "th": "จ่ายชำระหนี้ (ภาษีเกณฑ์เงินสด)",
 "n": 1,
 "files": [
@@ -37305,6 +37312,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/company.ts"
+]
+},
+{
+"th": "ติ๊กบิล {0} แล้ว — เพิ่มบิลอื่นของรายนี้ได้ (F5)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/SettleDocs.tsx"
 ]
 },
 {
@@ -55242,6 +55256,13 @@
 ]
 },
 {
+"th": "รับชำระบิลนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
 "th": "รับชำระหนี้ (ภาษีเกณฑ์เงินสด)",
 "n": 1,
 "files": [
@@ -68959,6 +68980,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/TwoFactor.tsx"
+]
+},
+{
+"th": "เปิดใบ{0}ใหม่ ติ๊กบิลนี้ไว้ให้ — เพิ่มบิลอื่นของ{1}รายนี้ได้ (F5)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/TradeDocs.tsx"
 ]
 },
 {

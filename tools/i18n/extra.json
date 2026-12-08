@@ -5559,5 +5559,9 @@
  "พิมพ์ภาษาไทย = ข้อความไทย แล้วข้อความอังกฤษบรรทัดถัดไป": "Thai print = Thai text, then the English text on the next line",
  "รหัสสินค้า (ใบเสร็จที่แสดงรายการสินค้า/บริการ)": "Item code (receipts that list goods/services)",
  "วิธีรับ/จ่ายเงิน (เช่น รับโอน ธนาคาร…)": "Payment method (e.g. bank transfer…)",
- "หมายเหตุของบิล (ใบเสร็จที่แสดงรายการสินค้า/บริการ)": "Invoice notes (receipts that list goods/services)"
+ "หมายเหตุของบิล (ใบเสร็จที่แสดงรายการสินค้า/บริการ)": "Invoice notes (receipts that list goods/services)",
+ "จ่ายชำระบิลนี้": "Pay this bill",
+ "รับชำระบิลนี้": "Receive payment for this bill",
+ "ติ๊กบิล {0} แล้ว — เพิ่มบิลอื่นของรายนี้ได้ (F5)": "Bill {0} ticked — you can add other bills of this party (F5)",
+ "เปิดใบ{0}ใหม่ ติ๊กบิลนี้ไว้ให้ — เพิ่มบิลอื่นของ{1}รายนี้ได้ (F5)": "Opens a new {0} with this bill ticked — you can add other bills of this {1} (F5)"
 }

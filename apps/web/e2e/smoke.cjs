@@ -875,6 +875,20 @@ require('fs').mkdirSync(OUT, { recursive: true });
     if (await page.locator('[aria-label="แสดง รหัสสินค้า"]').isChecked()) throw new Error('column tab not in step');
     await shot('15w-hs-no-item-code');
   });
+  await step('Bill → receive/pay now: new receipt/payment opens with the same party and this bill ticked (owner 08/12/2569)', async () => {
+    for (const k of [{ api: 'sales-invoices', route: '/sa/invoices', to: '/fi/ar/receipts/new', btn: 'รับชำระบิลนี้', tab: 'รายการรับชำระ' }, { api: 'purchase-invoices', route: '/pu/invoices', to: '/fi/ap/payments/new', btn: 'จ่ายชำระบิลนี้', tab: 'รายการจ่ายชำระ' }]) {
+      const b = await page.evaluate(async (api) => ((await (await fetch(`/api/v1/${api}?limit=200`)).json()).rows ?? []).find((r) => r.doc_status !== 'C' && Number(r.outstanding) > 0), k.api);
+      if (!b) throw new Error('no open bill in ' + k.api);
+      await page.goto(BASE + `${k.route}/${b.id}`);
+      await page.click(`[role=tab]:has-text("${k.tab}"), button:has-text("${k.tab}")`);
+      await page.locator('[data-testid=settle-now]').click();
+      await page.waitForURL((u) => u.pathname === k.to, { timeout: 15000 });
+      await page.waitForFunction((no) => [...document.querySelectorAll('tr.picked')].some((tr) => tr.textContent.includes(no)), b.doc_no, { timeout: 15000 });
+      const n = await page.locator('tr.picked').count();
+      if (n !== 1) throw new Error(`${k.to} ticked ${n} bills`);
+      await shot(`15w-settle-now-${k.api}`);
+    }
+  });
   await step('HANDOFF 212: อื่น ๆ › นำเข้าจากระบบบัญชีอื่น — menu names no program · choose the source program · Express shows its steps (nothing uploaded)', async () => {
     await page.goto(BASE + '/'); await page.waitForSelector('#menu-OT .menu-head', { timeout: 15000 });
     await page.click('#menu-OT .menu-head');

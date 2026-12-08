@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useDenyText } from '../../readonly';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { d, Decimal, fmt, formatDate, SETTLE_KINDS, settlementTotals, todayIso, partyWhtFill, type PartyRecord, type SettleKind, docHeadCols } from '@buddy/core';
 import { api } from '../../api';
@@ -188,6 +188,21 @@ export function SettleFormPage({ path }: { path: string }) {
    * บิลเดียว = ยอดตามเอกสาร (ไม่เกินคงค้าง) · หลายบิล = ยอดคงค้างของแต่ละบิล — ผู้ใช้ตรวจ/แก้ที่แท็บบิลก่อนบันทึก
    */
   const [aiMatch, setAiMatch] = useState<{ text: string; total: string | null } | null>(null);
+  // มาจากปุ่ม รับ/จ่ายชำระบิลนี้ ที่หน้าบิล (เจ้าของ 08/12/2569): เลือกคู่ค้าของบิล แล้วติ๊กบิลนั้นด้วยยอดคงค้าง — เพิ่มบิลอื่นได้ (F5)
+  const loc = useLocation();
+  const fromBill = (loc.state as { settleBill?: { id: string; party: { id: string; code: string; name?: string | null } } } | null)?.settleBill;
+  const [preBill, setPreBill] = useState<string | null>(null);
+  useEffect(() => {
+    if (id || !fromBill || !h || h.party) return;
+    setPreBill(fromBill.id); nav(loc.pathname, { replace: true, state: null });
+    void pickParty({ id: fromBill.party.id, code: fromBill.party.code, name: fromBill.party.name ?? '' });
+  }, [!!h, fromBill?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!preBill || !h?.party || open.isFetching || !open.data) return;
+    const o = open.data.rows.find((r) => r.header_id === preBill);
+    if (o) { setPick({ [o.header_id]: d(o.outstanding).toFixed(2) }); setPicking(false); setTab('bills'); setDirty(true); toast(`ติ๊กบิล ${o.doc_no} แล้ว — เพิ่มบิลอื่นของรายนี้ได้ (F5)`); }
+    setPreBill(null);
+  }, [preBill, h?.party, open.isFetching, open.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   const applyBill = async (r: AiBillResult) => {
     const b = r.bill;
     if (r.supplier && r.supplier.id !== h?.party?.id) await pickParty({ id: r.supplier.id, code: r.supplier.code, name: r.supplier.name });
