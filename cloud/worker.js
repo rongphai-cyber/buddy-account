@@ -15,7 +15,9 @@ const APP = {
   port: 4100,
   health: '/api/v1/health',
   /** ตัวแปรที่ส่งเข้า container (มีค่าเท่านั้น) */
-  env: ['DATABASE_URL', 'BUDDY_SECRET_KEY', 'BUDDY_PUBLIC_URL', 'BUDDY_TRUST_PROXY', 'BUDDY_COOKIE_SECURE', 'BUDDY_REQUIRE_ADMIN_2FA', 'BUDDY_SIGNUP', 'LOG_LEVEL', 'TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET', 'BUDDY_MAIL', 'BUDDY_MAIL_FROM'],
+  env: ['DATABASE_URL', 'BUDDY_SECRET_KEY', 'BUDDY_PUBLIC_URL', 'BUDDY_TRUST_PROXY', 'BUDDY_COOKIE_SECURE', 'BUDDY_REQUIRE_ADMIN_2FA', 'BUDDY_SIGNUP', 'LOG_LEVEL', 'TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET', 'BUDDY_MAIL', 'BUDDY_MAIL_FROM',
+    // ที่เก็บไฟล์ R2 (docs/20 ข้อ 9 · ไฟล์แนบ HANDOFF 272) — กุญแจครบ 4 ค่า = เปิด FILES_DRIVER=r2 ให้เอง (envForContainer)
+    'FILES_DRIVER', 'R2_ACCOUNT_ID', 'R2_BUCKET', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'],
   /** ต้องมีก่อนเปิด — ไม่มี = 503 (ไม่ปล่อยให้โปรแกรมเปิดด้วยฐานชั่วคราวในเครื่อง) */
   required: ['DATABASE_URL', 'BUDDY_SECRET_KEY'],
   /**
@@ -92,6 +94,7 @@ export class AppContainer extends DurableObject {
   envForContainer() {
     const out = {};
     for (const k of APP.env) if (this.env[k] !== undefined && this.env[k] !== null && String(this.env[k]) !== '') out[k] = String(this.env[k]);
+    if (!out.FILES_DRIVER && out.R2_ACCOUNT_ID && out.R2_BUCKET && out.R2_ACCESS_KEY_ID && out.R2_SECRET_ACCESS_KEY) out.FILES_DRIVER = 'r2';
     return out;
   }
 

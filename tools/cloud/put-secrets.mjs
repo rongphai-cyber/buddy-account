@@ -23,7 +23,7 @@ const DRY = argv.includes('--dry-run');
 const only = (() => { const i = argv.indexOf('--app'); return i >= 0 ? argv[i + 1] : null; })();
 
 const APPS = [
-  { key: 'buddy', name: 'Buddy Account', worker: 'wts-buddy', db: 'buddy', secretKey: 'BUDDY_SECRET_KEY' },
+  { key: 'buddy', name: 'Buddy Account', worker: 'wts-buddy', db: 'buddy', secretKey: 'BUDDY_SECRET_KEY', r2: 'BUDDY' },
   { key: 'pos', name: 'WTS-POS', worker: 'wts-pos', db: 'wtspos', secretKey: 'WTSPOS_SECRET_KEY' },
   { key: 'living', name: 'WTS-Living', worker: 'wts-living', db: 'wtsliving', secretKey: 'WTSLIVING_SECRET_KEY' },
   { key: 'spa', name: 'WTS-Spa', worker: 'wts-spa', db: 'wtsspa', secretKey: 'WTSSPA_SECRET_KEY' },
