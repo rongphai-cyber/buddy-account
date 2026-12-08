@@ -29,6 +29,7 @@ import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 import { viewH } from '../../zoom';
+import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
 
 /** รายการประจำวันสินค้า (คู่มือบทที่ 14 S-IC-06/08/10 + เพิ่ม/ลดต้นทุน) — สต๊อกคำนวณสดจากเอกสาร */
 const MENU = 'IC.TRN';
@@ -120,6 +121,7 @@ export function StockDocFormPage({ cls }: { cls: StockKind['cls'] }) {
   const [h, setH] = useState<Head | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
   const [tab, setTab] = useState('lines');
+  const fileTab = useAttachTab('doc', id);
   useLineNoteHotkey();
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
@@ -263,8 +265,8 @@ export function StockDocFormPage({ cls }: { cls: StockKind['cls'] }) {
             <Field label="เลขที่อ้างอิง"><input value={h.your_ref} maxLength={60} disabled={ro} onChange={(e) => set({ your_ref: e.target.value })} /></Field>
           </div>
         </div>
-        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'lines', label: 'รายการสินค้า', badge: used.length || undefined }, ...(cls !== 'RL' ? [{ key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }] : [])]} />
-        {tab === 'gl' ? <PostingTab id={id} path={K.path} editing={!ro} bodyOf={bodyOf} /> : <div className="table-wrap lines">
+        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'lines', label: 'รายการสินค้า', badge: used.length || undefined }, ...(cls !== 'RL' ? [{ key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }] : []), fileTab]} />
+        {tab === 'files' ? <AttachmentsTab kind="doc" id={id} /> : tab === 'gl' ? <PostingTab id={id} path={K.path} editing={!ro} bodyOf={bodyOf} /> : <div className="table-wrap lines">
           <table className="grid">
             <thead><tr><th style={{ width: 30 }}>#</th><th style={{ width: 150 }}>รหัสสินค้า</th><th style={{ minWidth: jobOn ? 160 : undefined }}>รายละเอียด</th>{cls !== 'RL' && <th style={{ width: 72 }} title="คลัง (แสดงรหัส)">คลัง</th>}
               {cls === 'CA' ? <><th style={{ width: 280 }}>ล็อตรับเข้า (FIFO)</th><th className="r" style={{ width: 150 }}>เพิ่ม(+)/ลด(−) ต้นทุน</th></>

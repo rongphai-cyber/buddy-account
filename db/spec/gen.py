@@ -82,6 +82,8 @@ def gen_pg():
             defs.append('  CHECK (debit >= 0 AND credit >= 0 AND (debit = 0 OR credit = 0))')
         if t.name == 'doc_settlement':
             defs.append('  CHECK ((payment_header_id IS NULL) <> (payment_journal_id IS NULL))')
+        if t.name == 'doc_attachment':
+            defs.append('  CHECK ((header_id IS NULL) <> (journal_id IS NULL))')
         if t.name == 'md_doc_number_block':
             defs.append('  CHECK (range_start <= next_no AND next_no <= range_end + 1)')
         L.append(',\n'.join(defs))

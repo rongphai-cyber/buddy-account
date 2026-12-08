@@ -148,6 +148,64 @@
 ]
 },
 {
+"th": "วันที่",
+"n": 121,
+"files": [
+"apps/web/src/components/Attachments.tsx",
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/components/DocTaxTabs.tsx",
+"apps/web/src/components/JournalPicker.tsx",
+"apps/web/src/components/Movements.tsx",
+"apps/web/src/components/VatHistory.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankRecon.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/DepositPick.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/reports/JournalBook.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/reports/ReportCenter.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/RepostPanel.tsx",
+"apps/web/src/pages/tax/Etax.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/commission.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/register.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"apps/server/src/modules/reports/stock.ts",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "บันทึก",
 "n": 120,
 "files": [
@@ -215,63 +273,6 @@
 "apps/web/src/pages/settings/Users.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx"
-]
-},
-{
-"th": "วันที่",
-"n": 120,
-"files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/components/DocTaxTabs.tsx",
-"apps/web/src/components/JournalPicker.tsx",
-"apps/web/src/components/Movements.tsx",
-"apps/web/src/components/VatHistory.tsx",
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankRecon.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/DepositPick.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/reports/JournalBook.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/reports/ReportCenter.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/settings/RepostPanel.tsx",
-"apps/web/src/pages/tax/Etax.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/reports/analysis.ts",
-"apps/server/src/modules/reports/commission.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/register.ts",
-"apps/server/src/modules/reports/settle-detail.ts",
-"apps/server/src/modules/reports/stock.ts",
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -880,6 +881,44 @@
 ]
 },
 {
+"th": "เอกสาร",
+"n": 50,
+"files": [
+"apps/web/src/unsaved.tsx",
+"apps/web/src/components/Attachments.tsx",
+"apps/web/src/components/DocEdit.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankRecon.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/Sync.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"apps/web/src/pages/tax/Wht50.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/modules/ai.ts",
+"apps/server/src/modules/attachments.ts",
+"apps/server/src/modules/neighbors.ts",
+"apps/server/src/modules/notes.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/docs/engine.ts",
+"apps/server/src/modules/docs/routes.ts",
+"apps/server/src/modules/docs/substitute.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/stock.ts"
+]
+},
+{
 "th": "จ่าย",
 "n": 49,
 "files": [
@@ -908,42 +947,6 @@
 "apps/server/src/modules/docs/settle.ts",
 "apps/server/src/modules/reports/stock.ts",
 "packages/core/src/bank-statement.ts"
-]
-},
-{
-"th": "เอกสาร",
-"n": 48,
-"files": [
-"apps/web/src/unsaved.tsx",
-"apps/web/src/components/DocEdit.tsx",
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankRecon.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/settings/Sync.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"apps/web/src/pages/tax/Wht50.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/owned.ts",
-"apps/server/src/modules/ai.ts",
-"apps/server/src/modules/neighbors.ts",
-"apps/server/src/modules/notes.ts",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/docs/engine.ts",
-"apps/server/src/modules/docs/routes.ts",
-"apps/server/src/modules/docs/substitute.ts",
-"apps/server/src/modules/gl/fiscal-years.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/stock.ts"
 ]
 },
 {
@@ -1832,6 +1835,30 @@
 ]
 },
 {
+"th": "ใบสำคัญ",
+"n": 26,
+"files": [
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankRecon.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Books.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Backup.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/modules/attachments.ts",
+"apps/server/src/modules/neighbors.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/gl/journals.ts"
+]
+},
+{
 "th": "รหัสสินค้า",
 "n": 25,
 "files": [
@@ -1878,29 +1905,6 @@
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/web/src/pages/settings/DataTables.tsx",
 "apps/web/src/pages/tax/Wht50.tsx"
-]
-},
-{
-"th": "ใบสำคัญ",
-"n": 25,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankRecon.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Books.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Backup.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/server/src/owned.ts",
-"apps/server/src/modules/neighbors.ts",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/gl/fiscal-years.ts",
-"apps/server/src/modules/gl/journals.ts"
 ]
 },
 {
@@ -7648,6 +7652,14 @@
 ]
 },
 {
+"th": "ลบไฟล์",
+"n": 4,
+"files": [
+"apps/web/src/components/Attachments.tsx",
+"apps/server/src/storage/files.ts"
+]
+},
+{
 "th": "ล้างยืนยันตัวตนสองขั้น",
 "n": 4,
 "files": [
@@ -11080,6 +11092,13 @@
 "files": [
 "apps/web/src/pages/settings/Packages.tsx",
 "apps/web/src/pages/settings/Usage.tsx"
+]
+},
+{
+"th": "ไฟล์แนบ",
+"n": 3,
+"files": [
+"apps/server/src/modules/attachments.ts"
 ]
 },
 {
@@ -16336,10 +16355,11 @@
 ]
 },
 {
-"th": "ลบไฟล์",
+"th": "ลบไฟล์แนบ",
 "n": 2,
 "files": [
-"apps/server/src/storage/files.ts"
+"apps/web/src/components/Attachments.tsx",
+"packages/core/src/activity-actions.ts"
 ]
 },
 {
@@ -22716,6 +22736,13 @@
 ]
 },
 {
+"th": "PDF รูป (JPG PNG WEBP) Excel Word หรือ CSV",
+"n": 1,
+"files": [
+"apps/server/src/modules/attachments.ts"
+]
+},
+{
 "th": "PGlite ไม่รองรับ stream",
 "n": 1,
 "files": [
@@ -23969,6 +23996,20 @@
 ]
 },
 {
+"th": "{0} มีไฟล์แนบครบ {1} ไฟล์แล้ว — ลบไฟล์เดิม หรือรวมหลายหน้าเป็น PDF ไฟล์เดียว",
+"n": 1,
+"files": [
+"apps/server/src/modules/attachments.ts"
+]
+},
+{
+"th": "{0} ยกเลิกแล้ว — เปิดดูไฟล์แนบได้ แต่เพิ่ม/ลบไม่ได้",
+"n": 1,
+"files": [
+"apps/server/src/modules/attachments.ts"
+]
+},
+{
 "th": "{0} ยังเปิดจาก Hub ไม่ได้",
 "n": 1,
 "files": [
@@ -24253,6 +24294,13 @@
 "n": 1,
 "files": [
 "packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "{0} ใหญ่ {1} เกิน {2} — ย่อหรือแบ่งไฟล์ก่อนแนบ",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
 ]
 },
 {
@@ -24848,6 +24896,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "{0}: แนบได้เฉพาะ PDF รูป (JPG PNG WEBP) Excel Word หรือ CSV",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
 ]
 },
 {
@@ -26108,6 +26163,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalImport.tsx"
+]
+},
+{
+"th": "· ใช้แล้ว {0}/{1} ไฟล์ รวม {2}",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
 ]
 },
 {
@@ -28092,6 +28154,13 @@
 ]
 },
 {
+"th": "ขนาดเดิม",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "ขยายเมนู",
 "n": 1,
 "files": [
@@ -29237,6 +29306,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/Signup.tsx"
+]
+},
+{
+"th": "ข้อมูลไฟล์ไม่ถูกต้อง — เลือกไฟล์ใหม่",
+"n": 1,
+"files": [
+"apps/server/src/modules/attachments.ts"
 ]
 },
 {
@@ -34434,6 +34510,13 @@
 ]
 },
 {
+"th": "ชื่อไฟล์",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "ชุดซ้อนชุดต้องใช้ระดับต่างกัน",
 "n": 1,
 "files": [
@@ -35309,6 +35392,13 @@
 ]
 },
 {
+"th": "ดาวน์โหลด",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "ดาวน์โหลด XML ฉบับนี้",
 "n": 1,
 "files": [
@@ -35320,6 +35410,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/Etax.tsx"
+]
+},
+{
+"th": "ดาวน์โหลด {0}",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
 ]
 },
 {
@@ -46264,6 +46361,13 @@
 ]
 },
 {
+"th": "ผู้แนบ",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "ผู้โอน/ผู้รับ",
 "n": 1,
 "files": [
@@ -51843,6 +51947,13 @@
 ]
 },
 {
+"th": "ยังไม่มีไฟล์แนบ",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "ยังไม่ยืนยัน",
 "n": 1,
 "files": [
@@ -55574,6 +55685,13 @@
 ]
 },
 {
+"th": "รับไฟล์ PDF รูป (JPG PNG WEBP) Excel Word CSV · ไม่เกิน {0} ต่อไฟล์ · สูงสุด {1} ไฟล์ต่อเอกสาร · รูปย่อและบีบอัดให้อัตโนมัติ {2}",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "ราคา/ปี",
 "n": 1,
 "files": [
@@ -57422,10 +57540,31 @@
 ]
 },
 {
+"th": "ลบ {0}",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
+"th": "ลบ {0} ออกจาก {1}? ลบแล้วนำกลับไม่ได้",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "ลบ {0} ออกจากระบบ?",
 "n": 1,
 "files": [
 "apps/web/src/components/DocDelete.tsx"
+]
+},
+{
+"th": "ลบ {0} แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
 ]
 },
 {
@@ -63596,6 +63735,13 @@
 ]
 },
 {
+"th": "หรือลากไฟล์มาวางที่นี่",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "หรือเลขที่ใบกำกับของผู้จำหน่าย",
 "n": 1,
 "files": [
@@ -65234,6 +65380,13 @@
 ]
 },
 {
+"th": "อ่านไฟล์ไม่ได้ — เลือกไฟล์ใหม่",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "อ่านไม่ได้ {0} แถว — แก้การจับคู่คอลัมน์/รูปแบบวันที่ หรือแก้แฟ้ม",
 "n": 1,
 "files": [
@@ -65469,6 +65622,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Packages.tsx"
+]
+},
+{
+"th": "เก็บจริง",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
 ]
 },
 {
@@ -73270,6 +73430,13 @@
 ]
 },
 {
+"th": "เอกสารยกเลิกแล้ว — เปิดดูไฟล์แนบได้ แต่เพิ่ม/ลบไม่ได้",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "เอกสารรอส่ง",
 "n": 1,
 "files": [
@@ -74244,6 +74411,27 @@
 },
 {
 "th": "แนบแฟ้ม",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "แนบได้สูงสุด {0} ไฟล์ต่อเอกสาร — {1} ไม่ได้แนบ (รวมหลายหน้าเป็น PDF ไฟล์เดียว หรือลบไฟล์เดิมก่อน)",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
+"th": "แนบได้เฉพาะ {0}",
+"n": 1,
+"files": [
+"apps/server/src/modules/attachments.ts"
+]
+},
+{
+"th": "แนบไฟล์",
 "n": 1,
 "files": [
 "packages/core/src/activity-actions.ts"
@@ -78184,6 +78372,13 @@
 ]
 },
 {
+"th": "ไฟล์ \"{0}\" ไม่ใช่ {1} จริง — เปิดไฟล์ตรวจ แล้วบันทึกใหม่เป็น {2}",
+"n": 1,
+"files": [
+"apps/server/src/modules/attachments.ts"
+]
+},
+{
 "th": "ไฟล์ MB",
 "n": 1,
 "files": [
@@ -78191,10 +78386,38 @@
 ]
 },
 {
+"th": "ไฟล์ว่าง",
+"n": 1,
+"files": [
+"apps/server/src/modules/attachments.ts"
+]
+},
+{
+"th": "ไฟล์ว่าง — เลือกไฟล์ใหม่",
+"n": 1,
+"files": [
+"apps/server/src/modules/attachments.ts"
+]
+},
+{
 "th": "ไฟล์โอนธนาคาร",
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
+"th": "ไฟล์ใหญ่เกิน {0} MB (ไฟล์นี้ {1} MB) — ย่อหรือแบ่งไฟล์ก่อนแนบ",
+"n": 1,
+"files": [
+"apps/server/src/modules/attachments.ts"
+]
+},
+{
+"th": "ไฟล์ใหญ่เกิน {0} MB — ย่อหรือแบ่งไฟล์ก่อนแนบ",
+"n": 1,
+"files": [
+"apps/server/src/modules/attachments.ts"
 ]
 },
 {
@@ -79371,6 +79594,13 @@
 "n": 1,
 "files": [
 "packages/core/src/journal-import.ts"
+]
+},
+{
+"th": "ไม่มีชื่อไฟล์",
+"n": 1,
+"files": [
+"apps/server/src/modules/attachments.ts"
 ]
 },
 {
@@ -81467,6 +81697,13 @@
 ]
 },
 {
+"th": "⏳ กำลังส่ง {0} …",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "ⓘ ดูรายละเอียด",
 "n": 1,
 "files": [
@@ -82062,6 +82299,13 @@
 ]
 },
 {
+"th": "＋ เลือกไฟล์แนบ",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
 "th": "🎨 สไตล์ของฉัน",
 "n": 1,
 "files": [
@@ -82143,6 +82387,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "📎 บันทึกเอกสารก่อน (F9) แล้วจึงแนบไฟล์ได้ — ไฟล์แนบบันทึกทันทีที่เลือก ไม่ต้องกดบันทึกซ้ำ",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
+]
+},
+{
+"th": "📎 ไฟล์แนบ",
+"n": 1,
+"files": [
+"apps/web/src/components/Attachments.tsx"
 ]
 },
 {

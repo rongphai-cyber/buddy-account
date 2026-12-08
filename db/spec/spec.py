@@ -1170,6 +1170,20 @@ add(T('doc_settlement', 'การตัดชำระหนี้ (ใบเ�
 ], uniq=[('payment_header_id','payment_journal_id','invoice_header_id')], idx=[('invoice_header_id',)],
  note='ต้องมี payment_header_id หรือ payment_journal_id อย่างใดอย่างหนึ่ง (CHECK)'))
 
+add(T('doc_attachment', 'ไฟล์แนบของเอกสาร/ใบสำคัญ (เจ้าของ 08/12/2569 "แนบไฟล์เอกสารเพื่อประกอบการบันทึกหรือเป็นหลักฐาน") — PDF รูป Excel Word ไม่เกิน 10 MB ต่อไฟล์ สูงสุด 10 ไฟล์ต่อเอกสาร · รูปย่อ/บีบอัดก่อนส่ง', 'doc', express='(ใหม่)', cols=[
+  lk('header_id', 'doc_header', 'เอกสาร (ขาย ซื้อ มัดจำ รับ/จ่ายชำระ ธนาคาร ฯลฯ)'),
+  lk('journal_id', 'gl_journal', 'หรือ ใบสำคัญลงบัญชี'),
+  C('line_no', 'smallint', nn=True, th='ลำดับไฟล์'),
+  C('name', 'str200', nn=True, th='ชื่อไฟล์เดิม'),
+  C('mime', 'str100', nn=True, th='ชนิดไฟล์ เช่น application/pdf image/jpeg'),
+  C('original_bytes', 'int', nn=True, th='ขนาดไฟล์ก่อนบีบอัด (ไบต์)'),
+  C('bytes', 'int', nn=True, th='ขนาดที่เก็บจริงหลังบีบอัด (ไบต์)'),
+  C('encoding', 'code10', th='gzip = เก็บแบบบีบอัด (คลายก่อนส่งให้ผู้ใช้) · ว่าง = เก็บตามเดิม', chk="encoding IN ('gzip')"),
+  C('data', 'text', nn=True, d="''", th='ไฟล์ (base64) — ว่างเมื่อเก็บในที่เก็บไฟล์ (storage_key)'),
+  C('storage_key', 'str200', th='ที่อยู่ไฟล์ในที่เก็บไฟล์ R2 <company_id>/attachment/<uuid>.<ext> (docs/20) — ว่าง = ไฟล์อยู่ในช่อง data'),
+], idx=[('header_id',), ('journal_id',)],
+ note='ต้องมี header_id หรือ journal_id อย่างใดอย่างหนึ่ง (CHECK) · ลบไฟล์ = ตั้ง deleted_at + ล้างข้อมูลไฟล์'))
+
 add(T('doc_payment', 'วิธีรับ/จ่ายเงินของเอกสาร (เงินสด เช็ค โอน หัก ณ ที่จ่าย …)', 'doc', express='ARRCPCQ / APRCPCQ', cols=[
   lk('header_id', 'doc_header', 'เอกสาร (RE PS AI AE HS HP OI OE DP)', 'RCPNUM', nn=True),
   C('line_no', 'smallint', nn=True, th='ลำดับ'),

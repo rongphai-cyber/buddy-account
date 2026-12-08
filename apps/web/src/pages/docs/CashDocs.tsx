@@ -38,6 +38,7 @@ import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 import { viewH } from '../../zoom';
+import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
 
 const kindOf = (path: string) => CASH_KINDS.find((k) => k.path === path)!;
 const partyEndpoint = (K: CashKind) => (K.party === 'customer' ? '/api/v1/customers' : '/api/v1/suppliers');
@@ -139,6 +140,7 @@ export function CashFormPage({ path }: { path: string }) {
   const [whts, setWhts] = useState<Wht[]>([]);
   const [whtDef, setWhtDef] = useState<WhtDefaults>(WHT_DEFAULTS);
   const [tab, setTab] = useState('lines');
+  const fileTab = useAttachTab('doc', id);
   useLineNoteHotkey();
   const [vatCheck, setVatCheck] = useState<string | null>(null);
   const [err, setErr] = useState<unknown>(null);
@@ -393,7 +395,7 @@ export function CashFormPage({ path }: { path: string }) {
         {!id && !readOnly && <HoldNote party={K.party} partyId={h.party?.id} cls={K.cls} />}
         <Tabs active={tab} onChange={setTab} tabs={[{ key: 'lines', label: K.deposit ? 'รายการมัดจำ' : `รายการ${K.module === 'AR' ? 'รายได้' : 'ค่าใช้จ่าย'}`, badge: used.length || undefined },
           { key: 'pay', label: 'ชำระโดยอื่น ๆ (เช็ค/โอน)', badge: pays.length || undefined }, ...(K.whtEntries ? [{ key: 'wht', label: 'ภาษีหัก ณ ที่จ่าย', badge: whts.length || undefined }] : []),
-          ...(K.deposit && id ? [{ key: 'used', label: K.cls === 'AI' ? 'หักในบิล/ใบเสร็จ/คืนเงินแล้ว' : 'หักในบิลแล้ว', badge: cur.data?.used_by.length || undefined }] : []), ...(id ? [{ key: 'vat', label: vatTabLabel(K.cls) }] : []), { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }]} />
+          ...(K.deposit && id ? [{ key: 'used', label: K.cls === 'AI' ? 'หักในบิล/ใบเสร็จ/คืนเงินแล้ว' : 'หักในบิลแล้ว', badge: cur.data?.used_by.length || undefined }] : []), ...(id ? [{ key: 'vat', label: vatTabLabel(K.cls) }] : []), { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }, fileTab]} />
         {tab === 'lines' && noLines && <div className="notebox">เอกสารนี้ย้ายมาจากระบบเดิมโดยไม่มีรายการ (ระบบเดิมเก็บเฉพาะยอดเงิน) — แสดงยอดตามเอกสาร · แก้ไขไม่ได้ ยกเลิกหรือดูการลงบัญชีได้ตามปกติ</div>}
         {tab === 'lines' && <div className="table-wrap lines">
           <table className="grid">
@@ -422,6 +424,7 @@ export function CashFormPage({ path }: { path: string }) {
             {cur.data.used_by.length > 0 && <tfoot><tr><td colSpan={3} className="r">คงเหลือ</td><td className="r"><b><Money v={cur.data.remaining} /></b></td></tr></tfoot>}</table></div>}
         {tab === 'vat' && id && <DocVatTab headerId={id} cls={K.cls} />}
         {tab === 'gl' && <PostingTab id={id} path={K.path} editing={!ro} bodyOf={bodyOf} />}
+        {tab === 'files' && <AttachmentsTab kind="doc" id={id} />}
         <div className="trade-foot">
           {calc && <table className="totals-table"><tbody>
             <tr><td>จำนวนเงิน</td><td className="r"><Money v={calc.amount} /></td></tr>

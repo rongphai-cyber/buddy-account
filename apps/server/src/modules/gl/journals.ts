@@ -190,6 +190,7 @@ export async function deleteJournal(db: Db, ctx: { companyId: string; userId: st
     for (const t of ['gl_journal_line', 'tax_vat_entry', 'tax_wht_entry'] as const)
       await tx.updateTable(t).set(gone).where('journal_id', '=', id).where('deleted_at', 'is', null).execute();
     await tx.updateTable('doc_settlement').set(gone).where('payment_journal_id', '=', id).where('deleted_at', 'is', null).execute();
+    await tx.updateTable('doc_attachment').set(gone).where('journal_id', '=', id).where('deleted_at', 'is', null).execute();   // ไฟล์แนบ (HANDOFF 272)
     await tx.updateTable('gl_journal').set(gone).where('id', '=', id).execute();
     await logActivity(tx, ctx, { module: 'GL', action: 'DELETE', docNo: j.voucher_no, table: 'gl_journal', rowId: id, detail: { reason, voucher_date: String(j.voucher_date).slice(0, 10), total: j.total_debit } });
     return { ok: true, doc_no: j.voucher_no };

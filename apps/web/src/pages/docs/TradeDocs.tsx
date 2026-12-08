@@ -39,6 +39,7 @@ import { useWorkRangeState } from '../../workRange';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 import { confirmLeave } from '../../unsaved';
 import { viewH } from '../../zoom';
+import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
 
 const kindOf = (path: string) => TRADE_KINDS.find((k) => k.path === path)!;
 const partyEndpoint = (K: TradeKind) => (K.party === 'customer' ? '/api/v1/customers' : '/api/v1/suppliers');
@@ -291,6 +292,7 @@ export function TradeFormPage({ path }: { path: string }) {
   /** หักเงินมัดจำ: ใบมัดจำ → ยอดที่หัก */
   const [deps, setDeps] = useState<Record<string, string>>({});
   const [tab, setTab] = useState('lines');
+  const fileTab = useAttachTab('doc', id);
   useLineNoteHotkey();
   /** ซื้อเงินสด: ภาษีหัก ณ ที่จ่าย (รายละเอียด) · ขายเงินสด: ยอดที่ลูกค้าหักไว้ · หลังบันทึก: เปิดรายการภาษีซื้อให้ตรวจ */
   const [whts, setWhts] = useState<Wht[]>([]);
@@ -615,7 +617,7 @@ export function TradeFormPage({ path }: { path: string }) {
           ...(K.order && K.cls !== 'QT' && id ? [{ key: 'delivered', label: K.module === 'AR' ? 'ส่งแล้ว / ยกเลิกยอด' : 'รับแล้ว / ยกเลิกยอด', badge: cur.data?.deliveries.length || undefined }] : []),
           ...(id && !K.payments && !K.order ? [{ key: 'settle', label: `รายการ${K.module === 'AR' ? 'รับ' : 'จ่าย'}ชำระ`, badge: cur.data?.settlements.length || undefined }] : []),
           ...(K.cls === 'HP' ? [{ key: 'wht', label: 'ภาษีหัก ณ ที่จ่าย', badge: whts.length || undefined }] : []), ...(id && !K.order && VAT_KIND_OF[K.cls] ? [{ key: 'vat', label: vatTabLabel(K.cls) }] : []),
-          ...(id && (K.cls === 'RR' || K.cls === 'CP') ? [{ key: 'whtb', label: 'รายการภาษีหัก ณ ที่จ่าย' }] : []), ...(!K.order ? [{ key: 'gl', label: id && readOnly ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }] : [])]} />
+          ...(id && (K.cls === 'RR' || K.cls === 'CP') ? [{ key: 'whtb', label: 'รายการภาษีหัก ณ ที่จ่าย' }] : []), ...(!K.order ? [{ key: 'gl', label: id && readOnly ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }] : []), fileTab]} />
         {tab === 'lines' && noLines && <div className="notebox">เอกสารนี้ย้ายมาจากระบบเดิมโดยไม่มีรายการสินค้า (ระบบเดิมเก็บเฉพาะยอดเงิน) — แสดงยอดตามเอกสาร · แก้ไขไม่ได้ ยกเลิกหรือดูการลงบัญชีได้ตามปกติ</div>}
         {tab === 'lines' && <div className="table-wrap lines">
           <table className="grid">
@@ -702,6 +704,7 @@ export function TradeFormPage({ path }: { path: string }) {
         {tab === 'vat' && id && abbr.length > 0 && <AbbrTable rows={abbr} />}
         {tab === 'vat' && id && <DocVatTab headerId={id} cls={K.cls} vatBasis={h.vat_basis} />}
         {tab === 'gl' && <PostingTab id={id} path={K.path} editing={!readOnly} bodyOf={bodyOf} />}
+        {tab === 'files' && <AttachmentsTab kind="doc" id={id} />}
         <div className="trade-foot">
           {calc && <table className="totals-table"><tbody>
             <tr><td>จำนวนเงิน</td><td className="r"><Money v={calc.amount} /></td></tr>

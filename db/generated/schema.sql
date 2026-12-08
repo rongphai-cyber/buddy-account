@@ -3788,6 +3788,53 @@ COMMENT ON COLUMN doc_settlement.origin_device_id IS 'เครื่องท�
 CREATE UNIQUE INDEX uq_doc_settlement_payment_header_payment_journal_invoice_hea ON doc_settlement (COALESCE(payment_header_id, '00000000-0000-0000-0000-000000000000'::uuid), COALESCE(payment_journal_id, '00000000-0000-0000-0000-000000000000'::uuid), invoice_header_id) WHERE deleted_at IS NULL;
 CREATE INDEX ix_doc_settlement_invoice_header ON doc_settlement (invoice_header_id);
 
+-- doc_attachment: ไฟล์แนบของเอกสาร/ใบสำคัญ (เจ้าของ 08/12/2569 "แนบไฟล์เอกสารเพื่อประกอบการบันทึกหรือเป็นหลักฐาน") — PDF รูป Excel Word ไม่เกิน 10 MB ต่อไฟล์ สูงสุด 10 ไฟล์ต่อเอกสาร · รูปย่อ/บีบอัดก่อนส่ง  [Express: (ใหม่)]
+CREATE TABLE doc_attachment (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  company_id uuid NOT NULL,
+  header_id uuid,
+  journal_id uuid,
+  line_no smallint NOT NULL,
+  name varchar(200) NOT NULL,
+  mime varchar(100) NOT NULL,
+  original_bytes integer NOT NULL,
+  bytes integer NOT NULL,
+  encoding varchar(10) CHECK (encoding IN ('gzip')),
+  data text DEFAULT '' NOT NULL,
+  storage_key varchar(200),
+  created_at timestamptz DEFAULT now() NOT NULL,
+  created_by uuid,
+  updated_at timestamptz DEFAULT now() NOT NULL,
+  updated_by uuid,
+  row_version bigint DEFAULT 1 NOT NULL,
+  deleted_at timestamptz,
+  origin_device_id uuid,
+  PRIMARY KEY (id),
+  CHECK ((header_id IS NULL) <> (journal_id IS NULL))
+);
+COMMENT ON TABLE doc_attachment IS 'ไฟล์แนบของเอกสาร/ใบสำคัญ (เจ้าของ 08/12/2569 "แนบไฟล์เอกสารเพื่อประกอบการบันทึกหรือเป็นหลักฐาน") — PDF รูป Excel Word ไม่เกิน 10 MB ต่อไฟล์ สูงสุด 10 ไฟล์ต่อเอกสาร · รูปย่อ/บีบอัดก่อนส่ง | Express: (ใหม่) | ต้องมี header_id หรือ journal_id อย่างใดอย่างหนึ่ง (CHECK) · ลบไฟล์ = ตั้ง deleted_at + ล้างข้อมูลไฟล์';
+COMMENT ON COLUMN doc_attachment.id IS 'รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน)';
+COMMENT ON COLUMN doc_attachment.company_id IS 'บริษัท';
+COMMENT ON COLUMN doc_attachment.header_id IS 'เอกสาร (ขาย ซื้อ มัดจำ รับ/จ่ายชำระ ธนาคาร ฯลฯ)';
+COMMENT ON COLUMN doc_attachment.journal_id IS 'หรือ ใบสำคัญลงบัญชี';
+COMMENT ON COLUMN doc_attachment.line_no IS 'ลำดับไฟล์';
+COMMENT ON COLUMN doc_attachment.name IS 'ชื่อไฟล์เดิม';
+COMMENT ON COLUMN doc_attachment.mime IS 'ชนิดไฟล์ เช่น application/pdf image/jpeg';
+COMMENT ON COLUMN doc_attachment.original_bytes IS 'ขนาดไฟล์ก่อนบีบอัด (ไบต์)';
+COMMENT ON COLUMN doc_attachment.bytes IS 'ขนาดที่เก็บจริงหลังบีบอัด (ไบต์)';
+COMMENT ON COLUMN doc_attachment.encoding IS 'gzip = เก็บแบบบีบอัด (คลายก่อนส่งให้ผู้ใช้) · ว่าง = เก็บตามเดิม';
+COMMENT ON COLUMN doc_attachment.data IS 'ไฟล์ (base64) — ว่างเมื่อเก็บในที่เก็บไฟล์ (storage_key)';
+COMMENT ON COLUMN doc_attachment.storage_key IS 'ที่อยู่ไฟล์ในที่เก็บไฟล์ R2 <company_id>/attachment/<uuid>.<ext> (docs/20) — ว่าง = ไฟล์อยู่ในช่อง data';
+COMMENT ON COLUMN doc_attachment.created_at IS 'เวลาสร้าง';
+COMMENT ON COLUMN doc_attachment.created_by IS 'ผู้สร้าง [Express: CREBY]';
+COMMENT ON COLUMN doc_attachment.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
+COMMENT ON COLUMN doc_attachment.updated_by IS 'ผู้แก้ไขล่าสุด [Express: USERID]';
+COMMENT ON COLUMN doc_attachment.row_version IS 'เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict)';
+COMMENT ON COLUMN doc_attachment.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
+COMMENT ON COLUMN doc_attachment.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
+CREATE INDEX ix_doc_attachment_header ON doc_attachment (header_id);
+CREATE INDEX ix_doc_attachment_journal ON doc_attachment (journal_id);
+
 -- doc_payment: วิธีรับ/จ่ายเงินของเอกสาร (เงินสด เช็ค โอน หัก ณ ที่จ่าย …)  [Express: ARRCPCQ / APRCPCQ]
 CREATE TABLE doc_payment (
   id uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -7043,6 +7090,16 @@ ALTER TABLE doc_settlement ADD CONSTRAINT fk_doc_settlement_created_by FOREIGN K
 CREATE INDEX IF NOT EXISTS ix_fk_doc_settlement_created_by ON doc_settlement (created_by);
 ALTER TABLE doc_settlement ADD CONSTRAINT fk_doc_settlement_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_doc_settlement_updated_by ON doc_settlement (updated_by);
+ALTER TABLE doc_attachment ADD CONSTRAINT fk_doc_attachment_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_doc_attachment_company_id ON doc_attachment (company_id);
+ALTER TABLE doc_attachment ADD CONSTRAINT fk_doc_attachment_header_id FOREIGN KEY (header_id) REFERENCES doc_header(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_doc_attachment_header_id ON doc_attachment (header_id);
+ALTER TABLE doc_attachment ADD CONSTRAINT fk_doc_attachment_journal_id FOREIGN KEY (journal_id) REFERENCES gl_journal(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_doc_attachment_journal_id ON doc_attachment (journal_id);
+ALTER TABLE doc_attachment ADD CONSTRAINT fk_doc_attachment_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_doc_attachment_created_by ON doc_attachment (created_by);
+ALTER TABLE doc_attachment ADD CONSTRAINT fk_doc_attachment_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_doc_attachment_updated_by ON doc_attachment (updated_by);
 ALTER TABLE doc_payment ADD CONSTRAINT fk_doc_payment_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_doc_payment_company_id ON doc_payment (company_id);
 ALTER TABLE doc_payment ADD CONSTRAINT fk_doc_payment_header_id FOREIGN KEY (header_id) REFERENCES doc_header(id) DEFERRABLE INITIALLY DEFERRED;
@@ -7807,6 +7864,7 @@ CREATE TRIGGER trg_md_note_ver BEFORE UPDATE ON md_note FOR EACH ROW EXECUTE FUN
 CREATE TRIGGER trg_doc_link_ver BEFORE UPDATE ON doc_link FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_doc_bill_item_ver BEFORE UPDATE ON doc_bill_item FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_doc_settlement_ver BEFORE UPDATE ON doc_settlement FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
+CREATE TRIGGER trg_doc_attachment_ver BEFORE UPDATE ON doc_attachment FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_doc_payment_ver BEFORE UPDATE ON doc_payment FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_doc_abbr_invoice_ver BEFORE UPDATE ON doc_abbr_invoice FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_doc_charge_ver BEFORE UPDATE ON doc_charge FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
@@ -7935,6 +7993,7 @@ CREATE TRIGGER trg_md_note_log AFTER INSERT OR UPDATE ON md_note FOR EACH ROW EX
 CREATE TRIGGER trg_doc_link_log AFTER INSERT OR UPDATE ON doc_link FOR EACH ROW EXECUTE FUNCTION sync_log_change();
 CREATE TRIGGER trg_doc_bill_item_log AFTER INSERT OR UPDATE ON doc_bill_item FOR EACH ROW EXECUTE FUNCTION sync_log_change();
 CREATE TRIGGER trg_doc_settlement_log AFTER INSERT OR UPDATE ON doc_settlement FOR EACH ROW EXECUTE FUNCTION sync_log_change();
+CREATE TRIGGER trg_doc_attachment_log AFTER INSERT OR UPDATE ON doc_attachment FOR EACH ROW EXECUTE FUNCTION sync_log_change();
 CREATE TRIGGER trg_doc_payment_log AFTER INSERT OR UPDATE ON doc_payment FOR EACH ROW EXECUTE FUNCTION sync_log_change();
 CREATE TRIGGER trg_doc_abbr_invoice_log AFTER INSERT OR UPDATE ON doc_abbr_invoice FOR EACH ROW EXECUTE FUNCTION sync_log_change();
 CREATE TRIGGER trg_doc_charge_log AFTER INSERT OR UPDATE ON doc_charge FOR EACH ROW EXECUTE FUNCTION sync_log_change();
@@ -8033,6 +8092,7 @@ CREATE TRIGGER trg_md_note_del AFTER DELETE ON md_note FOR EACH ROW EXECUTE FUNC
 CREATE TRIGGER trg_doc_link_del AFTER DELETE ON doc_link FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
 CREATE TRIGGER trg_doc_bill_item_del AFTER DELETE ON doc_bill_item FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
 CREATE TRIGGER trg_doc_settlement_del AFTER DELETE ON doc_settlement FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
+CREATE TRIGGER trg_doc_attachment_del AFTER DELETE ON doc_attachment FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
 CREATE TRIGGER trg_doc_payment_del AFTER DELETE ON doc_payment FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
 CREATE TRIGGER trg_doc_abbr_invoice_del AFTER DELETE ON doc_abbr_invoice FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
 CREATE TRIGGER trg_doc_charge_del AFTER DELETE ON doc_charge FOR EACH ROW EXECUTE FUNCTION sync_log_delete();
@@ -8130,6 +8190,7 @@ CREATE TRIGGER trg_md_note_rid BEFORE INSERT ON md_note FOR EACH ROW EXECUTE FUN
 CREATE TRIGGER trg_doc_link_rid BEFORE INSERT ON doc_link FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_doc_bill_item_rid BEFORE INSERT ON doc_bill_item FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_doc_settlement_rid BEFORE INSERT ON doc_settlement FOR EACH ROW EXECUTE FUNCTION sync_row_id();
+CREATE TRIGGER trg_doc_attachment_rid BEFORE INSERT ON doc_attachment FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_doc_payment_rid BEFORE INSERT ON doc_payment FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_doc_abbr_invoice_rid BEFORE INSERT ON doc_abbr_invoice FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_doc_charge_rid BEFORE INSERT ON doc_charge FOR EACH ROW EXECUTE FUNCTION sync_row_id();

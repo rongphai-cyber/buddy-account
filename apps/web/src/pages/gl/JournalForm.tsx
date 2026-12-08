@@ -23,6 +23,7 @@ import { ReasonInput } from '../../components/ReasonInput';
 import { JobSelect, showJob, useJobs } from '../../components/JobSelect';
 import { useBalanceFill } from '../../components/BalanceFill';
 import { accountNoOf, AiBillButton, type AiBillResult } from '../../components/AiBill';
+import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
 
 const FIX_AT_SOURCE = ' — แก้ที่เอกสารต้นทาง';
 /** dept_auto: แผนกที่ระบบเติมให้ (true) / ผู้ใช้เลือกเองหรือบันทึกไว้แล้ว (false) / บรรทัดใหม่ยังไม่เติม (ไม่มี) — packages/core line-department.ts */
@@ -85,6 +86,7 @@ export function JournalFormPage() {
   const [lines, setLines] = useState<Line[]>([blank(), blank()]);
   const [err, setErr] = useState<unknown>(null);
   const [tab, setTab] = useState('lines');
+  const fileTab = useAttachTab('journal', id);
   useLineNoteHotkey();
   const [cancelAsk, setCancelAsk] = useState(false);
   const [leaveAsk, setLeaveAsk] = useState<string | null>(null);
@@ -403,7 +405,7 @@ export function JournalFormPage() {
       </fieldset>
       {/* แท็บคลิกดูได้เสมอ (ข้อกำหนดเจ้าของ 31/10/2569) — ภาษีและเช็คเป็นระบบแยกจากรายการบัญชี */}
       <Tabs active={tab} onChange={setTab} tabs={[{ key: 'lines', label: 'รายการบัญชี', badge: lines.filter((l) => l.account_id).length },
-        ...TAX_TABS.map(([key, label]) => ({ key, label, badge: sums[key].isZero() ? undefined : fmt(sums[key].abs().toFixed(2)) })), ...(!isNew ? [{ key: 'history', label: 'ประวัติการแก้ไข' }] : [])]} />
+        ...TAX_TABS.map(([key, label]) => ({ key, label, badge: sums[key].isZero() ? undefined : fmt(sums[key].abs().toFixed(2)) })), ...(!isNew ? [{ key: 'history', label: 'ประวัติการแก้ไข' }] : []), fileTab]} />
       <fieldset disabled={!editable} onKeyDown={(e) => navKey(e, ed.end)} className={cx(tab === 'lines' && 'jv-lines')}>
         {tab === 'lines' && (
           <div className="table-wrap lines" ref={gridRef} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && amountMissing(e.target as HTMLElement)) { e.preventDefault(); e.stopPropagation(); return; } if (e.key === 'Enter' && (e.target as HTMLElement).dataset.last != null && !e.defaultPrevented) { e.preventDefault(); e.stopPropagation(); if (complete()) ed.end(); else addLine(); } }}>
@@ -450,6 +452,7 @@ export function JournalFormPage() {
         </div>}
       </fieldset>
       {tab === 'history' && id && <History table="gl_journal" rowId={id} />}
+      {tab === 'files' && <AttachmentsTab kind="journal" id={id} />}
       {/* ใบสำคัญจากเอกสาร (ซื้อ ขาย รับ/จ่ายชำระ …): รายการภาษี/เช็คอยู่ที่เอกสารต้นทาง — ดู และแก้เลขที่/วันที่ใบกำกับ งวดที่ยื่นได้ที่นี่ */}
       {fromDoc && (tab === 'vatP' || tab === 'vatS') && <><p className="hint">จากเอกสารต้นทาง <DocLink id={j!.source_header_id} no={j!.source_doc_no} cls={j!.source_doc_class} /></p>
         <DocVatTab key={tab} headerId={j!.source_header_id!} cls={j!.source_doc_class ?? ''} kind={tab === 'vatP' ? 'P' : 'S'} exact /></>}

@@ -1073,6 +1073,65 @@ describe('Buddy Account API (PGlite)', () => {
     for (const x of ids) expect((await call('POST', `/api/v1/sales-invoices/${x}/cancel`, { reason: 'ล้างข้อมูลทดสอบ' })).status).toBe(200);
   });
 
+  it('attachments on documents and journals (owner 08/12/2569): types checked, gzip round trip, 10 files max, other company 404, cancelled = view only, deleted with the document', async () => {
+    const books = (await call('GET', '/api/v1/gl/books')).body as Array<{ id: string; code: string }>;
+    const ty = await call('POST', '/api/v1/doc-types', { code: 'IY', doc_class: 'IV', name_th: 'ขายเชื่อ-ทดสอบไฟล์แนบ', next_no: '1', journal_book_id: books.find((b) => b.code === '03')!.id });
+    expect(ty.status).toBe(200);
+    const cus = (await call('GET', '/api/v1/customers?q=C900')).body.rows[0].id;
+    const cpu = (await call('GET', '/api/v1/items?q=01-INTL')).body.rows[0].id;
+    const iv = (await call('POST', '/api/v1/sales-invoices', { doc_type_id: ty.body.id, doc_date: '2027-10-05', party_id: cus, price_type: '2', vat_rate: 7, lines: [{ item_id: cpu, qty: 1, unit_price: 100 }] })).body as { id: string; doc_no: string };
+    expect(iv.doc_no).toBe('IY0000001');
+    const base = `/api/v1/attachments/doc/${iv.id}`;
+    const pdf = Buffer.from('%PDF-1.4\n' + 'ใบกำกับภาษีจากผู้จำหน่าย '.repeat(400) + '\n%%EOF');
+    const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
+    const up = (name: string, mime: string, body: Buffer, original_bytes?: number) => call('POST', base, { name, mime, data: body.toString('base64'), original_bytes });
+    const r1 = await up('บิลค่าเช่า.pdf', 'application/pdf', pdf);
+    expect(r1.status, JSON.stringify(r1.body)).toBe(200);
+    expect(r1.body.bytes).toBeLessThan(pdf.length / 2);                                   // ข้อความซ้ำ ๆ → เก็บแบบ gzip
+    expect((await up('slip.png', 'image/png', png, 2_500_000)).status).toBe(200);
+    // ชนิดไฟล์: ปลอมนามสกุล / ชนิดที่ไม่รับ / ใหญ่เกิน
+    expect((await up('fake.pdf', 'application/pdf', Buffer.from('<html><script>alert(1)</script>'))).body.error.message).toMatch(/ไม่ใช่ PDF จริง/);
+    expect((await up('run.exe', 'application/x-msdownload', Buffer.from('MZ'))).body.error.message).toMatch(/แนบได้เฉพาะ/);
+    expect((await up('big.pdf', 'application/pdf', Buffer.concat([Buffer.from('%PDF-'), Buffer.alloc(10 * 1024 * 1024)]))).status).toBe(400);
+    const list = (await call('GET', base)).body as { rows: Array<{ id: string; name: string; original_bytes: number; bytes: number; created_by_name: string }>; max_files: number };
+    expect(list.rows.map((x) => [x.name, x.original_bytes])).toEqual([['บิลค่าเช่า.pdf', pdf.length], ['slip.png', 2_500_000]]);
+    expect(list.max_files).toBe(10);
+    // เปิดไฟล์: ได้ไฟล์เดิมทุกไบต์ (คลาย gzip) · ชื่อไฟล์ไทย
+    const got = await app.inject({ method: 'GET', url: `${base}/${list.rows[0]!.id}`, headers: { cookie } });
+    expect(got.statusCode).toBe(200);
+    expect(got.rawPayload.equals(pdf)).toBe(true);
+    expect(got.headers['content-type']).toBe('application/pdf');
+    expect(String(got.headers['content-disposition'])).toContain(`filename*=UTF-8''${encodeURIComponent('บิลค่าเช่า.pdf')}`);
+    // ใบสำคัญที่เกิดจากเอกสาร แนบแยกได้
+    const jid = (await sql<{ journal_id: string }>`SELECT journal_id FROM doc_header WHERE id = ${iv.id}`.execute(database.db)).rows[0]!.journal_id;
+    expect((await call('POST', `/api/v1/attachments/journal/${jid}`, { name: 'jv.png', mime: 'image/png', data: png.toString('base64') })).status).toBe(200);
+    expect((await call('GET', `/api/v1/attachments/journal/${jid}`)).body.rows).toHaveLength(1);
+    // ครบ 10 ไฟล์
+    for (let i = 3; i <= 10; i++) expect((await up(`p${i}.png`, 'image/png', png)).status).toBe(200);
+    expect((await up('p11.png', 'image/png', png)).body.error.message).toMatch(/ครบ 10 ไฟล์/);
+    // ลบไฟล์ → เหลือ 9 · บันทึกประวัติ
+    expect((await call('DELETE', `${base}/${list.rows[1]!.id}`)).status).toBe(200);
+    expect((await call('GET', base)).body.rows).toHaveLength(9);
+    const acts = (await sql<{ action: string }>`SELECT action FROM sys_activity_log WHERE table_name = 'doc_attachment' AND doc_no = ${iv.doc_no}`.execute(database.db)).rows.map((x) => x.action);
+    expect(acts.filter((x) => x === 'ATTACH')).toHaveLength(11);
+    expect(acts.filter((x) => x === 'UNATTACH')).toHaveLength(1);
+    // บริษัทอื่น: ไม่เห็น/เปิด/แนบ/ลบไม่ได้
+    await call('POST', '/api/v1/auth/select', { company_id: otherCompanyId });
+    expect((await call('GET', base)).status).toBe(404);
+    expect((await call('GET', `${base}/${list.rows[0]!.id}`)).status).toBe(404);
+    expect((await up('x.png', 'image/png', png)).status).toBe(404);
+    expect((await call('DELETE', `${base}/${list.rows[0]!.id}`)).status).toBe(404);
+    await call('POST', '/api/v1/auth/select', { company_id: companyId });
+    // ยกเลิกแล้ว: ดูได้ เพิ่ม/ลบไม่ได้ · ลบเอกสาร = ไฟล์แนบลบด้วย (ทั้งของเอกสารและใบสำคัญ)
+    expect((await call('POST', `/api/v1/sales-invoices/${iv.id}/cancel`, { reason: 'ล้างข้อมูลทดสอบ' })).status).toBe(200);
+    expect((await call('GET', base)).body.rows).toHaveLength(9);
+    expect((await up('late.png', 'image/png', png)).body.error.message).toMatch(/ยกเลิกแล้ว/);
+    expect((await call('DELETE', `${base}/${list.rows[0]!.id}`)).body.error.message).toMatch(/ยกเลิกแล้ว/);
+    expect((await call('POST', `/api/v1/docs/doc/${iv.id}/delete`, { reason: 'ล้างข้อมูลทดสอบ' })).status).toBe(200);
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM doc_attachment WHERE (header_id = ${iv.id} OR journal_id = ${jid}) AND deleted_at IS NULL`.execute(database.db)).rows[0]!.n).toBe(0);
+    expect((await call('DELETE', `/api/v1/doc-types/${ty.body.id}`)).status).toBe(200);
+  });
+
   it('data tables (S-TBL-00/01): units with rate, lookups, used codes protected', async () => {
     const list = (await call('GET', '/api/v1/data-tables')).body as Array<{ code: string; count: number; rate: boolean }>;
     expect(list.find((t) => t.code === '20')).toMatchObject({ rate: true });

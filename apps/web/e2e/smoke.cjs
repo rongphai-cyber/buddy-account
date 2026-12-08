@@ -901,6 +901,33 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.waitForFunction((u) => document.body.innerText.includes(`เลขที่ ${u} มีอยู่แล้ว`), used, { timeout: 10000 });
     await shot('15w-doc-no-duplicate');
   });
+  await step('Attachments tab: attach PDF + photo (photo shrunk), open, delete · unsaved doc asks to save first (owner 08/12/2569)', async () => {
+    const iv = await page.evaluate(async () => ((await (await fetch('/api/v1/sales-invoices?limit=50')).json()).rows ?? []).find((r) => r.doc_status !== 'C'));
+    await page.goto(BASE + '/sa/invoices/' + iv.id);
+    await page.click('[role=tab]:has-text("ไฟล์แนบ")');
+    await page.waitForSelector('[data-testid=attach-add]', { timeout: 15000 });
+    const before = await page.locator('[data-testid=attachments] tbody tr').count();
+    const pdf = Buffer.from('%PDF-1.4\n' + 'smoke test attachment '.repeat(200) + '\n%%EOF');
+    // รูปใหญ่ 2400x1600 → ย่อเหลือด้านยาว 2000
+    const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 2400; c.height = 1600; const g = c.getContext('2d'); for (let i = 0; i < 400; i++) { g.fillStyle = `hsl(${i},70%,60%)`; g.fillRect(Math.random() * 2400, Math.random() * 1600, 300, 200); }
+      const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())]; });
+    await page.setInputFiles('[data-testid=attach-input]', [{ name: 'smoke-bill.pdf', mimeType: 'application/pdf', buffer: pdf }, { name: 'smoke-photo.png', mimeType: 'image/png', buffer: Buffer.from(png) }]);
+    await page.waitForFunction((n) => document.querySelectorAll('[data-testid=attachments] tbody tr').length === n + 2, before, { timeout: 30000 });
+    const rows = await page.evaluate(() => [...document.querySelectorAll('[data-testid=attachments] tbody tr')].map((tr) => [...tr.cells].map((c) => c.textContent.trim())));
+    const photo = rows.find((r) => r[1].includes('smoke-photo.jpg'));
+    if (!photo || !rows.some((r) => r[1].includes('smoke-bill.pdf'))) throw new Error('rows ' + JSON.stringify(rows));
+    const got = await page.evaluate(async (id) => { const l = await (await fetch(`/api/v1/attachments/doc/${id}`)).json(); const f = l.rows.find((r) => r.name === 'smoke-bill.pdf'); const r = await fetch(`/api/v1/attachments/doc/${id}/${f.id}`); return [r.status, r.headers.get('content-type'), (await r.text()).slice(0, 5)]; }, iv.id);
+    if (got.join('|') !== '200|application/pdf|%PDF-') throw new Error('open ' + got.join('|'));
+    await shot('15w-attachments');
+    for (const name of ['smoke-bill.pdf', 'smoke-photo.jpg']) {
+      await page.click(`[aria-label="ลบ ${name}"]`);
+      await page.click('.modal button.danger');
+      await page.waitForFunction((nm) => ![...document.querySelectorAll('[data-testid=attachments] tbody tr')].some((tr) => tr.textContent.includes(nm)), name, { timeout: 15000 });
+    }
+    await page.goto(BASE + '/sa/invoices/new');
+    await page.click('[role=tab]:has-text("ไฟล์แนบ")');
+    await page.waitForSelector('[data-testid=attach-unsaved]', { timeout: 15000 });
+  });
   await step('Bill → receive/pay now: new receipt/payment opens with the same party and this bill ticked (owner 08/12/2569)', async () => {
     for (const k of [{ api: 'sales-invoices', route: '/sa/invoices', to: '/fi/ar/receipts/new', btn: 'รับชำระบิลนี้', tab: 'รายการรับชำระ' }, { api: 'purchase-invoices', route: '/pu/invoices', to: '/fi/ap/payments/new', btn: 'จ่ายชำระบิลนี้', tab: 'รายการจ่ายชำระ' }]) {
       const b = await page.evaluate(async (api) => ((await (await fetch(`/api/v1/${api}?limit=200`)).json()).rows ?? []).find((r) => r.doc_status !== 'C' && Number(r.outstanding) > 0), k.api);

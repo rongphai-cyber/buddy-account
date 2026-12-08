@@ -26,6 +26,7 @@ import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { ListExportButton, typeOpts } from '../../components/ListExport';
 import { ExcelButton } from '../../components/ExcelExport';
+import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
 
 /** การเคลื่อนไหวบัญชีเงินฝาก (คู่มือบทที่ 13 S-BK-02/03 + รายได้/ค่าใช้จ่ายธนาคาร) — ลงบัญชีทันทีเมื่อบันทึก */
 const MENU = 'FI.BK.TX';
@@ -113,6 +114,7 @@ export function BankDocFormPage({ cls }: { cls: BankKind['cls'] }) {
   const br = useDocBranch(id, cur.data?.branch_id);
   const [h, setH] = useState<Head | null>(null);
   const [tab, setTab] = useState('main');
+  const fileTab = useAttachTab('doc', id);
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -199,8 +201,8 @@ export function BankDocFormPage({ cls }: { cls: BankKind['cls'] }) {
       {ed.dialog}
       <ErrorBox error={err ?? cur.error ?? defs.error} />
       {h && <>
-        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'main', label: 'รายละเอียด' }, { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }]} />
-        {tab === 'gl' ? <PostingTab id={id} path={K.path} editing={!ro} bodyOf={bodyOf} /> : <div onKeyDown={(e) => navKey(e, ed.end)}>
+        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'main', label: 'รายละเอียด' }, { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }, fileTab]} />
+        {tab === 'files' ? <AttachmentsTab kind="doc" id={id} /> : tab === 'gl' ? <PostingTab id={id} path={K.path} editing={!ro} bodyOf={bodyOf} /> : <div onKeyDown={(e) => navKey(e, ed.end)}>
           <div className="head-grid trade-head">
             <div className="col">
               <Field label={bankLabel} req><BankSelect value={h.bank_account_id} disabled={ro} label={bankLabel} onChange={(v) => set({ bank_account_id: v })} /></Field>

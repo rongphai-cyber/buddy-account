@@ -33,6 +33,7 @@ import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
+import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
 
 const kindOf = (path: string) => SETTLE_KINDS.find((k) => k.path === path)!;
 const partyEndpoint = (K: SettleKind) => (K.party === 'customer' ? '/api/v1/customers' : '/api/v1/suppliers');
@@ -149,6 +150,7 @@ export function SettleFormPage({ path }: { path: string }) {
   const [deps, setDeps] = useState<DepositPicks>({});
   const isRe = K.cls === 'RE';
   const [tab, setTab] = useState('bills');
+  const fileTab = useAttachTab('doc', id);
   /** หน้าต่างเลือกบิลค้างชำระ (F5) */
   const [picking, setPicking] = useState(false);
   /** หมายเหตุรายการต่อบิลที่ตัด (ข้อกำหนดเจ้าของ) */
@@ -380,7 +382,7 @@ export function SettleFormPage({ path }: { path: string }) {
         </div>
         {!id && !readOnly && <HoldNote party={K.party} partyId={h.party?.id} cls={K.cls} />}
         <Tabs active={tab} onChange={setTab} tabs={[{ key: 'bills', label: `รายการบิลที่${rp(K)}ชำระ`, badge: chosen.length || undefined }, { key: 'pay', label: 'ชำระโดยอื่น ๆ (เช็ค/โอน)', badge: pays.length || undefined },
-          ...(K.cls === 'PS' ? [{ key: 'wht', label: 'ภาษีหัก ณ ที่จ่าย', badge: whts.length || undefined }] : []), ...(isRe ? [{ key: 'fee', label: 'หักโดยแพลตฟอร์ม (GP/ค่าธรรมเนียม)', badge: charges.length || undefined }, { key: 'deposit', label: depUsable && !Object.keys(deps).length ? `หักเงินมัดจำ (มี ${depUsable} ใบ)` : 'หักเงินมัดจำ', badge: Object.keys(deps).length || undefined }] : []), ...(id ? [{ key: 'vat', label: vatTabLabel(K.cls) }] : []), { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }]} />
+          ...(K.cls === 'PS' ? [{ key: 'wht', label: 'ภาษีหัก ณ ที่จ่าย', badge: whts.length || undefined }] : []), ...(isRe ? [{ key: 'fee', label: 'หักโดยแพลตฟอร์ม (GP/ค่าธรรมเนียม)', badge: charges.length || undefined }, { key: 'deposit', label: depUsable && !Object.keys(deps).length ? `หักเงินมัดจำ (มี ${depUsable} ใบ)` : 'หักเงินมัดจำ', badge: Object.keys(deps).length || undefined }] : []), ...(id ? [{ key: 'vat', label: vatTabLabel(K.cls) }] : []), { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }, fileTab]} />
         {tab === 'bills' && <div className="table-wrap lines">
           {!h.party ? <p className="empty">เลือก{partyWord(K)}ก่อน แล้วเลือกบิลที่จะ{rp(K)}ชำระ (F5)</p> : <>
           {lateChosen.length > 0 && <p className="notebox bad" role="alert">⚠ บิล {lateNos} ลงวันที่หลังวันที่{rp(K)}เงิน ({fmtDate(payDay)}) — {rp(K)}ชำระก่อนวันที่บิลไม่ได้ (วันเดียวกันได้) · เปลี่ยนวันที่เอกสาร/วันที่{rp(K)}เงิน หรือเอาบิลออก (✕)</p>}
@@ -418,6 +420,7 @@ export function SettleFormPage({ path }: { path: string }) {
         {tab === 'vat' && id && <DocVatTab headerId={id} cls={K.cls} vatBasis="2" />}
         {tab === 'vat' && id && isRe && charges.some((c) => c.vat_type === '1') && <><h3 className="section-title">ภาษีซื้อจากรายการที่แพลตฟอร์มหัก</h3><DocVatTab headerId={id} cls="OE" /></>}
         {tab === 'gl' && <PostingTab id={id} path={K.path} editing={!ro} bodyOf={bodyOf} />}
+        {tab === 'files' && <AttachmentsTab kind="doc" id={id} />}
         <div className="trade-foot">
           <Field label="หมายเหตุ"><textarea data-enterend="" title="Enter = ช่องถัดไป · Shift+Enter = ขึ้นบรรทัดใหม่" rows={2} value={h.remark} maxLength={2000} disabled={ro} onChange={(e) => set({ remark: e.target.value })} /></Field>
           <table className="totals-table"><tbody>

@@ -31,6 +31,7 @@ import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 import { viewH } from '../../zoom';
+import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
 
 /**
  * เงินสดย่อย (คู่มือบทที่ 15 S-GL-11/12/13): DP บันทึกการจ่าย (ยังไม่ลงบัญชี) → VR เบิกชดเชย (รวม DP แล้วลงบัญชี)
@@ -122,6 +123,7 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
   const [pick, setPick] = useState<Set<string>>(new Set());
   const [pays, setPays] = useState<Pay[]>([]);
   const [tab, setTab] = useState('lines');
+  const fileTab = useAttachTab('doc', id);
   useLineNoteHotkey();
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
@@ -275,8 +277,9 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
         </div>
         {kind === 'dp' ? <>
           <Tabs active={tab} onChange={setTab} tabs={[{ key: 'lines', label: 'รายการที่จ่าย', badge: lines.filter((l) => l.account_id).length || undefined },
-            ...(id ? [{ key: 'vat', label: 'รายการภาษีซื้อ' }, { key: 'wht', label: 'รายการภาษีหัก ณ ที่จ่าย' }] : []), { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }]} />
+            ...(id ? [{ key: 'vat', label: 'รายการภาษีซื้อ' }, { key: 'wht', label: 'รายการภาษีหัก ณ ที่จ่าย' }] : []), { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }, fileTab]} />
           {tab === 'gl' && <PostingTab id={id} path={K.api} editing={!ro} bodyOf={bodyOf} />}
+          {tab === 'files' && <AttachmentsTab kind="doc" id={id} />}
           {tab === 'vat' && id && <JvVatTab doc kind="P" journal={{ id, voucher_no: cur.data?.doc_no ?? '', date: h.doc_date }} lineVat={taxLine.vat} editable={cur.data?.doc_status !== 'C'} autoOpen={taxLine.n} />}
           {tab === 'wht' && id && <DocWhtTab doc={{ id, doc_no: cur.data?.doc_no ?? '', date: h.doc_date }} editable={cur.data?.doc_status !== 'C'} lineTax={taxLine.wht} autoOpen={taxLine.n} />}
           {tab === 'lines' && <div className="table-wrap lines">
@@ -300,7 +303,7 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
             </table>
           </div>}
         </> : <>
-          <Tabs active={tab} onChange={setTab} tabs={[{ key: 'lines', label: 'ใบจ่ายที่เบิกชดเชย', badge: chosen.length || undefined }, { key: 'pay', label: 'เบิกชดเชยโดย (เช็ค/โอน)', badge: pays.length || undefined }, { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }]} />
+          <Tabs active={tab} onChange={setTab} tabs={[{ key: 'lines', label: 'ใบจ่ายที่เบิกชดเชย', badge: chosen.length || undefined }, { key: 'pay', label: 'เบิกชดเชยโดย (เช็ค/โอน)', badge: pays.length || undefined }, { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }, fileTab]} />
           {tab === 'lines' && <div className="table-wrap lines">
             <table className="grid">
               <thead><tr><th style={{ width: 36 }}><input type="checkbox" checked={dpRows.length > 0 && chosen.length === dpRows.length} disabled={ro || !dpRows.length} onChange={(e) => { setPick(new Set(e.target.checked ? dpRows.map((r) => r.id) : [])); setDirty(true); }} aria-label="เลือกทั้งหมด" /></th>
@@ -324,6 +327,7 @@ export function PettyFormPage({ kind }: { kind: Kind }) {
           </div>}
           {tab === 'pay' && <PaymentsTable pays={pays} setPays={setPays} direction="P" readOnly={ro} payDate={h.doc_date} rest={!h.cash ? t.cash : ''} onDirty={() => setDirty(true)} />}
           {tab === 'gl' && <PostingTab id={id} path={K.api} editing={!ro} bodyOf={bodyOf} />}
+          {tab === 'files' && <AttachmentsTab kind="doc" id={id} />}
           <div className="trade-foot"><span />
             <table className="totals-table"><tbody>
               <tr className="grand"><td>ยอดเงินที่เบิกชดเชย</td><td className="r"><Money v={vrTotal.toFixed(2)} /></td></tr>

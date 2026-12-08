@@ -312,6 +312,8 @@ export async function deleteDocument(db: Db, ctx: Ctx, headerId: string, reason:
     await tx.updateTable('doc_bill_item').set(gone).where((eb) => eb.or([eb('bill_header_id', '=', headerId), eb('invoice_header_id', '=', headerId)])).where('deleted_at', 'is', null).execute();
     await tx.updateTable('doc_settlement').set(gone).where((eb) => eb.or([eb('payment_header_id', '=', headerId), eb('invoice_header_id', '=', headerId)])).where('deleted_at', 'is', null).execute();
     await tx.updateTable('fin_cheque').set(gone).where('company_id', '=', ctx.companyId).where('source_header_id', '=', headerId).where('deleted_at', 'is', null).execute();
+    // ไฟล์แนบ (HANDOFF 272) ลบไปพร้อมเอกสาร
+    await tx.updateTable('doc_attachment').set(gone).where('company_id', '=', ctx.companyId).where((eb) => js.length ? eb.or([eb('header_id', '=', headerId), eb('journal_id', 'in', js)]) : eb('header_id', '=', headerId)).where('deleted_at', 'is', null).execute();
     await tx.updateTable('doc_header').set(gone).where('id', '=', headerId).execute();
     await logActivity(tx, ctx, { module: 'DOC', action: 'DELETE', docNo: h.doc_no, table: 'doc_header', rowId: headerId,
       detail: { reason, doc_class: h.doc_class, doc_date: String(h.doc_date).slice(0, 10), net_amount: h.net_amount, cancel_reason: h.cancel_reason, journals: js } });

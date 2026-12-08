@@ -74,6 +74,7 @@ import { neighborRoutes } from './modules/neighbors.js';
 import { companyImageRoutes } from './modules/company-images.js';
 import { initFileStore, type FileStore } from './storage/index.js';
 import { itemImageRoutes } from './modules/item-images.js';
+import { attachmentRoutes } from './modules/attachments.js';
 import { tradeImportRoutes } from './modules/trade-import.js';
 import { docImportRoutes } from './modules/doc-import.js';
 import { masterImportRoutes } from './modules/master-import.js';
@@ -218,6 +219,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   neighborRoutes(app, db);
   companyImageRoutes(app, db);
   itemImageRoutes(app, db);
+  attachmentRoutes(app, db);
   payrollMasterRoutes(app, db);
   payrollRunRoutes(app, db);
   payrollFormRoutes(app, db);

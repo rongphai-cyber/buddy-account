@@ -722,6 +722,13 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 /* ประวัติรับ/จ่ายชำระบางส่วนของบิล (เจ้าของ 08/12/2569) — เล็กกว่าตาราง ไม่เกะกะ · ตั้งขนาดได้ที่แบบฟอร์ม */
 .doc-sheet .ds-payhist { margin-top: 2mm; font-size: .78em; break-inside: avoid; }
 .doc-sheet .ds-payhist-t { font-weight: 700; margin-bottom: .5mm; }
+/* ไฟล์แนบของเอกสาร (HANDOFF 272) */
+.attach { padding: 8px 0; }
+.attach-drop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 14px; margin-bottom: 10px; border: 2px dashed var(--line); border-radius: 10px; background: var(--surface-2); }
+.attach-drop.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.attach-busy { color: var(--accent); }
+.attach .icon-btn { text-decoration: none; }
+.attach-rule { margin-top: 8px; }
 .doc-sheet .ds-payhist table { border-collapse: collapse; }
 .doc-sheet .ds-payhist th, .doc-sheet .ds-payhist td { padding: .3mm 2mm .3mm 0; text-align: left; white-space: nowrap; font-weight: 400; }
 .doc-sheet .ds-payhist th { border-bottom: 1px solid #999; color: #555; }

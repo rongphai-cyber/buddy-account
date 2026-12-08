@@ -3458,6 +3458,47 @@ export interface DocSettlementTable {
   /** เครื่องที่สร้างแถวนี้ */
   origin_device_id: Gen<string | null>;
 }
+/** ไฟล์แนบของเอกสาร/ใบสำคัญ (เจ้าของ 08/12/2569 "แนบไฟล์เอกสารเพื่อประกอบการบันทึกหรือเป็นหลักฐาน") — PDF รูป Excel Word ไม่เกิน 10 MB ต่อไฟล์ สูงสุด 10 ไฟล์ต่อเอกสาร · รูปย่อ/บีบอัดก่อนส่ง */
+export interface DocAttachmentTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** เอกสาร (ขาย ซื้อ มัดจำ รับ/จ่ายชำระ ธนาคาร ฯลฯ) */
+  header_id: Gen<string | null>;
+  /** หรือ ใบสำคัญลงบัญชี */
+  journal_id: Gen<string | null>;
+  /** ลำดับไฟล์ */
+  line_no: number;
+  /** ชื่อไฟล์เดิม */
+  name: string;
+  /** ชนิดไฟล์ เช่น application/pdf image/jpeg */
+  mime: string;
+  /** ขนาดไฟล์ก่อนบีบอัด (ไบต์) */
+  original_bytes: number;
+  /** ขนาดที่เก็บจริงหลังบีบอัด (ไบต์) */
+  bytes: number;
+  /** gzip = เก็บแบบบีบอัด (คลายก่อนส่งให้ผู้ใช้) · ว่าง = เก็บตามเดิม */
+  encoding: Gen<string | null>;
+  /** ไฟล์ (base64) — ว่างเมื่อเก็บในที่เก็บไฟล์ (storage_key) */
+  data: Gen<string>;
+  /** ที่อยู่ไฟล์ในที่เก็บไฟล์ R2 <company_id>/attachment/<uuid>.<ext> (docs/20) — ว่าง = ไฟล์อยู่ในช่อง data */
+  storage_key: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
 /** วิธีรับ/จ่ายเงินของเอกสาร (เงินสด เช็ค โอน หัก ณ ที่จ่าย …) */
 export interface DocPaymentTable {
   /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
@@ -5810,6 +5851,7 @@ export interface DB {
   doc_link: DocLinkTable;
   doc_bill_item: DocBillItemTable;
   doc_settlement: DocSettlementTable;
+  doc_attachment: DocAttachmentTable;
   doc_payment: DocPaymentTable;
   doc_abbr_invoice: DocAbbrInvoiceTable;
   doc_charge: DocChargeTable;

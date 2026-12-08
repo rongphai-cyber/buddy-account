@@ -24,6 +24,7 @@ import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
+import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
 
 /**
  * คืนเงินมัดจำ (RD — Buddy เพิ่ม 05/11/2569 · Express ไม่มีเอกสารนี้): คืนยอดคงเหลือของใบรับเงินมัดจำให้ลูกค้า
@@ -117,6 +118,7 @@ export function DepositRefundFormPage() {
   const [deps, setDeps] = useState<DepositPicks>({});
   const [pays, setPays] = useState<Pay[]>([]);
   const [tab, setTab] = useState('deposits');
+  const fileTab = useAttachTab('doc', id);
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [askCancel, setAskCancel] = useState(false);
@@ -256,13 +258,14 @@ export function DepositRefundFormPage() {
           </div>
         </div>
         <Tabs active={tab} onChange={setTab} tabs={[{ key: 'deposits', label: 'มัดจำที่คืน', badge: Object.keys(deps).length || undefined }, { key: 'pay', label: 'จ่ายโดยอื่น ๆ (โอน/เช็ค)', badge: pays.length || undefined },
-          { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }]} />
+          { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }, fileTab]} />
         {tab === 'deposits' && <>
           <p className="hint">ติ๊กใบรับเงินมัดจำที่จะคืน (ค่าเริ่มต้น = ยอดคงเหลือ แก้ยอดได้ไม่เกินคงเหลือ) · ค่าเช่า/ค่าเสียหายที่หักจากมัดจำ ให้ทำที่ใบเสร็จรับเงิน แท็บหักเงินมัดจำ ก่อนคืนส่วนที่เหลือ · มัดจำที่มี VAT คืนได้ = ใบลดหนี้ ลดภาษีขาย (ต้องป้อนเหตุผล) · มัดจำมี/ไม่มี VAT หรือประเภทราคาต่างกัน แยกเป็นใบคืนเงินมัดจำคนละใบ</p>
           <DepositPickTable partyId={h.party?.id} ownId={id} picks={deps} setPicks={setDeps} readOnly={ro} verb="คืน" keep={dirty} onDirty={() => setDirty(true)} saved={dirty ? undefined : savedRefundVat(cur.data?.deposits)} />
         </>}
         {tab === 'pay' && <PaymentsTable pays={pays} setPays={setPays} direction="P" partyId={null} readOnly={ro} payDate={h.doc_date} rest={!h.cash ? t.cash : ''} onDirty={() => setDirty(true)} />}
         {tab === 'gl' && <PostingTab id={id} path={K.path} editing={!ro} bodyOf={bodyOf} />}
+        {tab === 'files' && <AttachmentsTab kind="doc" id={id} />}
         <div className="trade-foot">
           {rt.hasVat && <Field label="รหัสเหตุผลใบลดหนี้ (e-Tax)" req hint="ค่าเช่า/บริการ = CDNS04 บอกเลิกสัญญาบริการ (ค่าเริ่มต้น) · มัดจำค่าสินค้า = CDNG99 เหตุอื่น (ระบุสาเหตุ) · พิมพ์รหัสหรือชื่อ / F4 เปิดรายการ">
             <SearchPick<PurposeRow> options={PURPOSE_ROWS} value={purposeRow} label={(r: PurposeRow) => r.name} describe={(r: PurposeRow) => r.group} disabled={ro} required aria-label="รหัสเหตุผลใบลดหนี้"

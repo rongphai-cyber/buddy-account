@@ -19,6 +19,7 @@ import { PostingTab } from './PostingTab';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton } from '../../components/ListExport';
+import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
 
 /**
  * เงินมัดจำยกมา (HANDOFF ข้อ 86 91 — Express ไม่มีหน้าจอนี้): ใบรับเงินมัดจำ AI ที่ is_opening
@@ -110,6 +111,7 @@ export function DepositOpeningFormPage() {
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [tab, setTab] = useState('links');
+  const fileTab = useAttachTab('doc', id);
   const [askCancel, setAskCancel] = useState(false);
   const [reason, setReason] = useState('');
   if (!h && !id && meta.data && types.data) {
@@ -208,13 +210,14 @@ export function DepositOpeningFormPage() {
             <tr className="grand"><td>คงเหลือ</td><td className="r"><Money v={cancelled ? '0' : cur.data.outstanding} /></td></tr>
           </tbody></table></div>}
         </div>
-        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'links', label: 'เอกสารที่ใช้มัดจำนี้', badge: usedNow.length || undefined }, { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }]} />
+        <Tabs active={tab} onChange={setTab} tabs={[{ key: 'links', label: 'เอกสารที่ใช้มัดจำนี้', badge: usedNow.length || undefined }, { key: 'gl', label: id && ro ? 'ใบสำคัญที่ลงบัญชี' : 'ตัวอย่างการลงบัญชี' }, fileTab]} />
         {tab === 'links' && (!id ? <p className="muted">บันทึกแล้วจะเห็นใบเสร็จที่หักมัดจำ / ใบคืนเงินมัดจำที่ใช้ใบนี้</p>
           : cur.data?.links.length ? <div className="table-wrap"><table className="grid"><thead><tr><th style={{ width: 140 }}>เลขที่</th><th>เอกสาร</th><th style={{ width: 110 }}>วันที่</th><th className="r" style={{ width: 130 }}>ยอดที่ใช้</th><th style={{ width: 90 }}>สถานะ</th></tr></thead>
             <tbody>{cur.data.links.map((l) => <tr key={l.id} className={cx(l.doc_status === 'C' && 'cancelled')}><td><DocLink id={l.id} no={l.doc_no} cls={l.doc_class} keep={dirty} /></td><td>{l.doc_class === 'RE' ? 'ใบเสร็จรับเงิน (หักมัดจำ)' : l.doc_class === 'RD' ? 'คืนเงินมัดจำ' : l.doc_class}</td><td><DateText v={l.doc_date} /></td><td className="r"><Money v={l.amount} /></td>
               <td>{l.doc_status === 'C' ? <Pill tone="x">ยกเลิก</Pill> : <Pill tone="n">ใช้อยู่</Pill>}</td></tr>)}</tbody></table></div>
           : <p className="muted">ยังไม่มีเอกสารใช้มัดจำนี้ — หักได้ที่ รับชำระหนี้ (แท็บหักเงินมัดจำ) หรือคืนที่ ขาย › คืนเงินมัดจำ</p>)}
         {tab === 'gl' && <PostingTab id={id} path={K.api} editing={!ro} bodyOf={bodyOf} />}
+        {tab === 'files' && <AttachmentsTab kind="doc" id={id} />}
       </div>}
       <KeyHints keys={[['Enter', 'ช่องถัดไป (ช่องสุดท้าย = ถามบันทึก)'], ['Alt+E', 'แก้ไข'], ['F4', 'ค้นหารหัส'], ['F9', 'บันทึก'], ['Ctrl+Enter', 'บันทึก+ใหม่'], ['Alt+C', 'ยกเลิก'], ['Alt+D', 'ลบ (ที่ยกเลิกแล้ว)'], ['Esc', 'กลับรายการ']]} />
       {askCancel && <Confirm danger title="ยกเลิกรายการ" text={<>ยกเลิก <b>{cur.data?.doc_no}</b>? (เปลี่ยนสถานะ ไม่ลบ · ใบสำคัญยอดยกมาถูกยกเลิก)</>} okText="ยกเลิกรายการ" onClose={() => setAskCancel(false)} onOk={cancelDoc}>
