@@ -938,6 +938,24 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.keyboard.press('F9'); await page.waitForTimeout(800);
     if (!/ยังไม่ได้ระบุคลัง/.test(await page.evaluate(() => document.body.innerText))) throw new Error('save did not name the missing warehouse');
   });
+  await step('Edit a saved invoice, F9, print preview at once shows the edited text — no page refresh (owner 08/12/2569)', async () => {
+    const iv = await page.evaluate(async () => ((await (await fetch('/api/v1/sales-invoices?limit=50')).json()).rows ?? []).find((r) => r.doc_status !== 'C'));
+    await page.goto(BASE + '/sa/invoices/' + iv.id);
+    const desc = page.locator('input[aria-label="รายละเอียด"]').first();
+    await desc.waitFor({ timeout: 15000 });
+    await page.waitForFunction(() => !!document.querySelector('.split-btn button:not([disabled])'), null, { timeout: 15000 });   // ข้อมูลพิมพ์โหลดแล้ว (ค่าเดิม)
+    await page.keyboard.press('Alt+E'); await page.waitForTimeout(500);
+    const mark = 'แก้แล้วพิมพ์ทันที ' + Date.now().toString().slice(-5);
+    await desc.fill(mark);
+    await page.keyboard.press('F9');
+    await page.waitForFunction(() => !document.body.innerText.includes('มีการแก้ไขที่ยังไม่บันทึก'), null, { timeout: 15000 });
+    await page.waitForTimeout(800);
+    await page.click('.split-btn button.caret');
+    await page.locator('.pop-menu button[title^="ดูทางจอภาพ"]').first().click();
+    await page.waitForFunction((m) => [...document.querySelectorAll('.modal')].some((x) => x.textContent.includes(m)), mark, { timeout: 15000 });
+    await shot('15y-print-after-edit');
+    await page.keyboard.press('Escape');
+  });
   await step('Attachments tab: attach PDF + photo (photo shrunk), open, delete · unsaved doc asks to save first (owner 08/12/2569)', async () => {
     const iv = await page.evaluate(async () => ((await (await fetch('/api/v1/sales-invoices?limit=50')).json()).rows ?? []).find((r) => r.doc_status !== 'C'));
     await page.goto(BASE + '/sa/invoices/' + iv.id);

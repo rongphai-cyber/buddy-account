@@ -321,12 +321,14 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
   const doPrint = async (slot: number) => {
     setOpen(false);
     if (!id || !r) return;
-    const f = r.forms.find((x) => x.slot === slot);
+    // ข้อมูลล่าสุดเสมอ: แก้เอกสารแล้ว F9 แล้วพิมพ์ทันที ต้องได้ข้อมูลที่แก้ (เจ้าของ 08/12/2569 — เดิมต้องรีเฟรชหน้าก่อน)
+    const fresh = (await q.refetch()).data ?? r;
+    const f = fresh.forms.find((x) => x.slot === slot);
     if (!f) return toast(`ไม่มีแบบฟอร์มหมายเลข ${slot} — เลือกจากเมนูพิมพ์ ▾`, 'warn');
     if (screenOnly) { setPreview(f); return toast('สิทธิ์ของคุณพิมพ์ได้เฉพาะแสดงทางจอภาพ', 'warn'); }
     try {
       const res = await api.post<{ print_count: number }>(`/api/v1/print/${kind}/${id}/printed`, { slot });
-      setPreview(null); setPrinting({ form: f, prior: Math.max(0, Number(res?.print_count ?? r.data.print_count + 1) - 1) });
+      setPreview(null); setPrinting({ form: f, prior: Math.max(0, Number(res?.print_count ?? fresh.data.print_count + 1) - 1) });
       qc.invalidateQueries({ queryKey: ['print', kind, id] });
     } catch (e) { toastError(e); }
   };
@@ -380,7 +382,7 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
           {defForm && <li role="none" className="pm-lang"><PrintLangPick data={r.data} form={defForm} pick={pick} onPick={setPick} /></li>}
           {r.forms.map((f) => <li key={f.slot} role="none" className={f.slot === defSlot ? 'pm-default' : undefined}><button role="menuitem" onClick={() => doPrint(f.slot)}><b>{f.slot}</b> {f.name}{f.custom && <span className="muted small"> (ของบริษัท)</span>}{f.slot === defSlot && <span className="pm-def-tag" title="ปุ่มพิมพ์ (Alt+P) ใช้แบบฟอร์มนี้"> ★ ใช้ประจำ</span>}</button>
             {canForm('edit') && f.slot !== defSlot && <button className="icon-btn pm-star" title="ตั้งเป็นแบบที่ปุ่มพิมพ์ (Alt+P) ใช้ประจำ — ทั้งบริษัท เฉพาะเอกสารชนิดนี้" aria-label={`ตั้งแบบฟอร์ม ${f.slot} เป็นแบบใช้ประจำ`} onClick={() => { setOpen(false); void setDefault(f); }}>☆</button>}
-            <button className="icon-btn" title="ดูทางจอภาพ (ไม่นับครั้งที่พิมพ์)" onClick={() => { setOpen(false); setPreview(f); }}>👁</button></li>)}
+            <button className="icon-btn" title="ดูทางจอภาพ (ไม่นับครั้งที่พิมพ์)" onClick={() => { setOpen(false); void q.refetch(); setPreview(f); }}>👁</button></li>)}
           {canForm('edit') && <li role="none"><button role="menuitem" onClick={() => nav(`/settings/print-forms?scope=${r.data.scope}`)}>✎ แก้ไขแบบฟอร์ม…</button></li>}
         </ul>}
       </span>
