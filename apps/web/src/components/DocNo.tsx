@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { checkDocNoFormat, docNoPatternPreview, formatDate, formatDocNo, todayIso } from '@buddy/core';
-import { Field, toast, useYearSystem } from '../ui';
+import { advanceFrom, Field, toast, useYearSystem } from '../ui';
 import { api } from '../api';
 
 /**
@@ -22,12 +22,26 @@ export function useDocNo(type: { code: string; next_no?: string | number | null;
   const [shown, setShown] = useState(false);
   /** เลขที่ที่คีย์เองซ้ำกับเอกสารอื่น — แจ้งตอนออกจากช่อง (เจ้าของ 08/12/2569: ไม่ต้องรอกดบันทึก) */
   const [dup, setDup] = useState<string | null>(null);
+  /** เลขที่ที่ตรวจแล้วว่าไม่ซ้ำ (Enter ผ่านได้) · เลขที่ในช่องตอนนี้ (ใช้ตอนผลตรวจกลับมา) */
+  const okNo = useRef('');
+  const cur = useRef('');
   const ys = useYearSystem();
   const prefix = type?.code ?? '';
   useEffect(() => { setTxt(''); setShown(false); setDup(null); }, [prefix, opts.resetKey]);
   const typed = txt.trim();
+  cur.current = typed;
   const auto = !typed || typed.toUpperCase() === prefix.toUpperCase();
   // รูปแบบเลขที่ของกิจการ (เจ้าของ 08/12/2569): แสดงเลขตามรูปแบบ ส่วนลำดับเป็น x — ออกเลขจริงตอนบันทึกตามวันที่เอกสาร
+  /** ตรวจเลขซ้ำ: ซ้ำ = แจ้งติดช่อง + ให้เคอร์เซอร์อยู่ช่องเลขที่จนกว่าจะแก้ (เจ้าของ 08/12/2569: Enter ห้ามผ่านไปช่องอื่น) */
+  const check = (el: HTMLInputElement, no: string, onFree?: () => void) => {
+    void api.get<{ used: { doc_no: string; doc_date: string } | null }>('/api/v1/doc-no/check', { no }).then((r) => {
+      if (cur.current !== no) return;
+      if (!r.used) { okNo.current = no; onFree?.(); return; }
+      const msg = `เลขที่ ${r.used.doc_no} มีอยู่แล้ว (ลงวันที่ ${formatDate(r.used.doc_date, ys)}) — เปลี่ยนเลขที่ หรือลบให้เหลือ ${prefix} เพื่อใช้เลขอัตโนมัติ`;
+      setDup(msg); toast(msg, 'bad', el);
+      if (el.isConnected && document.activeElement !== el) el.focus();
+    }).catch(() => onFree?.());
+  };
   const fmt = type?.no_format?.trim() && !checkDocNoFormat(prefix, type.no_format) ? type.no_format : '';
   const preview = prefix && fmt ? docNoPatternPreview(prefix, fmt, todayIso()) : prefix && type?.next_no != null ? formatDocNo(prefix, String(type.next_no)) : '';
   const field = (
@@ -38,17 +52,21 @@ export function useDocNo(type: { code: string; next_no?: string | number | null;
           // ลบตัวนำหน้าไม่ได้: Backspace/Delete ที่ตัวนำหน้า = ไม่ทำอะไร
           const el = e.currentTarget, a = el.selectionStart ?? 0, b = el.selectionEnd ?? 0;
           if (prefix && a === b && ((e.key === 'Backspace' && a <= prefix.length) || (e.key === 'Delete' && a < prefix.length))) { e.preventDefault(); toast(`ตัวนำหน้า ${prefix} ลบไม่ได้ — เลขที่เอกสารต้องขึ้นต้นด้วยตัวนำหน้าของประเภทเอกสาร`, 'warn', el); }
+          else if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey && !saved && !opts.disabled && !auto && okNo.current !== typed) {
+            // เลขที่คีย์เอง: ตรวจซ้ำก่อนไปช่องถัดไป — ซ้ำ = ค้างที่ช่องนี้
+            e.preventDefault();
+            if (dup) toast(dup, 'bad', el);
+            else check(el, typed, () => advanceFrom(el, 0));
+          }
           else if (prefix && (e.key === 'Home' || (e.key === 'ArrowLeft' && a <= prefix.length && a === b))) { e.preventDefault(); el.setSelectionRange(prefix.length, prefix.length); }
         }}
         onFocus={(e) => { setShown(false); const el = e.currentTarget; setTimeout(() => { const n = el.value.length; el.setSelectionRange(n, n); }, 0); }}
         onBlur={(e) => { if (!saved && !opts.disabled && auto) { setShown(true); toast(`ไม่ได้คีย์เลขที่เอง — ใช้เลขที่อัตโนมัติ ${preview} (ออกเลขจริงตอนบันทึก · ต้องการเลขเองให้คลิกช่องแล้วพิมพ์)`, 'warn', e.currentTarget); }
-          else if (!saved && !opts.disabled && typed) {
-            const el = e.currentTarget, no = typed;
-            void api.get<{ used: { doc_no: string; doc_date: string } | null }>('/api/v1/doc-no/check', { no }).then((r) => {
-              if (!r.used) return;
-              const msg = `เลขที่ ${r.used.doc_no} มีอยู่แล้ว (ลงวันที่ ${formatDate(r.used.doc_date, ys)}) — เปลี่ยนเลขที่ หรือลบให้เหลือ ${prefix} เพื่อใช้เลขอัตโนมัติ`;
-              setDup(msg); toast(msg, 'bad', el);
-            }).catch(() => undefined);
+          else if (!saved && !opts.disabled && typed && okNo.current !== typed) {
+            // Tab/คลิกช่องอื่น: ตรวจซ้ำ — ซ้ำ = ดึงเคอร์เซอร์กลับมาช่องเลขที่
+            const el = e.currentTarget;
+            if (dup) { toast(dup, 'bad', el); setTimeout(() => { if (el.isConnected) el.focus(); }, 0); }
+            else check(el, typed);
           } }} />
     </Field>
   );

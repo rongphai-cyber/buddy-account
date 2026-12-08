@@ -897,9 +897,20 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await no.waitFor({ timeout: 15000 });
     await no.click();
     await no.fill(used);
-    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
     await page.waitForFunction((u) => document.body.innerText.includes(`เลขที่ ${u} มีอยู่แล้ว`), used, { timeout: 10000 });
+    // เจ้าของ 08/12/2569: เลขซ้ำ = Enter/Tab ไม่ผ่านไปช่องอื่น จนกว่าจะแก้
+    const stays = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') === 'เลขที่เอกสาร');
+    if (!(await stays())) throw new Error('Enter moved on from a duplicate number');
+    await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+    if (!(await stays())) throw new Error('second Enter moved on from a duplicate number');
+    await page.keyboard.press('Tab'); await page.waitForTimeout(300);
+    if (!(await stays())) throw new Error('Tab moved on from a duplicate number');
     await shot('15w-doc-no-duplicate');
+    // แก้เลขให้ไม่ซ้ำ → Enter ไปช่องถัดไปได้
+    await no.fill(used + 'Z9');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') !== 'เลขที่เอกสาร', null, { timeout: 10000 });
   });
   await step('Attachments tab: attach PDF + photo (photo shrunk), open, delete · unsaved doc asks to save first (owner 08/12/2569)', async () => {
     const iv = await page.evaluate(async () => ((await (await fetch('/api/v1/sales-invoices?limit=50')).json()).rows ?? []).find((r) => r.doc_status !== 'C'));
