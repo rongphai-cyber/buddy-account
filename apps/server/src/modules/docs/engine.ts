@@ -1,6 +1,6 @@
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { buildPosting, d, formatDocNo, openingPosting, postedLineDesc, postingBalanced, renderJournalDesc, round2, type PostingLine } from '@buddy/core';
+import { buildPosting, d, docNoParts, formatDocNo, openingPosting, postedLineDesc, postingBalanced, renderJournalDesc, round2, type PostingLine } from '@buddy/core';
 import type { Db } from '../../db.js';
 import { AppError, badRequest, notFound } from '../../http.js';
 import { logActivity } from '../../audit.js';
@@ -25,12 +25,22 @@ const ROUTE_OF: Record<string, string> = {
  * ออกเลขที่เอกสารถัดไป: ตัวนำหน้า + เลข 7 หลัก (คู่มือบทที่ 9) — ล็อกแถวประเภทเอกสารกันเลขซ้ำเมื่อบันทึกพร้อมกัน
  * ข้ามเลขที่มีเอกสารอยู่แล้ว (เช่น ตั้งเลขถัดไปย้อนหลัง)
  */
-export async function issueDocNo(tx: Db, companyId: string, docTypeId: string): Promise<string> {
+export async function issueDocNo(tx: Db, companyId: string, docTypeId: string, docDate?: string | null): Promise<string> {
   // T7.8 ออฟไลน์สาขา: เครื่องสาขาออกเลขจากช่วงที่จอง · สำนักงานใหญ่ใช้เลขเดิมของเอกสารที่ส่งมาจากสาขา
   const special = await numbering.hook?.(tx, companyId, docTypeId);
   if (special) return special;
-  const t = (await sql<{ code: string; next_no: string }>`SELECT code, next_no FROM md_doc_type WHERE id = ${docTypeId} AND company_id = ${companyId} AND deleted_at IS NULL FOR UPDATE`.execute(tx)).rows[0];
+  const t = (await sql<{ code: string; next_no: string; no_format: string | null }>`SELECT code, next_no, no_format FROM md_doc_type WHERE id = ${docTypeId} AND company_id = ${companyId} AND deleted_at IS NULL FOR UPDATE`.execute(tx)).rows[0];
   if (!t) throw notFound('ประเภทเอกสาร');
+  // รูปแบบเลขที่ของกิจการ (เจ้าของ 08/12/2569): ส่วนวันที่ตามวันที่เอกสาร · ลำดับต่อจากเลขสูงสุดของรอบเดียวกัน (ทั้งเอกสารและใบสำคัญ) — เริ่ม 1 ใหม่เมื่อส่วนวันที่เปลี่ยน
+  if (t.no_format?.trim()) {
+    const { head, width, tail } = docNoParts(t.code, t.no_format, String(docDate ?? new Date().toISOString()).slice(0, 10));
+    const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\/-]/g, (c) => '\\' + c);
+    const re = `^${esc(head)}([0-9]+)${esc(tail)}$`;
+    const max = (await sql<{ n: string | null }>`SELECT max(substring(no FROM ${re})::bigint)::text AS n FROM (
+        SELECT doc_no AS no FROM doc_header WHERE company_id = ${companyId} AND deleted_at IS NULL AND doc_no LIKE ${head + '%'}
+        UNION ALL SELECT voucher_no FROM gl_journal WHERE company_id = ${companyId} AND deleted_at IS NULL AND voucher_no LIKE ${head + '%'}) u WHERE no ~ ${re}`.execute(tx)).rows[0]?.n;
+    return head + String(Number(max ?? 0) + 1).padStart(width, '0') + tail;
+  }
   let n = Number(t.next_no);
   for (let i = 0; i < 1000; i++, n++) {
     const no = formatDocNo(t.code, n);
@@ -54,13 +64,13 @@ export const docNoInput = z.string().trim().max(30, 'เลขที่เอก
   .regex(/^[A-Za-z0-9ก-๙/._-]*$/, 'เลขที่เอกสารใช้ได้เฉพาะตัวอักษร ตัวเลข และ / - . _ (ไม่มีช่องว่าง)').nullable().optional().transform((v) => v || null);
 
 /** เลขที่เอกสารของเอกสารใหม่: ป้อนเอง (ห้ามซ้ำกับเอกสาร/ใบสำคัญใดในบริษัท) หรือออกเลขถัดไปของประเภทเอกสาร */
-export async function docNoFor(tx: Db, companyId: string, docTypeId: string, manual?: string | null): Promise<string> {
+export async function docNoFor(tx: Db, companyId: string, docTypeId: string, manual?: string | null, docDate?: string | null): Promise<string> {
   const no = manual?.trim();
-  if (!no) return issueDocNo(tx, companyId, docTypeId);
+  if (!no) return issueDocNo(tx, companyId, docTypeId, docDate);
   // ข้อกำหนดเจ้าของ: คีย์เลขเองได้ แต่ต้องขึ้นต้นด้วยตัวนำหน้าของประเภทเอกสาร (เช่น QT…) — ลบตัวนำหน้าออกไม่ได้
   const t = await tx.selectFrom('md_doc_type').select('code').where('id', '=', docTypeId).where('company_id', '=', companyId).executeTakeFirst();
   if (!t) throw notFound('ประเภทเอกสาร');
-  if (no.toUpperCase() === t.code.toUpperCase()) return issueDocNo(tx, companyId, docTypeId);
+  if (no.toUpperCase() === t.code.toUpperCase()) return issueDocNo(tx, companyId, docTypeId, docDate);
   if (!no.toUpperCase().startsWith(t.code.toUpperCase())) throw badRequest(`เลขที่เอกสารต้องขึ้นต้นด้วย ${t.code} ตามประเภทเอกสาร เช่น ${t.code}${no.replace(/^[A-Za-zก-๙]+/, '') || '0000001'} — หรือเว้นว่างเพื่อใช้เลขอัตโนมัติ`, [{ field: 'doc_no', message: `ต้องขึ้นต้นด้วย ${t.code}` }]);
   const used = await tx.selectFrom('doc_header').select(['doc_no', 'doc_date']).where('company_id', '=', companyId).where('doc_no', '=', no).where('deleted_at', 'is', null).executeTakeFirst()
     ?? await tx.selectFrom('gl_journal').select(['voucher_no as doc_no', 'voucher_date as doc_date']).where('company_id', '=', companyId).where('voucher_no', '=', no).where('deleted_at', 'is', null).executeTakeFirst();

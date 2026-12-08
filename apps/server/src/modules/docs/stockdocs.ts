@@ -96,7 +96,7 @@ export async function writeStockDoc(db: Db, a: Ctx, K: StockKind, id: string | n
       await tx.updateTable('doc_header').set(header).where('id', '=', id).execute();
       await tx.updateTable('doc_line').set({ deleted_at: sql`now()` as never }).where('header_id', '=', id).where('deleted_at', 'is', null).execute();
     } else {
-      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no);
+      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no, b.doc_date);
       hid = (await tx.insertInto('doc_header').values({ ...header, company_id: a.companyId, branch_id: branchId!, doc_no: docNo, doc_status: 'N', created_by: a.userId }).returning('id').executeTakeFirstOrThrow()).id;
     }
     const st = await stockSettings(tx, a.companyId);

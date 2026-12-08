@@ -2796,6 +2796,8 @@ export interface MdDocTypeTable {
   short_name: Gen<string | null>;
   /** เลขที่ถัดไป (ส่วนตัวเลข 7 หลักต่อท้าย prefix ไม่เริ่มใหม่ทุกปี — คู่มือบทที่ 9) */
   next_no: Gen<number>;
+  /** รูปแบบเลขที่ต่อท้ายตัวนำหน้า: YYYY/YY ปี ค.ศ. BBBB/BB ปี พ.ศ. MM เดือน DD วัน xxx เลขลำดับ (เริ่มใหม่เมื่อส่วนวันที่เปลี่ยน) · ว่าง = ตัวนำหน้า+เลข 7 หลักต่อเนื่อง (เจ้าของ 08/12/2569) */
+  no_format: Gen<string | null>;
   /** สมุดรายวันที่ลงบัญชี */
   journal_book_id: Gen<string | null>;
   /** สูตรคำอธิบายรายการบัญชี เช่น "ขายเชื่อให้ {party.name}" */

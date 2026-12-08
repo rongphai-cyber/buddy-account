@@ -3059,6 +3059,7 @@ CREATE TABLE md_doc_type (
   name_en varchar(120),
   short_name varchar(10),
   next_no bigint DEFAULT 1 NOT NULL,
+  no_format varchar(40),
   journal_book_id uuid,
   journal_desc_template varchar(200),
   department_id uuid,
@@ -3098,6 +3099,7 @@ COMMENT ON COLUMN md_doc_type.name_th IS 'ชื่อเอกสาร [Expres
 COMMENT ON COLUMN md_doc_type.name_en IS 'ชื่อภาษาอังกฤษ [Express: ISRUN.POSDES2]';
 COMMENT ON COLUMN md_doc_type.short_name IS 'ชื่อย่อ [Express: ISRUN.SHORTNAM]';
 COMMENT ON COLUMN md_doc_type.next_no IS 'เลขที่ถัดไป (ส่วนตัวเลข 7 หลักต่อท้าย prefix ไม่เริ่มใหม่ทุกปี — คู่มือบทที่ 9) [Express: ISRUN.DOCNUM]';
+COMMENT ON COLUMN md_doc_type.no_format IS 'รูปแบบเลขที่ต่อท้ายตัวนำหน้า: YYYY/YY ปี ค.ศ. BBBB/BB ปี พ.ศ. MM เดือน DD วัน xxx เลขลำดับ (เริ่มใหม่เมื่อส่วนวันที่เปลี่ยน) · ว่าง = ตัวนำหน้า+เลข 7 หลักต่อเนื่อง (เจ้าของ 08/12/2569)';
 COMMENT ON COLUMN md_doc_type.journal_book_id IS 'สมุดรายวันที่ลงบัญชี [Express: ISRUN.JNLTYP]';
 COMMENT ON COLUMN md_doc_type.journal_desc_template IS 'สูตรคำอธิบายรายการบัญชี เช่น "ขายเชื่อให้ {party.name}" [Express: ISRUN.JNLEXP]';
 COMMENT ON COLUMN md_doc_type.department_id IS 'แผนก default [Express: ISRUN.DEPCOD]';

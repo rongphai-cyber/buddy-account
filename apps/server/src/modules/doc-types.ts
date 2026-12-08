@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { checkDocNumbering, DOC_CLASSES, DOC_SLOT_ROLES, GL_ROLES, JOURNAL_ROUTES } from '@buddy/core';
+import { checkDocNoFormat, checkDocNumbering, DOC_CLASSES, DOC_SLOT_ROLES, GL_ROLES, JOURNAL_ROUTES } from '@buddy/core';
 import type { Db } from '../db.js';
 import { badRequest, conflict, notFound, parse, requireCompany, type AuthContext } from '../http.js';
 import { logActivity } from '../audit.js';
@@ -20,6 +20,8 @@ const docTypeBody = z.object({
   doc_class: z.string().trim().refine((v) => v in DOC_CLASSES, 'เลือกหมวดเอกสาร'),
   name_th: z.string().trim().min(1, 'ป้อนชื่อเอกสาร').max(120), name_en: str(120), short_name: str(10),
   next_no: z.union([z.number(), z.string()]).transform(String),
+  /** รูปแบบเลขที่ต่อท้ายตัวนำหน้า เช่น YYYYMMxxx (ว่าง = เลข 7 หลักต่อเนื่อง · เจ้าของ 08/12/2569) */
+  no_format: z.string().trim().max(40).nullable().optional().transform((v) => (v ? v.toUpperCase().replace(/X/g, 'x') : null)),
   journal_book_id: optId, department_id: optId, warehouse_id: optId, journal_desc_template: str(200),
   price_type: z.enum(['', '0', '1', '2']).nullable().optional().transform((v) => v || null),
   vat_rate: z.union([z.number(), z.string()]).nullable().optional().transform((v) => (v === '' || v === null || v === undefined ? null : String(v))),
@@ -45,7 +47,7 @@ export function docTypeRoutes(app: FastifyInstance, db: Db) {
   app.get('/api/v1/doc-types', async (req) => {
     const a = requireCompany(req);
     return db.selectFrom('md_doc_type as t').leftJoin('gl_journal_book as b', 'b.id', 't.journal_book_id').leftJoin('md_department as d', 'd.id', 't.department_id')
-      .select(['t.id', 't.code', 't.doc_class', 't.module', 't.name_th', 't.name_en', 't.next_no', 't.status', 't.approve_level', 'b.code as book_code', 'b.name_th as book_name', 'd.code as department_code',
+      .select(['t.id', 't.code', 't.doc_class', 't.module', 't.name_th', 't.name_en', 't.next_no', 't.no_format', 't.status', 't.approve_level', 'b.code as book_code', 'b.name_th as book_name', 'd.code as department_code',
         sql<number>`(SELECT count(*) FROM doc_header h WHERE h.doc_type_id = t.id AND h.deleted_at IS NULL)`.as('doc_count'),
         sql<number>`(SELECT count(*) FROM md_doc_type_account x WHERE x.doc_type_id = t.id AND x.deleted_at IS NULL)`.as('account_count')])
       .where('t.company_id', '=', a.companyId).where('t.deleted_at', 'is', null).orderBy('t.doc_class').orderBy('t.code').execute();
@@ -67,6 +69,8 @@ export function docTypeRoutes(app: FastifyInstance, db: Db) {
     if (id && !(await db.selectFrom('md_doc_type').select('id').where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst())) throw notFound('ประเภทเอกสาร');
     const bad = checkDocNumbering(b.code, b.next_no);
     if (bad) throw badRequest(bad, [{ field: /เลขที่ถัดไป|หลัก/.test(bad) ? 'next_no' : 'code', message: bad }]);
+    const badFmt = checkDocNoFormat(b.code, b.no_format);
+    if (badFmt) throw badRequest(badFmt, [{ field: 'no_format', message: badFmt }]);
     const dup = await db.selectFrom('md_doc_type').select('id').where('company_id', '=', a.companyId).where('code', '=', b.code).where('deleted_at', 'is', null).executeTakeFirst();
     if (dup && dup.id !== id) throw conflict(`ตัวนำหน้า ${b.code} ใช้กับประเภทเอกสารอื่นแล้ว — เลขที่เอกสารต้องไม่ซ้ำกัน`);
     for (const [t, col, label] of [['gl_journal_book', b.journal_book_id, 'สมุดรายวัน'], ['md_department', b.department_id, 'แผนก'], ['md_warehouse', b.warehouse_id, 'คลังสินค้า']] as const)
@@ -78,7 +82,7 @@ export function docTypeRoutes(app: FastifyInstance, db: Db) {
     for (const [i, c] of b.charges.entries()) await checkAccount(db, a.companyId, c.account_id, `charges.${i}.account_id`);
     if (b.vat_rate !== null && (Number.isNaN(Number(b.vat_rate)) || Number(b.vat_rate) < 0 || Number(b.vat_rate) > 30)) throw badRequest('อัตราภาษี 0–30%');
     // เลขที่ถัดไปต้องไม่ย้อนไปชนเลขที่ใช้แล้ว (คู่มือหน้า 152: นำเลขกลับมาใช้อาจชนเอกสารที่ค้าง)
-    if (id) {
+    if (id && !b.no_format) {
       const used = await sql<{ n: number }>`SELECT count(*) AS n FROM doc_header WHERE company_id = ${a.companyId} AND doc_type_id = ${id} AND deleted_at IS NULL AND doc_no = ${b.code + b.next_no.replace(/^0+/, '').padStart(7, '0')}`.execute(db);
       if (Number(used.rows[0]?.n)) throw badRequest(`เลขที่ ${b.code}${b.next_no.replace(/^0+/, '').padStart(7, '0')} ใช้กับเอกสารแล้ว — ตั้งเลขที่ถัดไปให้มากกว่าเลขล่าสุด`, [{ field: 'next_no', message: 'ซ้ำกับเอกสารที่มีอยู่' }]);
     }

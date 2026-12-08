@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { formatDocNo } from '@buddy/core';
+import { checkDocNoFormat, docNoPatternPreview, formatDocNo, todayIso } from '@buddy/core';
 import { Field, toast } from '../ui';
 
 /**
@@ -15,7 +15,7 @@ export function withPrefix(prefix: string, raw: string) {
   return prefix + v.slice(k);
 }
 
-export function useDocNo(type: { code: string; next_no?: string | number | null } | undefined, saved: string | null | undefined, opts: { disabled?: boolean; resetKey?: unknown; label?: string } = {}) {
+export function useDocNo(type: { code: string; next_no?: string | number | null; no_format?: string | null } | undefined, saved: string | null | undefined, opts: { disabled?: boolean; resetKey?: unknown; label?: string } = {}) {
   const [txt, setTxt] = useState('');
   /** ผ่านช่องไปโดยไม่คีย์ → แสดงเลขอัตโนมัติในช่อง */
   const [shown, setShown] = useState(false);
@@ -23,7 +23,9 @@ export function useDocNo(type: { code: string; next_no?: string | number | null 
   useEffect(() => { setTxt(''); setShown(false); }, [prefix, opts.resetKey]);
   const typed = txt.trim();
   const auto = !typed || typed.toUpperCase() === prefix.toUpperCase();
-  const preview = prefix && type?.next_no != null ? formatDocNo(prefix, String(type.next_no)) : '';
+  // รูปแบบเลขที่ของกิจการ (เจ้าของ 08/12/2569): แสดงเลขตามรูปแบบ ส่วนลำดับเป็น x — ออกเลขจริงตอนบันทึกตามวันที่เอกสาร
+  const fmt = type?.no_format?.trim() && !checkDocNoFormat(prefix, type.no_format) ? type.no_format : '';
+  const preview = prefix && fmt ? docNoPatternPreview(prefix, fmt, todayIso()) : prefix && type?.next_no != null ? formatDocNo(prefix, String(type.next_no)) : '';
   const field = (
     <Field label={opts.label ?? 'เลขที่เอกสาร'} hint={saved ? undefined : auto ? `เว้นไว้ = เลขอัตโนมัติ ${preview}`.trim() : `คีย์เลขเอง — ขึ้นต้นด้วย ${prefix} เสมอ ห้ามซ้ำกับเอกสารอื่น`}>
       <input className={'mono' + (shown && auto && !saved ? ' auto-no' : '')} value={saved ?? (shown && auto && preview ? preview : txt || prefix)} disabled={!!saved || opts.disabled} maxLength={30} aria-label={opts.label ?? 'เลขที่เอกสาร'}

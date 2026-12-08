@@ -5563,5 +5563,13 @@
  "จ่ายชำระบิลนี้": "Pay this bill",
  "รับชำระบิลนี้": "Receive payment for this bill",
  "ติ๊กบิล {0} แล้ว — เพิ่มบิลอื่นของรายนี้ได้ (F5)": "Bill {0} ticked — you can add other bills of this party (F5)",
- "เปิดใบ{0}ใหม่ ติ๊กบิลนี้ไว้ให้ — เพิ่มบิลอื่นของ{1}รายนี้ได้ (F5)": "Opens a new {0} with this bill ticked — you can add other bills of this {1} (F5)"
+ "เปิดใบ{0}ใหม่ ติ๊กบิลนี้ไว้ให้ — เพิ่มบิลอื่นของ{1}รายนี้ได้ (F5)": "Opens a new {0} with this bill ticked — you can add other bills of this {1} (F5)",
+ "YYYY/YY ปี ค.ศ. · BBBB/BB ปี พ.ศ. · MM เดือน · DD วัน · xxx เลขลำดับ (เริ่ม 1 ใหม่เมื่อวันที่ในเลขเปลี่ยน) · ว่าง = เลข 7 หลักต่อเนื่อง": "YYYY/YY year A.D. · BBBB/BB year B.E. · MM month · DD day · xxx running number (restarts at 1 when the date in the number changes) · blank = continuous 7-digit number",
+ "รูปแบบเลขที่ (ต่อจากตัวนำหน้า)": "Number pattern (after the prefix)",
+ "รูปแบบเลขที่ต้องมีเลขลำดับ xxx หนึ่งชุด (เช่น YYYYMMxxx)": "The number pattern needs one running-number block xxx (e.g. YYYYMMxxx)",
+ "รูปแบบเลขที่ใช้ได้เฉพาะ YYYY YY BBBB BB MM DD xxx และตัวคั่น - / . _ (ตัว \"{0}\" ใช้ไม่ได้)": "The number pattern may use only YYYY YY BBBB BB MM DD xxx and the separators - / . _ (\"{0}\" is not allowed)",
+ "เช่น YYYYMMxxx": "e.g. YYYYMMxxx",
+ "เลขที่ยาวเกิน 30 ตัว ({0}) — ลดหลักเลขลำดับหรือส่วนวันที่": "The number is longer than 30 characters ({0}) — use fewer running digits or date parts",
+ "เลขลำดับ (x) ใช้ 2–9 หลัก": "The running number (x) must have 2–9 digits",
+ "ใช้รูปแบบเลขที่ — ลำดับต่อจากเลขสูงสุดของรอบเดียวกันเอง": "Uses the number pattern — the running number continues from the highest number in the same period"
 }

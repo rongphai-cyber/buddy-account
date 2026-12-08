@@ -232,7 +232,7 @@ export async function saveTrade(db: Db, a: Ctx, K: TradeKind, id: string | null,
       for (const t of ['doc_line', 'doc_payment', 'tax_wht_entry', 'doc_abbr_invoice'] as const) await tx.updateTable(t).set({ deleted_at: sql`now()` as never }).where('header_id', '=', id).where('deleted_at', 'is', null).execute();
       await tx.updateTable('doc_link').set({ deleted_at: sql`now()` as never }).where('to_header_id', '=', id).where('link_type', '=', 'DEPOSIT').where('deleted_at', 'is', null).execute();
     } else {
-      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no);
+      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no, b.doc_date);
       hid = (await tx.insertInto('doc_header').values({ ...header, company_id: a.companyId, branch_id: branchId!,
         doc_no: docNo, doc_status: 'N', created_by: a.userId }).returning('id').executeTakeFirstOrThrow()).id;
     }
@@ -494,7 +494,7 @@ export function tradeRoutes(app: FastifyInstance, db: Db) {
     const { date } = parse(z.object({ date: isoDate.optional() }), req.query);
     const s = await companySettings(db, a.companyId);
     const vat = vatView(date ?? todayIso(), await vatStatusOn(db, a.companyId, date));
-    const types = await db.selectFrom('md_doc_type').select(['id', 'code', 'name_th', 'next_no', 'price_type', 'vat_rate', 'vat_basis', 'warehouse_id', 'department_id'])
+    const types = await db.selectFrom('md_doc_type').select(['id', 'code', 'name_th', 'next_no', 'no_format', 'price_type', 'vat_rate', 'vat_basis', 'warehouse_id', 'department_id'])
       .where('company_id', '=', a.companyId).where('doc_class', '=', cls).where('status', '=', 'A').where('deleted_at', 'is', null).orderBy('code').execute();
     // ภาระภาษีของสินค้าบริการ (ค่าเริ่มต้นระบบขาย ข้อ 11): 1 เกณฑ์สิทธิ 2 เกณฑ์เงินสด 3 ให้ผู้ใช้เลือกตอนเปิดบิล
     return { types, main_warehouse_id: (await stockSettings(db, a.companyId)).mainWarehouseId, vat_rate: s['gen.vat_rate'] ?? 7, price_type: s['gen.price_type'] ?? '2',

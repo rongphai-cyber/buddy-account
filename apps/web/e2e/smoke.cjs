@@ -875,6 +875,20 @@ require('fs').mkdirSync(OUT, { recursive: true });
     if (await page.locator('[aria-label="แสดง รหัสสินค้า"]').isChecked()) throw new Error('column tab not in step');
     await shot('15w-hs-no-item-code');
   });
+  await step('Doc number pattern on the document type: sample follows the pattern, bad pattern explains how to fix (owner 08/12/2569)', async () => {
+    await page.goto(BASE + '/settings/doc-types');
+    await page.locator('tr.row-open', { hasText: 'รับชำระหนี้' }).first().click();
+    const box = page.locator('[data-testid=no-format]');
+    await box.waitFor({ timeout: 15000 });
+    await box.fill('-yyyymmxxx');
+    const y = new Date().getFullYear(), m = String(new Date().getMonth() + 1).padStart(2, '0');
+    const sample = await page.locator('[data-testid=no-sample]').inputValue();
+    if (!new RegExp(`^RE-${y}${m}001$`).test(sample)) throw new Error('sample ' + sample);
+    await box.fill('YYYYMM');
+    if (!(await page.locator('.modal').innerText()).includes('xxx')) throw new Error('no hint for missing running number');
+    await shot('15w-doc-no-format');
+    await page.keyboard.press('Escape');
+  });
   await step('Bill → receive/pay now: new receipt/payment opens with the same party and this bill ticked (owner 08/12/2569)', async () => {
     for (const k of [{ api: 'sales-invoices', route: '/sa/invoices', to: '/fi/ar/receipts/new', btn: 'รับชำระบิลนี้', tab: 'รายการรับชำระ' }, { api: 'purchase-invoices', route: '/pu/invoices', to: '/fi/ap/payments/new', btn: 'จ่ายชำระบิลนี้', tab: 'รายการจ่ายชำระ' }]) {
       const b = await page.evaluate(async (api) => ((await (await fetch(`/api/v1/${api}?limit=200`)).json()).rows ?? []).find((r) => r.doc_status !== 'C' && Number(r.outstanding) > 0), k.api);

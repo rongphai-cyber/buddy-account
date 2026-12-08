@@ -1034,6 +1034,26 @@ describe('Buddy Account API (PGlite)', () => {
     expect((await call('DELETE', `/api/v1/doc-types/${r.body.id}`)).status).toBe(200);
   });
 
+  it('doc number pattern per document type: date parts + running number that restarts each period (owner 08/12/2569)', async () => {
+    const books = (await call('GET', '/api/v1/gl/books')).body as Array<{ id: string; code: string }>;
+    const ty = { code: 'IZ', doc_class: 'IV', name_th: 'ขายเชื่อ-รูปแบบเลขที่', next_no: '1', journal_book_id: books.find((b) => b.code === '03')!.id, no_format: '-yyyymmxxx' };
+    expect((await call('POST', '/api/v1/doc-types', { ...ty, no_format: 'YYYYMM' })).body.error.message).toMatch(/xxx/);
+    const t = await call('POST', '/api/v1/doc-types', ty);
+    expect(t.status).toBe(200);
+    expect((await call('GET', `/api/v1/doc-types/${t.body.id}`)).body.no_format).toBe('-YYYYMMxxx');
+    const cus = (await call('POST', '/api/v1/customers', { code: 'C900', name: 'ลูกค้าเลขที่ตามรูปแบบ', tax_id: tid(9) })).body.id;
+    const cpu = (await call('GET', '/api/v1/items?q=01-INTL')).body.rows[0].id;
+    const ids: string[] = [];
+    const mk = async (date: string, doc_no?: string) => { const b = (await call('POST', '/api/v1/sales-invoices', { doc_type_id: t.body.id, doc_date: date, party_id: cus, price_type: '2', vat_rate: 7, lines: [{ item_id: cpu, qty: 1, unit_price: 100 }], ...(doc_no ? { doc_no } : {}) })).body; ids.push(b.id); if (!b.doc_no) throw new Error(JSON.stringify(b)); return b.doc_no as string; };
+    expect(await mk('2027-11-05')).toBe('IZ-202711001');
+    expect(await mk('2027-11-20')).toBe('IZ-202711002');
+    expect(await mk('2027-11-21', 'IZ-202711007')).toBe('IZ-202711007');   // คีย์เลขเองได้ · เลขอัตโนมัติต่อจากเลขสูงสุด
+    expect(await mk('2027-11-22')).toBe('IZ-202711008');
+    expect(await mk('2027-12-01')).toBe('IZ-202712001');                  // เดือนใหม่เริ่ม 1
+    expect(await mk('2027-11-30')).toBe('IZ-202711009');                  // ย้อนเดือนเดิม = ต่อจากเลขของเดือนนั้น
+    for (const x of ids) expect((await call('POST', `/api/v1/sales-invoices/${x}/cancel`, { reason: 'ล้างข้อมูลทดสอบ' })).status).toBe(200);
+  });
+
   it('data tables (S-TBL-00/01): units with rate, lookups, used codes protected', async () => {
     const list = (await call('GET', '/api/v1/data-tables')).body as Array<{ code: string; count: number; rate: boolean }>;
     expect(list.find((t) => t.code === '20')).toMatchObject({ rate: true });

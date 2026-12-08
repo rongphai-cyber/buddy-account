@@ -918,6 +918,7 @@ add(T('md_doc_type', 'ประเภทเอกสารและพฤติ�
   C('name_en', 'str120', th='ชื่อภาษาอังกฤษ', src='ISRUN.POSDES2'),
   C('short_name', 'code10', th='ชื่อย่อ', src='ISRUN.SHORTNAM'),
   C('next_no', 'bigint', nn=True, d='1', th='เลขที่ถัดไป (ส่วนตัวเลข 7 หลักต่อท้าย prefix ไม่เริ่มใหม่ทุกปี — คู่มือบทที่ 9)', src='ISRUN.DOCNUM'),
+  C('no_format', 'str40', th='รูปแบบเลขที่ต่อท้ายตัวนำหน้า: YYYY/YY ปี ค.ศ. BBBB/BB ปี พ.ศ. MM เดือน DD วัน xxx เลขลำดับ (เริ่มใหม่เมื่อส่วนวันที่เปลี่ยน) · ว่าง = ตัวนำหน้า+เลข 7 หลักต่อเนื่อง (เจ้าของ 08/12/2569)'),
   lk('journal_book_id', 'gl_journal_book', 'สมุดรายวันที่ลงบัญชี', 'ISRUN.JNLTYP'),
   C('journal_desc_template', 'str200', th='สูตรคำอธิบายรายการบัญชี เช่น "ขายเชื่อให้ {party.name}"', src='ISRUN.JNLEXP'),
   lk('department_id', 'md_department', 'แผนก default', 'ISRUN.DEPCOD'),

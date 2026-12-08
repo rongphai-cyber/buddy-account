@@ -212,7 +212,7 @@ export async function saveSettle(db: Db, a: Ctx, K: SettleKind, id: string | nul
       await tx.updateTable('doc_charge').set({ deleted_at: sql`now()` as never }).where('header_id', '=', id).where('deleted_at', 'is', null).execute();
       await clearDepositLinks(tx, id);
     } else {
-      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no);
+      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no, b.doc_date);
       hid = (await tx.insertInto('doc_header').values({ ...header, company_id: a.companyId, branch_id: branchId!, doc_no: docNo, doc_status: 'N', created_by: a.userId }).returning('id').executeTakeFirstOrThrow()).id;
     }
     // HANDOFF 158: ล็อกบิลที่ตัด (เรียงตาม id กันรอกันเอง) — สองใบเสร็จตัดบิลเดียวกันพร้อมกัน / ยกเลิกบิลระหว่างออกใบเสร็จ ต้องรอกันทีละราย

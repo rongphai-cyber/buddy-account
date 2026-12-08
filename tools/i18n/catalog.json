@@ -23007,6 +23007,13 @@
 ]
 },
 {
+"th": "YYYY/YY ปี ค.ศ. · BBBB/BB ปี พ.ศ. · MM เดือน · DD วัน · xxx เลขลำดับ (เริ่ม 1 ใหม่เมื่อวันที่ในเลขเปลี่ยน) · ว่าง = เลข 7 หลักต่อเนื่อง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
 "th": "Z = ไม่พิมพ์ถ้าศูนย์ · N = ไม่พิมพ์ · C = กึ่งกลาง",
 "n": 1,
 "files": [
@@ -56894,10 +56901,31 @@
 ]
 },
 {
+"th": "รูปแบบเลขที่ (ต่อจากตัวนำหน้า)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "รูปแบบเลขที่ต้องมีเลขลำดับ xxx หนึ่งชุด (เช่น YYYYMMxxx)",
+"n": 1,
+"files": [
+"packages/core/src/gl-link.ts"
+]
+},
+{
 "th": "รูปแบบเลขที่บัญชี",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Company.tsx"
+]
+},
+{
+"th": "รูปแบบเลขที่ใช้ได้เฉพาะ YYYY YY BBBB BB MM DD xxx และตัวคั่น - / . _ (ตัว \"{0}\" ใช้ไม่ได้)",
+"n": 1,
+"files": [
+"packages/core/src/gl-link.ts"
 ]
 },
 {
@@ -67387,6 +67415,13 @@
 ]
 },
 {
+"th": "เช่น YYYYMMxxx",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
 "th": "เช่น demo.shopa (ตัวอักษรอังกฤษ ตัวเลข _ . -)",
 "n": 1,
 "files": [
@@ -70670,6 +70705,13 @@
 ]
 },
 {
+"th": "เลขที่ยาวเกิน 30 ตัว ({0}) — ลดหลักเลขลำดับหรือส่วนวันที่",
+"n": 1,
+"files": [
+"packages/core/src/gl-link.ts"
+]
+},
+{
 "th": "เลขที่สัญญา/PO ของลูกค้า",
 "n": 1,
 "files": [
@@ -71416,6 +71458,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "เลขลำดับ (x) ใช้ 2–9 หลัก",
+"n": 1,
+"files": [
+"packages/core/src/gl-link.ts"
 ]
 },
 {
@@ -76330,6 +76379,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ใช้รูปแบบเลขที่ — ลำดับต่อจากเลขสูงสุดของรอบเดียวกันเอง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/DocTypes.tsx"
 ]
 },
 {

@@ -97,7 +97,7 @@ async function saveRefund(db: Db, a: Ctx, id: string | null, b: Body) {
       await clearMoneyParts(tx, id);
       await clearDepositLinks(tx, id);
     } else {
-      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no);
+      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no, b.doc_date);
       hid = (await tx.insertInto('doc_header').values({ ...header, company_id: a.companyId, branch_id: branchId!, doc_no: docNo, doc_status: 'N', created_by: a.userId }).returning('id').executeTakeFirstOrThrow()).id;
     }
     await writeDepositLinks(tx, a, hid!, dep.rows);

@@ -135,6 +135,62 @@ export function checkDocNumbering(prefix: string, next: number | string): string
   return null;
 }
 
+/**
+ * รูปแบบเลขที่เอกสาร (เจ้าของ 08/12/2569: "กำหนดรูปแบบเลขที่ที่ระบบออกให้อัตโนมัติ แล้วแต่กิจการ") — ต่อท้ายตัวนำหน้า
+ * YYYY/YY = ปี ค.ศ. · BBBB/BB = ปี พ.ศ. · MM = เดือน · DD = วัน (ตามวันที่เอกสาร) · xxx = เลขลำดับ (จำนวน x = จำนวนหลัก)
+ * ตัวคั่นใช้ได้ - / . _ · ว่าง = แบบเดิม (ตัวนำหน้า + เลข 7 หลักต่อเนื่อง)
+ * เลขลำดับเริ่ม 1 ใหม่เมื่อส่วนวันที่เปลี่ยน (เช่น ทุกเดือน) — ต่อจากเลขสูงสุดที่ใช้แล้วในรอบเดียวกัน
+ * เช่น RE + "YYYYMMxxx" = RE202611001 · RE + "YYMMDDxx" = RE26110501 · RE + "-YYYYMMxxx" = RE-202611001
+ */
+type NoPart = { k: 'lit'; v: string } | { k: 'date'; v: 'YYYY' | 'YY' | 'BBBB' | 'BB' | 'MM' | 'DD' } | { k: 'seq'; w: number };
+function parseDocNoFormat(fmt: string): NoPart[] | string {
+  const s = fmt.trim().toUpperCase();
+  const parts: NoPart[] = [];
+  for (let i = 0; i < s.length;) {
+    const tok = (['YYYY', 'BBBB', 'YY', 'BB', 'MM', 'DD'] as const).find((t) => s.startsWith(t, i));
+    if (tok) { parts.push({ k: 'date', v: tok }); i += tok.length; continue; }
+    if (s[i] === 'X') { let j = i; while (s[j] === 'X') j++; parts.push({ k: 'seq', w: j - i }); i = j; continue; }
+    if (/[-/._]/.test(s[i]!)) { parts.push({ k: 'lit', v: s[i]! }); i++; continue; }
+    return `รูปแบบเลขที่ใช้ได้เฉพาะ YYYY YY BBBB BB MM DD xxx และตัวคั่น - / . _ (ตัว "${fmt.trim()[i]}" ใช้ไม่ได้)`;
+  }
+  const seqs = parts.filter((p) => p.k === 'seq') as Array<{ k: 'seq'; w: number }>;
+  if (seqs.length !== 1) return 'รูปแบบเลขที่ต้องมีเลขลำดับ xxx หนึ่งชุด (เช่น YYYYMMxxx)';
+  if (seqs[0]!.w < 2 || seqs[0]!.w > 9) return 'เลขลำดับ (x) ใช้ 2–9 หลัก';
+  return parts;
+}
+/** ตรวจรูปแบบเลขที่ (ว่าง = แบบเดิม ผ่าน) */
+export function checkDocNoFormat(prefix: string, fmt: string | null | undefined): string | null {
+  if (!fmt?.trim()) return null;
+  const p = parseDocNoFormat(fmt);
+  if (typeof p === 'string') return p;
+  const sample = docNoByFormat(prefix, fmt, '2026-12-31', 1);
+  return sample.length > 30 ? `เลขที่ยาวเกิน 30 ตัว (${sample}) — ลดหลักเลขลำดับหรือส่วนวันที่` : null;
+}
+/** ส่วนหน้า (ตัวนำหน้า+วันที่) · จำนวนหลักลำดับ · ส่วนท้าย ของเลขที่ในวันที่นั้น */
+export function docNoParts(prefix: string, fmt: string, isoDate: string): { head: string; width: number; tail: string } {
+  const p = parseDocNoFormat(fmt);
+  if (typeof p === 'string') throw new Error(p);
+  const [y, m, dd] = isoDate.slice(0, 10).split('-');
+  const be = String(Number(y) + 543);
+  const val = (v: string) => ({ YYYY: y!, YY: y!.slice(2), BBBB: be, BB: be.slice(2), MM: m!, DD: dd! } as Record<string, string>)[v]!;
+  let head = prefix, tail = '', width = 0, after = false;
+  for (const x of p) {
+    const t = x.k === 'lit' ? x.v : x.k === 'date' ? val(x.v) : '';
+    if (x.k === 'seq') { width = x.w; after = true; } else if (after) tail += t; else head += t;
+  }
+  return { head, width, tail };
+}
+/** เลขที่ตามรูปแบบ: ลำดับเกินจำนวนหลัก = ใช้หลักเพิ่ม (ไม่ตัดทิ้ง) */
+export function docNoByFormat(prefix: string, fmt: string, isoDate: string, n: number): string {
+  const { head, width, tail } = docNoParts(prefix, fmt, isoDate);
+  return head + String(n).padStart(width, '0') + tail;
+}
+/** ตัวอย่างเลขที่ตามรูปแบบ (ลำดับแสดงเป็น x) เช่น RE-202612xxx */
+export function docNoPatternPreview(prefix: string, fmt: string, isoDate: string): string {
+  const { head, width, tail } = docNoParts(prefix, fmt, isoDate);
+  return head + 'x'.repeat(width) + tail;
+}
+
 /** ประเภทเอกสารมาตรฐานสำหรับบริษัทใหม่ (ตามค่าตั้งต้นของ Express) — book = รหัสสมุดรายวัน (00 ทั่วไป 01 จ่าย 02 รับ 03 ขาย 04 ซื้อ) ว่าง = ไม่ลงบัญชี */
 export const STANDARD_DOC_TYPES: Array<{ code: string; cls: string; th: string; en: string; book: string | null }> = [
   { code: 'QT', cls: 'QT', th: 'ใบเสนอราคา', en: 'Quotation', book: null }, { code: 'SO', cls: 'SO', th: 'ใบสั่งขาย', en: 'Sales Order', book: null },

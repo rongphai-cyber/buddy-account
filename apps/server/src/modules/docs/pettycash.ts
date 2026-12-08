@@ -80,7 +80,7 @@ export async function saveDp(db: Db, a: Ctx, id: string | null, b: z.infer<typeo
       await tx.updateTable('doc_header').set(header).where('id', '=', id).execute();
       await tx.updateTable('doc_line').set({ deleted_at: sql`now()` as never }).where('header_id', '=', id).where('deleted_at', 'is', null).execute();
     } else {
-      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no);
+      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no, b.doc_date);
       hid = (await tx.insertInto('doc_header').values({ ...header, company_id: a.companyId, branch_id: branchId!, doc_no: docNo, doc_status: 'N', created_by: a.userId }).returning('id').executeTakeFirstOrThrow()).id;
     }
     await tx.insertInto('doc_line').values(b.lines.map((l, i) => ({ company_id: a.companyId, header_id: hid!, line_no: i + 1, line_kind: 'G', account_id: l.account_id, department_id: l.department_id, project_id: l.project_id ?? null, description: l.description, ...noteCols(l),
@@ -132,7 +132,7 @@ async function saveVr(db: Db, a: Ctx, id: string | null, b: z.infer<typeof vrBod
       await tx.updateTable('doc_line').set({ deleted_at: sql`now()` as never }).where('header_id', '=', id).where('deleted_at', 'is', null).execute();
       await tx.updateTable('doc_link').set({ deleted_at: sql`now()` as never }).where('to_header_id', '=', id).where('link_type', '=', 'REIMBURSE').where('deleted_at', 'is', null).execute();
     } else {
-      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no);
+      docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no, b.doc_date);
       hid = (await tx.insertInto('doc_header').values({ ...header, company_id: a.companyId, branch_id: branchId!, doc_no: docNo, doc_status: 'N', created_by: a.userId }).returning('id').executeTakeFirstOrThrow()).id;
     }
     await tx.insertInto('doc_line').values(agg.map((x, i) => ({ company_id: a.companyId, header_id: hid!, line_no: i + 1, line_kind: 'G', account_id: x.account_id, department_id: x.department_id,

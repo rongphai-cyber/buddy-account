@@ -381,7 +381,7 @@ export function chequeRoutes(app: FastifyInstance, db: Db) {
         docNo = h.doc_no;
         await releaseSlip(tx, a, id, b.doc_date);
       } else {
-        docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no);
+        docNo = await docNoFor(tx, a.companyId, dt.id, b.doc_no, b.doc_date);
         hid = (await tx.insertInto('doc_header').values({ company_id: a.companyId, branch_id: await branchOf(tx, a), doc_type_id: dt.id, doc_class: 'BQ', module: 'BK', doc_no: docNo, doc_date: b.doc_date, doc_status: 'N', created_by: a.userId }).returning('id').executeTakeFirstOrThrow()).id;
       }
       const cs = await loadCheques(tx, a, b.cheque_ids);

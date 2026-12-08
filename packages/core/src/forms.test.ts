@@ -104,7 +104,7 @@ describe('items (บทที่ 7)', () => {
   });
 });
 
-import { checkDocNumbering, formatDocNo, GL_ROLES, slotLabel } from './gl-link.js';
+import { checkDocNumbering, checkDocNoFormat, docNoByFormat, docNoParts, docNoPatternPreview, formatDocNo, GL_ROLES, slotLabel } from './gl-link.js';
 describe('document numbering & GL link (บทที่ 9–10)', () => {
   it('formats and validates Express-style document numbers', () => {
     expect(formatDocNo('IV', 101)).toBe('IV0000101');
@@ -127,5 +127,27 @@ describe('journal description template', () => {
     expect(renderJournalDesc('ขายเชื่อให้ {party.title} {party.name}', { party: { title: null, name: 'นายเอ' } })).toBe('ขายเชื่อให้ นายเอ');
     expect(renderJournalDesc('ถอนเงินจากบัญชี {bank.short_name} {doc.remark}', { bank: { short_name: 'BBL-CA' } })).toBe('ถอนเงินจากบัญชี BBL-CA');
     expect(renderJournalDesc(null, {})).toBe('');
+  });
+});
+
+describe('doc number format (owner 08/12/2569)', () => {
+  it('builds numbers from date parts and a running number', () => {
+    expect(docNoByFormat('RE', 'YYYYMMxxx', '2026-11-05', 1)).toBe('RE202611001');
+    expect(docNoByFormat('RE', 'YYMMDDxx', '2026-11-05', 1)).toBe('RE26110501');
+    expect(docNoByFormat('RE', '-YYYYMMxxx', '2026-11-05', 12)).toBe('RE-202611012');
+    expect(docNoByFormat('IV', 'BBBB/MM-xxxx', '2026-01-31', 7)).toBe('IV2569/01-0007');
+    expect(docNoByFormat('IV', 'bbmmxx', '2026-01-31', 123)).toBe('IV6901123');   // over the width grows, never cut
+    expect(docNoParts('RE', '-YYYYxxx-MM', '2026-11-05')).toEqual({ head: 'RE-2026', width: 3, tail: '-11' });
+    expect(docNoPatternPreview('RE', '-YYYYMMxxx', '2026-12-08')).toBe('RE-202612xxx');
+  });
+  it('rejects bad patterns', () => {
+    expect(checkDocNoFormat('RE', '')).toBeNull();
+    expect(checkDocNoFormat('RE', 'YYYYMMxxx')).toBeNull();
+    expect(checkDocNoFormat('RE', 'YYYYMM')).toMatch(/xxx/);
+    expect(checkDocNoFormat('RE', 'xxMMxx')).toMatch(/หนึ่งชุด/);
+    expect(checkDocNoFormat('RE', 'YYYYx')).toMatch(/2–9/);
+    expect(checkDocNoFormat('RE', 'YYYY xxx')).toMatch(/ใช้ไม่ได้/);
+    expect(checkDocNoFormat('RE', 'Q-xxx')).toMatch(/ใช้ไม่ได้/);
+    expect(checkDocNoFormat('ABCD', 'BBBB-MM-DD/YYYY.MM_DD-xxxxxxxxx')).toMatch(/ยาวเกิน 30/);
   });
 });

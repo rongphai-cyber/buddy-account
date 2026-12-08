@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { DOC_CLASSES, DOC_SLOT_ROLES, formatDocNo, GL_ROLES, JOURNAL_ROUTES, MODULE_TH, slotLabel, WHT_INCOME_TYPES } from '@buddy/core';
+import { checkDocNoFormat, DOC_CLASSES, DOC_SLOT_ROLES, docNoByFormat, docNoPatternPreview, formatDocNo, GL_ROLES, todayIso, JOURNAL_ROUTES, MODULE_TH, slotLabel, WHT_INCOME_TYPES } from '@buddy/core';
 import { api, type Book, type Department } from '../../api';
 import { useCan } from '../../session';
 import { AccountCell, useAccounts } from '../../components/AccountCell';
@@ -11,7 +11,7 @@ import { AddWrap } from '../../components/AddWrap';
 import { RepostPanel } from './RepostPanel';
 
 /* ---------------------------------------------------------------- เลขที่เอกสาร S-DN-01 */
-interface DocTypeRow { id: string; code: string; doc_class: string; module: string; name_th: string; name_en: string | null; next_no: string; status: string; book_code: string | null; book_name: string | null; department_code: string | null; doc_count: number; account_count: number }
+interface DocTypeRow { id: string; code: string; doc_class: string; module: string; name_th: string; name_en: string | null; next_no: string; no_format?: string | null; status: string; book_code: string | null; book_name: string | null; department_code: string | null; doc_count: number; account_count: number }
 
 /** ว่างไว้แล้วใช้บัญชีจากไหน (ข้อกำหนดเจ้าของ 01/11/2569: ช่องบัญชีของเอกสารขาย/ซื้อแบบ Express) */
 const SLOT_HINT: Record<string, string> = {
@@ -59,7 +59,7 @@ export function DocTypesPage() {
               {rows.map((r, i) => (
                 <tr key={r.id} className={cx('row-open', rs.cls(i))} onMouseEnter={rs.hover(i)} tabIndex={0} onClick={() => setEdit(r.id)} onKeyDown={(e) => e.key === 'Enter' && setEdit(r.id)}>
                   <td className="mono">{r.doc_class}</td><td>{r.name_th}{r.account_count > 0 && <span className="muted small"> · บัญชีเฉพาะ {r.account_count}</span>}</td><td className="muted">{r.name_en}</td>
-                  <td className="mono"><b>{formatDocNo(r.code, r.next_no)}</b></td><td>{r.book_code ? `${r.book_code} ${r.book_name}` : <span className="muted">ไม่ลงบัญชี</span>}</td>
+                  <td className="mono"><b>{r.no_format && !checkDocNoFormat(r.code, r.no_format) ? docNoPatternPreview(r.code, r.no_format, todayIso()) : formatDocNo(r.code, r.next_no)}</b></td><td>{r.book_code ? `${r.book_code} ${r.book_name}` : <span className="muted">ไม่ลงบัญชี</span>}</td>
                   <td className="mono">{r.department_code}</td><td className="r">{Number(r.doc_count).toLocaleString()}</td><td>{r.status === 'A' ? <Pill tone="n">ใช้งาน</Pill> : <Pill tone="x">เลิกใช้</Pill>}</td>
                 </tr>
               ))}
@@ -87,7 +87,7 @@ const CHARGE_SAMPLES: Array<{ name: string; wht: string; find: string[] }> = [
   { name: 'ค่าขนส่ง', wht: 'ค่าขนส่ง', find: ['ค่าขนส่ง', 'ขนส่ง'] }, { name: 'ค่าบริการอื่นของแพลตฟอร์ม', wht: 'ค่าบริการ', find: ['ค่าใช้จ่ายอื่น'] },
 ];
 type F = Record<string, string | boolean | null>;
-const KEYS = ['code', 'doc_class', 'name_th', 'name_en', 'short_name', 'next_no', 'journal_book_id', 'department_id', 'warehouse_id', 'journal_desc_template', 'price_type', 'vat_rate', 'vat_basis', 'approve_level', 'approve_method', 'reprint_level', 'cancel_level', 'delete_level', 'over_limit_level', 'form_no', 'status'];
+const KEYS = ['code', 'doc_class', 'name_th', 'name_en', 'short_name', 'next_no', 'no_format', 'journal_book_id', 'department_id', 'warehouse_id', 'journal_desc_template', 'price_type', 'vat_rate', 'vat_basis', 'approve_level', 'approve_method', 'reprint_level', 'cancel_level', 'delete_level', 'over_limit_level', 'form_no', 'status'];
 const BOOLS = ['vat_per_line', 'auto_print', 'use_barcode'];
 
 function DocTypeForm({ id, onClose, onSaved }: { id: string | null; onClose: () => void; onSaved: () => void }) {
@@ -124,6 +124,9 @@ function DocTypeForm({ id, onClose, onSaved }: { id: string | null; onClose: () 
   useHotkeys({ F9: save, 'Ctrl+S': save }, []);
   const t = (k: string, max: number) => ({ value: (f?.[k] as string) ?? '', maxLength: max, onChange: (e: { target: { value: string } }) => set({ [k]: e.target.value }) });
   const cls = String(f?.doc_class ?? '');
+  /** รูปแบบเลขที่ของกิจการ (เจ้าของ 08/12/2569) */
+  const fmt = String(f?.no_format ?? '').trim();
+  const fmtErr = fmt ? checkDocNoFormat(String(f?.code ?? 'XX') || 'XX', fmt) : null;
   // ช่องที่มีความหมายของหมวดนี้แสดงเสมอ (เช่น ขายเชื่อ: Dr. ลูกหนี้ / Cr. ขายสินค้า — แบบหน้าจอ Express) + ช่องที่ผูกบัญชีไว้/เพิ่มเอง
   const slots = [...new Set([...Object.keys(DOC_SLOT_ROLES[cls] ?? {}).map(Number), ...Object.keys(accs).map(Number), ...extraSlots])].sort((a, b) => a - b);
   const setChg = (k: number, p: Partial<Chg>) => setChgs((cs) => cs.map((c) => (c.key === k ? { ...c, ...p } : c)));
@@ -147,8 +150,11 @@ function DocTypeForm({ id, onClose, onSaved }: { id: string | null; onClose: () 
             <Field label="ชื่อเอกสาร" req><input autoFocus {...t('name_th', 120)} /></Field>
             <Field label="Eng."><input {...t('name_en', 120)} /></Field>
             <Field label="เลขที่ถัดไป: ตัวนำหน้า" req hint="1–4 ตัว ไม่มีเครื่องหมายคั่น"><input className="mono" {...t('code', 4)} onChange={(e) => set({ code: e.target.value.toUpperCase() })} /></Field>
-            <Field label="เลขที่ถัดไป: เลข" req hint={cur.data?.last_doc_no ? `เลขล่าสุดที่ใช้ ${cur.data.last_doc_no}` : 'ต่อจากระบบเดิมได้ เช่น 101'}><input className="mono" inputMode="numeric" {...t('next_no', 7)} onChange={(e) => set({ next_no: e.target.value.replace(/\D/g, '') })} /></Field>
-            <Field label="ตัวอย่างเลขที่"><input readOnly className="mono" value={f.code && f.next_no ? formatDocNo(String(f.code), String(f.next_no).replace(/^0+/, '') || '1') : ''} /></Field>
+            <Field label="เลขที่ถัดไป: เลข" req hint={fmt ? 'ใช้รูปแบบเลขที่ — ลำดับต่อจากเลขสูงสุดของรอบเดียวกันเอง' : cur.data?.last_doc_no ? `เลขล่าสุดที่ใช้ ${cur.data.last_doc_no}` : 'ต่อจากระบบเดิมได้ เช่น 101'}><input className="mono" inputMode="numeric" disabled={!!fmt} {...t('next_no', 7)} onChange={(e) => set({ next_no: e.target.value.replace(/\D/g, '') })} /></Field>
+            <Field label="รูปแบบเลขที่ (ต่อจากตัวนำหน้า)" hint={fmtErr ?? 'YYYY/YY ปี ค.ศ. · BBBB/BB ปี พ.ศ. · MM เดือน · DD วัน · xxx เลขลำดับ (เริ่ม 1 ใหม่เมื่อวันที่ในเลขเปลี่ยน) · ว่าง = เลข 7 หลักต่อเนื่อง'}>
+              <input className={cx('mono', fmtErr && 'invalid')} list="no-format-examples" data-testid="no-format" placeholder="เช่น YYYYMMxxx" {...t('no_format', 40)} onChange={(e) => set({ no_format: e.target.value.toUpperCase().replace(/X/g, 'x') })} />
+              <datalist id="no-format-examples"><option value="YYYYMMxxx" /><option value="-YYYYMMxxx" /><option value="YYMMDDxx" /><option value="BBBBMMxxxx" /><option value="BB/xxxxx" /></datalist></Field>
+            <Field label="ตัวอย่างเลขที่"><input readOnly className="mono" data-testid="no-sample" value={!f.code ? '' : fmt ? (fmtErr ? '' : docNoByFormat(String(f.code), fmt, todayIso(), 1)) : f.next_no ? formatDocNo(String(f.code), String(f.next_no).replace(/^0+/, '') || '1') : ''} /></Field>
             <Field label="บันทึกบัญชี ลงสมุดรายวัน" hint="ว่าง = ไม่ลงบัญชี (เช่น ใบเสนอราคา ใบสั่งขาย ใบวางบิล)"><select value={(f.journal_book_id as string) ?? ''} onChange={(e) => set({ journal_book_id: e.target.value })}><option value="">—</option>{books.data?.map((b) => <option key={b.id} value={b.id}>{b.code} {b.name_th}</option>)}</select></Field>
             <Field label="แผนก" hint="เติมรหัสแผนกอัตโนมัติเมื่อป้อนเอกสารนี้"><AddWrap kind="dept"><select value={(f.department_id as string) ?? ''} onChange={(e) => set({ department_id: e.target.value })}><option value="">—</option>{depts.data?.filter((d) => d.status === 'A' || d.id === f.department_id).map((d) => <option key={d.id} value={d.id}>{d.code} {d.name_th}</option>)}</select></AddWrap></Field>
             <Field label="ชื่อย่อ"><input {...t('short_name', 10)} /></Field>
