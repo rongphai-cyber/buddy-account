@@ -293,6 +293,7 @@ function PayTab({ L, set, scope }: { L: PrintLayout; set: (p: Partial<PrintLayou
     <div className="form-grid">
       <Field label="QR ที่พิมพ์" wide hint={L.pay_qr_src !== 'promptpay' && !qrImg ? 'ยังไม่มีรูป QR ของร้าน — อัปโหลดด้านล่าง' : undefined}>
         <select value={L.pay_qr_src} disabled={!L.pay_box || !L.pay_qr} onChange={(e) => set({ pay_qr_src: e.target.value as PayQrSrc })}>{PAY_QR_SOURCES.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></Field>
+      <Field label="ความกว้าง QR (มม.)" hint="20–60 · เริ่มต้น 34 · สแกนไม่ติดให้เพิ่ม — รูป QR ของร้านมีหัว/ท้ายของธนาคาร ตัว QR จริงเล็กกว่ารูป"><input type="number" min={20} max={60} value={L.pay_qr_mm} disabled={!L.pay_box || !L.pay_qr} onChange={(e) => set({ pay_qr_mm: Number(e.target.value) || 34 })} aria-label="ความกว้าง QR" /></Field>
     </div>
     <p className="muted small">{PAY_BOX_SCOPES.includes(scope) ? 'ต้นแบบของเอกสารชนิดนี้เปิดกล่องไว้' : 'ต้นแบบเปิดกล่องเฉพาะใบแจ้งหนี้ ใบเพิ่มหนี้ และใบวางบิล — เอกสารชนิดนี้ติ๊กเปิดเองได้'} · ไม่มีบัญชีธนาคาร พร้อมเพย์ และข้อความเพิ่มเติม = ไม่พิมพ์กล่อง · เอกสารที่ยกเลิกไม่พิมพ์ QR</p>
     <div className="form-grid">

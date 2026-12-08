@@ -46,6 +46,8 @@ describe('แบบฟอร์มพิมพ์เอกสาร (S-RD-01/02)
     expect(normalizeLayout('IV', 'pro', {})).toMatchObject({ pay_qr_src: 'auto', sign_mm: 12 });
     expect(normalizeLayout('IV', 'pro', { pay_qr_src: 'image', sign_mm: 22 })).toMatchObject({ pay_qr_src: 'image', sign_mm: 22 });
     expect(normalizeLayout('IV', 'pro', { pay_qr_src: 'bogus', sign_mm: 99 })).toMatchObject({ pay_qr_src: 'auto', sign_mm: 30 });
+    // ขนาด QR (เจ้าของ 09/12/2569 สแกนไม่ออก): เริ่มต้น 34 มม. · 20–60
+    expect([normalizeLayout('IV', 'pro', {}).pay_qr_mm, normalizeLayout('IV', 'pro', { pay_qr_mm: 45 }).pay_qr_mm, normalizeLayout('IV', 'pro', { pay_qr_mm: 5 }).pay_qr_mm, normalizeLayout('IV', 'pro', { pay_qr_mm: 99 }).pay_qr_mm, normalizeLayout('IV', 'pro', { pay_qr_mm: 'x' }).pay_qr_mm]).toEqual([34, 45, 20, 60, 34]);
     expect(normalizeLayout('IV', 'pro', { sign_mm: 2 }).sign_mm).toBe(8);
     expect(normalizeLayout('RE', 'pro', {})).toMatchObject({ sign_pos: 'spread', sign_frame: true });
     expect(normalizeLayout('RE', 'pro', { sign_pos: 'right', sign_frame: false })).toMatchObject({ sign_pos: 'right', sign_frame: false });

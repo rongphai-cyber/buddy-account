@@ -214,7 +214,7 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
   const signDay = data.cancelled ? null : signDateOf(L.sign_date, data.fields, data.doc_date);
   const qrKind = pay ? payQrChoice(L.pay_qr_src, { on: L.pay_qr, cancelled: !!data.cancelled, hasImage: !!qrImg, hasPromptPay: !!(pay.promptpay && pay.amount) }) : null;
   const payQr = qrKind === 'promptpay' && pay ? promptPayPayload(pay.promptpay, pay.amount) : null;
-  const payBox = pay && (payBank.length > 0 || payNote || pay.promptpay || qrKind === 'image') ? <div className="ds-paybox" data-testid="pay-box">
+  const payBox = pay && (payBank.length > 0 || payNote || pay.promptpay || qrKind === 'image') ? <div className="ds-paybox" data-testid="pay-box" style={{ '--qr-w': `${L.pay_qr_mm}mm` } as CSSProperties}>
     {payQr && <div className="ds-qr-wrap"><PayQr text={payQr} /><div className="ds-qr-cap">{en ? EN.scanPay : 'สแกนจ่ายด้วยพร้อมเพย์'}</div></div>}
     {qrKind === 'image' && qrImg && <div className="ds-qr-wrap ds-qr-img"><img src={qrImg} alt="" data-testid="pay-qr-img" /></div>}
     <div className="ds-pay-txt">

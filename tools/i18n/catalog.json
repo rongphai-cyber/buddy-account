@@ -21435,6 +21435,13 @@
 ]
 },
 {
+"th": "20–60 · เริ่มต้น 34 · สแกนไม่ติดให้เพิ่ม — รูป QR ของร้านมีหัว/ท้ายของธนาคาร ตัว QR จริงเล็กกว่ารูป",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "21. วันที่2",
 "n": 1,
 "files": [
@@ -29927,6 +29934,20 @@
 },
 {
 "th": "ความกว้าง",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ความกว้าง QR",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ความกว้าง QR (มม.)",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"

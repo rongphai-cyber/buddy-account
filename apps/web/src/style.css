@@ -794,9 +794,10 @@ table.info-table th { width: 170px; text-align: left; color: var(--muted); font-
 .doc-sheet .ds-sign.has-pay { justify-content: space-between; flex-wrap: wrap; align-items: stretch; }
 .doc-sheet .ds-sign.has-pay > div { flex: 1 1 26mm; min-width: 26mm; }
 .doc-sheet .ds-sign.has-pay > div.ds-paybox { flex: 1 1 84mm; min-width: 0; max-width: none; display: flex; gap: 3mm; align-items: center; text-align: left; border: 1px solid #000; padding: 2mm 3mm; font-size: .9em; line-height: 1.35; }
-.doc-sheet .ds-paybox .ds-qr-wrap { flex: none; width: 26mm; text-align: center; }
-.doc-sheet .ds-paybox .ds-qr-img img { display: block; width: 100%; max-height: 34mm; object-fit: contain; }
-.doc-sheet .ds-qr { display: block; width: 26mm; height: 26mm; }
+/* ขนาด QR ตั้งได้ที่แบบฟอร์ม › การชำระเงิน/QR (--qr-w · เริ่มต้น 34 มม. — เจ้าของ 09/12/2569 สแกนไม่ออก) */
+.doc-sheet .ds-paybox .ds-qr-wrap { flex: none; width: var(--qr-w, 34mm); text-align: center; }
+.doc-sheet .ds-paybox .ds-qr-img img { display: block; width: 100%; max-height: calc(var(--qr-w, 34mm) * 1.5); object-fit: contain; }
+.doc-sheet .ds-qr { display: block; width: var(--qr-w, 34mm); height: var(--qr-w, 34mm); }
 .doc-sheet .ds-qr-cap { font-size: .8em; line-height: 1.2; margin-top: .5mm; }
 .doc-sheet .ds-pay-txt { min-width: 0; overflow-wrap: anywhere; }
 .doc-sheet .ds-pay-h { font-weight: 700; margin-bottom: .5mm; }

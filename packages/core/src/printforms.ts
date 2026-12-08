@@ -86,6 +86,8 @@ export interface PrintLayout {
   pay_box: boolean; pay_qr: boolean; pay_note: string; pay_note_en: string;
   /** แหล่ง QR ในกล่องชำระเงิน (เจ้าของ 07/12/2569 "ใส่ QR จาก Kshop หรือ อื่นๆ เองได้"): ดู PAY_QR_SOURCES / payQrChoice */
   pay_qr_src: PayQrSrc;
+  /** ความกว้าง QR ในกล่องชำระเงิน (มม. 20–60 · เริ่มต้น 34) — รูป QR ของร้าน (มีหัว/ท้ายของธนาคาร) ตัว QR จริงเล็กกว่ารูป ต้องขยายให้สแกนได้ (เจ้าของ 09/12/2569 "แสกนหน้าจอแล้วอ่านไม่ออก") */
+  pay_qr_mm: number;
   /** ความสูงรูปลายเซ็นขั้นต่ำ (มม.) — ช่องลงชื่อที่สูงกว่า (เช่น ข้างกล่องชำระเงิน) รูปขยายเต็มช่องเอง (เจ้าของ 07/12/2569 "ลายเซ็นเล็กไป") */
   sign_mm: number;
   /** ตำแหน่งช่องลงชื่อ (เจ้าของ 07/12/2569 "กล่องลายเซ็นผู้รับเงินขอขยับติดขวามือ"): spread = กระจายเต็มแถว (เดิม) · right = ชิดขวา · left = ชิดซ้าย — ดู SIGN_POSITIONS */
@@ -420,7 +422,7 @@ export function defaultLayout(scope: string, base: PrintBase, title = ''): Print
     logo_v: 'top', co_v: 'top', title_v: 'top', co_name2_pt: 0, co_name2_color: '', top_bar: '', font: '',
     // กระดาษที่พิมพ์หัว/เส้นไว้แล้ว และกระดาษต่อเนื่อง ไม่พิมพ์เส้นเพิ่ม
     blank_area: base === 'plain' || base === 'cont' ? 'none' : 'lines',
-    pay_box: PAY_BOX_SCOPES.includes(scope), pay_qr: true, pay_note: '', pay_note_en: '', pay_qr_src: 'auto', sign_mm: 12, sign_pos: 'spread', sign_frame: true, sign_date: fam === 'settle' ? 'doc' : 'blank', accent_color: '', stripe_color: '',
+    pay_box: PAY_BOX_SCOPES.includes(scope), pay_qr: true, pay_note: '', pay_note_en: '', pay_qr_src: 'auto', pay_qr_mm: 34, sign_mm: 12, sign_pos: 'spread', sign_frame: true, sign_date: fam === 'settle' ? 'doc' : 'blank', accent_color: '', stripe_color: '',
   };
 }
 
@@ -468,6 +470,7 @@ export function normalizeLayout(scope: string, base: PrintBase, raw: unknown): P
     blank_area: PRINT_BLANK_AREAS.some((o) => o.key === x.blank_area) ? (x.blank_area as PrintBlankArea) : def.blank_area,
     pay_box: bool(x.pay_box, def.pay_box), pay_qr: bool(x.pay_qr, def.pay_qr), pay_note: str(x.pay_note, 300, '').trim(), pay_note_en: str(x.pay_note_en, 300, '').trim(),
     pay_qr_src: PAY_QR_SOURCES.some((o) => o.key === x.pay_qr_src) ? (x.pay_qr_src as PayQrSrc) : def.pay_qr_src,
+    pay_qr_mm: Number.isFinite(Number(x.pay_qr_mm)) && x.pay_qr_mm !== null && x.pay_qr_mm !== '' ? Math.min(60, Math.max(20, Math.round(Number(x.pay_qr_mm)))) : def.pay_qr_mm,
     sign_mm: Number.isFinite(Number(x.sign_mm)) && x.sign_mm !== null && x.sign_mm !== '' ? Math.min(30, Math.max(8, Number(x.sign_mm))) : def.sign_mm,
     sign_pos: SIGN_POSITIONS.some((o) => o.key === x.sign_pos) ? (x.sign_pos as SignPos) : def.sign_pos, sign_frame: bool(x.sign_frame, def.sign_frame),
     sign_date: SIGN_DATES.some((o) => o.key === x.sign_date) ? (x.sign_date as SignDate) : def.sign_date,
