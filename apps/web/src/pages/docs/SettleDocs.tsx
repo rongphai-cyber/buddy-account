@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -162,6 +162,8 @@ export function SettleFormPage({ path }: { path: string }) {
   const [askCancel, setAskCancel] = useState(false);
   const [reason, setReason] = useState('');
   const [dirty, setDirty] = useState(false);
+  /** ผู้ใช้พิมพ์ช่องเงินสดเองในรอบแก้ไขนี้หรือยัง — ยัง = เงินสดคำนวณตามยอด (เจ้าของ 08/12/2569: เพิ่มวิธีชำระแล้วเงินสดต้องลดให้ทันที) */
+  const cashTyped = useRef(false);
   const bills = useQuery({ enabled: !!h?.party, queryKey: [K.path, 'bills', h?.party?.id], queryFn: () => api.get<{ rows: Array<{ id: string; doc_no: string; invoice_ids: string[]; total: string }> }>(`/api/v1/${K.path}/bills`, { party_id: h!.party!.id }) });
   const open = useQuery({ enabled: !!h?.party, queryKey: [K.path, 'open', h?.party?.id, id], queryFn: () => api.get<{ rows: Open[] }>(`/api/v1/${K.path}/open-items`, { party_id: h!.party!.id, ...(id ? { receipt_id: id } : {}) }), staleTime: 0 });
   const date0 = me?.work_date ?? todayIso();
@@ -171,6 +173,7 @@ export function SettleFormPage({ path }: { path: string }) {
     const pid = c.customer_id ?? c.supplier_id;
     setH({ doc_type_id: c.doc_type_id!, doc_date: String(c.doc_date).slice(0, 10), payment_date: String(c.payment_date ?? c.doc_date).slice(0, 10), party: pid ? { id: pid, code: c.party_code ?? '', name: c.party_name } : null,
       department_id: c.department_id ?? '', salesperson_id: c.salesperson_id ?? '', your_ref: c.your_ref ?? '', remark: c.remark ?? '', interest: num(c.interest_amount), discount: num(c.cash_discount_amount), wht: num(c.wht_amount), fx: num(c.fx_amount), cash: num(c.cash_amount) });
+    cashTyped.current = false;
     setPick(Object.fromEntries(cur.data.settlements.map((s) => [s.invoice_header_id, num(s.amount)])));
     setNotes(Object.fromEntries(cur.data.settlements.filter((s) => s.line_note).map((s) => [s.invoice_header_id, { line_note: s.line_note ?? '', line_note_print: !!s.line_note_print }])));
     setPays(paysFrom(cur.data.payments));
@@ -180,10 +183,15 @@ export function SettleFormPage({ path }: { path: string }) {
   }
   const roBase = !!id && (!cur.data?.editable || !can('edit'));
   /** ล้างฟอร์มทั้งหมด (ใบใหม่ถัดไป · เลขที่ในเส้นทางเปลี่ยน — แล้วหน้าจอโหลดใบนั้นจากเซิร์ฟเวอร์ · HANDOFF 211) */
-  const clearForm = () => { setH(null); setPick({}); setNotes({}); setPays([]); setWhts([]); setChHead(emptyChargeHead()); setCharges([]); setDeps({}); setReason(''); setErr(null); setDirty(false); setBusy(false); };
+  const clearForm = () => { setH(null); setPick({}); setNotes({}); setPays([]); setWhts([]); setChHead(emptyChargeHead()); setCharges([]); setDeps({}); setReason(''); setErr(null); setDirty(false); setBusy(false); cashTyped.current = false; };
   const ed = useDocEdit({ id: id ?? undefined, allowed: !!id && !roBase, dirty, onSave: (n) => void save(!!n), onDiscard: () => { setH(null); setDirty(false); } , reset: clearForm });
   const readOnly = roBase || ed.locked;
   const set = (p: Partial<Head>) => { setH((x) => ({ ...x!, ...p })); setDirty(true); };
+  /**
+   * เอกสารที่บันทึกแล้วเก็บยอดเงินสดไว้ — พอเริ่มแก้ (เพิ่ม/แก้วิธีชำระ ยอดบิล ส่วนลด ภาษี ฯลฯ) และยังไม่ได้พิมพ์เงินสดเอง
+   * ให้กลับเป็นเงินสดคำนวณ = ยอดที่ต้องรับ/จ่าย − วิธีอื่น (ก่อนแก้ยอดดุลอยู่แล้ว ค่าเท่าเดิม) · วิธีอื่นเกินยอด = ขึ้นเตือนให้แก้
+   */
+  useEffect(() => { if (dirty && id && !cashTyped.current && h && h.cash !== '') setH((x) => x && ({ ...x, cash: '' })); }, [dirty, id, h]);
   const rows = open.data?.rows ?? [];
   /**
    * ใบเสร็จ/ใบแจ้งการโอน/ใบสำคัญรับเงินของคู่ค้า → ร่าง (HANDOFF 171 · เจ้าของ 22/11/2569 ข้อ 1): คู่ค้าตามเอกสาร · วันที่ · ติ๊กบิลค้างที่เลขที่ (หรือเลขที่ใบกำกับผู้จำหน่าย) ปรากฏในเอกสาร
@@ -435,7 +443,7 @@ export function SettleFormPage({ path }: { path: string }) {
             <tr className="grand"><td>ยอดที่ต้อง{rp(K)}</td><td className="r"><Money v={t.due} /></td></tr>
             <tr><td>ชำระโดยอื่น ๆ (เช็ค/โอน)</td><td className="r"><Money v={t.other} /></td></tr>
             {isRe && (d(depTotal).gt(0) || depUsable > 0) && <tr><td><a href="#deposit" onClick={(e) => { e.preventDefault(); setTab('deposit'); }}>หักเงินมัดจำ</a></td><td className="r"><Money v={depTotal} /></td></tr>}
-            <tr><td>เงินสด</td><td><MoneyInput value={h.cash} disabled={ro} placeholder={fmt(t.cash)} onChange={(v) => set({ cash: v })} aria-label="เงินสด" /></td></tr>
+            <tr><td>เงินสด</td><td><MoneyInput value={h.cash} disabled={ro} placeholder={fmt(t.cash)} onChange={(v) => { cashTyped.current = true; set({ cash: v }); }} aria-label="เงินสด" /></td></tr>
             <tr><td>ยอดชำระจริง</td><td className="r"><b><Money v={t.paid} /></b></td></tr>
             {!t.ok && chosen.length > 0 && <tr><td colSpan={2} className="bad small">{d(t.cash).lt(0) ? `ชำระโดยวิธีอื่นมากกว่ายอดที่ต้อง${rp(K)} ${fmt(d(t.cash).neg().toFixed(2))}` : `ยอดชำระตามใบกำกับไม่เท่ากับยอดชำระจริง ต่าง ${fmt(t.diff)} — ล้างช่องเงินสดให้คำนวณเอง หรือปรับส่วนลด/ดอกเบี้ย`}</td></tr>}
           </tbody></table>

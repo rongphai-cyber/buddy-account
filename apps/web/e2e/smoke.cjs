@@ -595,6 +595,33 @@ require('fs').mkdirSync(OUT, { recursive: true });
       if (!/รายการรับชำระ/.test(await page.locator('#ob-settle').innerText())) throw new Error('opening bill: no settlement tab');
     }
   });
+  await step('HANDOFF 283: ใบรับชำระที่บันทึกแล้ว — แก้ไข เพิ่มวิธีชำระ 1.00 → เงินสดลดเหลือยอดคงเหลือทันที (ไม่บันทึก)', async () => {
+    const rows = (await (await page.request.get(`${BASE}/api/v1/ar-receipts?limit=200`)).json()).rows ?? [];
+    const r = rows.find((x) => x.doc_status !== 'C' && Number(x.cash_amount) > 1 && !Number(x.cheque_amount) && !/^MIG/.test(x.doc_no));
+    if (!r) { console.log('  (no cash-only receipt in copy — skipped)'); return; }
+    await page.goto(`${BASE}/fi/ar/receipts/${r.id}`);
+    const edit = page.getByRole('button', { name: /^แก้ไข/ }).first();
+    await edit.waitFor({ timeout: 15000 });
+    if (!(await edit.isEnabled())) { console.log('  (receipt not editable — skipped)'); return; }
+    await edit.click();
+    const cash = page.getByLabel('เงินสด', { exact: true });
+    await page.waitForFunction(() => { const e = document.querySelector('input[aria-label="เงินสด"]'); return e && !e.disabled; }, null, { timeout: 10000 });
+    await page.getByRole('tab', { name: /ชำระโดยอื่น|จ่ายโดยอื่น/ }).click();
+    await page.getByRole('button', { name: '+ เพิ่มวิธีชำระ' }).click();
+    const sel = page.locator('select[aria-label="วิธีชำระ"]').last();
+    const v = await sel.locator('option').nth(1).getAttribute('value');
+    await sel.selectOption(v);
+    const amt = page.locator('input[aria-label="จำนวนเงิน"]').last();
+    await amt.fill('1.00'); await amt.press('Tab');
+    const want = (Number(r.cash_amount) - 1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    await page.waitForFunction((w) => { const e = document.querySelector('input[aria-label="เงินสด"]'); return e && e.value === '' && e.placeholder === w; }, want, { timeout: 5000 })
+      .catch(async () => { throw new Error(`cash did not follow: value=${await cash.inputValue()} placeholder=${await cash.getAttribute('placeholder')} want ${want}`); });
+    if (/ไม่เท่ากับยอดชำระจริง/.test(await page.locator('.page').innerText())) throw new Error('still shows mismatch after adding a payment method');
+    await shot('15y2-283-receipt-cash-follows');
+    await page.getByRole('button', { name: /^เลิกแก้ไข/ }).first().click();
+    const no = page.locator('.modal').getByRole('button', { name: /ไม่บันทึก/ });
+    if (await no.count()) await no.first().click();
+  });
   await step('HANDOFF 227: ไม่มีชื่อโปรแกรมอื่นบนหน้าจอ — ตารางราคาของลูกค้า 1–5 (0 ที่ย้ายมา = ราคาขายที่ 1) · ใบ MIG-ADJ (ดูอย่างเดียว)', async () => {
     await page.goto(BASE + '/ar/customers'); await page.locator('table.grid tbody tr.row-open').first().click({ timeout: 15000 });
     await page.getByRole('tab', { name: 'การขายและเครดิต' }).click({ timeout: 15000 });
