@@ -947,12 +947,18 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.keyboard.press('Alt+E'); await page.waitForTimeout(500);
     const mark = 'แก้แล้วพิมพ์ทันที ' + Date.now().toString().slice(-5);
     await desc.fill(mark);
+    // ส่วนลดเป็นจำนวนเงินยาว — ช่องส่วนลดในหน้าพิมพ์ต้องกว้างพอ ไม่ตัดตัวเลข (เจ้าของ 08/12/2569 "18,000.0C")
+    const disc = page.locator('input[aria-label="ส่วนลด"]').first();
+    await disc.fill('18000'); await disc.press('Tab');
     await page.keyboard.press('F9');
     await page.waitForFunction(() => !document.body.innerText.includes('มีการแก้ไขที่ยังไม่บันทึก'), null, { timeout: 15000 });
     await page.waitForTimeout(800);
     await page.click('.split-btn button.caret');
     await page.locator('.pop-menu button[title^="ดูทางจอภาพ"]').first().click();
     await page.waitForFunction((m) => [...document.querySelectorAll('.modal')].some((x) => x.textContent.includes(m)), mark, { timeout: 15000 });
+    const cell = await page.evaluate(() => { const td = [...document.querySelectorAll('.modal table.ds-lines td')].find((x) => x.textContent.trim() === '18,000.00'); return td ? { need: td.scrollWidth, have: td.clientWidth } : null; });
+    if (!cell) throw new Error('discount 18,000.00 not printed');
+    if (cell.need > cell.have + 1) throw new Error('discount cut off: ' + JSON.stringify(cell));
     await shot('15y-print-after-edit');
     await page.keyboard.press('Escape');
   });

@@ -100,7 +100,12 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
   // (ยอดรวม: server ใส่บรรทัดส่วนลด/หลังหักส่วนลด/ส่วนลดเงินสด เฉพาะเมื่อมียอด)
   const hasDisc = lines.some((l) => { const v = (l.disc ?? '').trim(); return !!v && !/^[0.,%\s]+$/.test(v); });
   const discCol = hasDisc ? undefined : shown.find((c) => c.key === 'disc');
-  const cols = discCol ? shown.filter((c) => c !== discCol).map((c) => (c.key === 'name' ? { ...c, width: c.width + discCol.width } : c)) : shown;
+  const cols0 = discCol ? shown.filter((c) => c !== discCol).map((c) => (c.key === 'name' ? { ...c, width: c.width + discCol.width } : c)) : shown;
+  // ส่วนลดเป็นจำนวนเงินยาว (18,000.00) ช่องแคบจนตัวเลขถูกตัด (เจ้าของ 08/12/2569 ใบเสร็จ RE พิมพ์ "18,000.0C") → ขยายช่องส่วนลด ยืมความกว้างจากรายละเอียด
+  const discLen = hasDisc ? Math.max(0, ...lines.map((l) => discText((l.disc ?? '').trim()).length)) : 0;
+  const dc = cols0.find((c) => c.key === 'disc'), nc = cols0.find((c) => c.key === 'name');
+  const extra = dc && nc ? Math.max(0, Math.min(Math.ceil(discLen * 1.3) - dc.width, 8, nc.width - 20)) : 0;
+  const cols = extra > 0 ? cols0.map((c) => (c.key === 'disc' ? { ...c, width: c.width + extra } : c.key === 'name' ? { ...c, width: c.width - extra } : c)) : cols0;
   const totalW = cols.reduce((s, c) => s + c.width, 0) || 1;
   // ใบเสร็จรับเงิน/ใบกำกับภาษี: แบบฟอร์มไม่มีคำกำกับ = แผ่นเดียวกำกับ "ต้นฉบับ" (พิมพ์ซ้ำ = "สำเนา" ตาม sheetCopies)
   const sc = sheetCopies(L, prior ?? data.print_count);
