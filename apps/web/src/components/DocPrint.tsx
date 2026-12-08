@@ -9,7 +9,7 @@ import type { CompanyImages } from './CompanyImages';
 import { useCan, useSession } from '../session';
 import { DateInput, ErrorBox, Field, Modal, Pill, toast, toastError, useHotkeys, useYearSystem } from '../ui';
 import { DocNotesDialog } from './Notes';
-import { PrintJob } from '../printFrame';
+import { PrintJob, pdfFileName } from '../printFrame';
 import { PagedSheets } from '../printPages';
 import { ensurePrintFont, printFontStack } from '../printFonts';
 import { getLang } from '../i18n';
@@ -401,7 +401,7 @@ export function DocActions({ kind, id: rawId, menu, typeId, dirty, del }: { kind
         <PagedSheets className="ds-preview"><PrintSheet data={r.data} form={preview} ys={ys} images={r.images} lang={pick} /></PagedSheets>
       </Modal>}
       {/* พิมพ์ในกรอบแยก (HANDOFF 151 — เดิมแผ่นอยู่ในหน้าแล้วเอาออกหลังพิมพ์ ตัวอย่างก่อนพิมพ์บางครั้งว่าง) */}
-      {printing && r && <PrintJob title={r.data.doc_no} onDone={() => setPrinting(null)}><div className="doc-print"><PrintSheet data={r.data} form={printing.form} prior={printing.prior} ys={ys} images={r.images} lang={pick} /></div></PrintJob>}
+      {printing && r && <PrintJob title={pdfFileName(r.data.doc_no, r.data.party?.name)} onDone={() => setPrinting(null)}><div className="doc-print"><PrintSheet data={r.data} form={printing.form} prior={printing.prior} ys={ys} images={r.images} lang={pick} /></div></PrintJob>}
       {info && id && <RecordInfo kind={kind} id={id} onClose={() => setInfo(false)} />}
       {notes && id && <DocNotesDialog id={id} canEdit={can('edit')} onClose={() => setNotes(false)} />}
       {range && <ApproveRange kind={kind} scope={r?.data.scope} typeId={typeId ?? null} onClose={() => setRange(false)} onDone={() => qc.invalidateQueries({ queryKey: ['print'] })} />}

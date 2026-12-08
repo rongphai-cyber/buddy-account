@@ -44,6 +44,16 @@ function sheetHtml(n: Element): string {
   return n.outerHTML;
 }
 
+/**
+ * ชื่อแฟ้มเมื่อพิมพ์เป็น PDF (เจ้าของ 08/12/2569: ช่องชื่อแฟ้มว่าง) — เบราว์เซอร์ตั้งชื่อตามชื่อหน้า
+ * = เลขที่-ชื่อลูกค้า/ผู้จำหน่าย (เช่น IV-202611006-Example Co Ltd) · ตัดอักษรที่ใช้ในชื่อแฟ้มไม่ได้ · ยาวไม่เกิน 80
+ */
+export function pdfFileName(...parts: Array<string | null | undefined>): string {
+  return parts.map((x) => (x ?? '').replace(/[\x5c/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean).join('-').slice(0, 80).trim();
+}
+
+let restoreTitle: (() => void) | null = null;
+
 export async function printHtml(html: string, title = document.title): Promise<void> {
   frame?.remove();
   const f = document.createElement('iframe');
@@ -78,6 +88,17 @@ export async function printHtml(html: string, title = document.title): Promise<v
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   if (frame !== f) return; // a newer print replaced this frame while waiting
   const w = f.contentWindow!;
+  // Chrome ตั้งชื่อแฟ้ม PDF จากชื่อหน้าหลัก (ไม่ใช่กรอบพิมพ์) → เปลี่ยนชื่อหน้าชั่วคราว แล้วคืนหลังปิดหน้าต่างพิมพ์
+  restoreTitle?.();
+  const fileName = pdfFileName(title);
+  if (fileName) {
+    const prev = document.title;
+    const back = () => { if (restoreTitle === back) restoreTitle = null; if (document.title === fileName) document.title = prev; };
+    restoreTitle = back;
+    document.title = fileName;
+    w.addEventListener('afterprint', () => setTimeout(back, 500), { once: true });
+    setTimeout(back, 10 * 60_000);
+  }
   w.focus();
   w.print();
 }
