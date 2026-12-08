@@ -5615,5 +5615,6 @@
  "＋ เลือกไฟล์แนบ": "＋ Choose files to attach",
  "📎 บันทึกเอกสารก่อน (F9) แล้วจึงแนบไฟล์ได้ — ไฟล์แนบบันทึกทันทีที่เลือก ไม่ต้องกดบันทึกซ้ำ": "📎 Save the document first (F9), then attach files — attachments are saved as soon as you choose them, no need to save again",
  "📎 ไฟล์แนบ": "📎 Attachments",
- "แนบไฟล์": "Attach file"
+ "แนบไฟล์": "Attach file",
+ "{0}: ยังไม่ได้ระบุคลัง — เลือกคลังในช่อง \"คลัง\" (ค่าเริ่มต้น = คลังหลักของกิจการ)": "{0}: no warehouse yet — choose one in the \"Warehouse\" column (default = the main warehouse)"
 }

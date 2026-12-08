@@ -912,6 +912,32 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') !== 'เลขที่เอกสาร', null, { timeout: 10000 });
   });
+  await step('Sale line for a service: warehouse filled with the main warehouse, warehouse and unit cannot be left empty (owner 08/12/2569)', async () => {
+    const { custCode, svcCode } = await page.evaluate(async () => {
+      const c = ((await (await fetch('/api/v1/customers?limit=5')).json()).rows ?? [])[0]?.code;
+      const r = await (await fetch('/api/v1/item-search?module=AR&q=SERV')).json();
+      return { custCode: c, svcCode: (r.rows ?? r).find((x) => x.item_type === '3')?.code };
+    });
+    if (!custCode || !svcCode) throw new Error('no customer / service item');
+    await page.goto(BASE + '/sa/invoices/new'); await page.waitForSelector('.head-grid .pick input'); await page.waitForTimeout(800);
+    await page.locator('.head-grid .pick input').first().click(); await page.keyboard.type(custCode); await page.locator('li[role=option]').first().waitFor({ timeout: 15000 }); await page.waitForTimeout(300); await page.keyboard.press('Enter');
+    await page.waitForTimeout(3000);
+    if (await page.locator('.modal').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(800); }
+    await page.locator('input[aria-label="รหัสสินค้า 1"]').click(); await page.keyboard.type(svcCode); await page.locator('li[role=option]').first().waitFor({ timeout: 15000 }); await page.waitForTimeout(500); await page.keyboard.press('Enter'); await page.waitForTimeout(800);
+    if (await page.locator('.modal').count()) { await page.keyboard.press('Enter'); await page.waitForTimeout(500); }   // ภาระภาษี (บริการ)
+    const wh = page.locator('select[aria-label="คลัง"]').first();
+    if (!(await wh.inputValue())) throw new Error('service line got no default warehouse');
+    const at = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+    await wh.selectOption(''); await wh.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+    if ((await at()) !== 'คลัง') throw new Error('Enter left an empty warehouse: ' + (await at()));
+    const unit = page.locator('select[aria-label="หน่วย"]').first();
+    await unit.selectOption(''); await unit.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+    if ((await at()) !== 'หน่วย') throw new Error('Enter left an empty unit: ' + (await at()));
+    await shot('15x-line-warehouse-unit-required');
+    await unit.selectOption({ index: 1 }); await page.locator('input[aria-label="รายละเอียด"]').first().focus();
+    await page.keyboard.press('F9'); await page.waitForTimeout(800);
+    if (!/ยังไม่ได้ระบุคลัง/.test(await page.evaluate(() => document.body.innerText))) throw new Error('save did not name the missing warehouse');
+  });
   await step('Attachments tab: attach PDF + photo (photo shrunk), open, delete · unsaved doc asks to save first (owner 08/12/2569)', async () => {
     const iv = await page.evaluate(async () => ((await (await fetch('/api/v1/sales-invoices?limit=50')).json()).rows ?? []).find((r) => r.doc_status !== 'C'));
     await page.goto(BASE + '/sa/invoices/' + iv.id);

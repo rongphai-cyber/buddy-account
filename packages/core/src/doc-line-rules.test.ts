@@ -19,6 +19,13 @@ describe('document line rules (เจ้าของ 18/11/2569)', () => {
     expect(r[1]!.message).toBe('บรรทัดที่ 2 (X): ยังไม่ได้ใส่จำนวน — ใส่จำนวนในช่อง "จำนวน"');
     expect(requiredLineIssues([{ ...ok, qty: -3 }])).toEqual([]);   // ติดลบได้ (คืนของ)
   });
+  it('owner 08/12/2569: sale/purchase documents need a warehouse on every line, services too', () => {
+    const svc = { code: '99-SERV-000007', item_type: '3', unit_id: 'u', qty: '1', warehouse_id: null, need_warehouse: true };
+    const r = requiredLineIssues([svc, { ...svc, item_type: '4' }, { ...svc, warehouse_id: 'HO' }]);
+    expect(r.map((x) => [x.line, x.field])).toEqual([[1, 'warehouse'], [2, 'warehouse']]);
+    expect(r[0]!.message).toBe('บรรทัดที่ 1 (99-SERV-000007): ยังไม่ได้ระบุคลัง — เลือกคลังในช่อง "คลัง" (ค่าเริ่มต้น = คลังหลักของกิจการ)');
+    expect(requiredLineIssues([{ ...svc, need_warehouse: undefined }])).toEqual([]);   // ไม่ระบุ = เฉพาะสินค้าสต๊อก (ยอดยกมาสินค้า ฯลฯ)
+  });
   it('HANDOFF 211: Enter on an empty unit stays — same rule as save; lines without an item are not affected', () => {
     expect(lineUnitMissing({ item_id: 'i1', code: '99-SERV-000001', item_type: '3', unit_id: null })).toBe(true);   // บริการไม่มีหน่วย = ต้องเลือก
     expect(lineUnitMissing({ item_id: 'i1', item_type: '0', unit_id: '' })).toBe(true);

@@ -942,6 +942,7 @@
 "{0}: ยอดชำระ {1} มากกว่ายอดคงค้าง {2}": "{0}: payment amount {1} exceeds the outstanding amount {2}",
 "{0}: ยอดมัดจำถูกใช้เกินคงเหลือ (มีเอกสารอื่นใช้มัดจำใบนี้พร้อมกัน) — เปิดรายการมัดจำคงเหลือใหม่แล้วบันทึกอีกครั้ง": "{0}: the deposit was used beyond its balance (another document used it at the same time) — reload the open deposits and save again",
 "{0}: ยังไม่มีหน่วยนับ — เลือกหน่วยในช่อง \"หน่วย\" หรือกำหนดหน่วยนับหลักที่แฟ้มสินค้า": "{0}: no unit yet — choose a unit in the Unit column, or set the base unit on the item",
+"{0}: ยังไม่ได้ระบุคลัง — เลือกคลังในช่อง \"คลัง\" (ค่าเริ่มต้น = คลังหลักของกิจการ)": "{0}: no warehouse yet — choose one in the \"Warehouse\" column (default = the main warehouse)",
 "{0}: ยังไม่ได้ใส่จำนวน — ใส่จำนวนในช่อง \"จำนวน\"": "{0}: no quantity yet — enter it in the Qty column",
 "{0}: ระดับ {1} ป้อนจำนวนเงิน ≥ 0 และระดับที่อนุมัติ 0–9": "{0}: level {1} requires an amount ≥ 0 and the approval level must be 0–9",
 "{0}: รูปแบบคำสั่งเปลี่ยน": "{0}: statement format changed",

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDenyText } from '../../readonly';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { billAsExpense, billWhtRow, computeDoc, d, descriptionAfterPick, docHeadCols, dueDate, fillRowCount, fmt, isStockItemType, lineUnitMissing, requiredLineIssues, SETTLE_KINDS, TRADE_KINDS, todayIso, UNIT_ENTER_HINT, partyWhtFill, type PartyRecord, type TradeKind } from '@buddy/core';
+import { billAsExpense, billWhtRow, computeDoc, d, descriptionAfterPick, docHeadCols, dueDate, fillRowCount, fmt, lineUnitMissing, requiredLineIssues, SETTLE_KINDS, TRADE_KINDS, todayIso, UNIT_ENTER_HINT, partyWhtFill, type PartyRecord, type TradeKind } from '@buddy/core';
 import { PartyAddress, savedPartyOf, usePartyDetail } from '../../components/PartyAddress';
 import { api } from '../../api';
 import { HoldNote, holdTag } from './HoldNote';
@@ -271,6 +271,11 @@ export function TradeFormPage({ path }: { path: string }) {
   const denyWhy = useDenyText(K.menu);
   const { me } = useSession();
   const lk = useLookups('40,41,UNIT,WH');
+  /** หน่วยนับที่ใช้ได้: อยู่ในตารางหน่วยนับและมีรหัส/ชื่อ — หน่วยว่างเปล่าหรือไม่พบในตาราง = ยังไม่มีหน่วย ต้องเลือก (เจ้าของ 08/12/2569 ช่องหน่วยว่างแล้ว Enter ผ่านได้) */
+  const unitOk = (u: string | null | undefined) => !!u && (!lk.data?.UNIT || lk.data.UNIT.some((r) => r.id === u && `${r.code ?? ''}${r.name ?? ''}`.trim() !== ''));
+  const unitOf = (l: { unit_id: string | null }) => (unitOk(l.unit_id) ? l.unit_id : null);
+  /** คลังเริ่มต้นของบรรทัด: คลังของประเภทเอกสาร → คลังหลักของกิจการ (HO) */
+  const defWh = () => defs.data?.types.find((t) => t.id === h?.doc_type_id)?.warehouse_id ?? defs.data?.main_warehouse_id ?? null;
   const defs = useQuery({ queryKey: ['trade-defaults', K.cls], queryFn: () => api.get<{ types: Array<{ id: string; code: string; name_th: string; next_no: string; price_type: string | null; vat_rate: string | null; vat_basis: string | null; warehouse_id?: string | null }>; main_warehouse_id?: string | null; vat_rate: number; price_type: string ; service_vat_basis?: string; vat_registered?: boolean; central_supplier_id?: string | null }>(`/api/v1/trade-defaults/${K.cls}`) });
   const depts = useQuery({ queryKey: ['departments'], queryFn: () => api.get<Array<{ id: string; code: string; name_th: string; status: string }>>('/api/v1/departments') });
   const slms = useQuery({ enabled: K.module === 'AR', queryKey: ['salespersons'], queryFn: () => api.get<Array<{ id: string; code: string; name: string; status: string }>>('/api/v1/salespersons') });
@@ -408,12 +413,13 @@ export function TradeFormPage({ path }: { path: string }) {
     }
     const ar = K.module === 'AR';
     const price = ar ? (it[`price_${h?.price_level || '1'}` as 'price_1'] ?? it.price_1) : it.std_cost;
-    const unit = ar ? (it.sales_unit_id ?? it.base_unit_id) : (it.purchase_unit_id ?? it.base_unit_id);
+    const unit0 = ar ? (it.sales_unit_id ?? it.base_unit_id) : (it.purchase_unit_id ?? it.base_unit_id);
+    const unit = unitOk(unit0) ? unit0 : null;
     const factor = ar ? (it.sales_unit_id ? it.sales_factor : '1') : (it.purchase_unit_id ? it.purchase_factor : '1');
     const was = lines.find((l) => l.key === k);
     const fromBill = !!was && !was.item_id && !!was.unit_price;   // บรรทัดที่ AI เติมจากบิล — คงราคาตามบิล
-    const stockItem = it.item_type === '0' || it.item_type === '1' || it.item_type === '2';
-    const wh = was?.warehouse_id ?? (stockItem ? (defs.data?.types.find((t) => t.id === h?.doc_type_id)?.warehouse_id ?? defs.data?.main_warehouse_id ?? null) : null);
+    // ทุกบรรทัดมีคลัง รวมบริการ (เจ้าของ 08/12/2569): คลังเดิมของบรรทัด → คลังของประเภทเอกสาร → คลังหลัก (HO)
+    const wh = was?.warehouse_id ?? defWh();
     setLine(k, { item_id: it.id, item_code: it.code, item_name: it.name_th, item_type: it.item_type, description: descriptionAfterPick(was?.description, was?.item_name, it.name_th), warehouse_id: wh, unit_id: unit, factor: num(factor) || '1', unit_price: fromBill ? was.unit_price : num(price), vat: vatOf(it.vat_code), qty: was?.qty || '1' });
   };
   /** เติมร่างจากบิลที่ AI อ่าน (T7.7) — ยังไม่บันทึก ผู้ใช้ตรวจ/เลือกรหัสที่ยังไม่พบ แล้วบันทึกเอง */
@@ -432,7 +438,7 @@ export function TradeFormPage({ path }: { path: string }) {
     setLines((ls) => [...ls.filter((l) => l.item_id), ...r.lines.map((l0, i) => {
       const l = asExp ? { ...l0, ...asExp[i] } : l0;
       const gross = d(l.qty || 0).times(d(l.unit_price || 0)).toDecimalPlaces(2), disc = l.amount ? gross.minus(d(l.amount)) : d(0);
-      return { key: ++seq, item_id: l.item?.id ?? '', item_code: l.item?.code ?? '', item_name: l.item?.name_th ?? null, description: l.description, warehouse_id: ls.at(-1)?.warehouse_id ?? null, qty: l.qty, unit_id: l.item?.base_unit_id ?? null,
+      return { key: ++seq, item_id: l.item?.id ?? '', item_code: l.item?.code ?? '', item_name: l.item?.name_th ?? null, description: l.description, warehouse_id: ls.at(-1)?.warehouse_id ?? defWh(), qty: l.qty, unit_id: l.item?.base_unit_id ?? null,
         factor: '1', unit_price: l.unit_price, discount_text: disc.gt(0.005) ? disc.toFixed(2) : '', is_free: false, return_to_stock: false, vat: '1' as VatCode, project_id: h?.project_id || null };
     })]);
     // บิลที่หัก ณ ที่จ่าย (HANDOFF 167): ซื้อเงินสด → แท็บภาษีหัก ณ ที่จ่าย · ซื้อเงินเชื่อหักตอนจ่ายชำระหนี้
@@ -475,7 +481,7 @@ export function TradeFormPage({ path }: { path: string }) {
     if (!h || busy || readOnly || !can(id ? 'edit' : 'add')) return;
     // ทุกรายการต้องมีหน่วยนับ (เจ้าของ 18/11/2569) — แจ้งบรรทัดแล้วพาไปช่องหน่วย
     const used = lines.filter((l) => l.item_id);
-    const miss = requiredLineIssues(used.map((l) => ({ code: l.item_code, item_type: l.item_type, unit_id: l.unit_id, qty: l.qty, warehouse_id: l.warehouse_id })));
+    const miss = requiredLineIssues(used.map((l) => ({ code: l.item_code, item_type: l.item_type, unit_id: unitOf(l), qty: l.qty, warehouse_id: l.warehouse_id, need_warehouse: true })));
     if (miss.length) {
       setErr(new Error(miss[0]!.message)); setTab('lines');
       const k = used[miss[0]!.line - 1]!.key, f = miss[0]!.field;
@@ -542,7 +548,7 @@ export function TradeFormPage({ path }: { path: string }) {
   const billOpts = [{ no: masterBr, label: `${masterBr} ${masterBr === '00000' ? 'สำนักงานใหญ่' : 'สาขา'} (ตามแฟ้ม${partyWord(K)})`, addr: '' }, ...(pd.data?.branches ?? []).map((b) => ({ no: b.branch_no, label: `${b.branch_no} ${b.name}`, addr: [b.address_1, b.address_2, b.address_3, b.zip_code].filter(Boolean).join(' ') }))];
   if (h?.party_tax_branch_no && !billOpts.some((o) => o.no === h.party_tax_branch_no)) billOpts.push({ no: h.party_tax_branch_no, label: h.party_tax_branch_no, addr: '' });
   const shipOpts = (pd.data?.ship_tos ?? []).filter((x) => !x.branch_no || x.branch_no === billBr || x.id === h?.ship_to_id);
-  const needWh = (l: Line) => !!l.item_id && isStockItemType(l.item_type);
+  const needWh = (l: Line) => !!l.item_id;
   const srcOrders = useMemo(() => [...new Map(lines.filter((l) => l.source_header_id && l.source_no).map((l) => [l.source_header_id!, { id: l.source_header_id!, no: l.source_no! }])).values()], [lines]);
   const dn = useDocNo(dtCode, id ? cur.data?.doc_no : undefined, { disabled: readOnly, resetKey: h ? 'on' : 'off' });
   const cancelled = cur.data?.doc_status === 'C';
@@ -631,7 +637,7 @@ export function TradeFormPage({ path }: { path: string }) {
                   <td><div className="desc-cell"><input value={l.description} title={l.description || undefined} maxLength={200} disabled={readOnly} onChange={(e) => setLine(l.key, { description: e.target.value })} aria-label="รายละเอียด" /><LineNoteButton note={l.line_note} print={l.line_note_print} disabled={readOnly} label={l.item_code} onChange={(v) => setLine(l.key, v)} /></div><LineNotePreview note={l.line_note} print={l.line_note_print} />{l.source_no && <span className="small muted">อ้าง <DocLink id={l.source_header_id} no={l.source_no} cls={K.orderRef} keep={dirty} /></span>}</td>
                   <td data-cell={`warehouse-${l.key}`} className={cx(needWh(l) && !l.warehouse_id && !readOnly && 'cell-err')}><LkSelect byId table="21" rows={lk.data?.WH} value={l.warehouse_id} disabled={readOnly} onChange={(v) => setLine(l.key, { warehouse_id: v || null })} aria-label="คลัง" data-required={needWh(l) ? 'คลัง' : undefined} /></td>
                   <td data-cell={`qty-${l.key}`} className={cx(!!l.item_id && !Number(l.qty || 0) && !readOnly && 'cell-err')}><NumInput neg value={l.qty} disabled={readOnly} onChange={(v) => setLine(l.key, { qty: v })} aria-label="จำนวน" data-required={l.item_id ? 'จำนวน' : undefined} /></td>
-                  <td data-cell={`unit-${l.key}`} className={cx(lineUnitMissing(l) && !readOnly && 'cell-err')} title={lineUnitMissing(l) ? 'ต้องมีหน่วยนับ — เลือกหน่วย' : undefined}><LkSelect byId table="20" rows={lk.data?.UNIT} value={l.unit_id} disabled={readOnly} onChange={(v) => setLine(l.key, { unit_id: v || null })} aria-label="หน่วย" data-required={l.item_id ? 'หน่วย' : undefined} data-required-hint={UNIT_ENTER_HINT} /></td>
+                  <td data-cell={`unit-${l.key}`} className={cx(!readOnly && lineUnitMissing({ ...l, unit_id: unitOf(l) }) && 'cell-err')} title={!readOnly && lineUnitMissing({ ...l, unit_id: unitOf(l) }) ? 'ต้องมีหน่วยนับ — เลือกหน่วย' : undefined}><LkSelect byId table="20" rows={lk.data?.UNIT} value={readOnly ? l.unit_id : unitOf(l)} disabled={readOnly} onChange={(v) => setLine(l.key, { unit_id: v || null })} aria-label="หน่วย" data-required={l.item_id ? 'หน่วย' : undefined} data-required-hint={UNIT_ENTER_HINT} /></td>
                   <td><NumInput places={2} value={l.unit_price} disabled={readOnly || l.is_free} onChange={(v) => setLine(l.key, { unit_price: v })} aria-label="ราคาต่อหน่วย" /></td>
                   <td><DiscountInput value={l.discount_text} disabled={readOnly} label="ส่วนลด" base={d(l.qty || 0).times(d(l.unit_price || 0)).toFixed(2)} onChange={(v) => setLine(l.key, { discount_text: v })} /></td>
                   {jobOn && <td><JobSelect value={l.project_id} disabled={readOnly} label={`Job บรรทัด ${i + 1}`} onChange={(v) => setLine(l.key, { project_id: v })} /></td>}
@@ -733,10 +739,10 @@ export function TradeFormPage({ path }: { path: string }) {
       {depAsk && depOpen.data && h && <DepositAsk K={K} rows={depOpen.data.rows} priceType={h.price_type} initial={deps} onClose={() => { setDepAsk(false); afterNoDeposit(); }}
         onOk={(picks) => { setDeps(picks); if (Object.keys(picks).length) setDirty(true); setDepAsk(false); setTab('lines'); if (Object.keys(picks).length) setTimeout(focusFirstItem, 80); else afterNoDeposit(); }} />}
       {pickOrder && h?.party && <OrderPicker K={K} partyId={h.party.id} invoiceId={id} priceType={h.price_type} taken={lines.map((l) => l.source_line_id).filter((x): x is string => !!x)} onClose={() => setPickOrder(false)}
-        onPick={(rows) => { setLines((ls) => [...ls.filter((l) => l.item_id), ...rows.map((r) => ({ key: ++seq, item_id: r.item_id ?? '', item_code: r.item_code ?? '', description: r.description ?? '', warehouse_id: r.warehouse_id, qty: r.qty, unit_id: r.unit_id, factor: num(r.factor) || '1',
+        onPick={(rows) => { setLines((ls) => [...ls.filter((l) => l.item_id), ...rows.map((r) => ({ key: ++seq, item_id: r.item_id ?? '', item_code: r.item_code ?? '', description: r.description ?? '', warehouse_id: r.warehouse_id ?? defWh(), qty: r.qty, unit_id: r.unit_id, factor: num(r.factor) || '1',
           unit_price: num(r.unit_price), discount_text: r.discount_text ?? '', is_free: r.is_free, return_to_stock: false, vat: '1' as VatCode, project_id: r.project_id ?? (h.project_id || null), source_line_id: r.line_id, source_no: r.doc_no }))]); setDirty(true); setPickOrder(false); setTab('lines'); }} />}
       {pickRef && h?.ref?.id && <RefInvoicePicker K={K} refId={h.ref.id} onClose={() => setPickRef(false)}
-        onPick={(rows) => { setLines((ls) => [...ls.filter((l) => l.item_id), ...rows.map((r) => ({ key: ++seq, item_id: r.item_id, item_code: r.item_code ?? '', description: r.description ?? '', warehouse_id: r.warehouse_id, qty: r.pick_qty, unit_id: r.unit_id, factor: num(r.factor) || '1',
+        onPick={(rows) => { setLines((ls) => [...ls.filter((l) => l.item_id), ...rows.map((r) => ({ key: ++seq, item_id: r.item_id, item_code: r.item_code ?? '', description: r.description ?? '', warehouse_id: r.warehouse_id ?? defWh(), qty: r.pick_qty, unit_id: r.unit_id, factor: num(r.factor) || '1',
           unit_price: r.pick_price, discount_text: '', is_free: false, return_to_stock: K.cls === 'CN' || K.cls === 'DN', vat: vatOf(r.vat_code), project_id: r.project_id ?? (h.project_id || null) }))]); setDirty(true); setPickRef(false); setTab('lines'); }} />}
       {cancelLine && <CancelLineModal K={K} headerId={id!} line={cancelLine} onClose={() => setCancelLine(null)} onDone={async () => { setCancelLine(null); await qc.refetchQueries({ queryKey: [K.path, 'one', id] }); setH(null); qc.invalidateQueries({ queryKey: [K.path] }); }} />}
       {askConvert && <Confirm title="แปลงเป็นใบสั่งขาย" text={<>สร้างใบสั่งขายจาก <b>{cur.data?.doc_no}</b> (คัดลอกลูกค้า รายการสินค้า ราคา ส่วนลด) ลงวันที่ทำงาน</>} okText="สร้างใบสั่งขาย" onClose={() => setAskConvert(false)}

@@ -11,7 +11,8 @@ export interface LineIssue { line: number; field: LineField; message: string }
 /** สินค้าที่มีสต๊อก (ต้องระบุคลัง): 0 สินค้า · 1 สินค้าชุดธรรมดา · 2 สินค้าชุดพิเศษ — บริการ/รายได้/ค่าใช้จ่ายไม่ต้องมีคลัง */
 export const isStockItemType = (t: string | null | undefined) => t === '0' || t === '1' || t === '2';
 
-export interface RequiredLine extends UnitLine { item_type?: string | null; qty?: string | number | null; warehouse_id?: string | null }
+/** need_warehouse = ทุกบรรทัดต้องมีคลัง ไม่ว่าชนิดสินค้า (เอกสารซื้อ/ขาย — เจ้าของ 08/12/2569 "เอกสารทุกฉบับที่มีต้องให้กรอก คลัง และหน่วย … Default คลังที่ HO") · ไม่ระบุ = เฉพาะสินค้าที่มีสต๊อก */
+export interface RequiredLine extends UnitLine { item_type?: string | null; qty?: string | number | null; warehouse_id?: string | null; need_warehouse?: boolean }
 
 const tag = (i: number, code?: string | null) => `บรรทัดที่ ${i + 1}${code ? ` (${code})` : ''}`;
 const zeroQty = (q: string | number | null | undefined) => q === null || q === undefined || String(q).trim() === '' || Number(String(q).replace(/,/g, '')) === 0 || Number.isNaN(Number(String(q).replace(/,/g, '')));
@@ -20,7 +21,7 @@ const zeroQty = (q: string | number | null | undefined) => q === null || q === u
 export function requiredLineIssues(lines: RequiredLine[]): LineIssue[] {
   const out: LineIssue[] = [];
   lines.forEach((l, i) => {
-    if (isStockItemType(l.item_type) && !l.warehouse_id) out.push({ line: i + 1, field: 'warehouse', message: `${tag(i, l.code)}: สินค้าที่มีสต๊อกต้องระบุคลัง — เลือกคลังในช่อง "คลัง"` });
+    if ((l.need_warehouse ?? isStockItemType(l.item_type)) && !l.warehouse_id) out.push({ line: i + 1, field: 'warehouse', message: l.need_warehouse ? `${tag(i, l.code)}: ยังไม่ได้ระบุคลัง — เลือกคลังในช่อง "คลัง" (ค่าเริ่มต้น = คลังหลักของกิจการ)` : `${tag(i, l.code)}: สินค้าที่มีสต๊อกต้องระบุคลัง — เลือกคลังในช่อง "คลัง"` });
     if (zeroQty(l.qty)) out.push({ line: i + 1, field: 'qty', message: `${tag(i, l.code)}: ยังไม่ได้ใส่จำนวน — ใส่จำนวนในช่อง "จำนวน"` });
     if (!l.unit_id) out.push({ line: i + 1, field: 'unit', message: `${tag(i, l.code)}: ยังไม่มีหน่วยนับ — เลือกหน่วยในช่อง "หน่วย" หรือกำหนดหน่วยนับหลักที่แฟ้มสินค้า` });
   });
