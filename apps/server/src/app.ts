@@ -100,7 +100,7 @@ import { payrollFileRoutes } from './modules/payroll/files.js';
 
 export async function buildApp(database: Database, cfg: Config, opts: { files?: FileStore } = {}): Promise<FastifyInstance> {
   // ที่เก็บไฟล์ (docs/20 ข้อ 9): FILES_DRIVER=r2 → Cloudflare R2 · ไม่ตั้ง = local (รูปอยู่ในฐานข้อมูลเหมือนเดิม)
-  initFileStore(cfg, opts.files);
+  const files = initFileStore(cfg, opts.files);
   // เชื่อ X-Forwarded-For/-Proto เฉพาะคำขอจากเครื่องนี้ (cloudflared ของ buddy.worktruesolution.net / buddyapp) → req.ip = IP จริงของผู้ใช้ในประวัติ · req.protocol = https
   // คำขอจากเครื่องอื่นในวงแลนส่ง header นี้มาก็ไม่เชื่อ (tools/tunnel/README.md)
   // บนคลาวด์ (cloud/worker.js): container รับคำขอจาก Worker เท่านั้น และ Worker เขียน X-Forwarded-* ใหม่ทุกครั้ง → BUDDY_TRUST_PROXY=1 เชื่อทุกต้นทาง
@@ -144,7 +144,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
         sql`SELECT 1`.execute(database.raw),
         new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000).unref()),
       ]);
-      return { ...base, db: 'ok' };
+      return { ...base, db: 'ok', files: files.driver };   // ที่เก็บไฟล์ที่ใช้อยู่ (r2/local) — ตรวจหลังส่งกุญแจ R2 (HANDOFF 273)
     } catch {
       reply.code(503);
       return { ...base, ok: false, db: 'down', error: { code: 'DB_DOWN', message: 'โปรแกรมต่อฐานข้อมูลไม่ได้ — ตรวจสถานะ Supabase (โปรเจกต์ wts-prod) แล้วลองใหม่' } };

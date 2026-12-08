@@ -152,7 +152,7 @@ describe('Buddy /api/v1/health?db=1', () => {
     expect(plain.json()).toEqual({ ok: true, mode: 'pglite', version: expect.any(String) });
     const deep = await app.inject({ method: 'GET', url: '/api/v1/health?db=1' });
     expect(deep.statusCode).toBe(200);
-    expect(deep.json()).toMatchObject({ ok: true, db: 'ok' });
+    expect(deep.json()).toMatchObject({ ok: true, db: 'ok', files: 'local' });   // ที่เก็บไฟล์ที่ใช้อยู่ (HANDOFF 273)
     await database.close();
     const down = await app.inject({ method: 'GET', url: '/api/v1/health?db=1' });
     expect(down.statusCode).toBe(503);

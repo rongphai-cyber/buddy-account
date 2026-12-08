@@ -96,7 +96,7 @@ for (const a of APPS.filter((x) => !only || x.key === only)) {
     if (r.code !== 0) {
       ok = false;
       if (/not found|does not exist|10007/i.test(r.text)) console.log(`  ✗ ยังไม่มี Worker ${a.worker} — เชื่อม GitHub ใน Workers Builds ให้ Cloudflare สร้างก่อน แล้วรันใหม่`);
-    } else console.log('  ✓ ส่งแล้ว — container จะใช้ค่าใหม่เมื่อเปิดครั้งถัดไป');
+    } else console.log('  ✓ ส่งแล้ว — container ใช้ค่าใหม่เมื่อ deploy ครั้งถัดไป (cron ปลุกทุก 5 นาที container จึงไม่หยุดเอง) · ตรวจ: /api/v1/health?db=1 → files');
   } finally { rmSync(tmp, { force: true }); }
 }
 if (added) console.log(DRY ? `\n(ทดลอง) จะสร้างกุญแจหลักใหม่ ${added} ชุด ตอนรันจริง` : `\nสร้างกุญแจหลักใหม่ ${added} ชุด เก็บใน .data/cloud-prod.env — สำรองไฟล์นี้ไว้ในที่ปลอดภัย`);
