@@ -49,7 +49,7 @@ function sheetHtml(n: Element): string {
  * = เลขที่-ชื่อลูกค้า/ผู้จำหน่าย (เช่น IV-202611006-Example Co Ltd) · ตัดอักษรที่ใช้ในชื่อแฟ้มไม่ได้ · ยาวไม่เกิน 80
  */
 export function pdfFileName(...parts: Array<string | null | undefined>): string {
-  return parts.map((x) => (x ?? '').replace(/[\x5c/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean).join('-').slice(0, 80).trim();
+  return parts.map((x) => (x ?? '').replace(/[\x5c/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean).join('-').slice(0, 80).replace(/[\s.]+$/, '');   // ท้ายชื่อเป็นจุด (Co.,Ltd.) Chrome เปลี่ยนเป็น _ — ตัดทิ้ง (เจ้าของ 09/12/2569)
 }
 
 let restoreTitle: (() => void) | null = null;
