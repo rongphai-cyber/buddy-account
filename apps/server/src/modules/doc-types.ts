@@ -7,6 +7,7 @@ import { badRequest, conflict, notFound, parse, requireCompany, type AuthContext
 import { logActivity } from '../audit.js';
 import { companySettings, setSetting } from '../company-template.js';
 import { checkAccount } from './parties.js';
+import { nextPatternNo } from './docs/engine.js';
 
 type Ctx = AuthContext & { companyId: string };
 const uuid = z.string().uuid();
@@ -52,6 +53,13 @@ export function docTypeRoutes(app: FastifyInstance, db: Db) {
       .$if(!!q.except, (w) => w.where('id', '<>', q.except!)).executeTakeFirst()
       ?? await db.selectFrom('gl_journal').select(['id', 'voucher_no as doc_no', 'voucher_date as doc_date', sql<string>`'JV'`.as('doc_class')]).where('company_id', '=', a.companyId).where('voucher_no', '=', q.no).where('deleted_at', 'is', null).where('source_header_id', 'is', null).executeTakeFirst();
     return { used: used ? { doc_no: used.doc_no, doc_date: String(used.doc_date).slice(0, 10), doc_class: used.doc_class } : null };
+  });
+  /** เลขอัตโนมัติถัดไปของประเภทเอกสารที่มีรูปแบบเลขที่ ณ วันที่เอกสาร — แสดงบนจอก่อนบันทึก (ออกเลขจริงตอนบันทึก) · ไม่มีรูปแบบ = no null */
+  app.get('/api/v1/doc-no/next', async (req) => {
+    const a = requireCompany(req);
+    const q = parse(z.object({ code: z.string().trim().min(1).max(10), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }), req.query);
+    const t = await db.selectFrom('md_doc_type').select(['code', 'no_format']).where('company_id', '=', a.companyId).where('code', '=', q.code).where('deleted_at', 'is', null).executeTakeFirst();
+    return { no: t?.no_format?.trim() ? await nextPatternNo(db, a.companyId, t.code, t.no_format, q.date ?? null) : null };
   });
   app.get('/api/v1/doc-types', async (req) => {
     const a = requireCompany(req);

@@ -1055,8 +1055,14 @@ describe('Buddy Account API (PGlite)', () => {
     expect((await call('GET', '/api/v1/doc-no/check?no=IZ-202711007')).body.used).toMatchObject({ doc_no: 'IZ-202711007', doc_date: '2027-11-21' });
     expect((await call('GET', '/api/v1/doc-no/check?no=IZ-209901001')).body.used).toBeNull();
     expect((await call('GET', `/api/v1/doc-no/check?no=IZ-202711007&except=${ids[2]}`)).body.used).toBeNull();
+    // เลขอัตโนมัติถัดไปแสดงบนจอก่อนบันทึก — ต่อจากเลขสูงสุดของเดือนนั้น รวมเลขที่คีย์เอง (เจ้าของ 08/12/2569 "คีย์เอง 001 2 3 แล้ว Enter ให้ Auto ต้องได้ 004")
+    expect((await call('GET', '/api/v1/doc-no/next?code=IZ&date=2027-11-15')).body.no).toBe('IZ-202711010');
+    expect((await call('GET', '/api/v1/doc-no/next?code=IZ&date=2027-12-15')).body.no).toBe('IZ-202712002');
+    expect((await call('GET', '/api/v1/doc-no/next?code=IZ&date=2028-01-02')).body.no).toBe('IZ-202801001');
+    expect((await call('GET', '/api/v1/doc-no/next?code=IV&date=2027-11-15')).body.no).toBeNull();   // ไม่มีรูปแบบ = ใช้เลขถัดไปของประเภทเอกสาร
     await call('POST', '/api/v1/auth/select', { company_id: otherCompanyId });
     expect((await call('GET', '/api/v1/doc-no/check?no=IZ-202711007')).body.used).toBeNull();
+    expect((await call('GET', '/api/v1/doc-no/next?code=IZ&date=2027-11-15')).body.no).toBeNull();   // อีกบริษัทไม่เห็นประเภท/เลขของเรา
     await call('POST', '/api/v1/auth/select', { company_id: companyId });
     // ประวัติชำระบางส่วนบนใบเสร็จ (เจ้าของ 08/12/2569): บิล 107 รับ 50 แล้วรับอีก 30 → ใบที่สองแสดงครั้งก่อน + ครั้งนี้ + คงค้าง 27
     const rz = await call('POST', '/api/v1/doc-types', { code: 'RZ', doc_class: 'RE', name_th: 'รับชำระ-ทดสอบประวัติ', next_no: '1', journal_book_id: books.find((b) => b.code === '02')!.id });

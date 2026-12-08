@@ -901,11 +901,11 @@ require('fs').mkdirSync(OUT, { recursive: true });
     const ym = (x) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}`;
     await page.goto(BASE + '/fi/ar/receipts/new');
     const hint = () => page.evaluate(() => document.querySelector('input[aria-label="เลขที่เอกสาร"]')?.closest('label.field')?.textContent ?? '');
-    await page.waitForFunction(() => /เลขอัตโนมัติ RE-\d{6}x/.test(document.querySelector('input[aria-label="เลขที่เอกสาร"]')?.closest('label.field')?.textContent ?? ''), null, { timeout: 15000 });
-    if (!(await hint()).includes(`RE-${ym(now)}xxx`)) throw new Error('today hint ' + (await hint()));
+    await page.waitForFunction(() => /เลขอัตโนมัติ RE-\d{9}/.test(document.querySelector('input[aria-label="เลขที่เอกสาร"]')?.closest('label.field')?.textContent ?? ''), null, { timeout: 15000 });
+    if (!(await hint()).includes(`RE-${ym(now)}001`)) throw new Error('today hint ' + (await hint()));
     const date = page.locator('label.field:has-text("วันที่ใบเสร็จ") input').first();
     await date.fill(`15/${String(p.getMonth() + 1).padStart(2, '0')}/${p.getFullYear() + 543}`); await date.press('Tab');
-    await page.waitForFunction((t) => (document.querySelector('input[aria-label="เลขที่เอกสาร"]')?.closest('label.field')?.textContent ?? '').includes(t), `RE-${ym(p)}xxx`, { timeout: 10000 });
+    await page.waitForFunction((t) => (document.querySelector('input[aria-label="เลขที่เอกสาร"]')?.closest('label.field')?.textContent ?? '').includes(t), `RE-${ym(p)}001`, { timeout: 10000 });
     await shot('15w-doc-no-by-date');
   });
   await step('Typed doc number that already exists: warned when leaving the field, before saving (owner 08/12/2569)', async () => {

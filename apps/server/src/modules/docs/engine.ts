@@ -32,15 +32,7 @@ export async function issueDocNo(tx: Db, companyId: string, docTypeId: string, d
   const t = (await sql<{ code: string; next_no: string; no_format: string | null }>`SELECT code, next_no, no_format FROM md_doc_type WHERE id = ${docTypeId} AND company_id = ${companyId} AND deleted_at IS NULL FOR UPDATE`.execute(tx)).rows[0];
   if (!t) throw notFound('ประเภทเอกสาร');
   // รูปแบบเลขที่ของกิจการ (เจ้าของ 08/12/2569): ส่วนวันที่ตามวันที่เอกสาร · ลำดับต่อจากเลขสูงสุดของรอบเดียวกัน (ทั้งเอกสารและใบสำคัญ) — เริ่ม 1 ใหม่เมื่อส่วนวันที่เปลี่ยน
-  if (t.no_format?.trim()) {
-    const { head, width, tail } = docNoParts(t.code, t.no_format, String(docDate ?? new Date().toISOString()).slice(0, 10));
-    const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\/-]/g, (c) => '\\' + c);
-    const re = `^${esc(head)}([0-9]+)${esc(tail)}$`;
-    const max = (await sql<{ n: string | null }>`SELECT max(substring(no FROM ${re})::bigint)::text AS n FROM (
-        SELECT doc_no AS no FROM doc_header WHERE company_id = ${companyId} AND deleted_at IS NULL AND doc_no LIKE ${head + '%'}
-        UNION ALL SELECT voucher_no FROM gl_journal WHERE company_id = ${companyId} AND deleted_at IS NULL AND voucher_no LIKE ${head + '%'}) u WHERE no ~ ${re}`.execute(tx)).rows[0]?.n;
-    return head + String(Number(max ?? 0) + 1).padStart(width, '0') + tail;
-  }
+  if (t.no_format?.trim()) return nextPatternNo(tx, companyId, t.code, t.no_format, docDate);
   let n = Number(t.next_no);
   for (let i = 0; i < 1000; i++, n++) {
     const no = formatDocNo(t.code, n);
@@ -51,6 +43,20 @@ export async function issueDocNo(tx: Db, companyId: string, docTypeId: string, d
     }
   }
   throw badRequest(`ออกเลขที่เอกสาร ${t.code} ไม่ได้ — ตรวจเลขที่ถัดไปที่ เริ่มระบบ › เลขที่เอกสาร`);
+}
+
+/**
+ * เลขถัดไปตามรูปแบบเลขที่: ส่วนวันที่ตามวันที่เอกสาร · ลำดับ = เลขสูงสุดของรอบเดียวกัน + 1 — นับทั้งเลขที่ออกอัตโนมัติและที่คีย์เอง (เอกสารและใบสำคัญ)
+ * ใช้ทั้งตอนบันทึก (หลัง FOR UPDATE ใน issueDocNo) และแสดงล่วงหน้าบนจอ (เจ้าของ 08/12/2569 "คีย์เอง 001 2 3 แล้ว Enter ให้ Auto ต้องได้ 004")
+ */
+export async function nextPatternNo(db: Db, companyId: string, code: string, format: string, docDate?: string | null): Promise<string> {
+  const { head, width, tail } = docNoParts(code, format, String(docDate ?? new Date().toISOString()).slice(0, 10));
+  const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\/-]/g, (c) => '\\' + c);
+  const re = `^${esc(head)}([0-9]+)${esc(tail)}$`;
+  const max = (await sql<{ n: string | null }>`SELECT max(substring(no FROM ${re})::bigint)::text AS n FROM (
+      SELECT doc_no AS no FROM doc_header WHERE company_id = ${companyId} AND deleted_at IS NULL AND doc_no LIKE ${head + '%'}
+      UNION ALL SELECT voucher_no FROM gl_journal WHERE company_id = ${companyId} AND deleted_at IS NULL AND voucher_no LIKE ${head + '%'}) u WHERE no ~ ${re}`.execute(db)).rows[0]?.n;
+  return head + String(Number(max ?? 0) + 1).padStart(width, '0') + tail;
 }
 
 /** ช่องเลขที่เอกสาร (ข้อกำหนดเจ้าของ): ว่าง = ออกเลขอัตโนมัติ · ป้อนเอง = ตัวอักษร/ตัวเลข / - . _ ไม่เกิน 30 ตัว */
