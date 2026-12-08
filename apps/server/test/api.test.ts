@@ -1051,6 +1051,25 @@ describe('Buddy Account API (PGlite)', () => {
     expect(await mk('2027-11-22')).toBe('IZ-202711008');
     expect(await mk('2027-12-01')).toBe('IZ-202712001');                  // เดือนใหม่เริ่ม 1
     expect(await mk('2027-11-30')).toBe('IZ-202711009');                  // ย้อนเดือนเดิม = ต่อจากเลขของเดือนนั้น
+    // เลขที่คีย์เองซ้ำ: ตรวจได้ตอนออกจากช่อง (เจ้าของ 08/12/2569) · เฉพาะบริษัทตัวเอง
+    expect((await call('GET', '/api/v1/doc-no/check?no=IZ-202711007')).body.used).toMatchObject({ doc_no: 'IZ-202711007', doc_date: '2027-11-21' });
+    expect((await call('GET', '/api/v1/doc-no/check?no=IZ-209901001')).body.used).toBeNull();
+    expect((await call('GET', `/api/v1/doc-no/check?no=IZ-202711007&except=${ids[2]}`)).body.used).toBeNull();
+    await call('POST', '/api/v1/auth/select', { company_id: otherCompanyId });
+    expect((await call('GET', '/api/v1/doc-no/check?no=IZ-202711007')).body.used).toBeNull();
+    await call('POST', '/api/v1/auth/select', { company_id: companyId });
+    // ประวัติชำระบางส่วนบนใบเสร็จ (เจ้าของ 08/12/2569): บิล 107 รับ 50 แล้วรับอีก 30 → ใบที่สองแสดงครั้งก่อน + ครั้งนี้ + คงค้าง 27
+    const rz = await call('POST', '/api/v1/doc-types', { code: 'RZ', doc_class: 'RE', name_th: 'รับชำระ-ทดสอบประวัติ', next_no: '1', journal_book_id: books.find((b) => b.code === '02')!.id });
+    expect(rz.status).toBe(200);
+    const pay = async (date: string, amount: number) => (await call('POST', '/api/v1/ar-receipts', { doc_type_id: rz.body.id, doc_date: date, party_id: cus, settlements: [{ invoice_header_id: ids[0], amount }] })).body as { id: string; doc_no: string };
+    const p1 = await pay('2027-11-25', 50), p2 = await pay('2027-11-26', 30);
+    const hist = (await call('GET', `/api/v1/print/doc/${p2.id}`)).body.data.pay_history as Array<{ doc_no: string; date: string; amount: string; remaining?: string; current?: boolean }>;
+    expect(hist.map((x) => `${x.doc_no}:${x.date}:${x.amount}:${x.remaining ?? ''}`)).toEqual([`${p1.doc_no}:2027-11-25:50.00:`, `${p2.doc_no}:2027-11-26:30.00:27.00`]);
+    expect((await call('GET', `/api/v1/print/doc/${p1.id}`)).body.data.pay_history.map((x: { doc_no: string }) => x.doc_no)).toEqual([p1.doc_no]);   // ใบแรก: ไม่มีครั้งก่อน (ใบหลังไม่นับ)
+    for (const x of [p2, p1]) {
+      expect((await call('POST', `/api/v1/ar-receipts/${x.id}/cancel`, { reason: 'ล้างข้อมูลทดสอบ' })).status).toBe(200);
+      expect((await call('POST', `/api/v1/docs/doc/${x.id}/delete`, { reason: 'ล้างข้อมูลทดสอบ' })).status).toBe(200);
+    }
     for (const x of ids) expect((await call('POST', `/api/v1/sales-invoices/${x}/cancel`, { reason: 'ล้างข้อมูลทดสอบ' })).status).toBe(200);
   });
 
@@ -1292,6 +1311,8 @@ describe('Buddy Account API (PGlite)', () => {
     expect((await call('PUT', `/api/v1/notes/doc/${iv1.id}`, { doc: ['ส่งรายงานทางอีเมล'] })).status).toBe(200);
     const rp2 = (await call('GET', `/api/v1/print/doc/${r.body.id}`)).body.data;
     expect(rp2.items.map((x: { bill_note?: string }) => x.bill_note ?? '')).toEqual(['ค่าบริการเดือน ก.ค. · ส่งรายงานทางอีเมล', '', '']);
+    // ประวัติชำระบางส่วนของบิล (เจ้าของ 08/12/2569): บิล 5,350 รับครั้งนี้ 2,000 คงค้าง 3,350 · บิลที่จ่ายครบและไม่เคยแบ่งชำระไม่แสดง
+    expect(rp2.pay_history).toEqual([{ bill_no: iv2.doc_no, doc_no: r.body.doc_no, date: '2026-07-21', amount: '2000.00', current: true, remaining: '3350.00', bill_total: '5350.00' }]);
     const j = (await call('GET', `/api/v1/docs/${r.body.id}/journal`)).body.journals;
     expect(j).toHaveLength(1);
     expect(j[0]).toMatchObject({ voucher_no: r.body.doc_no, total_debit: '12800.00' });

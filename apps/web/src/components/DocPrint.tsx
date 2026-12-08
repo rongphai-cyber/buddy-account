@@ -22,6 +22,8 @@ export interface PrintData {
   party: { code: string; name: string; address: string; phone: string; tax_id: string; branch: string; doc_lang?: string; name_en?: string } | null;
   fields: Record<string, string>; lines: Array<Record<string, string>>; totals: Array<{ label: string; value: string; value2?: string }>;
   amount_text: string; payments: Array<{ method: string; ref: string; date: string; amount: string; kind?: 'wht' | 'fee' }>; payments_total?: string; notes: string[];
+  /** ใบเสร็จ/ใบจ่ายชำระ: ประวัติชำระบางส่วนของบิล (ครั้งก่อน + ครั้งนี้ + คงค้าง · เจ้าของ 08/12/2569) */
+  pay_history?: Array<{ bill_no: string; doc_no: string; date: string; amount: string; current?: boolean; remaining?: string; bill_total?: string }>;
   journal: Array<Record<string, string>>; print_count: number; approved: boolean;
   /** ใบเสร็จ: ตัดบิลภาษีเกณฑ์เงินสด = ใบเสร็จรับเงิน/ใบกำกับภาษี · detail = บิลพร้อมรายการสินค้า/บริการ (kind bill/item) */
   receipt_tax?: boolean; detail?: Array<Record<string, string>>;
@@ -37,7 +39,9 @@ const DATE_KEYS = new Set(['ref_date', 'due_date', 'date']);
 const DATE_FIELDS = new Set(['due_date', 'delivery_date', 'appointment_date', 'payment_date']);
 /** วันที่บนแผ่น: ไทย = ตามระบบปีของบริษัท (dd/mm/พ.ศ.) · อังกฤษ = 19 Nov 2026 */
 const dateOf = (v: string, ys: YearSystem, en: boolean) => (en ? formatDateEn(v) : formatDate(v, ys));
-const cellText = (key: string, v: string | undefined, ys: YearSystem, en = false) => (!v ? '' : MONEY_KEYS.has(key) ? fmt(v) : DATE_KEYS.has(key) ? dateOf(v, ys, en) : v);
+/** ส่วนลดที่เป็นจำนวนเงิน (เช่น 18000) พิมพ์แบบเงิน 18,000.00 · ส่วนลด % หรือหลายขั้น (10%+5) พิมพ์ตามที่คีย์ (เจ้าของ 08/12/2569) */
+const discText = (v: string) => (/^\d+(\.\d+)?$/.test(v.trim()) ? fmt(v.trim()) : v);
+const cellText = (key: string, v: string | undefined, ys: YearSystem, en = false) => (!v ? '' : MONEY_KEYS.has(key) ? fmt(v) : DATE_KEYS.has(key) ? dateOf(v, ys, en) : key === 'disc' ? discText(v) : v);
 /** QR สแกนจ่าย (ดำบนขาวเสมอ ให้กล้องอ่านได้) */
 function PayQr({ text }: { text: string }) {
   const qr = qrSvgPath(qrEncode(text).modules, 2);
@@ -261,6 +265,13 @@ export function PrintSheet({ data, form, ys, images, prior, lang }: { data: Prin
             </div>
             {L.show_totals && !isJ && <table className="ds-totals" style={bodySize}><tbody>{totals.map((t, i) => <tr key={i} className={i === totals.length - 1 ? 'ds-net' : ''}><th>{lab(t.label)}</th><td className="r">{fmt(t.value)}</td></tr>)}</tbody></table>}
           </div>
+          {data.family === 'settle' && L.show_pay_history && !!data.pay_history?.length && <div className="ds-payhist" data-testid="pay-history" style={L.pay_history_pt ? { fontSize: `${L.pay_history_pt}pt` } : undefined}>
+            <div className="ds-payhist-t">{en ? 'Payment history of the bills' : (data.scope === 'PS' ? 'ประวัติการจ่ายชำระของบิล' : 'ประวัติการรับชำระของบิล')}</div>
+            <table><thead><tr><th>{en ? 'Bill' : 'บิล'}</th><th>{en ? 'Document No.' : 'เลขที่'}</th><th>{en ? 'Date' : 'วันที่'}</th><th className="r">{en ? 'Amount' : 'จำนวนเงิน'}</th><th className="r">{en ? 'Balance' : 'คงค้าง'}</th></tr></thead>
+              <tbody>{data.pay_history.map((x, i, all) => <tr key={i} className={x.current ? 'cur' : undefined}>
+                <td>{i === 0 || all[i - 1]!.bill_no !== x.bill_no ? x.bill_no : ''}</td><td>{x.doc_no}{x.current ? (en ? ' (this)' : ' (ครั้งนี้)') : ''}</td><td>{dateOf(x.date, ys, en)}</td>
+                <td className="r">{fmt(x.amount)}</td><td className="r">{x.current && x.remaining ? fmt(x.remaining) : ''}</td></tr>)}</tbody></table>
+          </div>}
           {L.show_journal && !isJ && data.journal.length > 0 && <table className="ds-jnl"><thead><tr><th>{en ? EN.accountNo : 'เลขที่บัญชี'}</th><th>{en ? EN.accountName : 'ชื่อบัญชี'}</th><th className="r">{en ? EN.debit : 'เดบิต'}</th><th className="r">{en ? EN.credit : 'เครดิต'}</th></tr></thead>
             <tbody>{data.journal.map((j, i) => <tr key={i}><td>{j.code}</td><td>{j.name}</td><td className="r">{j.debit && fmt(j.debit)}</td><td className="r">{j.credit && fmt(j.credit)}</td></tr>)}</tbody></table>}
           {(L.signatures.length > 0 || payBox) && <div className={`ds-sign${payBox ? ' has-pay' : ''}${L.sign_pos !== 'spread' ? ` sp-${L.sign_pos}` : ''}${L.sign_frame ? '' : ' no-frame'}`} data-testid="sign-row">{payBox}{L.signatures.map((s, i) => <div key={i} className="ds-sign-cell">{signOf(i) ? <div className="ds-sign-pic" style={{ '--sign-h': `${L.sign_mm}mm` } as CSSProperties}><img className="ds-sign-img" src={signOf(i)!} alt="" /></div> : null}<div className="ds-line" /><div>{en ? L.signatures_en[i] || s : s}</div><div className="ds-muted" data-testid="sign-date">{signDay ? `${en ? EN.date : 'วันที่'} ${dateOf(signDay, ys, en)}` : en ? EN.signDate : 'วันที่ ......../......../........'}</div></div>)}</div>}

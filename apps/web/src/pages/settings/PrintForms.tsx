@@ -190,6 +190,10 @@ export function PrintFormsPage() {
               <label><input type="checkbox" data-testid="item-code-col" checked={!!L.columns.find((c) => c.key === 'code')?.show}
                 onChange={(e) => set({ columns: L.columns.map((x) => (x.key === 'code' ? { ...x, show: e.target.checked } : x)) })} /> รหัสสินค้า</label>}
           </div>
+          {fam === 'settle' && <div className="pf-checks">
+            <label><input type="checkbox" data-testid="pay-history-tick" checked={L.show_pay_history} onChange={(e) => set({ show_pay_history: e.target.checked })} /> ประวัติชำระบางส่วนของบิล (ครั้งก่อน วันที่ จำนวนเงิน คงค้าง)</label>
+            {L.show_pay_history && <label>ขนาดตัวอักษร (pt) <PtInput label="ขนาดตัวอักษรประวัติชำระ" value={L.pay_history_pt} onChange={(v) => set({ pay_history_pt: v })} /> <span className="muted small">ว่าง = เล็กกว่าตารางรายการ</span></label>}
+          </div>}
           <h3 className="small">ช่องหัวเอกสาร (นอกจากเลขที่/วันที่)</h3>
           <div className="pf-checks">{heads.map((f) => <label key={f.key}><input type="checkbox" checked={L.head_fields.includes(f.key)} onChange={(e) => set({ head_fields: e.target.checked ? [...L.head_fields, f.key] : L.head_fields.filter((x) => x !== f.key) })} /> {f.label}</label>)}</div>
           </>}

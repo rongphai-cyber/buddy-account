@@ -122,6 +122,7 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
   let detail: Array<Record<string, string>> | undefined;
   /** ใบเสร็จแบบรายการสินค้า (HANDOFF 153): แถวสินค้า/บริการของบิล + ยอดรวมตามบิลเดิม (ItemTotals) */
   let receiptItems: Array<Record<string, string>> | undefined;
+  let payHistory: Array<{ bill_no: string; doc_no: string; date: string; amount: string; current?: boolean; remaining?: string; bill_total?: string }> = [];
   let settleRows: Row[] = [];
   let itemTotals: Array<{ label: string; value: string }> | undefined;
   /** ใบเสร็จรับเงิน/ใบกำกับภาษี: ตัดบิลภาษีเกณฑ์เงินสด (ค่าบริการ — ภาษีถึงกำหนดเมื่อรับเงิน) */
@@ -171,6 +172,21 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
         disc: txt(l.discount_text), amount: money(l.line_amount) }));
     }
     receiptItems = sr.flatMap((r) => withBillNote(receiptRowsOf(r), r));
+    // ประวัติรับ/จ่ายชำระของบิล (เจ้าของ 08/12/2569): บิลที่เคยชำระบางส่วนก่อนใบนี้ หรือยังค้างหลังใบนี้ — เลขที่ วันที่ จำนวนเงิน + คงค้าง
+    const posBills = sr.filter((r) => sign(r) > 0);
+    const prior = posBills.length ? (await sql<Row>`SELECT s.invoice_header_id, p.doc_no, coalesce(p.payment_date, p.doc_date) AS pay_date, s.amount
+        FROM doc_settlement s JOIN doc_header p ON p.id = s.payment_header_id
+       WHERE s.company_id = ${a.companyId} AND s.invoice_header_id IN (${sql.join(posBills.map((r) => r.id))}) AND s.payment_header_id <> ${id} AND s.deleted_at IS NULL
+         AND p.deleted_at IS NULL AND p.doc_status <> 'C' AND (p.doc_date, p.doc_no) < (${h.doc_date}::date, ${h.doc_no})
+       ORDER BY 3, p.doc_no`.execute(db)).rows : [];
+    const myDate = txt(h.payment_date || h.doc_date).slice(0, 10);
+    payHistory = posBills.flatMap((r) => {
+      const mine = prior.filter((x) => x.invoice_header_id === r.id);
+      const left = d(r.net_amount ?? 0).minus(mine.reduce((t, x) => t.plus(d(x.amount ?? 0)), d(0))).minus(d(r.amount ?? 0));
+      if (!mine.length && !left.gt(0)) return [];
+      return [...mine.map((x) => ({ bill_no: txt(r.doc_no), doc_no: txt(x.doc_no), date: txt(x.pay_date).slice(0, 10), amount: money(x.amount) })),
+        { bill_no: txt(r.doc_no), doc_no: txt(h.doc_no), date: myDate, amount: money(r.amount), current: true, remaining: left.toFixed(2), bill_total: money(r.net_amount) }];
+    });
     // เลขที่บิลที่ชำระ = เอกสารอ้างอิงที่หัวเอกสาร (วันที่ ISO — หน้าจอพิมพ์ตามระบบปีของบริษัท) · ชำระไม่เต็มบิล = ชำระบางส่วน
     fields.ref_docs = sr.map((r) => `${txt(r.doc_no)} (${txt(r.doc_date).slice(0, 10)})${sign(r) > 0 && d(r.amount ?? 0).lt(d(r.net_amount ?? 0)) ? ' ชำระบางส่วน' : ''}`).join(', ');
     settleRows = sr;
@@ -311,6 +327,7 @@ async function printData(db: Db, a: Ctx, kind: 'doc' | 'journal', id: string) {
   const payTotal = payments.reduce((s, p) => s.plus(d(p.amount || 0)), d(0));
   return { kind, scope: H.scope, family: fam, title, title_en: titleEn, doc_no: txt(h.doc_no), doc_date: txt(h.doc_date), receipt_tax: receiptTax, ...(detail ? { detail } : {}), pay,
     ...(receiptItems ? { items: receiptItems, item_totals: itemTotals } : {}),
+    ...(payHistory.length ? { pay_history: payHistory } : {}),
     cancelled: h.doc_status === 'C', company, party: partyOut, fields, lines, totals, amount_text: fam === 'stock' ? '' : bahtText(net), payments,
     ...(fam === 'settle' && payTotal.eq(d(String(h.net_amount ?? 0))) ? { payments_total: payTotal.toFixed(2) } : {}), notes, journal: jl,
     print_count: H.state.printCount, approved: H.state.approved, source_system: txt(h.source_system) || null };

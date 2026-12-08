@@ -5571,5 +5571,13 @@
  "เช่น YYYYMMxxx": "e.g. YYYYMMxxx",
  "เลขที่ยาวเกิน 30 ตัว ({0}) — ลดหลักเลขลำดับหรือส่วนวันที่": "The number is longer than 30 characters ({0}) — use fewer running digits or date parts",
  "เลขลำดับ (x) ใช้ 2–9 หลัก": "The running number (x) must have 2–9 digits",
- "ใช้รูปแบบเลขที่ — ลำดับต่อจากเลขสูงสุดของรอบเดียวกันเอง": "Uses the number pattern — the running number continues from the highest number in the same period"
+ "ใช้รูปแบบเลขที่ — ลำดับต่อจากเลขสูงสุดของรอบเดียวกันเอง": "Uses the number pattern — the running number continues from the highest number in the same period",
+ "(ครั้งนี้)": "(this time)",
+ "ขนาดตัวอักษร (pt)": "Font size (pt)",
+ "ขนาดตัวอักษรประวัติชำระ": "Payment history font size",
+ "ประวัติชำระบางส่วนของบิล (ครั้งก่อน วันที่ จำนวนเงิน คงค้าง)": "Partial payment history of bills (earlier payments, date, amount, balance)",
+ "ว่าง = เล็กกว่าตารางรายการ": "Blank = smaller than the item table",
+ "เลขที่ {0} มีอยู่แล้ว (ลงวันที่ {1}) — เปลี่ยนเลขที่ หรือลบให้เหลือ {2} เพื่อใช้เลขอัตโนมัติ": "Number {0} already exists (dated {1}) — change the number, or delete back to {2} to use automatic numbering",
+ "ประวัติการจ่ายชำระของบิล": "Bill payment history (paid)",
+ "ประวัติการรับชำระของบิล": "Bill payment history (received)"
 }

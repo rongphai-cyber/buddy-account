@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { checkDocNoFormat, docNoPatternPreview, formatDocNo, todayIso } from '@buddy/core';
-import { Field, toast } from '../ui';
+import { checkDocNoFormat, docNoPatternPreview, formatDate, formatDocNo, todayIso } from '@buddy/core';
+import { Field, toast, useYearSystem } from '../ui';
+import { api } from '../api';
 
 /**
  * ช่องเลขที่เอกสาร (ข้อกำหนดเจ้าของ 30/10/2569) — ใช้กับทุกหน้าจอเอกสารที่บันทึก
@@ -19,17 +20,20 @@ export function useDocNo(type: { code: string; next_no?: string | number | null;
   const [txt, setTxt] = useState('');
   /** ผ่านช่องไปโดยไม่คีย์ → แสดงเลขอัตโนมัติในช่อง */
   const [shown, setShown] = useState(false);
+  /** เลขที่ที่คีย์เองซ้ำกับเอกสารอื่น — แจ้งตอนออกจากช่อง (เจ้าของ 08/12/2569: ไม่ต้องรอกดบันทึก) */
+  const [dup, setDup] = useState<string | null>(null);
+  const ys = useYearSystem();
   const prefix = type?.code ?? '';
-  useEffect(() => { setTxt(''); setShown(false); }, [prefix, opts.resetKey]);
+  useEffect(() => { setTxt(''); setShown(false); setDup(null); }, [prefix, opts.resetKey]);
   const typed = txt.trim();
   const auto = !typed || typed.toUpperCase() === prefix.toUpperCase();
   // รูปแบบเลขที่ของกิจการ (เจ้าของ 08/12/2569): แสดงเลขตามรูปแบบ ส่วนลำดับเป็น x — ออกเลขจริงตอนบันทึกตามวันที่เอกสาร
   const fmt = type?.no_format?.trim() && !checkDocNoFormat(prefix, type.no_format) ? type.no_format : '';
   const preview = prefix && fmt ? docNoPatternPreview(prefix, fmt, todayIso()) : prefix && type?.next_no != null ? formatDocNo(prefix, String(type.next_no)) : '';
   const field = (
-    <Field label={opts.label ?? 'เลขที่เอกสาร'} hint={saved ? undefined : auto ? `เว้นไว้ = เลขอัตโนมัติ ${preview}`.trim() : `คีย์เลขเอง — ขึ้นต้นด้วย ${prefix} เสมอ ห้ามซ้ำกับเอกสารอื่น`}>
+    <Field label={opts.label ?? 'เลขที่เอกสาร'} error={!saved && !auto ? dup ?? undefined : undefined} hint={saved ? undefined : auto ? `เว้นไว้ = เลขอัตโนมัติ ${preview}`.trim() : `คีย์เลขเอง — ขึ้นต้นด้วย ${prefix} เสมอ ห้ามซ้ำกับเอกสารอื่น`}>
       <input className={'mono' + (shown && auto && !saved ? ' auto-no' : '')} value={saved ?? (shown && auto && preview ? preview : txt || prefix)} disabled={!!saved || opts.disabled} maxLength={30} aria-label={opts.label ?? 'เลขที่เอกสาร'}
-        placeholder={preview} onChange={(e) => { setShown(false); setTxt(withPrefix(prefix, e.target.value)); }}
+        placeholder={preview} onChange={(e) => { setShown(false); setDup(null); setTxt(withPrefix(prefix, e.target.value)); }}
         onKeyDown={(e) => {
           // ลบตัวนำหน้าไม่ได้: Backspace/Delete ที่ตัวนำหน้า = ไม่ทำอะไร
           const el = e.currentTarget, a = el.selectionStart ?? 0, b = el.selectionEnd ?? 0;
@@ -37,7 +41,15 @@ export function useDocNo(type: { code: string; next_no?: string | number | null;
           else if (prefix && (e.key === 'Home' || (e.key === 'ArrowLeft' && a <= prefix.length && a === b))) { e.preventDefault(); el.setSelectionRange(prefix.length, prefix.length); }
         }}
         onFocus={(e) => { setShown(false); const el = e.currentTarget; setTimeout(() => { const n = el.value.length; el.setSelectionRange(n, n); }, 0); }}
-        onBlur={(e) => { if (!saved && !opts.disabled && auto) { setShown(true); toast(`ไม่ได้คีย์เลขที่เอง — ใช้เลขที่อัตโนมัติ ${preview} (ออกเลขจริงตอนบันทึก · ต้องการเลขเองให้คลิกช่องแล้วพิมพ์)`, 'warn', e.currentTarget); } }} />
+        onBlur={(e) => { if (!saved && !opts.disabled && auto) { setShown(true); toast(`ไม่ได้คีย์เลขที่เอง — ใช้เลขที่อัตโนมัติ ${preview} (ออกเลขจริงตอนบันทึก · ต้องการเลขเองให้คลิกช่องแล้วพิมพ์)`, 'warn', e.currentTarget); }
+          else if (!saved && !opts.disabled && typed) {
+            const el = e.currentTarget, no = typed;
+            void api.get<{ used: { doc_no: string; doc_date: string } | null }>('/api/v1/doc-no/check', { no }).then((r) => {
+              if (!r.used) return;
+              const msg = `เลขที่ ${r.used.doc_no} มีอยู่แล้ว (ลงวันที่ ${formatDate(r.used.doc_date, ys)}) — เปลี่ยนเลขที่ หรือลบให้เหลือ ${prefix} เพื่อใช้เลขอัตโนมัติ`;
+              setDup(msg); toast(msg, 'bad', el);
+            }).catch(() => undefined);
+          } }} />
     </Field>
   );
   return { field, value: saved ? null : auto ? null : typed, reset: () => setTxt('') };

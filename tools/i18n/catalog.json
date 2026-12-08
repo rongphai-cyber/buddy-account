@@ -219,7 +219,7 @@
 },
 {
 "th": "วันที่",
-"n": 119,
+"n": 120,
 "files": [
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/components/DocTaxTabs.tsx",
@@ -339,9 +339,10 @@
 },
 {
 "th": "จำนวนเงิน",
-"n": 100,
+"n": 101,
 "files": [
 "apps/web/src/components/DiscountInput.tsx",
+"apps/web/src/components/DocPrint.tsx",
 "apps/web/src/components/Movements.tsx",
 "apps/web/src/components/SubstituteReceipt.tsx",
 "apps/web/src/pages/docs/BankDocs.tsx",
@@ -714,7 +715,7 @@
 },
 {
 "th": "เลขที่",
-"n": 58,
+"n": 59,
 "files": [
 "apps/web/src/components/AddressFields.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -5158,6 +5159,18 @@
 ]
 },
 {
+"th": "บิล",
+"n": 6,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"packages/core/src/usage.ts"
+]
+},
+{
 "th": "ประเภท VAT",
 "n": 6,
 "files": [
@@ -5836,17 +5849,6 @@
 "apps/server/src/modules/reports/stock.ts",
 "packages/core/src/master-import.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "บิล",
-"n": 5,
-"files": [
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"packages/core/src/usage.ts"
 ]
 },
 {
@@ -8491,6 +8493,14 @@
 "apps/server/src/http.ts",
 "apps/server/src/modules/master-import.ts",
 "apps/server/src/modules/payroll/files.ts"
+]
+},
+{
+"th": "คงค้าง",
+"n": 3,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/server/src/modules/reports/parties.ts"
 ]
 },
 {
@@ -12027,13 +12037,6 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/tools/MasterImport.tsx"
-]
-},
-{
-"th": "คงค้าง",
-"n": 2,
-"files": [
-"apps/server/src/modules/reports/parties.ts"
 ]
 },
 {
@@ -19644,6 +19647,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "(ครั้งนี้)",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
 ]
 },
 {
@@ -28044,6 +28054,20 @@
 "n": 1,
 "files": [
 "apps/web/src/components/StylePicker.tsx"
+]
+},
+{
+"th": "ขนาดตัวอักษร (pt)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ขนาดตัวอักษรประวัติชำระ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -43580,6 +43604,13 @@
 ]
 },
 {
+"th": "ประวัติการจ่ายชำระของบิล",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
+]
+},
+{
 "th": "ประวัติการซื้อ",
 "n": 1,
 "files": [
@@ -43588,6 +43619,13 @@
 },
 {
 "th": "ประวัติการทำรายการ",
+"n": 1,
+"files": [
+"apps/web/src/components/DocPrint.tsx"
+]
+},
+{
+"th": "ประวัติการรับชำระของบิล",
 "n": 1,
 "files": [
 "apps/web/src/components/DocPrint.tsx"
@@ -43605,6 +43643,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Serials.tsx"
+]
+},
+{
+"th": "ประวัติชำระบางส่วนของบิล (ครั้งก่อน วันที่ จำนวนเงิน คงค้าง)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
 ]
 },
 {
@@ -60373,6 +60418,13 @@
 ]
 },
 {
+"th": "ว่าง = เล็กกว่าตารางรายการ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
 "th": "ว่าง = โปรแกรมคำนวณ · ผลต่างเฉลี่ยไปเดือนที่เหลือเอง",
 "n": 1,
 "files": [
@@ -70415,6 +70467,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/AiBill.tsx"
+]
+},
+{
+"th": "เลขที่ {0} มีอยู่แล้ว (ลงวันที่ {1}) — เปลี่ยนเลขที่ หรือลบให้เหลือ {2} เพื่อใช้เลขอัตโนมัติ",
+"n": 1,
+"files": [
+"apps/web/src/components/DocNo.tsx"
 ]
 },
 {

@@ -889,6 +889,18 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await shot('15w-doc-no-format');
     await page.keyboard.press('Escape');
   });
+  await step('Typed doc number that already exists: warned when leaving the field, before saving (owner 08/12/2569)', async () => {
+    const used = await page.evaluate(async () => ((await (await fetch('/api/v1/ar-receipts?limit=50')).json()).rows ?? []).find((r) => r.doc_no)?.doc_no);
+    if (!used) throw new Error('no receipt to reuse');
+    await page.goto(BASE + '/fi/ar/receipts/new');
+    const no = page.locator('input[aria-label="เลขที่เอกสาร"]').first();
+    await no.waitFor({ timeout: 15000 });
+    await no.click();
+    await no.fill(used);
+    await page.keyboard.press('Tab');
+    await page.waitForFunction((u) => document.body.innerText.includes(`เลขที่ ${u} มีอยู่แล้ว`), used, { timeout: 10000 });
+    await shot('15w-doc-no-duplicate');
+  });
   await step('Bill → receive/pay now: new receipt/payment opens with the same party and this bill ticked (owner 08/12/2569)', async () => {
     for (const k of [{ api: 'sales-invoices', route: '/sa/invoices', to: '/fi/ar/receipts/new', btn: 'รับชำระบิลนี้', tab: 'รายการรับชำระ' }, { api: 'purchase-invoices', route: '/pu/invoices', to: '/fi/ap/payments/new', btn: 'จ่ายชำระบิลนี้', tab: 'รายการจ่ายชำระ' }]) {
       const b = await page.evaluate(async (api) => ((await (await fetch(`/api/v1/${api}?limit=200`)).json()).rows ?? []).find((r) => r.doc_status !== 'C' && Number(r.outstanding) > 0), k.api);

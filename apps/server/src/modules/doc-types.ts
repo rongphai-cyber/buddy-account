@@ -44,6 +44,15 @@ export async function docTypeCharges(db: Db, companyId: string, docTypeId: strin
 }
 
 export function docTypeRoutes(app: FastifyInstance, db: Db) {
+  /** เลขที่ที่คีย์เองซ้ำกับเอกสาร/ใบสำคัญใดในบริษัทหรือไม่ — แจ้งตอนออกจากช่องเลขที่ ไม่ต้องรอบันทึก (เจ้าของ 08/12/2569) */
+  app.get('/api/v1/doc-no/check', async (req) => {
+    const a = requireCompany(req);
+    const q = parse(z.object({ no: z.string().trim().min(1).max(30), except: z.string().uuid().optional() }), req.query);
+    const used = await db.selectFrom('doc_header').select(['id', 'doc_no', 'doc_date', 'doc_class']).where('company_id', '=', a.companyId).where('doc_no', '=', q.no).where('deleted_at', 'is', null)
+      .$if(!!q.except, (w) => w.where('id', '<>', q.except!)).executeTakeFirst()
+      ?? await db.selectFrom('gl_journal').select(['id', 'voucher_no as doc_no', 'voucher_date as doc_date', sql<string>`'JV'`.as('doc_class')]).where('company_id', '=', a.companyId).where('voucher_no', '=', q.no).where('deleted_at', 'is', null).where('source_header_id', 'is', null).executeTakeFirst();
+    return { used: used ? { doc_no: used.doc_no, doc_date: String(used.doc_date).slice(0, 10), doc_class: used.doc_class } : null };
+  });
   app.get('/api/v1/doc-types', async (req) => {
     const a = requireCompany(req);
     return db.selectFrom('md_doc_type as t').leftJoin('gl_journal_book as b', 'b.id', 't.journal_book_id').leftJoin('md_department as d', 'd.id', 't.department_id')
