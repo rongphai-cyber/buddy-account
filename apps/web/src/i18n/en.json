@@ -1018,6 +1018,7 @@
 "{0}เป็นเงินสด": "{0} in cash",
 "{0}เป็นเงินสดทั้งหมด": "{0} is entirely cash",
 "{0}เป็นเงินสดทั้งหมด — เพิ่มวิธีชำระสำหรับเช็ค เงินโอน บัตรเครดิต": "{0} is entirely cash — add payment methods for cheque, bank transfer, or credit card",
+"{0}เป็นเงินสดทั้งหมด — เอกสารนี้เปิดดูอย่างเดียว: กด \"แก้ไข\" (Alt+E) ก่อน จึงมีปุ่ม \"+ เพิ่มวิธีชำระ\" สำหรับเช็ค เงินโอน บัตรเครดิต": "{0} is entirely cash — this document is open view-only: press \"Edit\" (Alt+E) first to get the \"+ Add payment method\" button for cheque, bank transfer, or credit card",
 "{0}เลขผู้เสียภาษี {1} สาขา {2}": "{0} with tax ID {1} branch {2}",
 "{0}เล็กน้อยไม่ต้องระบุ — ป้อนชื่อด้านล่างได้": "No need to specify minor {0} — you can enter a name below",
 "{0}แฟ้ม": "{0}file",

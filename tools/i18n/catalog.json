@@ -1379,23 +1379,8 @@
 ]
 },
 {
-"th": "ยกเลิกเอกสาร",
-"n": 35,
-"files": [
-"apps/web/src/components/LineEndPrompt.tsx",
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx"
-]
-},
-{
 "th": "แก้ไข",
-"n": 35,
+"n": 36,
 "files": [
 "apps/web/src/readonly.tsx",
 "apps/web/src/ui.tsx",
@@ -1404,6 +1389,7 @@
 "apps/web/src/components/MasterBar.tsx",
 "apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
 "apps/web/src/pages/fa/Assets.tsx",
 "apps/web/src/pages/finance/Banking.tsx",
 "apps/web/src/pages/gl/Accounts.tsx",
@@ -1429,6 +1415,21 @@
 "apps/server/src/modules/payroll/runs.ts",
 "apps/server/src/modules/reports/gl.ts",
 "packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "ยกเลิกเอกสาร",
+"n": 35,
+"files": [
+"apps/web/src/components/LineEndPrompt.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx"
 ]
 },
 {
@@ -8256,6 +8257,14 @@
 ]
 },
 {
+"th": "+ เพิ่มวิธีชำระ",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
 "th": "1 พิมพ์ก่อนรับรอง",
 "n": 3,
 "files": [
@@ -11392,14 +11401,6 @@
 "files": [
 "apps/web/src/pages/docs/MoneyParts.tsx",
 "apps/web/src/pages/settings/DocTypes.tsx"
-]
-},
-{
-"th": "+ เพิ่มวิธีชำระ",
-"n": 2,
-"files": [
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx"
 ]
 },
 {
@@ -25271,6 +25272,13 @@
 },
 {
 "th": "{0}เป็นเงินสดทั้งหมด — เพิ่มวิธีชำระสำหรับเช็ค เงินโอน บัตรเครดิต",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/MoneyParts.tsx"
+]
+},
+{
+"th": "{0}เป็นเงินสดทั้งหมด — เอกสารนี้เปิดดูอย่างเดียว: กด \"แก้ไข\" (Alt+E) ก่อน จึงมีปุ่ม \"+ เพิ่มวิธีชำระ\" สำหรับเช็ค เงินโอน บัตรเครดิต",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/MoneyParts.tsx"
