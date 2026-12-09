@@ -5636,5 +5636,8 @@
  "ส่งเบอร์มือถือ (phone) ของลูกค้าบุคคล หรือเลขผู้เสียภาษี 13 หลัก (tax_id) + สาขา (tax_branch_no) ของลูกค้าบริษัท": "Send the mobile number (phone) of an individual customer, or the 13-digit tax ID (tax_id) + branch (tax_branch_no) of a company customer",
  "เบอร์ {0} ไม่ใช่เบอร์มือถือ — ใช้เบอร์มือถือ 10 หลักที่ขึ้นต้นด้วย 06 08 หรือ 09 (ลูกค้าบริษัทใช้เลขผู้เสียภาษี + สาขาแทน)": "Number {0} is not a mobile number — use a 10-digit mobile number starting with 06, 08 or 09 (company customers use tax ID + branch instead)",
  "เบอร์มือถือไม่ถูกต้อง — ป้อนเบอร์มือถือไทย 10 หลัก เช่น 081-234-5678 หรือ +66 81 234 5678": "Invalid mobile number — enter a 10-digit Thai mobile number, e.g. 081-234-5678 or +66 81 234 5678",
- "เลขผู้เสียภาษีต้องมี 13 หลัก": "Tax ID must have 13 digits"
+ "เลขผู้เสียภาษีต้องมี 13 หลัก": "Tax ID must have 13 digits",
+ "ฟีดนี้สำหรับโปรแกรมที่ส่งใบแจ้งหนี้เข้ามา — เรียกด้วยกุญแจ API ของโปรแกรมนั้น (หน้าจอ Buddy ดูได้ที่ รับชำระหนี้)": "This feed is for programs that send invoices in — call it with that program's API key (in Buddy, see Receipts)",
+ "ไม่รู้ว่าเป็นโปรแกรมใด — ส่ง X-Source-System (เช่น wts-pos) หรือตั้ง \"ระบบที่ใช้กุญแจ\" ที่หน้ากุญแจ API": "Unknown program — send X-Source-System (e.g. wts-pos) or set \"System using this key\" on the API Keys page",
+ "เบอร์โทรแบบตัวเลขล้วนของลูกค้า (ค้นตามเบอร์)": "Customer phone number, digits only (for phone search)"
 }

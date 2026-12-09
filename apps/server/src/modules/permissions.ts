@@ -583,6 +583,8 @@ export const API_RULES: Record<string, Rule> = {
   'PUT /api/v1/wht/:id': M('FI.WHT', 'edit'), 'POST /api/v1/wht/:id/cancel': M('FI.WHT', 'cancel'), 'POST /api/v1/wht/:id/printed': M('FI.WHT.CERT', 'print'),
   // WTS Connect ฟีดข้อมูลหลักที่เปลี่ยน (docs/17 B0.3) — ข้อมูลเดียวกับหน้าต่างค้นหา
   'GET /api/v1/changes': LOOKUP,
+  // docs/23 C4: สถานะรับชำระของใบแจ้งหนี้ที่โปรแกรมต้นทางส่งเข้ามา — สิทธิ์เดียวกับดูรับชำระหนี้ (กุญแจเห็นเฉพาะใบของระบบตัวเอง)
+  'GET /api/v1/ar-settlements': M('FI.AR.RE', 'read'),
   // WTS Solutions (docs/17 B0.5): คิดเงินเดือนที่ไหน · ตั้งค่าสำหรับ WTS-POS
   'PUT /api/v1/company/payroll-source': M('SET.CO', 'edit'), 'POST /api/v1/company/wts-pos-setup': M('SET.CO', 'edit'),
   // ตั้งค่าสำหรับ WTS-Living (HANDOFF ข้อ 86): ผู้ดูแลระบบเท่านั้น (ตรวจเพิ่มใน wts-living.ts)

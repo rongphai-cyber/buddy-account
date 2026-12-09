@@ -85,6 +85,7 @@ import { signupRoutes } from './modules/signup.js';
 import { signupMailRoutes } from './modules/signup-mail.js';
 import { i18nNameRoutes } from './modules/i18n-names.js';
 import { changeRoutes } from './modules/changes.js';
+import { arSettlementRoutes } from './modules/ar-settlements.js';
 import { wtsRoutes } from './modules/wts.js';
 import { wtsLivingRoutes } from './modules/wts-living.js';
 import { tenantModuleRoutes } from './modules/tenant-modules.js';
@@ -235,6 +236,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   signupMailRoutes(app, db, cfg);
   i18nNameRoutes(app, db);
   changeRoutes(app, db);
+  arSettlementRoutes(app, db);
   wtsRoutes(app, db);
   wtsLivingRoutes(app, db);
   tenantModuleRoutes(app, db);

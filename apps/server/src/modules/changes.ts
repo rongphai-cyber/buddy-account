@@ -73,7 +73,7 @@ async function current(db: Db, companyId: string, type: ChangeType, ids: string[
  * อ่าน log เฉพาะรายการที่เก่ากว่า HOLDBACK มิลลิวินาที: รายการของทรานแซกชันที่ยังไม่ commit อาจได้ seq น้อยกว่ารายการที่ commit แล้ว
  * ถ้า cursor เลยไปก่อนจะไม่ได้รับ — รอสักครู่ให้บันทึกเสร็จ (ทดสอบตั้ง 0) · ถ้าสงสัยว่าขาด ให้ดึงใหม่ทั้งหมด (ไม่ส่ง since)
  */
-const HOLDBACK_MS = () => Number(process.env.BUDDY_CHANGES_HOLDBACK_MS ?? 3000);
+export const HOLDBACK_MS = () => Number(process.env.BUDDY_CHANGES_HOLDBACK_MS ?? 3000);
 
 export function changeRoutes(app: FastifyInstance, db: Db) {
   app.get('/api/v1/changes', async (req) => {
