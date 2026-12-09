@@ -130,6 +130,8 @@ async function addAccount(no, th, en, parentNo) {
 }
 await addAccount('1113-02', 'บัญชีเงินฝากออมทรัพย์ ธนาคารกสิกรไทย 045-2-88123-4', 'Savings Deposit – Kasikornbank 045-2-88123-4', '1113-00');
 await addAccount('4400-03', 'รายได้ค่าบริการติดตั้งและบำรุงรักษา', 'Installation and Maintenance Service Revenue', '4400-00');
+// บิลป้าย (docs/23 C0 · docs/07): ร้านอื่นปิดบิลด้วย "โอนเข้าบิลป้าย" → Dr พัก / Cr รายได้ · เคาน์เตอร์เก็บเงินแล้ว JV Dr เงินที่รับ / Cr พัก → เป็น 0 ทุกวัน
+await addAccount('1159-00', 'พักโอนบิลป้าย', 'Tag-tab transfers clearing', '1150-00');
 accounts = await get('/api/v1/gl/accounts'); ACC = accBy();
 const A = (no) => { const a = ACC.get(no); if (!a) throw new Error(`ไม่พบบัญชี ${no}`); return a.id; };
 
@@ -193,6 +195,7 @@ await ok('PUT', '/api/v1/payment-methods/R', { rows: [
   { seq: '02', code: 'CQ', name_th: 'เช็ครับ', name_en: 'Cheque received', kind: 'CHEQUE', creates_cheque: true, gl_account_id: A('1130-02') },
   { seq: '03', code: 'TK', name_th: 'เงินโอนเข้า กสิกรไทย', name_en: 'Transfer in – KBank', kind: 'TRANSFER', bank_account_id: BA.B02.id },
   { seq: '04', code: 'TB', name_th: 'เงินโอนเข้า กรุงเทพ', name_en: 'Transfer in – BBL', kind: 'TRANSFER', bank_account_id: BA.B01.id },
+  { seq: '05', code: 'TG', name_th: 'โอนเข้าบิลป้าย', name_en: 'Transfer to tag tab', kind: 'OTHER', gl_account_id: A('1159-00') },
 ] });
 await ok('PUT', '/api/v1/payment-methods/P', { rows: [
   { seq: '01', code: 'CA', name_th: 'เงินสด', name_en: 'Cash', kind: 'CASH', gl_account_id: A('1111-01') },
