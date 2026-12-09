@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { sql } from 'kysely';
 import { compareSourceTotals, d, parseSourceTotals, sourceSystemLabel, type SourceTotalField } from '@buddy/core';
-import type { Database } from '../db.js';
+import type { Database, Db } from '../db.js';
 import { AppError, requireCompany } from '../http.js';
 import { logActivity } from '../audit.js';
 import { periodFor } from './gl/journals.js';
@@ -25,6 +25,22 @@ export const sourceLabel = (s: string) => sourceSystemLabel(s);
 
 const bad = (m: string) => new AppError(400, 'BAD_SOURCE', m);
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim();
+
+/**
+ * ขอบเขตเอกสารของกุญแจ API สำหรับ API อ่านรายการ (docs/07 "ขอบเขตของกุญแจ" · docs/23 C3):
+ * null = เห็นทุกเอกสาร (หน้าจอ Buddy หรือกุญแจขอบเขต A) · { own } = กุญแจขอบเขต S เห็นเอกสารที่คีย์ใน Buddy + ที่ระบบ own ส่งเข้ามา
+ * own = X-Source-System ของคำขอ หรือระบบที่ผูกกับกุญแจ (ไม่มีทั้งสอง = ไม่เห็นเอกสารของโปรแกรมอื่นเลย)
+ */
+export async function keyDocScope(db: Db, req: FastifyRequest): Promise<{ own: string | null } | null> {
+  const a = req.auth;
+  if (!a?.apiKeyId || !a.companyId) return null;
+  const key = await db.selectFrom('sys_api_key').select(['source_system', 'doc_scope']).where('id', '=', a.apiKeyId).where('company_id', '=', a.companyId).executeTakeFirstOrThrow();
+  const sys = one(req.headers[H.system]) || null;
+  if (sys !== null && !/^[a-z][a-z0-9-]{1,29}$/.test(sys)) throw bad('X-Source-System ต้องเป็นตัวพิมพ์เล็ก a-z ตัวเลข และ - ยาว 2–30 ตัว เช่น wts-pos');
+  if (sys && key.source_system && sys !== key.source_system) throw new AppError(403, 'SOURCE_MISMATCH', `กุญแจ API นี้ผูกกับระบบ ${key.source_system} — ใช้กุญแจของระบบ ${sys} หรือแก้ "ระบบที่ใช้กุญแจ" ที่หน้ากุญแจ API`);
+  if (key.doc_scope === 'A') return null;
+  return { own: sys ?? key.source_system ?? null };
+}
 
 export function sourceOf(req: FastifyRequest): Source | null {
   const sys = one(req.headers[H.system]), ref = one(req.headers[H.ref]), ver = one(req.headers[H.version]);

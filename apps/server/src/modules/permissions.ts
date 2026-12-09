@@ -398,6 +398,8 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/customers/:id/movements': M('SA.CUS', 'read'), 'GET /api/v1/suppliers/:id/movements': M('PU.SUP', 'read'), 'GET /api/v1/items/:id/movements': M('IC.ITEM', 'read'),
   'GET /api/v1/customers-labels': M('SA.CUS', 'print'), 'GET /api/v1/suppliers-labels': M('PU.SUP', 'print'),
   'GET /api/v1/customers': LOOKUP, 'GET /api/v1/customers/:id': LOOKUP, 'POST /api/v1/customers': M('SA.CUS', 'add'),
+  // ลูกค้ารหัสกลางข้ามโปรแกรม M<เบอร์> / T<เลขผู้เสียภาษี><สาขา> (docs/23 C1) — หาหรือสร้าง = สิทธิ์เพิ่มลูกค้า
+  'POST /api/v1/customers/ensure': M('SA.CUS', 'add'),
   'PUT /api/v1/customers/:id': M('SA.CUS', 'edit'), 'DELETE /api/v1/customers/:id': M('SA.CUS', 'delete'),
   'GET /api/v1/suppliers': LOOKUP, 'GET /api/v1/suppliers/next-code': LOOKUP, 'GET /api/v1/suppliers/:id': LOOKUP, 'POST /api/v1/suppliers': M('PU.SUP', 'add'), 'POST /api/v1/suppliers/:id/branches': M('PU.SUP', 'edit'),
   'PUT /api/v1/suppliers/:id': M('PU.SUP', 'edit'), 'DELETE /api/v1/suppliers/:id': M('PU.SUP', 'delete'),

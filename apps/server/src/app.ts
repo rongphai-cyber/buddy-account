@@ -22,6 +22,7 @@ import { budgetRoutes } from './modules/gl/budget.js';
 import { attachPermissions, permissionRoutes, syncMenus } from './modules/permissions.js';
 import { settingsRoutes, syncSettingDefs } from './modules/settings.js';
 import { lookupRoutes, partyRoutes } from './modules/parties.js';
+import { customerEnsureRoutes } from './modules/customer-ensure.js';
 import { itemAccountGroupRoutes, itemRoutes } from './modules/items.js';
 import { chartTemplateRoutes } from './modules/gl/chart-templates.js';
 import { bankingRoutes } from './modules/banking.js';
@@ -169,6 +170,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   settingsRoutes(app, db);
   lookupRoutes(app, db);
   partyRoutes(app, db);
+  customerEnsureRoutes(app, db);
   partyMovementRoutes(app, db);
   itemAccountGroupRoutes(app, db);
   itemRoutes(app, db);

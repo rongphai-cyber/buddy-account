@@ -11465,6 +11465,14 @@
 ]
 },
 {
+"th": "13 หลัก",
+"n": 2,
+"files": [
+"apps/server/src/modules/customer-ensure.ts",
+"apps/server/src/modules/payroll/master.ts"
+]
+},
+{
 "th": "1ก",
 "n": 2,
 "files": [
@@ -11640,6 +11648,13 @@
 "files": [
 "apps/web/src/pages/docs/PettyCash.tsx",
 "apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "X-Source-System ต้องเป็นตัวพิมพ์เล็ก a-z ตัวเลข และ - ยาว 2–30 ตัว เช่น wts-pos",
+"n": 2,
+"files": [
+"apps/server/src/modules/source.ts"
 ]
 },
 {
@@ -11929,6 +11944,14 @@
 "n": 2,
 "files": [
 "apps/server/src/modules/ai.ts"
+]
+},
+{
+"th": "กุญแจ API นี้ผูกกับระบบ {0} — ใช้กุญแจของระบบ {1} หรือแก้ \"ระบบที่ใช้กุญแจ\" ที่หน้ากุญแจ API",
+"n": 2,
+"files": [
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/source.ts"
 ]
 },
 {
@@ -14440,6 +14463,13 @@
 ]
 },
 {
+"th": "ป้อนชื่อลูกค้า (ชื่อเล่นก็ได้) เช่น คุณสมชาย",
+"n": 2,
+"files": [
+"apps/server/src/modules/customer-ensure.ts"
+]
+},
+{
 "th": "ป้อนชื่อสาขา",
 "n": 2,
 "files": [
@@ -15894,6 +15924,14 @@
 "files": [
 "packages/core/src/menu.ts",
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "ระบบที่ใช้กุญแจ",
+"n": 2,
+"files": [
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/source.ts"
 ]
 },
 {
@@ -21267,13 +21305,6 @@
 ]
 },
 {
-"th": "13 หลัก",
-"n": 1,
-"files": [
-"apps/server/src/modules/payroll/master.ts"
-]
-},
-{
 "th": "13 หลัก (คนต่างชาติ: เลขหนังสือเดินทาง) — ใช้ยื่น ภ.ง.ด.1 และประกันสังคม",
 "n": 1,
 "files": [
@@ -23010,13 +23041,6 @@
 ]
 },
 {
-"th": "X-Source-System ต้องเป็นตัวพิมพ์เล็ก a-z ตัวเลข และ - ยาว 2–30 ตัว เช่น wts-pos",
-"n": 1,
-"files": [
-"apps/server/src/modules/source.ts"
-]
-},
-{
 "th": "X-Source-Version ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป",
 "n": 1,
 "files": [
@@ -24365,6 +24389,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "{0} — ตรวจเลขผู้เสียภาษีของลูกค้าอีกครั้ง หรือส่งเบอร์มือถือแทน (ลูกค้าบุคคล)",
+"n": 1,
+"files": [
+"apps/server/src/modules/customer-ensure.ts"
 ]
 },
 {
@@ -27942,13 +27973,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/apikeys.ts"
-]
-},
-{
-"th": "กุญแจ API นี้ผูกกับระบบ {0} — ใช้กุญแจของระบบ {1} หรือแก้ \"ระบบที่ใช้กุญแจ\" ที่หน้ากุญแจ API",
-"n": 1,
-"files": [
-"apps/server/src/modules/print.ts"
 ]
 },
 {
@@ -34483,6 +34507,13 @@
 ]
 },
 {
+"th": "ชื่อลูกค้ายาวไม่เกิน 120 ตัวอักษร",
+"n": 1,
+"files": [
+"apps/server/src/modules/customer-ensure.ts"
+]
+},
+{
 "th": "ชื่อสถานประกอบการ",
 "n": 1,
 "files": [
@@ -36373,6 +36404,13 @@
 ]
 },
 {
+"th": "ตัวเลข 5 หลัก",
+"n": 1,
+"files": [
+"apps/server/src/modules/customer-ensure.ts"
+]
+},
+{
 "th": "ตัวเลข ตัวอักษร หรือชื่อย่อ",
 "n": 1,
 "files": [
@@ -38008,6 +38046,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/payroll/master.ts"
+]
+},
+{
+"th": "ต้องมีเบอร์มือถือหรือเลขผู้เสียภาษี",
+"n": 1,
+"files": [
+"apps/server/src/modules/customer-ensure.ts"
 ]
 },
 {
@@ -55196,13 +55241,6 @@
 ]
 },
 {
-"th": "ระบบที่ใช้กุญแจ",
-"n": 1,
-"files": [
-"apps/server/src/modules/print.ts"
-]
-},
-{
 "th": "ระบบที่ใช้กุญแจ + เอกสารที่อ่าน/พิมพ์ได้",
 "n": 1,
 "files": [
@@ -61342,6 +61380,13 @@
 ]
 },
 {
+"th": "สร้างลูกค้า {0} ไม่สำเร็จ — ลองส่งใหม่อีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/customer-ensure.ts"
+]
+},
+{
 "th": "สร้างลูกค้าผู้ใช้บริการ + ผู้ดูแลคนแรก",
 "n": 1,
 "files": [
@@ -61738,6 +61783,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "สาขาเป็นตัวเลขไม่เกิน 5 หลัก (สำนักงานใหญ่ = 00000)",
+"n": 1,
+"files": [
+"apps/server/src/modules/customer-ensure.ts"
 ]
 },
 {
@@ -62942,6 +62994,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ImportMapping.tsx"
+]
+},
+{
+"th": "ส่งเบอร์มือถือ (phone) ของลูกค้าบุคคล หรือเลขผู้เสียภาษี 13 หลัก (tax_id) + สาขา (tax_branch_no) ของลูกค้าบริษัท",
+"n": 1,
+"files": [
+"apps/server/src/modules/customer-ensure.ts"
 ]
 },
 {
@@ -68475,6 +68534,13 @@
 ]
 },
 {
+"th": "เบอร์ {0} ไม่ใช่เบอร์มือถือ — ใช้เบอร์มือถือ 10 หลักที่ขึ้นต้นด้วย 06 08 หรือ 09 (ลูกค้าบริษัทใช้เลขผู้เสียภาษี + สาขาแทน)",
+"n": 1,
+"files": [
+"packages/core/src/party-identity.ts"
+]
+},
+{
 "th": "เบอร์มือถือ 10 หลัก หรือเลขประจำตัวผู้เสียภาษี 13 หลัก ที่ผูกพร้อมเพย์ไว้ · QR มียอดตามจำนวนเงินรวมทั้งสิ้นของเอกสาร · ว่าง = ไม่พิมพ์ QR",
 "n": 1,
 "files": [
@@ -68486,6 +68552,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "เบอร์มือถือไม่ถูกต้อง — ป้อนเบอร์มือถือไทย 10 หลัก เช่น 081-234-5678 หรือ +66 81 234 5678",
+"n": 1,
+"files": [
+"packages/core/src/party-identity.ts"
 ]
 },
 {
@@ -71678,6 +71751,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/ai.ts"
+]
+},
+{
+"th": "เลขผู้เสียภาษีต้องมี 13 หลัก",
+"n": 1,
+"files": [
+"apps/server/src/modules/customer-ensure.ts"
 ]
 },
 {

@@ -257,6 +257,9 @@ export const COMPANY_STEPS: Step[] = [
     for (const t of ['md_customer', 'md_supplier', 'md_salesperson'])
       await sql`UPDATE ${sql.table(t)} SET name = '[ไม่พบชื่อ] ' || substr(name, 11) WHERE company_id = ${id} AND name LIKE '[MISSING] %'`.execute(tx);
   } },
+  // 0100 เบอร์โทรแบบตัวเลขล้วนของลูกค้า (docs/23 C1): ทริกเกอร์เติมให้ตอนแทรกแถวที่นำกลับอยู่แล้ว — ขั้นนี้คำนวณซ้ำให้ชัด (แถวที่ตรงแล้วไม่แตะ)
+  { n: 100, name: 'เบอร์โทรแบบตัวเลขล้วนของลูกค้า (ค้นตามเบอร์)', run: (tx, id) => sql`UPDATE md_customer SET phone_key = md_phone_key(phone)
+      WHERE company_id = ${id} AND phone_key IS DISTINCT FROM md_phone_key(phone)`.execute(tx) },
 ];
 /** แฟ้มสำรองผู้ใช้: 0060 คัดลอกสิทธิ์ ยอดยกมาลูกหนี้ → เงินมัดจำยกมา (ทำกับบริษัทของลูกค้ารายนี้) */
 export const USER_STEPS: Step[] = [

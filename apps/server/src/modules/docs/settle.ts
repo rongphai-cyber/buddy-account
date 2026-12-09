@@ -17,6 +17,7 @@ import { partyNameSql } from './party-name.js';
 import { sortedList, sortShape } from '../../list-sort.js';
 import { listLimit } from '../../list-export.js';
 import { commissionUse, commissionUseMessage } from '../commission.js';
+import { keyDocScope } from '../source.js';
 
 type Ctx = AuthContext & { companyId: string };
 const uuid = z.string().uuid();
@@ -57,9 +58,11 @@ async function openItems(db: Db, companyId: string, K: SettleKind, partyId: stri
   const view = K.module === 'AR' ? 'v_ar_outstanding' : 'v_ap_outstanding';
   const partyCol = K.party === 'customer' ? 'customer_id' : 'supplier_id';
   const own = receiptId ? sql`(SELECT coalesce(sum(s.amount), 0) FROM doc_settlement s WHERE s.payment_header_id = ${receiptId} AND s.invoice_header_id = o.header_id AND s.deleted_at IS NULL)` : sql`0`;
-  return (await sql<{ header_id: string; doc_class: string; doc_no: string; doc_date: string; due_date: string | null; amount: string; outstanding: string; own: string; vat_basis: string | null; net_amount: string; vat_amount: string; ref_no: string | null; bill_no: string | null; bill_id: string | null; is_opening: boolean }>`
+  return (await sql<{ header_id: string; doc_class: string; doc_no: string; doc_date: string; due_date: string | null; amount: string; outstanding: string; own: string; vat_basis: string | null; net_amount: string; vat_amount: string; ref_no: string | null; bill_no: string | null; bill_id: string | null; is_opening: boolean;
+    source_system: string | null; source_ref: string | null; your_ref: string | null; remark: string | null; branch_code: string | null }>`
     SELECT o.header_id, o.doc_class, o.doc_no, o.doc_date, o.due_date, abs(o.amount) AS amount, abs(o.outstanding) + ${own} AS outstanding, ${own} AS own,
-           h.vat_basis, h.net_amount, h.vat_amount, h.ref_no, h.is_opening, bl.doc_no AS bill_no, bl.id AS bill_id
+           h.vat_basis, h.net_amount, h.vat_amount, h.ref_no, h.is_opening, bl.doc_no AS bill_no, bl.id AS bill_id,
+           h.source_system, h.source_ref, h.your_ref, h.remark, (SELECT br.code FROM sys_branch br WHERE br.id = h.branch_id) AS branch_code
       FROM ${sql.table(view)} o JOIN doc_header h ON h.id = o.header_id
       LEFT JOIN LATERAL (SELECT b.id, b.doc_no FROM doc_bill_item bi JOIN doc_header b ON b.id = bi.bill_header_id
              WHERE bi.invoice_header_id = o.header_id AND bi.deleted_at IS NULL AND b.doc_status <> 'C' AND b.deleted_at IS NULL ORDER BY b.doc_date DESC LIMIT 1) bl ON true
@@ -288,7 +291,10 @@ export function settleRoutes(app: FastifyInstance, db: Db) {
       const q = parse(z.object({ party_id: uuid, receipt_id: uuid.optional() }), req.query);
       const p = await db.selectFrom(partyTbl).select('id').where('id', '=', q.party_id).where('company_id', '=', a.companyId).executeTakeFirst();
       if (!p) throw notFound(K.party === 'customer' ? 'ลูกค้า' : 'ผู้จำหน่าย');
-      return { rows: await openItems(db, a.companyId, K, p.id, q.receipt_id ?? null) };
+      const rows = await openItems(db, a.companyId, K, p.id, q.receipt_id ?? null);
+      // docs/23 C3: บิลที่โปรแกรมอื่นส่งเข้ามา ให้กุญแจ API เห็นเฉพาะกุญแจขอบเขต A (หน้าจอ Buddy เห็นทั้งหมดเหมือนเดิม)
+      const scope = await keyDocScope(db, req);
+      return { rows: scope ? rows.filter((r) => !r.source_system || r.source_system === scope.own) : rows };
     });
     /**
      * ค่าเริ่มต้นรายการหักของใบใหม่ (ไม่รวมยอดเงิน): 1 รายการหักที่ตั้งไว้ที่ประเภทเอกสาร (ค่า GP ค่าการตลาด ค่าโฆษณา … + บัญชี + ผู้ให้บริการ)

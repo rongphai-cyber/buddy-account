@@ -2310,6 +2310,7 @@ CREATE TABLE md_customer (
   addr_road varchar(100),
   addr_geo_code varchar(6),
   phone varchar(60),
+  phone_key varchar(20),
   email varchar(120),
   contact varchar(60),
   tax_id varchar(13),
@@ -2368,6 +2369,7 @@ COMMENT ON COLUMN md_customer.addr_soi IS 'ที่อยู่แยกช่�
 COMMENT ON COLUMN md_customer.addr_road IS 'ที่อยู่แยกช่อง: ถนน';
 COMMENT ON COLUMN md_customer.addr_geo_code IS 'ตำบล/แขวง รหัส 6 หลักกรมการปกครอง (จังหวัด/อำเภอได้จากรหัส · packages/core geo-th)';
 COMMENT ON COLUMN md_customer.phone IS 'โทรศัพท์ [Express: ARMAS.TELNUM]';
+COMMENT ON COLUMN md_customer.phone_key IS 'เบอร์โทรแบบตัวเลขล้วน (ใหม่ — docs/23 C1) เบอร์แรกของช่องโทรศัพท์ +66→0 · ทริกเกอร์ md_customer_phone_key() คำนวณเองทุกครั้งที่บันทึก ห้ามเขียนเอง · ใช้ค้นลูกค้าด้วยเบอร์ ไม่บังคับไม่ซ้ำ (ข้อมูลเดิมเบอร์ซ้ำได้)';
 COMMENT ON COLUMN md_customer.email IS 'อีเมล (ใหม่)';
 COMMENT ON COLUMN md_customer.contact IS 'ผู้ติดต่อ [Express: ARMAS.CONTACT]';
 COMMENT ON COLUMN md_customer.tax_id IS 'เลขผู้เสียภาษี [Express: ARMAS.TAXID]';
@@ -2403,6 +2405,7 @@ COMMENT ON COLUMN md_customer.deleted_at IS 'ลบแบบ soft delete (Expres
 COMMENT ON COLUMN md_customer.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
 CREATE UNIQUE INDEX uq_md_customer_company_code ON md_customer (company_id, code) WHERE deleted_at IS NULL;
 CREATE INDEX ix_md_customer_company_name ON md_customer (company_id, name);
+CREATE INDEX ix_md_customer_company_phone_key ON md_customer (company_id, phone_key);
 
 -- md_customer_ship_to: สถานที่ส่งของของลูกค้า  [Express: ARSHIP]
 CREATE TABLE md_customer_ship_to (
@@ -7800,6 +7803,21 @@ BEGIN
   RETURN NEW;
 END $$;
 
+-- เบอร์โทรแบบตัวเลขล้วน (docs/23 C1): เบอร์แรก (คั่น , ; /) ตัดเบอร์ต่อ เหลือตัวเลข +66/66→0 ต้องเป็น 0 + 8–9 หลัก ไม่งั้น NULL
+-- ต้องให้ผลตรงกับ phoneKey() ใน packages/core/src/party-identity.ts (ทดสอบ API เทียบทั้งสองที่)
+CREATE OR REPLACE FUNCTION md_phone_key(p text) RETURNS varchar LANGUAGE sql IMMUTABLE AS $$
+  SELECT CASE WHEN d ~ '^0[0-9]{8,9}$' THEN d WHEN d ~ '^66[1-9][0-9]{7,8}$' THEN '0' || substr(d, 3) END
+    FROM (SELECT regexp_replace(regexp_replace(split_part(regexp_replace(COALESCE(p, ''), '[,;/]', ',', 'g'), ',', 1),
+                 '(ต่อ|ext\.?|x)\s*[0-9]+\s*$', '', 'i'), '[^0-9]', '', 'g') AS d) s
+$$;
+
+-- md_customer.phone_key คำนวณจาก phone เสมอ (ทุกทางที่เขียน: หน้าจอ API นำเข้า คัดลอก/นำกลับบริษัท ซิงก์)
+CREATE OR REPLACE FUNCTION md_customer_phone_key() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.phone_key := md_phone_key(NEW.phone);
+  RETURN NEW;
+END $$;
+
 -- ---------------------------------------------------------------- Attach triggers
 CREATE TRIGGER trg_sys_company_ver BEFORE UPDATE ON sys_company FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_branch_ver BEFORE UPDATE ON sys_branch FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
@@ -8245,6 +8263,7 @@ CREATE CONSTRAINT TRIGGER trg_gl_journal_balanced AFTER INSERT OR UPDATE ON gl_j
 CREATE TRIGGER trg_gl_journal_period BEFORE INSERT OR UPDATE ON gl_journal FOR EACH ROW EXECUTE FUNCTION gl_check_period_open();
 CREATE TRIGGER trg_doc_header_period BEFORE INSERT OR UPDATE ON doc_header FOR EACH ROW EXECUTE FUNCTION gl_check_period_open();
 CREATE TRIGGER trg_activity_log_ro BEFORE UPDATE OR DELETE ON sys_activity_log FOR EACH ROW EXECUTE FUNCTION sys_append_only();
+CREATE TRIGGER trg_md_customer_phone_key BEFORE INSERT OR UPDATE ON md_customer FOR EACH ROW EXECUTE FUNCTION md_customer_phone_key();
 
 
 -- ---------------------------------------------------------------- Views (แทนยอดสะสมที่ Express เก็บในแฟ้มหลัก)

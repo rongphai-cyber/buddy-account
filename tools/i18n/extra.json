@@ -5625,5 +5625,16 @@
  "{0}เป็นเงินสดทั้งหมด — เอกสารนี้เปิดดูอย่างเดียว: กด \"แก้ไข\" (Alt+E) ก่อน จึงมีปุ่ม \"+ เพิ่มวิธีชำระ\" สำหรับเช็ค เงินโอน บัตรเครดิต": "{0} is entirely cash — this document is open view-only: press \"Edit\" (Alt+E) first to get the \"+ Add payment method\" button for cheque, bank transfer, or credit card",
  "20–60 · เริ่มต้น 34 · สแกนไม่ติดให้เพิ่ม — รูป QR ของร้านมีหัว/ท้ายของธนาคาร ตัว QR จริงเล็กกว่ารูป": "20–60 · default 34 · increase it if the QR does not scan — a shop QR image includes the bank header/footer, so the QR itself is smaller than the picture",
  "ความกว้าง QR": "QR width",
- "ความกว้าง QR (มม.)": "QR width (mm)"
+ "ความกว้าง QR (มม.)": "QR width (mm)",
+ "ป้อนชื่อลูกค้า (ชื่อเล่นก็ได้) เช่น คุณสมชาย": "Enter the customer name (a nickname is fine), e.g. Khun Somchai",
+ "{0} — ตรวจเลขผู้เสียภาษีของลูกค้าอีกครั้ง หรือส่งเบอร์มือถือแทน (ลูกค้าบุคคล)": "{0} — check the customer's tax ID again, or send a mobile number instead (individual customer)",
+ "ชื่อลูกค้ายาวไม่เกิน 120 ตัวอักษร": "Customer name must be at most 120 characters",
+ "ตัวเลข 5 หลัก": "5 digits",
+ "ต้องมีเบอร์มือถือหรือเลขผู้เสียภาษี": "A mobile number or tax ID is required",
+ "สร้างลูกค้า {0} ไม่สำเร็จ — ลองส่งใหม่อีกครั้ง": "Could not create customer {0} — please send again",
+ "สาขาเป็นตัวเลขไม่เกิน 5 หลัก (สำนักงานใหญ่ = 00000)": "Branch is a number of up to 5 digits (head office = 00000)",
+ "ส่งเบอร์มือถือ (phone) ของลูกค้าบุคคล หรือเลขผู้เสียภาษี 13 หลัก (tax_id) + สาขา (tax_branch_no) ของลูกค้าบริษัท": "Send the mobile number (phone) of an individual customer, or the 13-digit tax ID (tax_id) + branch (tax_branch_no) of a company customer",
+ "เบอร์ {0} ไม่ใช่เบอร์มือถือ — ใช้เบอร์มือถือ 10 หลักที่ขึ้นต้นด้วย 06 08 หรือ 09 (ลูกค้าบริษัทใช้เลขผู้เสียภาษี + สาขาแทน)": "Number {0} is not a mobile number — use a 10-digit mobile number starting with 06, 08 or 09 (company customers use tax ID + branch instead)",
+ "เบอร์มือถือไม่ถูกต้อง — ป้อนเบอร์มือถือไทย 10 หลัก เช่น 081-234-5678 หรือ +66 81 234 5678": "Invalid mobile number — enter a 10-digit Thai mobile number, e.g. 081-234-5678 or +66 81 234 5678",
+ "เลขผู้เสียภาษีต้องมี 13 หลัก": "Tax ID must have 13 digits"
 }

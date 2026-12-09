@@ -1,0 +1,44 @@
+/**
+ * ตัวตนลูกค้าข้ามโปรแกรม (docs/23 ข้อ 8.5 / 9 C1 · เจ้าของ "ใช้ค่าแนะนำ" 09/12/2569)
+ * - บุคคล: เบอร์มือถือ = ตัวตน (1 เบอร์ = 1 คนต่อบริษัท) → รหัสกลาง M<เบอร์ 10 หลัก>
+ * - นิติบุคคล/ผู้ขอใบกำกับเต็มรูป: เลขผู้เสียภาษี 13 หลัก + สาขา 5 หลัก → รหัสกลาง T<เลข13><สาขา5>
+ * ชื่อซ้ำกันได้ ไม่ใช่ตัวตัดสิน (ใช้เตือนเท่านั้น)
+ *
+ * phoneKey ต้องตรงกับฟังก์ชัน SQL md_phone_key() ใน db/spec/gen.py (ทริกเกอร์เติม md_customer.phone_key) — แก้ต้องแก้ทั้งสองที่
+ */
+
+/**
+ * เบอร์โทรไทยแบบตัวเลขล้วน (ใช้ค้น/จับคู่): เอาเบอร์แรก (คั่นด้วย , ; /) ตัดเบอร์ต่อ ("ต่อ 12", "ext 5", "x5")
+ * เหลือตัวเลขอย่างเดียว · +66 / 66 นำหน้า → 0 · ต้องเป็น 0 + 8–9 หลัก ไม่งั้น null
+ */
+export function phoneKey(input: string | null | undefined): string | null {
+  const first = (input ?? '').split(/[,;/]/)[0]!.replace(/(ต่อ|ext\.?|x)\s*[0-9]+\s*$/i, '');
+  const digits = first.replace(/[^0-9]/g, '');
+  if (/^0[0-9]{8,9}$/.test(digits)) return digits;
+  if (/^66[1-9][0-9]{7,8}$/.test(digits)) return `0${digits.slice(2)}`;
+  return null;
+}
+
+/** เบอร์มือถือไทย 10 หลัก (06/08/09) — ตัวตนของลูกค้าบุคคล */
+export function thaiMobile(input: string | null | undefined): { ok: true; key: string } | { ok: false; error: string } {
+  const k = phoneKey(input);
+  if (!k) return { ok: false, error: 'เบอร์มือถือไม่ถูกต้อง — ป้อนเบอร์มือถือไทย 10 หลัก เช่น 081-234-5678 หรือ +66 81 234 5678' };
+  if (!/^0[689][0-9]{8}$/.test(k)) return { ok: false, error: `เบอร์ ${k} ไม่ใช่เบอร์มือถือ — ใช้เบอร์มือถือ 10 หลักที่ขึ้นต้นด้วย 06 08 หรือ 09 (ลูกค้าบริษัทใช้เลขผู้เสียภาษี + สาขาแทน)` };
+  return { ok: true, key: k };
+}
+
+/** รหัสลูกค้ากลาง: M<เบอร์มือถือ> หรือ T<เลขผู้เสียภาษี 13 หลัก><สาขา 5 หลัก> */
+export const customerCodeByPhone = (mobileKey: string) => `M${mobileKey}`;
+export const customerCodeByTax = (taxId13: string, branch5: string) => `T${taxId13}${branch5}`;
+
+/** 4 ตัวท้ายของเบอร์ (แสดงในคำเตือนชื่อซ้ำ ไม่เปิดเผยเบอร์เต็ม) */
+export function phoneLast4(input: string | null | undefined): string | null {
+  const d = (phoneKey(input) ?? (input ?? '').replace(/[^0-9]/g, ''));
+  return d.length >= 4 ? d.slice(-4) : null;
+}
+
+const HONORIFIC = /^(คุณ|นางสาว|นาง|นาย|น\.ส\.|ด\.ช\.|ด\.ญ\.|mrs\.?|mr\.?|ms\.?|miss)\s*/i;
+/** ชื่อสำหรับเทียบความคล้าย: ตัดคำนำหน้า ช่องว่าง ตัวพิมพ์ใหญ่/เล็ก */
+export function nameKey(input: string | null | undefined): string {
+  return (input ?? '').trim().replace(HONORIFIC, '').replace(/\s+/g, '').toLowerCase();
+}

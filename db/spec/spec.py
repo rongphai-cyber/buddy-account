@@ -718,6 +718,7 @@ add(T('md_customer', 'ลูกค้า', 'md', express='ARMAS', cols=[
   C('zip_code', 'code10', th='รหัสไปรษณีย์', src='ARMAS.ZIPCOD'),
   *ADDR(),
   C('phone', 'str60', th='โทรศัพท์', src='ARMAS.TELNUM'),
+  C('phone_key', 'code20', th='เบอร์โทรแบบตัวเลขล้วน (ใหม่ — docs/23 C1) เบอร์แรกของช่องโทรศัพท์ +66→0 · ทริกเกอร์ md_customer_phone_key() คำนวณเองทุกครั้งที่บันทึก ห้ามเขียนเอง · ใช้ค้นลูกค้าด้วยเบอร์ ไม่บังคับไม่ซ้ำ (ข้อมูลเดิมเบอร์ซ้ำได้)'),
   C('email', 'str120', th='อีเมล (ใหม่)'),
   C('contact', 'str60', th='ผู้ติดต่อ', src='ARMAS.CONTACT'),
   C('tax_id', 'code13', th='เลขผู้เสียภาษี', src='ARMAS.TAXID'),
@@ -744,7 +745,7 @@ add(T('md_customer', 'ลูกค้า', 'md', express='ARMAS', cols=[
   C('remark', 'text', th='หมายเหตุ', src='ARMAS.REMARK'),
   C('status', 'char1', nn=True, d="'A'", th='สถานะ', src='ARMAS.STATUS', chk=ST_ACTIVE),
   C('inactive_date', 'date', th='วันที่เลิกใช้', src='ARMAS.INACTDAT'),
-], uniq=[('company_id','code')], idx=[('company_id','name')],
+], uniq=[('company_id','code')], idx=[('company_id','name'),('company_id','phone_key')],
  note='BALANCE, CHQRCV, LASIVC และยอดรายงวดใน ARBAL เป็นค่าคำนวณ ระบบใหม่ได้จาก v_ar_outstanding / doc_header'))
 
 add(T('md_customer_ship_to', 'สถานที่ส่งของของลูกค้า', 'md', express='ARSHIP', cols=[

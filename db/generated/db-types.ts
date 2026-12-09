@@ -2115,6 +2115,8 @@ export interface MdCustomerTable {
   addr_geo_code: Gen<string | null>;
   /** โทรศัพท์ */
   phone: Gen<string | null>;
+  /** เบอร์โทรแบบตัวเลขล้วน (ใหม่ — docs/23 C1) เบอร์แรกของช่องโทรศัพท์ +66→0 · ทริกเกอร์ md_customer_phone_key() คำนวณเองทุกครั้งที่บันทึก ห้ามเขียนเอง · ใช้ค้นลูกค้าด้วยเบอร์ ไม่บังคับไม่ซ้ำ (ข้อมูลเดิมเบอร์ซ้ำได้) */
+  phone_key: Gen<string | null>;
   /** อีเมล (ใหม่) */
   email: Gen<string | null>;
   /** ผู้ติดต่อ */
