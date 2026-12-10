@@ -9,6 +9,7 @@ import { registerMasterSaver } from './master-registry.js';
 import { checkAccount } from './parties.js';
 import { voidJournal } from './cheques.js';
 import { createJournal } from './gl/journals.js';
+import { allowedFor } from './permissions.js';
 
 type Ctx = AuthContext & { companyId: string };
 const uuid = z.string().uuid();
@@ -192,8 +193,21 @@ export function faRoutes(app: FastifyInstance, db: Db) {
     return { id, code };
   }
   registerMasterSaver(app, 'asset', { body: assetBody, save: saveAsset as never });   // นำเข้า Excel (HANDOFF 173)
-  app.post('/api/v1/fa/assets', async (req) => saveAsset(requireCompany(req), null, parse(assetBody, req.body)));
-  app.put('/api/v1/fa/assets/:id', async (req) => saveAsset(requireCompany(req), parse(z.object({ id: uuid }), req.params).id, parse(assetBody, req.body)));
+  // บันทึกทะเบียนแล้วลงค่าเสื่อมให้อัตโนมัติทันที ทั้งแฟ้ม ถึงงวดของวันทำการ (เจ้าของ 10/12/2569) — นำเข้า Excel ไม่ลงอัตโนมัติ (ใช้หน้าคิดค่าเสื่อม)
+  app.post('/api/v1/fa/assets', async (req) => {
+    const a = requireCompany(req);
+    const b = parse(assetBody, req.body);
+    const r = await saveAsset(a, null, b);
+    return { ...r, depreciation: await autoDepreciate(db, a, b.start_date) };
+  });
+  app.put('/api/v1/fa/assets/:id', async (req) => {
+    const a = requireCompany(req);
+    const { id } = parse(z.object({ id: uuid }), req.params);
+    const b = parse(assetBody, req.body);
+    const old = await db.selectFrom('fa_asset').select(sql<string>`start_date::text`.as('start')).where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst();
+    const r = await saveAsset(a, id, b);
+    return { ...r, depreciation: await autoDepreciate(db, a, [b.start_date, old?.start].filter((v): v is string => !!v).sort()[0]!) };
+  });
 
   /** เปลี่ยนรหัสทรัพย์สิน (S-FA-02) — ค่าเสื่อมที่ลงแล้วอ้าง id จึงตามไปเอง */
   app.post('/api/v1/fa/assets/:id/recode', async (req) => {
@@ -215,11 +229,16 @@ export function faRoutes(app: FastifyInstance, db: Db) {
     const { id } = parse(z.object({ id: uuid }), req.params);
     const cur = await db.selectFrom('fa_asset').select('code').where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst();
     if (!cur) throw notFound('ทรัพย์สิน');
-    const n = await db.selectFrom('fa_depreciation').select(sql<number>`count(*)`.as('n')).where('asset_id', '=', id).where('deleted_at', 'is', null).executeTakeFirstOrThrow();
-    if (Number(n.n)) throw badRequest(`ทรัพย์สิน ${cur.code} ลงค่าเสื่อมแล้ว ${n.n} งวด ลบไม่ได้ — ถ้าขาย/ตัดจำหน่ายให้ใช้ "บันทึกขายทรัพย์สิน"`);
+    // ค่าเสื่อมลงอัตโนมัติตั้งแต่บันทึก (เจ้าของ 10/12/2569) → ลบได้ถ้าค่าเสื่อมอยู่ในงวดที่ยังไม่ปิด: ลบแล้วคิดค่าเสื่อมงวดนั้นใหม่ทั้งแฟ้ม (ใบเดิมยกเลิก ออกใบใหม่)
+    const dep = (await sql<{ period_id: string; locked: boolean }>`SELECT DISTINCT d.period_id, p.is_locked AS locked FROM fa_depreciation d JOIN gl_period p ON p.id = d.period_id
+        WHERE d.asset_id = ${id} AND d.company_id = ${a.companyId} AND d.deleted_at IS NULL`.execute(db)).rows;
+    const lockedN = dep.filter((r) => r.locked).length;
+    if (lockedN) throw badRequest(`ทรัพย์สิน ${cur.code} ลงค่าเสื่อมในงวดที่ปิดแล้ว ${lockedN} งวด ลบไม่ได้ — ถ้าขาย/ตัดจำหน่ายให้ใช้ "บันทึกขายทรัพย์สิน" (หรือเปิดงวดก่อน)`);
+    if (dep.length && !(await allowedFor(db, a, 'FA.DEPR', 'add'))) throw badRequest(`ทรัพย์สิน ${cur.code} ลงค่าเสื่อมแล้ว ${dep.length} งวด — ต้องมีสิทธิ์ "คิดค่าเสื่อม-ลงบัญชี" จึงลบได้ (ระบบต้องคิดค่าเสื่อมงวดนั้นใหม่)`);
     await db.updateTable('fa_asset').set({ deleted_at: sql`now()` as never, updated_by: a.userId }).where('id', '=', id).execute();
-    await logActivity(db, a, { module: 'FA', action: 'DELETE', docNo: cur.code, table: 'fa_asset', rowId: id });
-    return { ok: true };
+    await logActivity(db, a, { module: 'FA', action: 'DELETE', docNo: cur.code, table: 'fa_asset', rowId: id, detail: dep.length ? { reposted_periods: dep.length } : undefined });
+    const periods = dep.length ? await postDepreciation(db, a, dep.map((r) => r.period_id), 'recalc') : [];
+    return { ok: true, reposted: periods.filter((p) => p.changed) };
   });
 }
 
@@ -316,6 +335,30 @@ export async function postDepreciation(db: Db, a: Ctx, periodIds: string[], mode
     }
     return result;
   });
+}
+
+/**
+ * ลงค่าเสื่อมอัตโนมัติหลังบันทึกทะเบียนทรัพย์สิน (เจ้าของ 10/12/2569 "ระบบลงบัญชีค่าเสื่อมให้อัตโนมัติทั้งแฟ้มทันที ตามรายเดือน หรือรายปีที่กำหนด")
+ * คิดใหม่ทุกทรัพย์สิน (ทั้งแฟ้ม) ทุกงวดตั้งแต่งวดของวันที่ from ถึงงวดของวันทำการ — ลงรายเดือน/รายปีตามที่กำหนดในทะเบียน (รายปี = ลงงวดสุดท้ายของปี)
+ * งวดที่ปิดแล้วข้าม (แจ้งจำนวน) · ไม่มีสิทธิ์คิดค่าเสื่อม = ไม่ลง (แจ้ง) · ลงไม่สำเร็จ = ทะเบียนบันทึกแล้ว แจ้งเหตุให้แก้แล้วคิดที่หน้าคิดค่าเสื่อม
+ */
+export async function autoDepreciate(db: Db, a: Ctx, from: string) {
+  const until = a.workDate ?? new Date().toISOString().slice(0, 10);
+  const out = { periods: [] as Array<{ period: string; voucher_no: string | null; total: string }>, until_period: null as string | null, skipped_locked: 0, error: null as string | null };
+  if (from > until) return out;
+  if (!(await allowedFor(db, a, 'FA.DEPR', 'add'))) { out.error = 'ไม่มีสิทธิ์ "คิดค่าเสื่อม-ลงบัญชี" — ค่าเสื่อมยังไม่ลงบัญชี ให้ผู้มีสิทธิ์คิดที่หน้าคิดค่าเสื่อม'; return out; }
+  const fys = await fiscalYears(db, a.companyId);
+  const range = fys.flatMap((y) => y.periods.map((p) => ({ ...p, fy: y.code }))).filter((p) => p.end >= from && p.start <= until);
+  out.skipped_locked = range.filter((p) => p.locked).length;
+  const open = range.filter((p) => !p.locked);
+  if (!open.length) return out;
+  const last = open[open.length - 1]!;
+  out.until_period = `${last.fy}/${last.no}`;
+  try {
+    const r = await postDepreciation(db, a, open.map((p) => p.id), 'recalc');
+    out.periods = r.filter((p) => p.changed).map(({ period, voucher_no, total }) => ({ period, voucher_no, total }));
+  } catch (e) { out.error = e instanceof Error ? e.message : String(e); }
+  return out;
 }
 
 export function faPostingRoutes(app: FastifyInstance, db: Db) {

@@ -714,3 +714,7 @@ input.ghost-hint::placeholder { color: #9a98a8; font-style: italic; opacity: 1; 
 .std-text-list li:last-child { border-bottom: 0; }
 .std-text-list li.on { background: #efeafd; }
 .std-text-use { flex: 1; text-align: left; background: none; border: 0; padding: 8px 4px; box-shadow: none; cursor: pointer; white-space: normal; }
+/* ใบสำคัญที่ลงบัญชีทรัพย์สินถาวร → ถามบันทึกทะเบียน (เจ้าของ 10/12/2569) */
+.asset-ask { list-style: none; margin: 8px 0; padding: 0; }
+.asset-ask li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line, #eceaf3); }
+.asset-ask li:last-child { border-bottom: 0; }

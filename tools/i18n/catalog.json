@@ -210,7 +210,7 @@
 },
 {
 "th": "บันทึก",
-"n": 121,
+"n": 122,
 "files": [
 "apps/web/src/unsaved.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -5095,6 +5095,15 @@
 ]
 },
 {
+"th": "คิดค่าเสื่อม-ลงบัญชี",
+"n": 6,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/server/src/modules/fa.ts",
+"packages/core/src/menu.ts"
+]
+},
+{
 "th": "ค่าขนส่ง",
 "n": 6,
 "files": [
@@ -5395,6 +5404,17 @@
 "apps/web/src/pages/reports/ReportCenter.tsx",
 "apps/server/src/modules/reports/index.ts",
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "รายเดือน",
+"n": 6,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/reports/Dashboard.tsx",
+"packages/core/src/payroll-import.ts",
+"packages/core/src/payroll.ts",
+"packages/core/src/settings.ts"
 ]
 },
 {
@@ -5715,6 +5735,16 @@
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "packages/core/src/date.ts"
+]
+},
+{
+"th": "กลับไปแก้",
+"n": 5,
+"files": [
+"apps/web/src/components/DocEdit.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/settings/Users.tsx"
 ]
 },
 {
@@ -6252,17 +6282,6 @@
 ]
 },
 {
-"th": "รายเดือน",
-"n": 5,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/reports/Dashboard.tsx",
-"packages/core/src/payroll-import.ts",
-"packages/core/src/payroll.ts",
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "ร่าง",
 "n": 5,
 "files": [
@@ -6781,15 +6800,6 @@
 ]
 },
 {
-"th": "กลับไปแก้",
-"n": 4,
-"files": [
-"apps/web/src/components/DocEdit.tsx",
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/settings/Users.tsx"
-]
-},
-{
 "th": "กองทุนสำรองเลี้ยงชีพ",
 "n": 4,
 "files": [
@@ -6891,14 +6901,6 @@
 "apps/web/src/pages/fa/Assets.tsx",
 "apps/web/src/pages/finance/Banking.tsx",
 "apps/web/src/pages/items/ItemTables.tsx"
-]
-},
-{
-"th": "คิดค่าเสื่อม-ลงบัญชี",
-"n": 4,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"packages/core/src/menu.ts"
 ]
 },
 {
@@ -21525,6 +21527,13 @@
 ]
 },
 {
+"th": "1 ? ' · หลายรายการ: บันทึกทีละรายการ แล้วกลับมาที่ใบสำคัญนี้เพื่อทำรายการถัดไป' : ''}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
 "th": "1 ? `(แผ่นที่ ${0}/${1})` : ''}",
 "n": 1,
 "files": [
@@ -24794,6 +24803,13 @@
 ]
 },
 {
+"th": "{0} แล้วระบบลงค่าเสื่อมให้อัตโนมัติทันที ({1}) ตั้งแต่วันที่เริ่มใช้ถึงงวดของวันทำการ — คิดใหม่ทั้งแฟ้ม",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
 "th": "{0} ใช้ได้ถึง {1}",
 "n": 1,
 "files": [
@@ -26012,6 +26028,13 @@
 ]
 },
 {
+"th": "· {0} · ราคาทุน",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
 "th": "· {0} ของรายได้",
 "n": 1,
 "files": [
@@ -26611,6 +26634,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/YearFix.tsx"
+]
+},
+{
+"th": "· หลายรายการ: บันทึกทีละรายการ แล้วกลับมาที่ใบสำคัญนี้เพื่อทำรายการถัดไป",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
 ]
 },
 {
@@ -31570,6 +31600,13 @@
 ]
 },
 {
+"th": "คีย์ครบแล้ว — บันทึกทะเบียนทรัพย์สิน?",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
 "th": "คีย์จำนวนเงินที่ต้องการ — โปรแกรมคิดส่วนลด (หรือราคาต่อหน่วย) ให้",
 "n": 1,
 "files": [
@@ -33359,6 +33396,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/fa.ts"
+]
+},
+{
+"th": "งวดที่ปิดแล้ว {0} งวด ไม่ได้คิดค่าเสื่อมใหม่ — ถ้าต้องแก้ ให้เปิดงวดแล้วคิดที่หน้า \"คิดค่าเสื่อม-ลงบัญชี\"",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -39235,7 +39279,14 @@
 ]
 },
 {
-"th": "ทรัพย์สิน {0} ลงค่าเสื่อมแล้ว {1} งวด ลบไม่ได้ — ถ้าขาย/ตัดจำหน่ายให้ใช้ \"บันทึกขายทรัพย์สิน\"",
+"th": "ทรัพย์สิน {0} ลงค่าเสื่อมแล้ว {1} งวด — ต้องมีสิทธิ์ \"คิดค่าเสื่อม-ลงบัญชี\" จึงลบได้ (ระบบต้องคิดค่าเสื่อมงวดนั้นใหม่)",
+"n": 1,
+"files": [
+"apps/server/src/modules/fa.ts"
+]
+},
+{
+"th": "ทรัพย์สิน {0} ลงค่าเสื่อมในงวดที่ปิดแล้ว {1} งวด ลบไม่ได้ — ถ้าขาย/ตัดจำหน่ายให้ใช้ \"บันทึกขายทรัพย์สิน\" (หรือเปิดงวดก่อน)",
 "n": 1,
 "files": [
 "apps/server/src/modules/fa.ts"
@@ -43092,6 +43143,13 @@
 ]
 },
 {
+"th": "บันทึกการแก้ไขทรัพย์สิน {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
 "th": "บันทึกการแก้ไขแล้ว",
 "n": 1,
 "files": [
@@ -43295,10 +43353,31 @@
 ]
 },
 {
-"th": "บันทึกทรัพย์สิน {0} แล้ว",
+"th": "บันทึกทรัพย์สิน {0} แล้ว{1}",
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "บันทึกทรัพย์สินใหม่",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "บันทึกทะเบียน",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "บันทึกทะเบียนทรัพย์สิน",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
 ]
 },
 {
@@ -48846,6 +48925,13 @@
 ]
 },
 {
+"th": "ภายหลัง",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
 "th": "ภาระภาษี \"{0}\" ใช้ \"เกณฑ์สิทธิ\" หรือ \"เกณฑ์เงินสด\"",
 "n": 1,
 "files": [
@@ -50537,6 +50623,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/engine.ts"
+]
+},
+{
+"th": "ยกเลิก ไม่บันทึก",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -53498,6 +53591,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/Hub.tsx"
+]
+},
+{
+"th": "ยังไม่ได้ลงค่าเสื่อม: {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -58030,6 +58130,13 @@
 ]
 },
 {
+"th": "รายปี ลงงวดสุดท้ายของปี",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
 "th": "รายละเอียด + จำนวนเงินหนึ่งบรรทัด",
 "n": 1,
 "files": [
@@ -58615,6 +58722,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ลงบัญชีทรัพย์สินถาวร — บันทึกทะเบียนทรัพย์สิน?",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
 ]
 },
 {
@@ -59262,14 +59376,14 @@
 ]
 },
 {
-"th": "ลบทรัพย์สิน {0}? ลบได้เฉพาะรายการที่ยังไม่ได้ลงค่าเสื่อม",
+"th": "ลบทรัพย์สิน {0}? ค่าเสื่อมที่ลงไว้ในงวดที่ยังไม่ปิดจะคิดใหม่ทั้งแฟ้ม (ใบสำคัญเดิมยกเลิก ออกใบใหม่) · ลงค่าเสื่อมในงวดที่ปิดแล้ว = ลบไม่ได้",
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
-"th": "ลบทรัพย์สินแล้ว",
+"th": "ลบทรัพย์สินแล้ว{0}",
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
@@ -69769,6 +69883,13 @@
 ]
 },
 {
+"th": "เติมจากใบสำคัญ {0} — ตรวจกลุ่มบัญชี ราคาทุน วันที่ แล้วคีย์รหัส ชื่อ อายุการใช้งาน",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
 "th": "เติมจากใบเสร็จแล้ว{0} · ตรวจยอดก่อนบันทึก",
 "n": 1,
 "files": [
@@ -79289,6 +79410,13 @@
 ]
 },
 {
+"th": "ใบสำคัญ {0} ลงบัญชีทรัพย์สินถาวร — บันทึกทะเบียนทรัพย์สินเพื่อให้ระบบคิดค่าเสื่อมให้ (เติมกลุ่มบัญชี ราคาทุน วันที่ จากรายการนี้)",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
 "th": "ใบสำคัญ {0} เกิดจากเอกสาร/ระบบอื่น — ลบที่เอกสารต้นทาง",
 "n": 1,
 "files": [
@@ -81725,6 +81853,13 @@
 ]
 },
 {
+"th": "ไม่มีสิทธิ์ \"คิดค่าเสื่อม-ลงบัญชี\" — ค่าเสื่อมยังไม่ลงบัญชี ให้ผู้มีสิทธิ์คิดที่หน้าคิดค่าเสื่อม",
+"n": 1,
+"files": [
+"apps/server/src/modules/fa.ts"
+]
+},
+{
 "th": "ไม่มีสิทธิ์{0}ในเมนู \"{1}\" ({2}) — ติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์ (เมนู อื่น ๆ › ผู้ใช้งานและสิทธิ์)",
 "n": 1,
 "files": [
@@ -82789,6 +82924,13 @@
 ]
 },
 {
+"th": "— ค่าเสื่อมลงบัญชีครบถึงงวด {0} แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
 "th": "— งวดนี้และงวดหลังจากนั้นที่ล็อกอยู่",
 "n": 1,
 "files": [
@@ -83038,6 +83180,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/items/Items.tsx"
+]
+},
+{
+"th": "— ลงค่าเสื่อมอัตโนมัติ {0} งวด (ถึงงวด {1})",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -83402,6 +83551,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DocEdit.tsx"
+]
+},
+{
+"th": "← → หรือ Tab เลือกปุ่ม · Enter กดปุ่มที่เลือก · Esc กลับไปแก้",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {

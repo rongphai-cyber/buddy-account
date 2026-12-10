@@ -29,6 +29,12 @@ import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
 
 const FIX_AT_SOURCE = ' — แก้ที่เอกสารต้นทาง';
 /** dept_auto: แผนกที่ระบบเติมให้ (true) / ผู้ใช้เลือกเองหรือบันทึกไว้แล้ว (false) / บรรทัดใหม่ยังไม่เติม (ไม่มี) — packages/core line-department.ts */
+type AssetAsk = { voucher_no: string; items: Array<{ group: string; group_name: string; account: string; cost: string; name: string; date: string }> };
+let pendingAssetAsk: { forId: string; ask: AssetAsk } | null = null;
+/** เปิดทะเบียนทรัพย์สินใหม่ เติมจากรายการในใบสำคัญ (เจ้าของ 10/12/2569) */
+const assetUrl = (it: { group: string; cost: string; name: string; date: string }, voucherNo: string) =>
+  `/fa/assets/new?${new URLSearchParams({ group: it.group, cost: it.cost, date: it.date, name: it.name, from: voucherNo }).toString()}`;
+
 interface Line { key: number; account_id: string | null; department_id: string | null; dept_auto?: boolean; project_id?: string | null; description: string; debit: string; credit: string; line_note?: string; line_note_print?: boolean }
 interface JournalDoc {
   id: string; voucher_no: string; voucher_date: string; description: string | null; reference: string | null; journal_book_id: string; doc_status: string; editable: boolean;
@@ -67,6 +73,12 @@ export function JournalFormPage() {
   const br = useDocBranch(isNew ? null : id, (doc.data as { branch_id?: string | null } | undefined)?.branch_id);
   const [vatAsk, setVatAsk] = useState(false);
   const [stdPick, setStdPick] = useState(false);
+  // ใบสำคัญที่ลงบัญชีทรัพย์สินถาวร (บัญชีทรัพย์สินของกลุ่มบัญชีทรัพย์สิน) → ถามบันทึกทะเบียนทรัพย์สิน (เจ้าของ 10/12/2569)
+  const canAsset = useCan('FA.ASSET');
+  const assetGroups = useQuery({ queryKey: ['asset-groups'], enabled: canAsset('add'), retry: false, staleTime: 5 * 60_000,
+    queryFn: () => api.get<Array<{ id: string; code: string; name_th: string; asset_account_id: string | null }>>('/api/v1/asset-account-groups') });
+  // บันทึกใบใหม่แล้วหน้าจอเปลี่ยนไปใบที่บันทึก (โหลดหน้าใหม่) → ส่งคำถามข้ามไปผ่านตัวแปรระดับโมดูล
+  const [assetAsk, setAssetAsk] = useState<AssetAsk | null>(() => { const p = pendingAssetAsk; if (!p || p.forId !== id) return null; pendingAssetAsk = null; return p.ask; });
   const ys = useYearSystem();
   /** S-ME-01: เติมรายการปิดภาษีขาย/ภาษีซื้อของเดือน จากยอดคงเหลือในบัญชี ณ สิ้นเดือน */
   const fillVatClosing = async (month: string) => {
@@ -269,6 +281,14 @@ export function JournalFormPage() {
     try {
       const r = isNew ? await api.post<{ id: string; voucher_no: string }>('/api/v1/gl/journals', body) : await api.put<{ id: string; voucher_no: string }>(`/api/v1/gl/journals/${id}`, body);
       toast(`บันทึกใบสำคัญ ${r.voucher_no} แล้ว${isNew && (drafts.vat.length || drafts.wht.length) ? ' พร้อมรายการภาษี' : ''}`); setSaves((n) => n + 1);
+      if (isNew && assetGroups.data?.length) {
+        const items = effLines.filter((l) => l.account_id && d(l.debit || 0).gt(0)).flatMap((l) => {
+          const g = assetGroups.data!.find((x) => x.asset_account_id === l.account_id);
+          const acc = acctOf(l.account_id);
+          return g ? [{ group: g.id, group_name: `${g.code} ${g.name_th}`, account: acc ? `${acc.account_no} ${acc.name_th}` : '', cost: d(l.debit).toFixed(2), name: l.description || h.description || '', date: h.voucher_date }] : [];
+        });
+        if (items.length) { const ask = { voucher_no: r.voucher_no, items }; if (andNew) setAssetAsk(ask); else pendingAssetAsk = { forId: r.id, ask }; }
+      }
       setDirty(false); if (!isNew) ed.lock(); setDrafts({ vat: [], wht: [] }); setTab('lines');
       qc.invalidateQueries({ queryKey: ['journals'] }); qc.invalidateQueries({ queryKey: ['journal', r.id] }); qc.invalidateQueries({ queryKey: ['accounts', 'bal'] }); qc.invalidateQueries({ queryKey: ['jv-last-desc'] });
       if (andNew || isNew) { setLines(andNew ? freshLines(bookTpl.data, '') : [blank(), blank()]); setH((x) => ({ ...x, description: '', reference: '' })); if (andNew) focusStart(); if (!andNew) nav(`/gl/journals/${r.id}`, { replace: true }); else nav(`/gl/journals/new?book=${h.journal_book_id}`, { replace: true }); }
@@ -494,6 +514,17 @@ export function JournalFormPage() {
         autoOpen={taxFlow ? autoOpen : 0} onSkip={taxFlow ? () => setResume({ andNew: taxFlow.andNew, skip: true }) : undefined} onCancel={() => setTaxFlow(null)} />}
       {!fromDoc && (isNew || doc.data) && (tab === 'chqP' || tab === 'chqR') && <JvChequeTab key={tab} direction={tab === 'chqP' ? 'P' : 'R'} journal={{ id: linkInfo.id, voucher_no: linkInfo.no, date: linkInfo.date }} lineAmount={sums[tab].toFixed(2)} editable={tabEditable} />}
       {j && <p className="hint">สร้างโดย {j.created_by_name ?? 'นำเข้าจากระบบเดิม'} · <DateText v={j.created_at.slice(0, 10)} /> · แก้ไขล่าสุด <DateText v={j.updated_at.slice(0, 10)} /></p>}
+      {assetAsk && <Modal title="ลงบัญชีทรัพย์สินถาวร — บันทึกทะเบียนทรัพย์สิน?" size="confirm" onClose={() => setAssetAsk(null)} footer={<>
+        <button autoFocus={assetAsk.items.length > 1} onClick={() => setAssetAsk(null)}>ภายหลัง <kbd>Esc</kbd></button>
+        {assetAsk.items.length === 1 && <button className="primary" autoFocus onClick={() => { const it = assetAsk.items[0]!; setAssetAsk(null); nav(assetUrl(it, assetAsk.voucher_no)); }}>บันทึกทะเบียนทรัพย์สิน <kbd>Enter</kbd></button>}
+      </>}>
+        <p>ใบสำคัญ {assetAsk.voucher_no} ลงบัญชีทรัพย์สินถาวร — บันทึกทะเบียนทรัพย์สินเพื่อให้ระบบคิดค่าเสื่อมให้ (เติมกลุ่มบัญชี ราคาทุน วันที่ จากรายการนี้)</p>
+        <ul className="asset-ask">{assetAsk.items.map((it, i) => <li key={i}>
+          <span><b>{it.account}</b> · {it.group_name} · ราคาทุน <Money v={it.cost} />{it.name ? ` · ${it.name}` : ''}</span>
+          {assetAsk.items.length > 1 && <button type="button" onClick={() => { setAssetAsk(null); nav(assetUrl(it, assetAsk.voucher_no)); }}>บันทึกทะเบียน</button>}
+        </li>)}</ul>
+        <p className="hint">ภายหลัง = บันทึกเองที่ บัญชี › รายการทรัพย์สิน{assetAsk.items.length > 1 ? ' · หลายรายการ: บันทึกทีละรายการ แล้วกลับมาที่ใบสำคัญนี้เพื่อทำรายการถัดไป' : ''}</p>
+      </Modal>}
       {stdPick && stdScreen && book && <StdTextPicker screen={stdScreen} screenName={book.name_th} initial={h.description}
         onPick={(t) => { setHeadDescription(t); setStdPick(false); setTimeout(() => document.querySelector<HTMLInputElement>('#jv-desc')?.focus(), 30); }} onClose={() => setStdPick(false)} />}
       {vatAsk && <VatClosingModal workDate={h.voucher_date} onClose={() => setVatAsk(false)} onOk={fillVatClosing} />}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { d, faAnnual, faRate, fmt, formatDate } from '@buddy/core';
 import { api, type Department } from '../../api';
 import { useCan } from '../../session';
@@ -74,6 +74,7 @@ export function AssetsPage() {
 }
 
 type Form = Record<string, string | boolean>;
+type SaveResult = { id: string; code: string; depreciation?: { periods: Array<{ period: string; voucher_no: string | null; total: string }>; until_period: string | null; skipped_locked: number; error: string | null } };
 const EMPTY: Form = { code: '', name_th: '', name_en: '', category_code: '', account_group_id: '', serial_no: '', department_id: '', is_depreciable: true, purchase_date: '', cost: '', salvage_value: '1',
   method: '1', start_date: '', useful_life_years: '5', rate: '20', depr_monthly: true, accum_depr_bf: '0', accum_bf_date: '', manual_depr: '0', manual_depr_to: '' };
 
@@ -89,7 +90,16 @@ export function AssetFormPage() {
   const lk = useLookups('52');
   const depts = useQuery({ queryKey: ['departments'], queryFn: () => api.get<Department[]>('/api/v1/departments') });
   const cur = useQuery({ enabled: !!id, queryKey: ['fa-asset', id], queryFn: () => api.get<Detail>(`/api/v1/fa/assets/${id}`), staleTime: 0 });
-  const [f, setF] = useState<Form | null>(id ? null : { ...EMPTY });
+  // เปิดจากสมุดรายวันที่ลงบัญชีทรัพย์สินถาวร (เจ้าของ 10/12/2569): เติมกลุ่มบัญชี ราคาทุน วันที่ซื้อ/เริ่มใช้ ชื่อ จากรายการในใบสำคัญ
+  const [qs] = useSearchParams();
+  const pre = (): Form => {
+    const date = qs.get('date') ?? '';
+    return { ...EMPTY, ...(qs.get('group') ? { account_group_id: qs.get('group')! } : {}), ...(qs.get('cost') ? { cost: qs.get('cost')! } : {}),
+      ...(date ? { purchase_date: date, start_date: date } : {}), ...(qs.get('name') ? { name_th: qs.get('name')!.slice(0, 120) } : {}) };
+  };
+  const fromVoucher = !id ? qs.get('from') : null;
+  const [f, setF] = useState<Form | null>(id ? null : pre());
+  const [askSave, setAskSave] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [tab, setTab] = useState('detail');
   const [err, setErr] = useState<unknown>(null);
@@ -131,9 +141,14 @@ export function AssetFormPage() {
       useful_life_years: s('useful_life_years') || null, rate: s('rate') || null, accum_bf_date: s('accum_bf_date') || null, manual_depr_to: s('manual_depr_to') || null,
       cost: s('cost') || '0', salvage_value: s('salvage_value') || '0', accum_depr_bf: s('accum_depr_bf') || '0', manual_depr: s('manual_depr') || '0' };
     try {
-      const r = id ? await api.put<{ id: string; code: string }>(`/api/v1/fa/assets/${id}`, body) : await api.post<{ id: string; code: string }>('/api/v1/fa/assets', body);
-      toast(`บันทึกทรัพย์สิน ${r.code} แล้ว`); setDirty(false);
-      qc.invalidateQueries({ queryKey: ['fa-assets'] }); qc.invalidateQueries({ queryKey: ['fa-asset', r.id] });
+      const r = id ? await api.put<SaveResult>(`/api/v1/fa/assets/${id}`, body) : await api.post<SaveResult>('/api/v1/fa/assets', body);
+      // ลงค่าเสื่อมอัตโนมัติทั้งแฟ้มถึงงวดของวันทำการ (เจ้าของ 10/12/2569)
+      const dp = r.depreciation;
+      const dtext = !dp ? '' : dp.error ? '' : dp.periods.length ? ` — ลงค่าเสื่อมอัตโนมัติ ${dp.periods.length} งวด (ถึงงวด ${dp.until_period})` : dp.until_period ? ` — ค่าเสื่อมลงบัญชีครบถึงงวด ${dp.until_period} แล้ว` : '';
+      toast(`บันทึกทรัพย์สิน ${r.code} แล้ว${dtext}`); setDirty(false);
+      if (dp?.error) toast(`ยังไม่ได้ลงค่าเสื่อม: ${dp.error}`, 'bad');
+      else if (dp?.skipped_locked) toast(`งวดที่ปิดแล้ว ${dp.skipped_locked} งวด ไม่ได้คิดค่าเสื่อมใหม่ — ถ้าต้องแก้ ให้เปิดงวดแล้วคิดที่หน้า "คิดค่าเสื่อม-ลงบัญชี"`, 'warn');
+      qc.invalidateQueries({ queryKey: ['fa-assets'] }); qc.invalidateQueries({ queryKey: ['fa-asset', r.id] }); qc.invalidateQueries({ queryKey: ['fa-dep-periods'] }); qc.invalidateQueries({ queryKey: ['journals'] });
       if (!id) nav(`/fa/assets/${r.id}`, { replace: true });
     } catch (e) { setErr(e); }
   };
@@ -161,7 +176,9 @@ export function AssetFormPage() {
         <ImportExcelButton master="fa-assets" menu="FA.ASSET" label="ทรัพย์สิน" />
       </div>
       <ErrorBox error={err ?? cur.error} />
-      {f && <div onKeyDown={navKey}>
+      {fromVoucher && <p className="hint">เติมจากใบสำคัญ {fromVoucher} — ตรวจกลุ่มบัญชี ราคาทุน วันที่ แล้วคีย์รหัส ชื่อ อายุการใช้งาน</p>}
+      {/* Enter ช่องสุดท้าย → ถามบันทึก / ยกเลิก (เจ้าของ 10/12/2569) */}
+      {f && <div onKeyDown={(e) => navKey(e, () => { if (!readOnly) setAskSave(true); })}>
         <div className="form-grid">
           <Field label="รหัส" req hint={id ? 'แก้รหัสด้วยปุ่ม "เปลี่ยนรหัส"' : undefined}><input className="mono" autoFocus={!id} value={s('code')} maxLength={30} disabled={!!id} onChange={(e) => set({ code: e.target.value.toUpperCase() })} /></Field>
           <Field label="ชื่อไทย" req wide><input value={s('name_th')} maxLength={120} disabled={readOnly} onChange={(e) => set({ name_th: e.target.value })} /></Field>
@@ -222,8 +239,16 @@ export function AssetFormPage() {
           <Field label="ราคาขาย" req><Dec value={sell.sold_amount} onChange={(v) => setSell({ ...sell, sold_amount: v })} /></Field></div>
       </Modal>}
       {askUnsell && <Confirm title="ยกเลิกการขาย" text={`ยกเลิกการขายทรัพย์สิน ${x?.code}? งวดที่ลงค่าเสื่อมแล้วหลังวันขายจะคิดใหม่`} onClose={() => setAskUnsell(false)} onOk={doUnsell} />}
-      {askDel && <Confirm danger title="ลบทรัพย์สิน" text={`ลบทรัพย์สิน ${x?.code}? ลบได้เฉพาะรายการที่ยังไม่ได้ลงค่าเสื่อม`} okText="ลบ" onClose={() => setAskDel(false)}
-        onOk={() => api.del(`/api/v1/fa/assets/${id}`).then(() => { toast('ลบทรัพย์สินแล้ว'); qc.invalidateQueries({ queryKey: ['fa-assets'] }); nav('/fa/assets'); }).catch((e) => { setAskDel(false); toastError(e); })} />}
+      {askDel && <Confirm danger title="ลบทรัพย์สิน" text={`ลบทรัพย์สิน ${x?.code}? ค่าเสื่อมที่ลงไว้ในงวดที่ยังไม่ปิดจะคิดใหม่ทั้งแฟ้ม (ใบสำคัญเดิมยกเลิก ออกใบใหม่) · ลงค่าเสื่อมในงวดที่ปิดแล้ว = ลบไม่ได้`} okText="ลบ" onClose={() => setAskDel(false)}
+        onOk={() => api.del<{ reposted?: unknown[] }>(`/api/v1/fa/assets/${id}`).then((r) => { toast(`ลบทรัพย์สินแล้ว${r.reposted?.length ? ` — คิดค่าเสื่อมใหม่ ${r.reposted.length} งวด` : ''}`); qc.invalidateQueries({ queryKey: ['fa-assets'] }); qc.invalidateQueries({ queryKey: ['fa-dep-periods'] }); nav('/fa/assets'); }).catch((e) => { setAskDel(false); toastError(e); })} />}
+      {askSave && <Modal title="คีย์ครบแล้ว — บันทึกทะเบียนทรัพย์สิน?" size="confirm" onClose={() => setAskSave(false)} footer={<>
+        <button onClick={() => setAskSave(false)}>กลับไปแก้ <kbd>Esc</kbd></button>
+        <button onClick={() => { setAskSave(false); void confirmLeave().then((ok) => { if (ok) nav('/fa/assets'); }); }}>ยกเลิก ไม่บันทึก</button>
+        <button className="primary" autoFocus onClick={() => { setAskSave(false); void save(); }}>บันทึก <kbd>Enter</kbd></button>
+      </>}>
+        <p>{id ? `บันทึกการแก้ไขทรัพย์สิน ${x?.code ?? ''}` : 'บันทึกทรัพย์สินใหม่'} แล้วระบบลงค่าเสื่อมให้อัตโนมัติทันที ({f?.depr_monthly ? 'รายเดือน' : 'รายปี ลงงวดสุดท้ายของปี'}) ตั้งแต่วันที่เริ่มใช้ถึงงวดของวันทำการ — คิดใหม่ทั้งแฟ้ม</p>
+        <p className="hint">← → หรือ Tab เลือกปุ่ม · Enter กดปุ่มที่เลือก · Esc กลับไปแก้</p>
+      </Modal>}
     </div>
   );
 }

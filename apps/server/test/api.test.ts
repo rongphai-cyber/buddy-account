@@ -3304,6 +3304,8 @@ describe('Buddy Account API (PGlite)', () => {
     for (const x of [iv, iv2]) expect((await call('POST', `/api/v1/sales-invoices/${x.id}/cancel`, { reason: 'ล้างข้อมูลทดสอบ' })).status).toBe(200);
   });
   it('fixed assets (T6.1): account groups, asset register, live depreciation schedule with posted periods, recode, delete guard, isolation', async () => {
+    // วันทำการก่อนวันเริ่มใช้ = ไม่ลงค่าเสื่อมอัตโนมัติตอนบันทึก (ทดสอบตารางคำนวณสด) — ลงอัตโนมัติทดสอบแยกใน T6.4
+    await call('POST', '/api/v1/auth/select', { company_id: companyId, work_date: '2025-12-31' });
     const g = await call('POST', '/api/v1/asset-account-groups', { code: 'veh0', name_th: 'ยานพาหนะ', depr_expense_account_id: expense, accum_depr_account_id: cash });
     expect(g.status).toBe(200);
     expect((await call('POST', '/api/v1/asset-account-groups', { code: 'VEH0', name_th: 'ซ้ำ', depr_expense_account_id: expense, accum_depr_account_id: cash })).status).toBe(409);
@@ -3334,7 +3336,10 @@ describe('Buddy Account API (PGlite)', () => {
     // เปลี่ยนรหัส · ลบไม่ได้เมื่อลงค่าเสื่อมแล้ว · ลบกลุ่มที่ใช้อยู่ไม่ได้
     expect((await call('POST', `/api/v1/fa/assets/${id}/recode`, { code: 'car-99' })).body.code).toBe('CAR-99');
     expect((await call('GET', '/api/v1/fa/assets?q=CAR-99&status=all')).body.map((r: { code: string; book_value: string }) => `${r.code}:${r.book_value}`)).toEqual(['CAR-99:30901.00']);
-    expect((await call('DELETE', `/api/v1/fa/assets/${id}`)).body.error.message).toMatch(/ลงค่าเสื่อมแล้ว/);
+    // งวดที่ลงค่าเสื่อมปิดแล้ว = ลบไม่ได้ (งวดเปิด = ลบได้ ระบบคิดงวดนั้นใหม่ — T6.4)
+    await sql`UPDATE gl_period SET is_locked = true WHERE id = ${p1}`.execute(database.db);
+    expect((await call('DELETE', `/api/v1/fa/assets/${id}`)).body.error.message).toMatch(/งวดที่ปิดแล้ว 1 งวด ลบไม่ได้/);
+    await sql`UPDATE gl_period SET is_locked = false WHERE id = ${p1}`.execute(database.db);
     expect((await call('DELETE', `/api/v1/asset-account-groups/${g.body.id}`)).body.error.message).toMatch(/ใช้อยู่กับทรัพย์สิน/);
     // ข้ามบริษัทไม่ได้
     await call('POST', '/api/v1/auth/select', { company_id: otherCompanyId });
@@ -3346,8 +3351,10 @@ describe('Buddy Account API (PGlite)', () => {
     await sql`DELETE FROM fa_depreciation WHERE asset_id = ${id}`.execute(database.db);
     expect((await call('DELETE', `/api/v1/fa/assets/${id}`)).status).toBe(200);
     expect((await call('DELETE', `/api/v1/asset-account-groups/${g.body.id}`)).status).toBe(200);
+    await call('POST', '/api/v1/auth/select', { company_id: companyId, work_date: null });
   });
   it('depreciation posting (T6.2): period journals FA…, unchanged = no new voucher, sale stops depreciation and reposts, unsell, post-only, report 5.B, isolation', async () => {
+    await call('POST', '/api/v1/auth/select', { company_id: companyId, work_date: '2025-12-31' });   // ไม่ลงอัตโนมัติตอนบันทึก — ทดสอบหน้าคิดค่าเสื่อม
     const g = (await call('POST', '/api/v1/asset-account-groups', { code: 'DEP0', name_th: 'อุปกรณ์', depr_expense_account_id: expense, accum_depr_account_id: cash })).body.id;
     const mk = async (code: string, cost: string) => (await call('POST', '/api/v1/fa/assets', { code, name_th: code, account_group_id: g, purchase_date: '2026-01-01', start_date: '2026-01-01', cost, salvage_value: '1', method: '1', rate: '20' })).body.id as string;
     const a1 = await mk('DEP-A', '36501'), a2 = await mk('DEP-B', '18251');   // 20 / 10 บาทต่อวัน
@@ -3391,6 +3398,50 @@ describe('Buddy Account API (PGlite)', () => {
     await sql`DELETE FROM fa_depreciation WHERE asset_id IN (${a1}, ${a2})`.execute(database.db);
     for (const id of [a1, a2]) expect((await call('DELETE', `/api/v1/fa/assets/${id}`)).status).toBe(200);
     expect((await call('DELETE', `/api/v1/asset-account-groups/${g}`)).status).toBe(200);
+    await call('POST', '/api/v1/auth/select', { company_id: companyId, work_date: null });
+  });
+  it('auto depreciation on save (T6.4 · owner 10/12/2569): whole file up to the work-date period, monthly vs yearly, edit re-posts, locked skipped, delete re-posts open periods, isolation', async () => {
+    await call('POST', '/api/v1/auth/select', { company_id: companyId, work_date: '2026-02-15' });
+    const g = (await call('POST', '/api/v1/asset-account-groups', { code: 'AUT0', name_th: 'อุปกรณ์อัตโนมัติ', depr_expense_account_id: expense, accum_depr_account_id: cash })).body.id;
+    const body = (code: string, cost: string, extra: Record<string, unknown> = {}) => ({ code, name_th: code, account_group_id: g, purchase_date: '2026-01-01', start_date: '2026-01-01', cost, salvage_value: '1', method: '1', rate: '20', depr_monthly: true, ...extra });
+    // บันทึกทรัพย์สินแรก → ลงค่าเสื่อม ม.ค. ก.พ. (ถึงงวดของวันทำการ) ทันที
+    const r1 = (await call('POST', '/api/v1/fa/assets', body('AUT-A', '36501'))).body;
+    expect([r1.depreciation.until_period, r1.depreciation.error, r1.depreciation.periods.map((p: { period: string; total: string }) => `${p.period}:${p.total}`)]).toEqual(['2569/2', null, ['2569/1:620.00', '2569/2:560.00']]);
+    expect(r1.depreciation.periods.map((p: { voucher_no: string }) => p.voucher_no.slice(0, 6))).toEqual(['FA6901', 'FA6902']);
+    // ทรัพย์สินที่สอง → คิดใหม่ทั้งแฟ้ม (ใบเดิมยกเลิก ออกใบใหม่รวม 2 รายการ)
+    const r2 = (await call('POST', '/api/v1/fa/assets', body('AUT-B', '18251'))).body;
+    expect(r2.depreciation.periods.map((p: { total: string }) => p.total)).toEqual(['930.00', '840.00']);
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM gl_journal WHERE company_id = ${companyId} AND source_module = 'FA' AND doc_status = 'N' AND voucher_no LIKE 'FA690%'`.execute(database.db)).rows[0]!.n).toBe(2);
+    // รายปี (ลงงวดสุดท้ายของปี) → ยังไม่ถึงงวด 12 = ไม่มีค่าเสื่อมของทรัพย์สินนี้ · ยอดงวดเดิมไม่เปลี่ยน
+    const r3 = (await call('POST', '/api/v1/fa/assets', body('AUT-C', '10001', { depr_monthly: false }))).body;
+    expect([r3.depreciation.periods, r3.depreciation.error]).toEqual([[], null]);
+    // แก้ราคาทุน → คิดใหม่
+    const r4 = (await call('PUT', `/api/v1/fa/assets/${r2.id}`, body('AUT-B', '36501'))).body;
+    expect(r4.depreciation.periods.map((p: { total: string }) => p.total)).toEqual(['1240.00', '1120.00']);
+    // งวดปิดแล้วข้าม (แจ้งจำนวน)
+    const per = (await call('GET', '/api/v1/fa/depreciation-periods')).body.filter((p: { start_date: string }) => String(p.start_date).startsWith('2026-0'));
+    const jan = per.find((p: { period_no: number }) => p.period_no === 1).id;
+    await sql`UPDATE gl_period SET is_locked = true WHERE id = ${jan}`.execute(database.db);
+    const r5 = (await call('PUT', `/api/v1/fa/assets/${r2.id}`, body('AUT-B', '18251'))).body;
+    expect([r5.depreciation.skipped_locked, r5.depreciation.periods.map((p: { period: string; total: string }) => `${p.period}:${p.total}`)]).toEqual([1, ['2569/2:840.00']]);
+    expect((await call('DELETE', `/api/v1/fa/assets/${r2.id}`)).body.error.message).toMatch(/งวดที่ปิดแล้ว/);
+    await sql`UPDATE gl_period SET is_locked = false WHERE id = ${jan}`.execute(database.db);
+    // ลบทรัพย์สินที่ลงค่าเสื่อมในงวดเปิด → ลบได้ คิดงวดนั้นใหม่ (เหลือ AUT-A)
+    const del = (await call('DELETE', `/api/v1/fa/assets/${r2.id}`)).body;
+    expect(del.reposted.map((p: { total: string }) => p.total)).toEqual(['620.00', '560.00']);
+    const log = await sql<{ action: string }>`SELECT action FROM sys_activity_log WHERE company_id = ${companyId} AND table_name = 'fa_depreciation' AND module = 'FA' ORDER BY seq DESC LIMIT 1`.execute(database.db);
+    expect(log.rows[0]!.action).toBe('DEPRECIATE');
+    // ข้ามบริษัทไม่ได้: ลบ/แก้ทรัพย์สินของบริษัทนี้ไม่ได้ และไม่กระทบค่าเสื่อม
+    await call('POST', '/api/v1/auth/select', { company_id: otherCompanyId });
+    expect((await call('DELETE', `/api/v1/fa/assets/${r1.id}`)).status).toBe(404);
+    expect((await call('PUT', `/api/v1/fa/assets/${r1.id}`, { ...body('AUT-A', '1'), account_group_id: g })).body.error.message).toMatch(/ไม่พบกลุ่มบัญชี/);
+    await call('POST', '/api/v1/auth/select', { company_id: companyId, work_date: '2026-02-15' });
+    // ล้างข้อมูลทดสอบ
+    await sql`UPDATE gl_journal SET doc_status = 'C' WHERE company_id = ${companyId} AND source_module = 'FA' AND voucher_no LIKE 'FA69%'`.execute(database.db);
+    await sql`DELETE FROM fa_depreciation WHERE asset_id IN (${r1.id}, ${r3.id})`.execute(database.db);
+    for (const id of [r1.id, r3.id]) expect((await call('DELETE', `/api/v1/fa/assets/${id}`)).status).toBe(200);
+    expect((await call('DELETE', `/api/v1/asset-account-groups/${g}`)).status).toBe(200);
+    await call('POST', '/api/v1/auth/select', { company_id: companyId, work_date: null });
   });
   it('year-end (T6.3): checklist, close in order with YES, periods locked, next year, reopen latest first, periodic inventory JV guard, isolation', async () => {
     const st = async (fy?: string) => (await call('GET', `/api/v1/gl/year-end${fy ? `?fiscal_year_id=${fy}` : ''}`)).body;
@@ -7125,7 +7176,9 @@ describe('นำเข้ารายการขาย/ซื้อจากแ
     const g = await call('POST', '/api/v1/asset-account-groups', { code: 'VEH', name_th: 'ยานพาหนะ', depr_expense_account_id: expA.id, accum_depr_account_id: cashA.id });
     expect(g.status).toBe(200);
     // ราคาทุน 12,001 ซาก 1 อายุ 5 ปี เริ่ม 01/01/2025 = ค่าเสื่อมปีละ 2,400
+    await call('POST', '/api/v1/auth/select', { company_id: src, work_date: '2024-12-31' });   // ไม่ลงค่าเสื่อมอัตโนมัติตอนบันทึก (ทดสอบยอดสะสมจากตารางคำนวณ)
     expect((await call('POST', '/api/v1/fa/assets', { code: 'CAR', name_th: 'รถกระบะ', account_group_id: g.body.id, purchase_date: '2025-01-01', start_date: '2025-01-01', cost: '12001', salvage_value: '1', method: '1', useful_life_years: 5 })).status).toBe(200);
+    await call('POST', '/api/v1/auth/select', { company_id: src, work_date: null });
     // ปิดงวดปี 2025 ทั้งปี (คัดลอกทั้งหมดต้องคัดลอกใบสำคัญในงวดที่ปิดได้)
     const y25 = ((await call('GET', '/api/v1/gl/periods')).body as Array<{ start_date: string; periods: Array<{ id: string }> }>).find((y) => String(y.start_date).startsWith('2025'))!;
     expect((await call('POST', `/api/v1/gl/periods/${y25.periods[11]!.id}/lock`, { locked: true })).body.changed).toBe(12);
