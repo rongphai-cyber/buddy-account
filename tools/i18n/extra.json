@@ -5639,5 +5639,22 @@
  "เลขผู้เสียภาษีต้องมี 13 หลัก": "Tax ID must have 13 digits",
  "ฟีดนี้สำหรับโปรแกรมที่ส่งใบแจ้งหนี้เข้ามา — เรียกด้วยกุญแจ API ของโปรแกรมนั้น (หน้าจอ Buddy ดูได้ที่ รับชำระหนี้)": "This feed is for programs that send invoices in — call it with that program's API key (in Buddy, see Receipts)",
  "ไม่รู้ว่าเป็นโปรแกรมใด — ส่ง X-Source-System (เช่น wts-pos) หรือตั้ง \"ระบบที่ใช้กุญแจ\" ที่หน้ากุญแจ API": "Unknown program — send X-Source-System (e.g. wts-pos) or set \"System using this key\" on the API Keys page",
- "เบอร์โทรแบบตัวเลขล้วนของลูกค้า (ค้นตามเบอร์)": "Customer phone number, digits only (for phone search)"
+ "เบอร์โทรแบบตัวเลขล้วนของลูกค้า (ค้นตามเบอร์)": "Customer phone number, digits only (for phone search)",
+ "มีช่องที่ต้องแก้": "Has fields to fix",
+ "กด บันทึก ด้านบน เพื่อบันทึกทั้งกุญแจ รุ่น เพดาน และข้อมูลสำหรับแนะนำการลงบัญชี": "Press Save above to save the key, model, limit and the posting-suggestion information",
+ "กด บันทึก ด้านบน เพื่อบันทึกรุ่น AI และข้อมูลสำหรับแนะนำการลงบัญชี": "Press Save above to save the AI model and the information for account suggestions",
+ "กุญแจและรุ่น AI": "API Key and AI Model",
+ "ขั้นตอนสำรองข้อมูล": "Backup steps",
+ "ข้อมูลผู้ใช้งาน": "User Data",
+ "ข้อมูลลูกค้า": "Customer Info",
+ "ทดสอบ / นำข้อมูลสำรองมาใช้": "Test / Restore Backup",
+ "ผู้ดูแลคนแรก": "First Administrator",
+ "ผู้ใช้และกลุ่ม": "Users and Groups",
+ "ย้าย / ลบข้อมูล": "Move / Delete Data",
+ "หัวข้อการตั้งค่า AI อ่านบิล": "AI bill reader setting topics",
+ "หัวข้อข้อมูลลูกค้า": "Customer info topics",
+ "แก้ \"{0}\" ก่อนบันทึก": "Fix \"{0}\" before saving",
+ "แนวทางการลงบัญชี": "Posting Guidelines",
+ "แพ็กเกจและโควตา": "Package and Quotas",
+ "โปรแกรมและเมนู": "Programs and Menus"
 }

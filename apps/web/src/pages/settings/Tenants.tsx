@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { useSession } from '../../session';
 import { SignupsPanel } from './Signups';
 import { PlatformAiKey } from './PlatformAiKey';
 import { MoveCompanies } from './MoveCompanies';
-import { DateInput, DateText, ErrorBox, Field, Modal, PageHead, PasswordInput, Pill, toast, toastError, useHotkeys } from '../../ui';
+import { DateInput, DateText, ErrorBox, Field, Modal, PageHead, PasswordInput, Pill, revealTabProblem, TabPanels, toast, toastError, useHotkeys } from '../../ui';
 import { packageBody, PackageFields, packageValues } from '../../components/PackageFields';
 import { useNavigate } from 'react-router-dom';
 import { AI_PAYER_TH, SUSPEND_REASON_TH, TENANT_RETENTION_DAYS, tenantCountdown, tenantCountingDown, todayIso, type SuspendReason } from '@buddy/core';
@@ -72,10 +72,13 @@ function TenantForm({ t, onClose, onSaved }: { t: Tenant | null; onClose: () => 
   const [exporting, setExporting] = useState(false);
   const [viewer, setViewer] = useState(false);
   const [moving, setMoving] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const body = { ...f, suspend_reason: f.status === 'S' ? reason || null : null, contact_email: f.contact_email || null, contact_phone: f.contact_phone || null, expires_on: f.expires_on || null, dpa_signed_on: f.dpa_signed_on || null, moved_to: f.moved_to || null, ...packageBody(pk) };
   const save = () => {
     // ช่องบังคับ: ระงับต้องเลือกเหตุ (ค้างชำระ = นับวันลบข้อมูล)
-    if (f.status === 'S' && !reason) { setErr(new Error('เลือกเหตุที่ระงับ — "ค้างชำระ" นับ ' + TENANT_RETENTION_DAYS + ' วันแล้วลบข้อมูลได้ · "อื่น ๆ" ไม่นับ')); return; }
+    if (f.status === 'S' && !reason) { setErr(new Error('เลือกเหตุที่ระงับ — "ค้างชำระ" นับ ' + TENANT_RETENTION_DAYS + ' วันแล้วลบข้อมูลได้ · "อื่น ๆ" ไม่นับ')); revealTabProblem(box.current); return; }
+    // ช่องบังคับ (*) ว่างอยู่แท็บอื่น → พาไปแท็บนั้น เตือนติดช่อง (docs/18 ข้อ 6)
+    if (revealTabProblem(box.current)) return;
     // HANDOFF 204: ลูกค้าจริง = ไม่ส่งรหัสผ่าน (ระบบส่งลิงก์ไปอีเมลของลูกค้า) · ข้อมูลตัวอย่าง = ตั้งรหัสผ่านเริ่มต้นได้
     const { admin_password, is_demo, ...rest } = body;
     const create = { ...rest, is_demo, ...(is_demo ? { admin_password } : {}) };
@@ -96,72 +99,86 @@ function TenantForm({ t, onClose, onSaved }: { t: Tenant | null; onClose: () => 
   return (
     <Modal title={t ? `แก้ไขลูกค้า ${t.code}` : 'เพิ่มลูกค้าผู้ใช้บริการ'} size={t ? 'wide' : 'form'} onClose={onClose} footer={<><button onClick={onClose}>ยกเลิก</button><button className="primary" onClick={save}>บันทึก <kbd>F9</kbd></button></>}>
       <ErrorBox error={err} />
-      <div className="form-grid">
-        <Field label="รหัสลูกค้า" req><input value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} readOnly={!!t} /></Field>
-        <Field label="สถานะ"><select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="A">ใช้งาน</option><option value="S">ระงับ</option><option value="I">เลิกใช้</option></select></Field>
-        {f.status === 'S' && <Field label="เหตุที่ระงับ" req hint={`ค้างชำระ = เก็บข้อมูล ${TENANT_RETENTION_DAYS} วันแล้วลบได้ · อื่น ๆ (เช่น ความปลอดภัย) = ไม่นับวันลบ`}>
-          <select value={reason} onChange={(e) => setReason(e.target.value as SuspendReason | '')} aria-label="เหตุที่ระงับ" aria-invalid={!reason || undefined}><option value="">— เลือกเหตุ —</option><option value="UNPAID">{SUSPEND_REASON_TH.UNPAID}</option><option value="OTHER">{SUSPEND_REASON_TH.OTHER}</option></select>
-        </Field>}
-        {f.status !== 'A' && !(f.status === 'S' && !reason) && <div className={plan.purge_after ? 'wide notebox warn' : 'wide notebox'} role="status">{plan.purge_after
-          ? <>ผู้ใช้ทุกคนของลูกค้าเข้าระบบไม่ได้ และเห็นข้อความว่า <b>ข้อมูลจะถูกลบถาวรวันที่ <DateText v={plan.purge_after} /></b> ({TENANT_RETENTION_DAYS} วัน{t && tenantCountingDown(t) ? ' — นับต่อจากเดิม ไม่ยืดเวลา' : ''}) · ลบจริงเมื่อผู้ให้บริการกด "ลบข้อมูลทั้งหมดของลูกค้า" เท่านั้น · กลับเป็น "ใช้งาน" = ยกเลิกการลบ</>
-          : <>ระงับโดยไม่นับวันลบข้อมูล — ผู้ใช้ทุกคนของลูกค้าเข้าระบบไม่ได้จนกว่าจะเปลี่ยนเป็น "ใช้งาน"</>}</div>}
-        <Field label="ชื่อลูกค้า" req wide><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-        {/* HANDOFF 204 C3: ลูกค้าจริงที่สร้างแล้ว = ผู้ให้บริการเปลี่ยนอีเมล/โทรผู้ติดต่อไม่ได้ (แสดงแบบปิดบัง) */}
-        <Field label="อีเมลผู้ติดต่อ" req={!t && !f.is_demo} hint={t && !t.is_demo ? 'ผู้ดูแลระบบของลูกค้าเปลี่ยนเองที่ เริ่มระบบ › ผู้ใช้งานและสิทธิ์ — ผู้ให้บริการเปลี่ยนไม่ได้' : !t ? 'ลิงก์ตั้งรหัสผ่านของผู้ดูแลคนแรกส่งไปที่อีเมลนี้' : undefined}>
-          <input value={f.contact_email} readOnly={!!t && !t.is_demo} onChange={(e) => setF({ ...f, contact_email: e.target.value })} /></Field>
-        <Field label="โทรศัพท์"><input value={f.contact_phone} readOnly={!!t && !t.is_demo} onChange={(e) => setF({ ...f, contact_phone: e.target.value })} /></Field>
-        <Field label="หมดอายุ"><DateInput value={f.expires_on} onChange={(v) => setF({ ...f, expires_on: v })} /></Field>
-        <PackageFields value={pk} onChange={setPk} />
-        <Field label="เข้าระบบพร้อมกัน" hint="1 เครื่อง = ทุกผู้ใช้ของลูกค้านี้ เข้าระบบจากเครื่องใหม่แล้วเครื่องเดิมออกจากระบบ (กันใช้รหัสเดียวกันหลายคน) · มีผลตั้งแต่การเข้าระบบครั้งถัดไป">
-          <select value={f.single_session ? '1' : '0'} onChange={(e) => setF({ ...f, single_session: e.target.value === '1' })}><option value="0">หลายเครื่องพร้อมกันได้</option><option value="1">1 รหัสเข้าได้ทีละ 1 เครื่อง</option></select>
-        </Field>
-        <Field label="ลงนามข้อตกลงประมวลผลข้อมูล (DPA)" hint="ดูแบบข้อตกลงใน docs/10_PDPA.md"><DateInput value={f.dpa_signed_on} onChange={(v) => setF({ ...f, dpa_signed_on: v })} /></Field>
-        {t && <TenantModules tenantId={t.id} />}
-        {t && <TenantFeatures tenantId={t.id} />}
-        {t && !t.purged_at && <>
-          <h3 className="wide">กลุ่มผู้ใช้ตั้งต้น</h3>
-          <p className="wide small muted">ฝ่ายขาย · ฝ่ายจัดซื้อ · ฝ่ายบัญชี · ดูอย่างเดียว พร้อมสิทธิ์รายเมนูทุกบริษัทของลูกค้านี้ — ลูกค้าใหม่ได้อัตโนมัติ · ลูกค้าเดิมกดเพิ่มได้ (กดซ้ำได้ สร้างเฉพาะที่ยังไม่มี ไม่เขียนทับสิทธิ์ที่ลูกค้าแก้เอง)</p>
-          <div className="wide"><button type="button" onClick={() => api.post<{ created: string[]; rows: number; companies: number }>(`/api/v1/tenants/${t.id}/standard-groups`)
-            .then((r) => toast(r.created.length || r.rows ? `เพิ่มกลุ่ม ${r.created.join(' ') || '—'} · สิทธิ์รายเมนู ${r.rows} แถว (${r.companies} บริษัท)` : 'มีกลุ่มตั้งต้นและสิทธิ์ครบแล้ว — ไม่ได้เพิ่มอะไร'))
-            .catch(toastError)}>เพิ่มกลุ่มตั้งต้น</button></div>
-        </>}
-        {t && t.status === 'A' && t.is_demo && <>
-          <h3 className="wide">ผู้ใช้ดูอย่างเดียว (ให้ลูกค้าทดลองดูข้อมูลตัวอย่าง)</h3>
-          <p className="wide small muted">อ่านและดูตัวอย่างพิมพ์ทางจอได้ทุกบริษัทของลูกค้านี้ — เพิ่ม แก้ไข ยกเลิก ลบ รับรอง ไม่ได้ · เห็นเฉพาะข้อมูลของลูกค้านี้ · แนะนำหนึ่งรหัสต่อลูกค้าทดลองหนึ่งราย (ปิดเฉพาะรายได้ที่หน้า ผู้ใช้งานและสิทธิ์)</p>
-          <div className="wide"><button type="button" onClick={() => setViewer(true)}>+ เพิ่มผู้ใช้ดูอย่างเดียว…</button></div>
-        </>}
-        {t && t.status === 'A' && !t.moved_to && companies.length > 0 && <>
-          <h3 className="wide">ย้ายบริษัทไปลูกค้ารายอื่น</h3>
-          <p className="wide small muted">ย้ายบริษัทของลูกค้านี้ไปเป็นของลูกค้าอีกรายในเครื่องนี้ (เช่น ไปอยู่กับสำนักงานบัญชีที่ดูแล) โดยไม่ต้องสร้างลูกค้าใหม่ — ข้อมูลบัญชีย้ายตามบริษัทครบ ดูผลก่อนย้ายได้ แล้วพิมพ์รหัสบริษัทยืนยัน</p>
-          <div className="wide"><button type="button" onClick={() => setMoving(true)}>ย้ายบริษัทไปลูกค้ารายอื่น…</button></div>
-        </>}
-        {t && <>
-          <h3 className="wide">ย้ายไปเซิร์ฟเวอร์/ฐานข้อมูลแยก (ลูกค้ารายใหญ่)</h3>
-          <p className="wide small muted">1) ส่งออกแฟ้มย้ายลูกค้า 2) ที่เครื่องใหม่กด "รับลูกค้าที่ย้ายมา" 3) ตรวจผลแล้วกลับมาใส่ที่อยู่ใหม่ และเปลี่ยนสถานะเป็น "เลิกใช้" — ผู้ใช้จะถูกบอกให้ไปเข้าที่อยู่ใหม่ และลบสำเนาที่เครื่องนี้ได้ทันที</p>
-          <Field label="ย้ายไปที่ (ที่อยู่ของเครื่องใหม่)" wide><input value={f.moved_to} placeholder="เช่น https://bigco.buddy.example" onChange={(e) => setF({ ...f, moved_to: e.target.value })} /></Field>
-          {t.is_demo ? <div className="wide"><button onClick={() => setExporting(true)}>⬇ ส่งออกเพื่อย้าย…</button></div>
-            : <p className="wide small muted">ลูกค้าจริง: ผู้ดูแลของลูกค้าส่งออกแฟ้มย้ายเองด้วยรหัสผ่านของตัวเอง (ผู้ให้บริการเปิดข้อมูลของลูกค้าไม่ได้ — HANDOFF 204)</p>}
-        </>}
-        {t && tenantCountingDown(t) && <div className="wide notebox">
-          {t.moved_to ? <>ย้ายไปที่ {t.moved_to} แล้ว — ลบสำเนาที่เครื่องนี้ได้ทันที{' '}<button className="danger" onClick={() => setPurge(true)}>ลบข้อมูลทั้งหมดของลูกค้า…</button></>
-            : <>{t.status === 'I' ? <>เลิกใช้บริการเมื่อ <DateText v={t.terminated_on} /></> : <>ระงับ — ค้างชำระ</>} · ลบข้อมูลได้ตั้งแต่ <DateText v={t.purge_after} /> — ระหว่างนี้ลูกค้าชำระเงิน (เปลี่ยนเป็น "ใช้งาน") หรือขอสำเนาข้อมูลได้ (ด้านล่าง)
-              {' '}<button className="danger" onClick={() => setPurge(true)}>ลบข้อมูลทั้งหมดของลูกค้า…</button></>}
-        </div>}
-        {t && companies.length > 0 && <>
-          <h3 className="wide">ส่งสำเนาข้อมูลให้ลูกค้า (ก่อนลบ)</h3>
-          <p className="wide small muted">ลูกค้าที่ถูกระงับเข้าระบบไม่ได้ — เลือกบริษัทแล้ว "สำรองข้อมูล" (ตั้งรหัสผ่านแฟ้ม) ส่งแฟ้มและรหัสผ่านให้ลูกค้าแยกช่องทาง · แฟ้มนำกลับใช้ใน Buddy ได้ · ลูกค้าที่ยังเข้าระบบได้ สำรองเองได้ที่ อื่น ๆ › สำรองข้อมูล และส่งออกรายงานเป็น Excel</p>
-          <div className="wide">{companies.map((c) => <button key={c.id} type="button" onClick={() => void select({ company_id: c.id }).then(() => nav('/tools/backup')).catch(toastError)}>สำรองข้อมูล {c.code} {c.name_th}</button>)}</div>
-        </>}
-        {!t && <>
+      {/* แท็บตามหัวข้อ (เจ้าของ 10/12/2569 · docs/18 ข้อ 6) — บันทึก/F9 ทำงานจากทุกแท็บ · ช่องบังคับว่างอยู่แท็บไหน พาไปแท็บนั้น */}
+      <div ref={box}>
+      <TabPanels label="หัวข้อข้อมูลลูกค้า" storageKey="tenant-form" tabs={[
+        { key: 'info', label: 'ข้อมูลลูกค้า', content: <div className="form-grid">
+          <Field label="รหัสลูกค้า" req><input value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} readOnly={!!t} /></Field>
+          <Field label="สถานะ"><select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="A">ใช้งาน</option><option value="S">ระงับ</option><option value="I">เลิกใช้</option></select></Field>
+          {f.status === 'S' && <Field label="เหตุที่ระงับ" req hint={`ค้างชำระ = เก็บข้อมูล ${TENANT_RETENTION_DAYS} วันแล้วลบได้ · อื่น ๆ (เช่น ความปลอดภัย) = ไม่นับวันลบ`}>
+            <select value={reason} onChange={(e) => setReason(e.target.value as SuspendReason | '')} aria-label="เหตุที่ระงับ" aria-invalid={!reason || undefined}><option value="">— เลือกเหตุ —</option><option value="UNPAID">{SUSPEND_REASON_TH.UNPAID}</option><option value="OTHER">{SUSPEND_REASON_TH.OTHER}</option></select>
+          </Field>}
+          {f.status !== 'A' && !(f.status === 'S' && !reason) && <div className={plan.purge_after ? 'wide notebox warn' : 'wide notebox'} role="status">{plan.purge_after
+            ? <>ผู้ใช้ทุกคนของลูกค้าเข้าระบบไม่ได้ และเห็นข้อความว่า <b>ข้อมูลจะถูกลบถาวรวันที่ <DateText v={plan.purge_after} /></b> ({TENANT_RETENTION_DAYS} วัน{t && tenantCountingDown(t) ? ' — นับต่อจากเดิม ไม่ยืดเวลา' : ''}) · ลบจริงเมื่อผู้ให้บริการกด "ลบข้อมูลทั้งหมดของลูกค้า" เท่านั้น · กลับเป็น "ใช้งาน" = ยกเลิกการลบ</>
+            : <>ระงับโดยไม่นับวันลบข้อมูล — ผู้ใช้ทุกคนของลูกค้าเข้าระบบไม่ได้จนกว่าจะเปลี่ยนเป็น "ใช้งาน"</>}</div>}
+          <Field label="ชื่อลูกค้า" req wide><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
+          {/* HANDOFF 204 C3: ลูกค้าจริงที่สร้างแล้ว = ผู้ให้บริการเปลี่ยนอีเมล/โทรผู้ติดต่อไม่ได้ (แสดงแบบปิดบัง) */}
+          <Field label="อีเมลผู้ติดต่อ" req={!t && !f.is_demo} hint={t && !t.is_demo ? 'ผู้ดูแลระบบของลูกค้าเปลี่ยนเองที่ เริ่มระบบ › ผู้ใช้งานและสิทธิ์ — ผู้ให้บริการเปลี่ยนไม่ได้' : !t ? 'ลิงก์ตั้งรหัสผ่านของผู้ดูแลคนแรกส่งไปที่อีเมลนี้' : undefined}>
+            <input value={f.contact_email} readOnly={!!t && !t.is_demo} onChange={(e) => setF({ ...f, contact_email: e.target.value })} /></Field>
+          <Field label="โทรศัพท์"><input value={f.contact_phone} readOnly={!!t && !t.is_demo} onChange={(e) => setF({ ...f, contact_phone: e.target.value })} /></Field>
+          <Field label="หมดอายุ"><DateInput value={f.expires_on} onChange={(v) => setF({ ...f, expires_on: v })} /></Field>
+          <Field label="เข้าระบบพร้อมกัน" hint="1 เครื่อง = ทุกผู้ใช้ของลูกค้านี้ เข้าระบบจากเครื่องใหม่แล้วเครื่องเดิมออกจากระบบ (กันใช้รหัสเดียวกันหลายคน) · มีผลตั้งแต่การเข้าระบบครั้งถัดไป">
+            <select value={f.single_session ? '1' : '0'} onChange={(e) => setF({ ...f, single_session: e.target.value === '1' })}><option value="0">หลายเครื่องพร้อมกันได้</option><option value="1">1 รหัสเข้าได้ทีละ 1 เครื่อง</option></select>
+          </Field>
+          <Field label="ลงนามข้อตกลงประมวลผลข้อมูล (DPA)" hint="ดูแบบข้อตกลงใน docs/10_PDPA.md"><DateInput value={f.dpa_signed_on} onChange={(v) => setF({ ...f, dpa_signed_on: v })} /></Field>
+          {!t && <>
+            <Field label="ข้อมูลตัวอย่าง / ทดลอง" wide hint="ติ๊ก = เจ้าหน้าที่ผู้ให้บริการเปิดข้อมูลบัญชีของลูกค้านี้ได้ (ใช้กับข้อมูลทดลองเท่านั้น) · ไม่ติ๊ก = ลูกค้าจริง ผู้ให้บริการเห็นเฉพาะภาพรวม">
+              <label className="check"><input type="checkbox" checked={f.is_demo} onChange={(e) => setF({ ...f, is_demo: e.target.checked })} /> ลูกค้าข้อมูลตัวอย่าง (ทดลองใช้)</label></Field>
+            {f.is_demo && <p className="wide notebox warn">ลูกค้าตัวอย่างของผู้ให้บริการ — ทุกหน้ามีป้าย "ข้อมูลตัวอย่าง ห้ามใส่ข้อมูลจริง" · เปลี่ยนเป็นลูกค้าจริงไม่ได้ (ใช้งานจริง = สร้างลูกค้าใหม่) · ห้ามใช้กับลูกค้าจริง</p>}
+            {!f.is_demo && <p className="wide notebox">ลูกค้าจริง: ระบบส่งลิงก์ตั้งรหัสผ่านของผู้ดูแลคนแรกไปที่ <b>อีเมลผู้ติดต่อ</b> ด้านบน (ต้องใส่) — ผู้ให้บริการไม่เห็นลิงก์และรหัสผ่าน</p>}
+          </>}
+        </div> },
+        { key: 'pkg', label: 'แพ็กเกจและโควตา', content: <div className="form-grid">
+          <PackageFields value={pk} onChange={setPk} />
+        </div> },
+        ...(t ? [{ key: 'apps', label: 'โปรแกรมและเมนู', content: <div className="form-grid">
+          <TenantModules tenantId={t.id} />
+          <TenantFeatures tenantId={t.id} />
+        </div> },
+        { key: 'users', label: 'ผู้ใช้และกลุ่ม', content: <div className="form-grid">
+          {t && !t.purged_at && <>
+            <h3 className="wide">กลุ่มผู้ใช้ตั้งต้น</h3>
+            <p className="wide small muted">ฝ่ายขาย · ฝ่ายจัดซื้อ · ฝ่ายบัญชี · ดูอย่างเดียว พร้อมสิทธิ์รายเมนูทุกบริษัทของลูกค้านี้ — ลูกค้าใหม่ได้อัตโนมัติ · ลูกค้าเดิมกดเพิ่มได้ (กดซ้ำได้ สร้างเฉพาะที่ยังไม่มี ไม่เขียนทับสิทธิ์ที่ลูกค้าแก้เอง)</p>
+            <div className="wide"><button type="button" onClick={() => api.post<{ created: string[]; rows: number; companies: number }>(`/api/v1/tenants/${t.id}/standard-groups`)
+              .then((r) => toast(r.created.length || r.rows ? `เพิ่มกลุ่ม ${r.created.join(' ') || '—'} · สิทธิ์รายเมนู ${r.rows} แถว (${r.companies} บริษัท)` : 'มีกลุ่มตั้งต้นและสิทธิ์ครบแล้ว — ไม่ได้เพิ่มอะไร'))
+              .catch(toastError)}>เพิ่มกลุ่มตั้งต้น</button></div>
+          </>}
+          {t && t.status === 'A' && t.is_demo && <>
+            <h3 className="wide">ผู้ใช้ดูอย่างเดียว (ให้ลูกค้าทดลองดูข้อมูลตัวอย่าง)</h3>
+            <p className="wide small muted">อ่านและดูตัวอย่างพิมพ์ทางจอได้ทุกบริษัทของลูกค้านี้ — เพิ่ม แก้ไข ยกเลิก ลบ รับรอง ไม่ได้ · เห็นเฉพาะข้อมูลของลูกค้านี้ · แนะนำหนึ่งรหัสต่อลูกค้าทดลองหนึ่งราย (ปิดเฉพาะรายได้ที่หน้า ผู้ใช้งานและสิทธิ์)</p>
+            <div className="wide"><button type="button" onClick={() => setViewer(true)}>+ เพิ่มผู้ใช้ดูอย่างเดียว…</button></div>
+          </>}
+        </div> },
+        { key: 'move', label: 'ย้าย / ลบข้อมูล', content: <div className="form-grid">
+          {t && t.status === 'A' && !t.moved_to && companies.length > 0 && <>
+            <h3 className="wide">ย้ายบริษัทไปลูกค้ารายอื่น</h3>
+            <p className="wide small muted">ย้ายบริษัทของลูกค้านี้ไปเป็นของลูกค้าอีกรายในเครื่องนี้ (เช่น ไปอยู่กับสำนักงานบัญชีที่ดูแล) โดยไม่ต้องสร้างลูกค้าใหม่ — ข้อมูลบัญชีย้ายตามบริษัทครบ ดูผลก่อนย้ายได้ แล้วพิมพ์รหัสบริษัทยืนยัน</p>
+            <div className="wide"><button type="button" onClick={() => setMoving(true)}>ย้ายบริษัทไปลูกค้ารายอื่น…</button></div>
+          </>}
+          {t && <>
+            <h3 className="wide">ย้ายไปเซิร์ฟเวอร์/ฐานข้อมูลแยก (ลูกค้ารายใหญ่)</h3>
+            <p className="wide small muted">1) ส่งออกแฟ้มย้ายลูกค้า 2) ที่เครื่องใหม่กด "รับลูกค้าที่ย้ายมา" 3) ตรวจผลแล้วกลับมาใส่ที่อยู่ใหม่ และเปลี่ยนสถานะเป็น "เลิกใช้" — ผู้ใช้จะถูกบอกให้ไปเข้าที่อยู่ใหม่ และลบสำเนาที่เครื่องนี้ได้ทันที</p>
+            <Field label="ย้ายไปที่ (ที่อยู่ของเครื่องใหม่)" wide><input value={f.moved_to} placeholder="เช่น https://bigco.buddy.example" onChange={(e) => setF({ ...f, moved_to: e.target.value })} /></Field>
+            {t.is_demo ? <div className="wide"><button onClick={() => setExporting(true)}>⬇ ส่งออกเพื่อย้าย…</button></div>
+              : <p className="wide small muted">ลูกค้าจริง: ผู้ดูแลของลูกค้าส่งออกแฟ้มย้ายเองด้วยรหัสผ่านของตัวเอง (ผู้ให้บริการเปิดข้อมูลของลูกค้าไม่ได้ — HANDOFF 204)</p>}
+          </>}
+          {t && tenantCountingDown(t) && <div className="wide notebox">
+            {t.moved_to ? <>ย้ายไปที่ {t.moved_to} แล้ว — ลบสำเนาที่เครื่องนี้ได้ทันที{' '}<button className="danger" onClick={() => setPurge(true)}>ลบข้อมูลทั้งหมดของลูกค้า…</button></>
+              : <>{t.status === 'I' ? <>เลิกใช้บริการเมื่อ <DateText v={t.terminated_on} /></> : <>ระงับ — ค้างชำระ</>} · ลบข้อมูลได้ตั้งแต่ <DateText v={t.purge_after} /> — ระหว่างนี้ลูกค้าชำระเงิน (เปลี่ยนเป็น "ใช้งาน") หรือขอสำเนาข้อมูลได้ (ด้านล่าง)
+                {' '}<button className="danger" onClick={() => setPurge(true)}>ลบข้อมูลทั้งหมดของลูกค้า…</button></>}
+          </div>}
+          {t && companies.length > 0 && <>
+            <h3 className="wide">ส่งสำเนาข้อมูลให้ลูกค้า (ก่อนลบ)</h3>
+            <p className="wide small muted">ลูกค้าที่ถูกระงับเข้าระบบไม่ได้ — เลือกบริษัทแล้ว "สำรองข้อมูล" (ตั้งรหัสผ่านแฟ้ม) ส่งแฟ้มและรหัสผ่านให้ลูกค้าแยกช่องทาง · แฟ้มนำกลับใช้ใน Buddy ได้ · ลูกค้าที่ยังเข้าระบบได้ สำรองเองได้ที่ อื่น ๆ › สำรองข้อมูล และส่งออกรายงานเป็น Excel</p>
+            <div className="wide">{companies.map((c) => <button key={c.id} type="button" onClick={() => void select({ company_id: c.id }).then(() => nav('/tools/backup')).catch(toastError)}>สำรองข้อมูล {c.code} {c.name_th}</button>)}</div>
+          </>}
+        </div> }] : [{ key: 'admin', label: 'ผู้ดูแลคนแรก', content: <div className="form-grid">
           <h3 className="wide">ผู้ดูแลระบบคนแรกของลูกค้า</h3>
           <Field label="รหัสผู้ใช้" req><input value={f.admin_username} onChange={(e) => setF({ ...f, admin_username: e.target.value })} /></Field>
           <Field label="ชื่อ" req><input value={f.admin_name} onChange={(e) => setF({ ...f, admin_name: e.target.value })} /></Field>
-          <Field label="ข้อมูลตัวอย่าง / ทดลอง" wide hint="ติ๊ก = เจ้าหน้าที่ผู้ให้บริการเปิดข้อมูลบัญชีของลูกค้านี้ได้ (ใช้กับข้อมูลทดลองเท่านั้น) · ไม่ติ๊ก = ลูกค้าจริง ผู้ให้บริการเห็นเฉพาะภาพรวม">
-            <label className="check"><input type="checkbox" checked={f.is_demo} onChange={(e) => setF({ ...f, is_demo: e.target.checked })} /> ลูกค้าข้อมูลตัวอย่าง (ทดลองใช้)</label></Field>
-          {f.is_demo && <p className="wide notebox warn">ลูกค้าตัวอย่างของผู้ให้บริการ — ทุกหน้ามีป้าย "ข้อมูลตัวอย่าง ห้ามใส่ข้อมูลจริง" · เปลี่ยนเป็นลูกค้าจริงไม่ได้ (ใช้งานจริง = สร้างลูกค้าใหม่) · ห้ามใช้กับลูกค้าจริง</p>}
-          {!f.is_demo && <p className="wide notebox">ลูกค้าจริง: ระบบส่งลิงก์ตั้งรหัสผ่านของผู้ดูแลคนแรกไปที่ <b>อีเมลผู้ติดต่อ</b> ด้านบน (ต้องใส่) — ผู้ให้บริการไม่เห็นลิงก์และรหัสผ่าน</p>}
           {f.is_demo && <Field label="รหัสผ่านเริ่มต้น (อย่างน้อย 8 ตัว)" req wide><PasswordInput autoComplete="new-password" value={f.admin_password} onChange={(e) => setF({ ...f, admin_password: e.target.value })} /></Field>}
-        </>}
+        </div> }]),
+      ]} />
       </div>
       {purge && t && <PurgeTenant t={t} onClose={() => setPurge(false)} onDone={onSaved} />}
       {exporting && t && <ExportTenant t={t} onClose={() => setExporting(false)} />}

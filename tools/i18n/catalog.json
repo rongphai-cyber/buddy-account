@@ -207,7 +207,7 @@
 },
 {
 "th": "บันทึก",
-"n": 120,
+"n": 119,
 "files": [
 "apps/web/src/unsaved.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -5430,6 +5430,16 @@
 ]
 },
 {
+"th": "เลือก",
+"n": 6,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/payroll/Employees.tsx"
+]
+},
+{
 "th": "เลือกประเภทเอกสารของ{0}",
 "n": 6,
 "files": [
@@ -6453,16 +6463,6 @@
 ]
 },
 {
-"th": "เลือก",
-"n": 5,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/payroll/Employees.tsx"
-]
-},
-{
 "th": "เลือกประเภทเอกสาร",
 "n": 5,
 "files": [
@@ -6994,6 +6994,13 @@
 "files": [
 "apps/web/src/pages/settings/DataTables.tsx",
 "apps/web/src/pages/settings/Departments.tsx"
+]
+},
+{
+"th": "ช่องนี้",
+"n": 4,
+"files": [
+"apps/web/src/ui.tsx"
 ]
 },
 {
@@ -8307,6 +8314,14 @@
 ]
 },
 {
+"th": "X-Source-System ต้องเป็นตัวพิมพ์เล็ก a-z ตัวเลข และ - ยาว 2–30 ตัว เช่น wts-pos",
+"n": 3,
+"files": [
+"apps/server/src/modules/ar-settlements.ts",
+"apps/server/src/modules/source.ts"
+]
+},
+{
 "th": "[ไม่พบชื่อ]",
 "n": 3,
 "files": [
@@ -8376,6 +8391,13 @@
 "apps/web/src/pages/payroll/Employees.tsx",
 "packages/core/src/date.ts",
 "packages/core/src/i18n.ts"
+]
+},
+{
+"th": "กรอก",
+"n": 3,
+"files": [
+"apps/web/src/ui.tsx"
 ]
 },
 {
@@ -8476,6 +8498,15 @@
 "apps/web/src/pages/settings/ApiKeys.tsx",
 "packages/core/src/menu.ts",
 "packages/core/src/tenant-modules.ts"
+]
+},
+{
+"th": "กุญแจ API นี้ผูกกับระบบ {0} — ใช้กุญแจของระบบ {1} หรือแก้ \"ระบบที่ใช้กุญแจ\" ที่หน้ากุญแจ API",
+"n": 3,
+"files": [
+"apps/server/src/modules/ar-settlements.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/source.ts"
 ]
 },
 {
@@ -8902,13 +8933,6 @@
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx",
 "apps/web/src/pages/settings/YearFix.tsx"
-]
-},
-{
-"th": "ช่องนี้",
-"n": 3,
-"files": [
-"apps/web/src/ui.tsx"
 ]
 },
 {
@@ -9832,6 +9856,15 @@
 ]
 },
 {
+"th": "ระบบที่ใช้กุญแจ",
+"n": 3,
+"files": [
+"apps/server/src/modules/ar-settlements.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/source.ts"
+]
+},
+{
 "th": "รับของ",
 "n": 3,
 "files": [
@@ -10273,6 +10306,15 @@
 "apps/web/src/pages/payroll/Employees.tsx",
 "packages/core/src/menu.ts",
 "packages/core/src/payroll-import.ts"
+]
+},
+{
+"th": "สำรองข้อมูล",
+"n": 3,
+"files": [
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/Backup.tsx",
+"apps/web/src/pages/settings/Tenants.tsx"
 ]
 },
 {
@@ -11574,6 +11616,13 @@
 ]
 },
 {
+"th": "AI ที่ WTS ดูแลให้",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
 "th": "AI อ่านบิล (Claude)",
 "n": 2,
 "files": [
@@ -11651,17 +11700,18 @@
 ]
 },
 {
-"th": "X-Source-System ต้องเป็นตัวพิมพ์เล็ก a-z ตัวเลข และ - ยาว 2–30 ตัว เช่น wts-pos",
-"n": 2,
-"files": [
-"apps/server/src/modules/source.ts"
-]
-},
-{
 "th": "[สร้างจากบรรทัดรายการ — Express ไม่มีหัวเอกสาร]",
 "n": 2,
 "files": [
 "apps/server/src/import/express/migrate.ts"
+]
+},
+{
+"th": "since ต้องเป็นค่า next_cursor ที่ได้ครั้งก่อน (ตัวเลข)",
+"n": 2,
+"files": [
+"apps/server/src/modules/ar-settlements.ts",
+"apps/server/src/modules/changes.ts"
 ]
 },
 {
@@ -11809,13 +11859,6 @@
 ]
 },
 {
-"th": "กรอก",
-"n": 2,
-"files": [
-"apps/web/src/ui.tsx"
-]
-},
-{
 "th": "กลับไปคีย์ต่อ",
 "n": 2,
 "files": [
@@ -11944,14 +11987,6 @@
 "n": 2,
 "files": [
 "apps/server/src/modules/ai.ts"
-]
-},
-{
-"th": "กุญแจ API นี้ผูกกับระบบ {0} — ใช้กุญแจของระบบ {1} หรือแก้ \"ระบบที่ใช้กุญแจ\" ที่หน้ากุญแจ API",
-"n": 2,
-"files": [
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/source.ts"
 ]
 },
 {
@@ -13369,6 +13404,13 @@
 "files": [
 "packages/core/src/gl-link.ts",
 "packages/core/src/posting-desc.ts"
+]
+},
+{
+"th": "ต้อง{0} {1} ก่อน — ช่องที่มี * ต้องมีข้อมูล",
+"n": 2,
+"files": [
+"apps/web/src/ui.tsx"
 ]
 },
 {
@@ -15091,6 +15133,13 @@
 ]
 },
 {
+"th": "มีช่องที่ต้องแก้",
+"n": 2,
+"files": [
+"apps/web/src/ui.tsx"
+]
+},
+{
 "th": "มีผลตั้งแต่วันที่",
 "n": 2,
 "files": [
@@ -15924,14 +15973,6 @@
 "files": [
 "packages/core/src/menu.ts",
 "packages/core/src/settings.ts"
-]
-},
-{
-"th": "ระบบที่ใช้กุญแจ",
-"n": 2,
-"files": [
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/source.ts"
 ]
 },
 {
@@ -16920,14 +16961,6 @@
 ]
 },
 {
-"th": "สำรองข้อมูล",
-"n": 2,
-"files": [
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/Tenants.tsx"
-]
-},
-{
 "th": "สำรองข้อมูล / นำข้อมูลสำรองมาใช้",
 "n": 2,
 "files": [
@@ -17442,6 +17475,13 @@
 "files": [
 "apps/web/src/pages/settings/Usage.tsx",
 "packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "อ่านภาพในเครื่องนี้ก่อน",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/AiSettings.tsx"
 ]
 },
 {
@@ -22236,13 +22276,6 @@
 ]
 },
 {
-"th": "AI ที่ WTS ดูแลให้",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/AiSettings.tsx"
-]
-},
-{
 "th": "AI ที่ WTS ดูแลให้ยังไม่พร้อม (ผู้ให้บริการยังไม่ได้ตั้งกุญแจ) — แจ้งผู้ให้บริการ (WTS) หรือป้อนเอง",
 "n": 1,
 "files": [
@@ -23255,13 +23288,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/FsLayouts.tsx"
-]
-},
-{
-"th": "since ต้องเป็นค่า next_cursor ที่ได้ครั้งก่อน (ตัวเลข)",
-"n": 1,
-"files": [
-"apps/server/src/modules/changes.ts"
 ]
 },
 {
@@ -26373,14 +26399,14 @@
 ]
 },
 {
-"th": "กด บันทึก ด้านล่างเพื่อบันทึกทั้งกุญแจ รุ่น เพดาน และข้อมูลสำหรับแนะนำการลงบัญชี",
+"th": "กด บันทึก ด้านบน เพื่อบันทึกทั้งกุญแจ รุ่น เพดาน และข้อมูลสำหรับแนะนำการลงบัญชี",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx"
 ]
 },
 {
-"th": "กด บันทึก เพื่อบันทึกรุ่น AI และข้อมูลสำหรับแนะนำการลงบัญชี",
+"th": "กด บันทึก ด้านบน เพื่อบันทึกรุ่น AI และข้อมูลสำหรับแนะนำการลงบัญชี",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx"
@@ -28074,6 +28100,13 @@
 ]
 },
 {
+"th": "กุญแจและรุ่น AI",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
 "th": "กู้คืน",
 "n": 1,
 "files": [
@@ -28400,6 +28433,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ขั้นตอนสำรองข้อมูล",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Backup.tsx"
 ]
 },
 {
@@ -29201,6 +29241,13 @@
 ]
 },
 {
+"th": "ข้อมูลผู้ใช้งาน",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Backup.tsx"
+]
+},
+{
 "th": "ข้อมูลผู้ใช้งาน (ระบบความปลอดภัย)",
 "n": 1,
 "files": [
@@ -29247,6 +29294,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ข้อมูลลูกค้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
 ]
 },
 {
@@ -37860,13 +37914,6 @@
 ]
 },
 {
-"th": "ต้อง{0} {1} ก่อน — ช่องที่มี * ต้องมีข้อมูล",
-"n": 1,
-"files": [
-"apps/web/src/ui.tsx"
-]
-},
-{
 "th": "ต้องกำหนด DATABASE_URL (PostgreSQL) หรือ BUDDY_DATA_DIR (ติดตั้งในเครื่อง)",
 "n": 1,
 "files": [
@@ -38501,6 +38548,13 @@
 "n": 1,
 "files": [
 "apps/server/src/mail/templates.ts"
+]
+},
+{
+"th": "ทดสอบ / นำข้อมูลสำรองมาใช้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Backup.tsx"
 ]
 },
 {
@@ -46204,6 +46258,13 @@
 ]
 },
 {
+"th": "ผู้ดูแลคนแรก",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
 "th": "ผู้ดูแลระบบ (กลุ่ม ADMIN) เปิดได้ทุกโปรแกรมเสมอ",
 "n": 1,
 "files": [
@@ -46740,6 +46801,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ผู้ใช้และกลุ่ม",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
 ]
 },
 {
@@ -47839,6 +47907,13 @@
 "n": 1,
 "files": [
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "ฟีดนี้สำหรับโปรแกรมที่ส่งใบแจ้งหนี้เข้ามา — เรียกด้วยกุญแจ API ของโปรแกรมนั้น (หน้าจอ Buddy ดูได้ที่ รับชำระหนี้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/ar-settlements.ts"
 ]
 },
 {
@@ -52760,6 +52835,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/CompaniesAdmin.tsx"
+]
+},
+{
+"th": "ย้าย / ลบข้อมูล",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
 ]
 },
 {
@@ -64208,6 +64290,20 @@
 ]
 },
 {
+"th": "หัวข้อการตั้งค่า AI อ่านบิล",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
+"th": "หัวข้อข้อมูลลูกค้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
 "th": "หัวคอลัมน์ภาษาอังกฤษ",
 "n": 1,
 "files": [
@@ -65360,13 +65456,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/ai.ts"
-]
-},
-{
-"th": "อ่านภาพในเครื่องนี้ก่อน",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/AiSettings.tsx"
 ]
 },
 {
@@ -68559,6 +68648,13 @@
 "n": 1,
 "files": [
 "packages/core/src/party-identity.ts"
+]
+},
+{
+"th": "เบอร์โทรแบบตัวเลขล้วนของลูกค้า (ค้นตามเบอร์)",
+"n": 1,
+"files": [
+"apps/server/src/modules/backup.ts"
 ]
 },
 {
@@ -73686,6 +73782,13 @@
 ]
 },
 {
+"th": "แก้ \"{0}\" ก่อนบันทึก",
+"n": 1,
+"files": [
+"apps/web/src/ui.tsx"
+]
+},
+{
 "th": "แก้ {0} รายการ",
 "n": 1,
 "files": [
@@ -74582,6 +74685,13 @@
 ]
 },
 {
+"th": "แนวทางการลงบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
 "th": "แนวทางการลงบัญชีของบริษัท",
 "n": 1,
 "files": [
@@ -74985,6 +75095,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Usage.tsx"
+]
+},
+{
+"th": "แพ็กเกจและโควตา",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
 ]
 },
 {
@@ -76091,6 +76208,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/sync/branch.ts"
+]
+},
+{
+"th": "โปรแกรมและเมนู",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
 ]
 },
 {
@@ -80620,6 +80744,13 @@
 "n": 1,
 "files": [
 "packages/core/src/bank-statement.ts"
+]
+},
+{
+"th": "ไม่รู้ว่าเป็นโปรแกรมใด — ส่ง X-Source-System (เช่น wts-pos) หรือตั้ง \"ระบบที่ใช้กุญแจ\" ที่หน้ากุญแจ API",
+"n": 1,
+"files": [
+"apps/server/src/modules/ar-settlements.ts"
 ]
 },
 {

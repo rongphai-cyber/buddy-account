@@ -438,6 +438,15 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
 .book-tabs .tab { border-bottom: 1px solid color-mix(in srgb, var(--tone) 18%, var(--line)); }
 .book-tabs .tab.on { margin-bottom: 0; }
 .doc-sticky .tabs { padding-top: 3px; }
+/* TabPanels (ui.tsx): long settings/forms split by group — tab row sticks while the panel scrolls; one row that scrolls sideways on phones; red dot = required field empty in that tab */
+.tab-panels { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tab-panels > .tabs { position: sticky; top: 0; z-index: 4; background-color: var(--surface); flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.tab-panels > .tabs > .tab { flex: 0 0 auto; }
+.tab-panels > .tabs .badge { margin-left: 6px; }
+.tab-panels > .tab-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tab-panels > .tab-panel[hidden] { display: none !important; }
+.tab-dot { margin-left: 5px; color: #d9363e; font-size: 11px; vertical-align: 1px; }
+.tab.colored.on .tab-dot { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
 
 /* --head-c = สีหัวเรื่องที่ผู้ใช้เลือก (ปุ่ม 🎨 · HANDOFF 248) · ไม่เลือก = ตามสีระบบงาน */

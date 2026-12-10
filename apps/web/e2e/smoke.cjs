@@ -1208,6 +1208,46 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await shot('16b-221-periods-contents');
   });
   await step('company', async () => { await page.goto(BASE + '/settings/company'); await page.waitForSelector('.card .field input'); await shot('17-company'); });
+  // แท็บย่อยตามหัวข้อ (เจ้าของ 10/12/2569 · docs/18 ข้อ 6): ช่องในแท็บอื่นซ่อนอยู่ ต้องกดแท็บก่อน · จำแท็บล่าสุด
+  await step('tabs 1012: AI settings — guidance field is reached via its tab, save button on top, last tab remembered', async () => {
+    await page.evaluate(() => localStorage.removeItem('buddy.tab.ai-settings'));
+    await page.goto(BASE + '/settings/ai');
+    await page.getByRole('tab', { name: /การใช้งานเดือนนี้/ }).waitFor();
+    if (await page.getByLabel('แนวทางการลงบัญชีของบริษัท').isVisible().catch(() => false)) throw new Error('guidance field shown before its tab is chosen');
+    await page.getByRole('tab', { name: 'แนวทางการลงบัญชี', exact: true }).click();
+    await page.getByLabel('แนวทางการลงบัญชีของบริษัท').waitFor();
+    if (!(await page.locator('.page-head .actions button.primary', { hasText: 'บันทึก' }).count())) throw new Error('save button is not in the page head');
+    await page.reload();
+    await page.getByLabel('แนวทางการลงบัญชีของบริษัท').waitFor({ timeout: 10000 });
+    await page.getByRole('tab', { name: /การใช้งานเดือนนี้/ }).click();
+    await page.waitForSelector('[role=tabpanel]:not([hidden]) table.grid');
+  });
+  await step('tabs 1012: backup — users backup is reached via its tab', async () => {
+    await page.goto(BASE + '/tools/backup');
+    await page.getByRole('tab', { name: 'สำรองข้อมูล', exact: true }).click();
+    await page.waitForSelector('#backup-now:visible');
+    await page.getByRole('tab', { name: 'ทดสอบ / นำข้อมูลสำรองมาใช้', exact: true }).click();
+    await page.getByLabel('แฟ้มข้อมูลสำรอง').waitFor();
+    if (await page.locator('#backup-now').isVisible()) throw new Error('backup step still shown on the restore tab');
+    if (await page.getByRole('tab', { name: 'ข้อมูลผู้ใช้งาน', exact: true }).count()) { await page.getByRole('tab', { name: 'ข้อมูลผู้ใช้งาน', exact: true }).click(); await page.getByLabel('แฟ้มสำรองผู้ใช้งาน').waitFor(); }
+  });
+  await step('tabs 1012: provider tenants — new tenant: empty required field on another tab → save jumps there (red dot)', async () => {
+    const me = await (await page.request.get(BASE + '/api/v1/auth/me')).json();
+    if (!me.user?.is_platform) return;
+    await page.goto(BASE + '/admin/tenants');
+    await page.getByRole('button', { name: /เพิ่มลูกค้า/ }).click();
+    await page.waitForSelector('.modal [role=tablist]');
+    await page.getByRole('tab', { name: /ข้อมูลลูกค้า/ }).click();
+    await page.getByLabel('รหัสลูกค้า').fill('TABX'); await page.getByLabel('ชื่อลูกค้า').fill('ทดสอบแท็บ');
+    await page.getByLabel('ลูกค้าข้อมูลตัวอย่าง (ทดลองใช้)').check();
+    if (!(await page.locator('.modal [role=tab]:has(.tab-dot)', { hasText: 'ผู้ดูแลคนแรก' }).count())) throw new Error('no red dot on the first-admin tab');
+    await page.keyboard.press('F9');
+    await page.getByLabel('รหัสผู้ใช้').waitFor({ timeout: 5000 });   // พาไปแท็บผู้ดูแลคนแรก
+    if ((await page.getByRole('tab', { name: /ผู้ดูแลคนแรก/ }).getAttribute('aria-selected')) !== 'true') throw new Error('save did not open the tab with the empty field');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    const leave = page.getByRole('button', { name: /ไม่บันทึก — ทิ้งการแก้ไข/ }); if (await leave.count()) await leave.first().click();
+    await page.waitForSelector('.modal', { state: 'detached', timeout: 5000 });
+  });
   await step('planned menu', async () => { await page.goto(BASE + '/planned/SA.IV'); await page.waitForSelector('.notebox'); await shot('18-planned'); });
   await step('mobile', async () => { await page.setViewportSize({ width: 390, height: 844 }); await page.goto(await jvNew()); await page.waitForSelector('.lines'); await shot('19-mobile');
     const w = await page.evaluate(() => document.documentElement.scrollWidth); if (w > 400) throw new Error('horizontal overflow ' + w); });

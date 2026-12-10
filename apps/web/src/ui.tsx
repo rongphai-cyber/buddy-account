@@ -148,7 +148,8 @@ export function Modal({ title, onClose, children, size = 'form', footer }: { tit
     return () => { box.removeEventListener('input', typed, true); box.removeEventListener('change', typed, true); box.removeEventListener('click', saved, true); };
   }, []);
   useEffect(() => {
-    const f = ref.current?.querySelector<HTMLElement>('[autofocus], input:not([readonly]), select, textarea, button.primary');
+    // ช่องในแท็บที่ซ่อนอยู่ (TabPanels) โฟกัสไม่ได้ — เริ่มที่ช่องแรกของแท็บที่เปิดอยู่
+    const f = [...(ref.current?.querySelectorAll<HTMLElement>('[autofocus], input:not([readonly]), select, textarea, button.primary') ?? [])].find((x) => !x.closest('[hidden]'));
     f?.focus();
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -550,6 +551,115 @@ export function Tabs({ tabs, active, onChange, className }: { tabs: Array<{ key:
           style={t.color ? ({ ['--tab-c' as string]: t.color } as React.CSSProperties) : undefined}>
           {t.label}{t.badge ? <span className="badge">{t.badge}</span> : null}
         </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * แท็บย่อยตามหมวด (เจ้าของ 05/11 · 02/12 · 10/12/2569 "ถ้ามีข้อมูลยาวๆ ควรจะเพิ่ม Tab ขึ้นมาเพื่อจะได้สั้นลง และง่ายขึ้น ทุกๆ โปรแกรม" · docs/18 ข้อ 6)
+ *  - หน้า/ฟอร์มที่มีหลายกลุ่ม (กรอบหัวข้อ) = กลุ่มละ 1 แท็บ · แท็บมีจำนวนรายการกำกับ (count)
+ *  - แท็บที่มีช่องบังคับ (*) ว่าง หรือช่องผิด (aria-invalid) = จุดแดง · กดบันทึกแล้วเรียก revealTabProblem → พาไปแท็บนั้น
+ *  - จำแท็บล่าสุดในเครื่อง (storageKey → localStorage `buddy.tab.<key>`) · มือถือแท็บเลื่อนข้างในแถบเดียว · ←/→ เลื่อนแท็บ
+ *  - ลำดับและที่ของปุ่มแท็บคงที่ · เนื้อหาทุกแท็บอยู่ในหน้าเสมอ (แท็บที่ไม่ได้เลือกซ่อน) — ค่าที่กรอกไม่หาย บันทึก/F9 ทำงานได้จากทุกแท็บ
+ */
+export interface TabPanel { key: string; label: string; count?: number | null; title?: string; content: ReactNode }
+const TAB_STORE = 'buddy.tab.';
+const readTab = (k?: string) => { try { return k ? window.localStorage.getItem(TAB_STORE + k) : null; } catch { return null; } };
+const writeTab = (k: string | undefined, v: string) => { try { if (k) window.localStorage.setItem(TAB_STORE + k, v); } catch { /* เครื่องไม่ให้เก็บ = ไม่จำ */ } };
+const TAB_REVEAL = 'buddy-tab-reveal';
+/** ช่องแรกในแผงนี้ที่ยังไม่ผ่าน: aria-invalid · ช่องบังคับ (ป้ายมี *) หรือ required ที่ว่าง — ไม่นับช่องเลือกแฟ้ม/ติ๊ก */
+export function panelProblem(panel: Element): HTMLElement | null {
+  const bad = panel.querySelector<HTMLElement>('[aria-invalid="true"]');
+  if (bad) return bad;
+  const empty = (el: HTMLInputElement | null) => !!el && !el.disabled && !el.readOnly && !el.closest('fieldset:disabled') && !el.value.trim();
+  for (const f of panel.querySelectorAll('label.field')) {
+    if (!f.querySelector(':scope > .lbl .req')) continue;
+    const el = f.querySelector<HTMLInputElement>('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]), select, textarea');
+    if (empty(el)) return el;
+  }
+  for (const el of panel.querySelectorAll<HTMLInputElement>('input[required]:not([type=file]):not([type=checkbox]), select[required], textarea[required]')) if (empty(el)) return el;
+  return null;
+}
+/** เปิดแท็บที่มีช่องนี้อยู่ (เช่น ปุ่ม "ไปสำรองข้อมูลก่อน" ที่อยู่อีกแท็บ) */
+export function revealInTab(el: Element | null | undefined) { el?.dispatchEvent(new CustomEvent(TAB_REVEAL, { bubbles: true })); }
+/**
+ * ก่อนบันทึก: มีช่องบังคับว่าง/ช่องผิดในแท็บใด → เปิดแท็บนั้น (แท็บที่เปิดอยู่ก่อน) โฟกัสช่อง เตือนติดช่อง แล้วคืน true (ไม่ต้องส่งข้อมูล)
+ * scope = หน้าต่าง/หน้าที่มีแท็บ (ไม่ส่ง = ทั้งหน้าจอ)
+ */
+export function revealTabProblem(scope?: ParentNode | null): boolean {
+  const panels = [...(scope ?? document).querySelectorAll<HTMLElement>('.tab-panels > [role=tabpanel]')].sort((a, b) => Number(a.hidden) - Number(b.hidden));
+  for (const p of panels) {
+    const el = panelProblem(p);
+    if (!el) continue;
+    revealInTab(p);
+    setTimeout(() => {
+      el.focus();
+      const name = el.closest('label.field')?.querySelector(':scope > .lbl')?.firstChild?.textContent?.trim() || el.getAttribute('aria-label') || '';
+      toast(el.getAttribute('aria-invalid') === 'true' && (el as HTMLInputElement).value?.trim() ?`แก้ "${name}" ก่อนบันทึก` : `ต้อง${el.matches('select') ? 'เลือก' : 'กรอก'} ${name ? `"${name}"` : 'ช่องนี้'} ก่อน — ช่องที่มี * ต้องมีข้อมูล`, 'warn', el);
+    }, 40);
+    return true;
+  }
+  return false;
+}
+/** dots={false} = หน้าที่ช่องเป็นของปุ่มทำงานแต่ละแท็บ (เช่น รหัสผ่านของแฟ้มสำรอง) ไม่ใช่ฟอร์มที่บันทึกรวม — ไม่แสดงจุดแดง */
+export function TabPanels({ tabs, label, storageKey, active, onChange, className, dots = true }: { tabs: TabPanel[]; label: string; storageKey?: string; active?: string; onChange?: (k: string) => void; className?: string; dots?: boolean }) {
+  const keys = tabs.map((t) => t.key);
+  // แท็บที่จำไว้อาจยังไม่มีตอนข้อมูลกำลังโหลด — เก็บไว้ตามเดิม แล้วเลือกเมื่อแท็บนั้นปรากฏ
+  const [own, setOwn] = useState(() => readTab(storageKey) ?? '');
+  const cur = active && keys.includes(active) ? active : keys.includes(own) ? own : keys[0] ?? '';
+  const choose = (k: string) => { setOwn(k); writeTab(storageKey, k); onChange?.(k); };
+  const chooseRef = useRef(choose);
+  chooseRef.current = choose;
+  const root = useRef<HTMLDivElement>(null);
+  const [bad, setBad] = useState<string[]>([]);
+  const base = useRef(`tp${Math.random().toString(36).slice(2, 8)}`).current;
+  // จุดแดง: ตรวจทุกแผงเมื่อค่าเปลี่ยน/หน้าจอเปลี่ยน · แท็บย่อยที่ซ้อนอยู่ข้างใน (ปุ่ม/แผงของแถบอื่น) ไม่นับซ้ำ
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let queued = 0;
+    const scan = () => {
+      queued = 0;
+      const next = [...el.querySelectorAll<HTMLElement>(':scope > [role=tabpanel]')].filter((p) => panelProblem(p)).map((p) => p.dataset.tab!);
+      setBad((b) => (b.join() === next.join() ? b : next));
+    };
+    const later = () => { if (!queued) queued = requestAnimationFrame(scan); };
+    scan();
+    el.addEventListener('input', later, true);
+    el.addEventListener('change', later, true);
+    const obs = new MutationObserver(later);
+    obs.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-invalid', 'disabled', 'readonly', 'value'] });
+    const reveal = (e: Event) => {
+      // แผงของแถบนี้ที่มีช่องนั้นอยู่ (แท็บซ้อน: แถบนอกก็เปิดแผงที่ครอบไว้ด้วย)
+      let p = e.target as HTMLElement | null;
+      while (p && p.parentElement !== el) p = p.parentElement;
+      if (p?.dataset.tab) chooseRef.current(p.dataset.tab);
+    };
+    el.addEventListener(TAB_REVEAL, reveal);
+    return () => { el.removeEventListener('input', later, true); el.removeEventListener('change', later, true); el.removeEventListener(TAB_REVEAL, reveal); obs.disconnect(); if (queued) cancelAnimationFrame(queued); };
+  }, [keys.join()]);
+  const onKey = (e: RKE<HTMLButtonElement>) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const i = keys.indexOf(cur);
+    const n = keys[(i + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length]!;
+    choose(n);
+    root.current?.querySelector<HTMLButtonElement>(`:scope > .tabs > [data-tab-key="${CSS.escape(n)}"]`)?.focus();
+  };
+  return (
+    <div className={cx('tab-panels', className)} ref={root}>
+      <div className="tabs" role="tablist" aria-label={label}>
+        {tabs.map((t) => (
+          <button key={t.key} type="button" role="tab" id={`${base}-t-${t.key}`} aria-controls={`${base}-p-${t.key}`} aria-selected={t.key === cur} tabIndex={t.key === cur ? 0 : -1}
+            className={cx('tab', t.key === cur && 'on')} data-tab-key={t.key} title={t.title} onClick={() => choose(t.key)} onKeyDown={onKey}>
+            {t.label}{t.count != null && <span className="badge">{t.count.toLocaleString()}</span>}
+            {dots && bad.includes(t.key) && <span className="tab-dot" role="img" aria-label="มีช่องที่ต้องแก้" title="มีช่องที่ต้องแก้">●</span>}
+          </button>
+        ))}
+      </div>
+      {tabs.map((t) => (
+        <div key={t.key} role="tabpanel" id={`${base}-p-${t.key}`} aria-labelledby={`${base}-t-${t.key}`} data-tab={t.key} hidden={t.key !== cur} className="tab-panel">{t.content}</div>
       ))}
     </div>
   );

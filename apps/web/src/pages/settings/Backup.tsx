@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCan, useSession } from '../../session';
-import { ErrorBox, Field, Modal, PageHead, PasswordInput, toast, useYearSystem } from '../../ui';
+import { ErrorBox, Field, Modal, PageHead, PasswordInput, revealInTab, TabPanels, toast, useYearSystem } from '../../ui';
 import { formatDate } from '@buddy/core';
 
 type Totals = { journals: number; debit: string; credit: string };
@@ -94,14 +94,16 @@ export function BackupPage() {
     <div className="page" data-tone="setup">
       <PageHead eyebrow="อื่น ๆ › จัดการแฟ้มข้อมูล" title="สำรองข้อมูล / นำข้อมูลสำรองมาใช้" lead={`บริษัท ${me?.company?.code ?? ''} ${me?.company?.name_th ?? ''} — แฟ้มสำรองเข้ารหัสด้วยรหัสผ่านที่ตั้ง ตรวจความสมบูรณ์ได้ · นำกลับได้เฉพาะบริษัทเดียวกันกับที่สำรอง ไม่กระทบบริษัทอื่น · แฟ้มจากโปรแกรมรุ่นเก่ากว่าก็นำกลับได้`} />
       <ErrorBox error={err} />
-      <fieldset className="box" id="backup-now"><legend>1. สำรองข้อมูล</legend>
+      {/* แท็บตามขั้นตอน (เจ้าของ 10/12/2569 · docs/18 ข้อ 6) — ปุ่มของแต่ละขั้นอยู่ในแท็บของขั้นนั้น */}
+      <TabPanels label="ขั้นตอนสำรองข้อมูล" storageKey="backup" dots={false} tabs={[
+        { key: 'backup', label: 'สำรองข้อมูล', content: <fieldset className="box" id="backup-now"><legend>1. สำรองข้อมูล</legend>
         <p className="small muted">ดาวน์โหลดแฟ้ม <span className="mono">ปปปปดดวว-รหัสบริษัท.buddy</span> ข้อมูลทั้งหมดของบริษัทนี้ (เอกสาร ใบสำคัญ แฟ้มหลัก ค่าเริ่มต้น) เข้ารหัสด้วยรหัสผ่านที่ตั้ง — สำรองทุกวันหลังเลิกงาน เก็บไว้หลายชุด</p>
         {!can('add') && <p className="small bad">สำรองข้อมูลทั้งบริษัทได้เฉพาะผู้ดูแลระบบ หรือผู้ที่ผู้ดูแลให้สิทธิ์ "เพิ่ม" ที่เมนูนี้</p>}
         {can('add') && <NewPassword label="แฟ้มสำรองบริษัท" value={pw} onChange={setPw} />}
         <button className="primary" disabled={!can('add') || !!busy || !!pwErr} onClick={() => run('backup', async () => { const r = await download('/api/v1/backup/company', pw[0]); setLast(`${r.name} (${kb(r.size)})`); setPw(['', '']); toast(`สำรองข้อมูลแล้ว ${r.name} (เข้ารหัสแล้ว)`); })}>{busy === 'backup' ? 'กำลังสำรองข้อมูล…' : 'เริ่มสำรอง'}</button>
         {last && <span className="small"> ✔ {last} — เข้ารหัสแล้ว</span>}
-      </fieldset>
-      <fieldset className="box"><legend>2. ทดสอบข้อมูลสำรอง / 3. นำข้อมูลสำรองมาใช้</legend>
+      </fieldset> },
+        { key: 'restore', label: 'ทดสอบ / นำข้อมูลสำรองมาใช้', content: <fieldset className="box"><legend>2. ทดสอบข้อมูลสำรอง / 3. นำข้อมูลสำรองมาใช้</legend>
         <div className="form-grid">
           <Field label="แฟ้มข้อมูลสำรอง" req><input type="file" accept=".buddy,application/gzip,application/octet-stream" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setInfo(null); setDone(null); }} aria-label="แฟ้มข้อมูลสำรอง" /></Field>
           <Field label="รหัสผ่านของแฟ้ม" hint="รหัสที่ตั้งไว้ตอนสำรอง (แฟ้มรุ่นก่อนที่ไม่เข้ารหัสเว้นว่างได้)"><PasswordInput autoComplete="off" value={filePw} onChange={(e) => setFilePw(e.target.value)} aria-label="รหัสผ่านของแฟ้ม" /></Field>
@@ -126,8 +128,8 @@ export function BackupPage() {
           {done.upgraded_from && <p className="small">ปรับข้อมูลจากรุ่น {done.upgraded_from} ให้แล้ว{done.steps.length ? `: ${done.steps.join(' · ')}` : ''}</p>}
           <button className="primary" autoFocus onClick={() => { qc.clear(); window.location.reload(); }}>ตกลง — โหลดหน้าจอใหม่</button>
         </div>}
-      </fieldset>
-      {canSec('read') && <fieldset className="box"><legend>ข้อมูลผู้ใช้งาน (ระบบความปลอดภัย)</legend>
+      </fieldset> },
+        ...(canSec('read') ? [{ key: 'users', label: 'ข้อมูลผู้ใช้งาน', content: <fieldset className="box"><legend>ข้อมูลผู้ใช้งาน (ระบบความปลอดภัย)</legend>
         <p className="small muted">ผู้ใช้ กลุ่มผู้ใช้ รหัสผ่าน การผูกบริษัท และตารางสิทธิ์ของลูกค้ารายนี้ (S-SEC-07/08) เข้ารหัสด้วยรหัสผ่านที่ตั้ง — นำกลับแล้วรหัสผ่านที่เปลี่ยนหลังวันสำรองจะกลับเป็นแบบเดิม</p>
         <NewPassword label="แฟ้มสำรองผู้ใช้" value={upw} onChange={setUpw} />
         <div className="toolbar">
@@ -140,10 +142,11 @@ export function BackupPage() {
         <div className="toolbar">
           <button className="danger" disabled={!ufile || !canSec('edit') || !!busy} onClick={() => setAsk({ kind: 'users', text: '' })}>นำข้อมูลผู้ใช้ที่สำรองไว้กลับ…</button>
         </div>
-      </fieldset>}
+      </fieldset> }] : []),
+      ]} />
       {ask?.kind === 'company' && info && <RestoreWarning info={info} text={ask.text} saved={!!ask.saved} lastFile={last} busy={busy === 'restore'}
         onText={(text) => setAsk({ ...ask, text })} onSaved={(saved) => setAsk({ ...ask, saved })} onClose={() => setAsk(null)} onRestore={restore}
-        onBackupFirst={() => { setAsk(null); document.getElementById('backup-now')?.scrollIntoView({ block: 'center' }); (document.querySelector('#backup-now input') as HTMLInputElement | null)?.focus(); }} />}
+        onBackupFirst={() => { setAsk(null); revealInTab(document.getElementById('backup-now')); setTimeout(() => { document.getElementById('backup-now')?.scrollIntoView({ block: 'center' }); (document.querySelector('#backup-now input') as HTMLInputElement | null)?.focus(); }, 60); }} />}
       {ask?.kind === 'users' && <Modal title="นำข้อมูลผู้ใช้กลับ" size="confirm" onClose={() => setAsk(null)}
         footer={<><button onClick={() => setAsk(null)}>ยกเลิก</button><button className="danger" disabled={ask.text.trim().toUpperCase() !== 'YES' || !!busy} onClick={restore}>{busy === 'restore' ? 'กำลังคลายข้อมูล…' : 'คลายข้อมูล'}</button></>}>
         <p><b>*** คำเตือน ***</b> ผู้ใช้ กลุ่ม รหัสผ่าน และสิทธิ์จะกลับเป็นตามแฟ้มสำรอง</p>
