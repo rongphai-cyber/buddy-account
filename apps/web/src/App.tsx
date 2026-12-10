@@ -70,6 +70,7 @@ import { ApiKeysPage } from './pages/settings/ApiKeys';
 import { PdpaPage } from './pages/settings/Pdpa';
 import { DevicesPage, SyncPage, SyncBadge } from './pages/settings/Sync';
 import { HubPage, enteredBuddy, markEntered } from './pages/Hub';
+import { recordTrail } from './navTrail';
 import { EtaxPage } from './pages/tax/Etax';
 import { AiSettingsPage } from './pages/settings/AiSettings';
 import { ActivityLogPage } from './pages/settings/ActivityLog';
@@ -158,6 +159,8 @@ function Shell() {
   const gate: 'provider' | 'tenant' | 'admin' | null = !me || me.user.is_platform ? null : providerOnly(pathMenu) ? 'provider' : me.tenant_off?.includes(pathMenu) ? 'tenant' : adminOnlyMenu(pathMenu) === 'hide' && !me.user.is_admin ? 'admin' : null;
   // อยู่ใน Buddy แล้ว (กดการ์ด Buddy หรือเปิดลิงก์หน้าใดของ Buddy) — กลับหน้าแรก "/" ในแท็บนี้ = หน้าแรกของ Buddy ไม่ใช่หน้าเลือกโปรแกรม
   useEffect(() => markEntered(), []);
+  // จดที่อยู่ของแต่ละก้าว — ลบเอกสารแล้วกลับหน้าที่เปิดมา (navTrail.ts)
+  useEffect(() => recordTrail(loc.pathname + loc.search), [loc.key, loc.pathname, loc.search]);
   const [open, setOpen] = useState<string | null>(() => MENU.find((g) => flattenMenu(g.children).some((i) => i.route && loc.pathname.startsWith(i.route)))?.code ?? 'GL');
   const [mini, setMini] = useState(false);
   // หน้าเอกสาร (ใบใหม่/เปิดใบเดิม) บนจอ notebook/iPad กว้าง 901–1365px: ย่อเมนูข้างให้เอกสารพอดีจอ (เจ้าของ 18/11/2569 รอบ 3)

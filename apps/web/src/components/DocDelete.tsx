@@ -6,6 +6,7 @@ import { api } from '../api';
 import { Confirm, Field, toast, toastError, useHotkeys } from '../ui';
 import { ReasonInput } from './ReasonInput';
 import { confirmLeave } from '../unsaved';
+import { backSteps } from '../navTrail';
 
 /**
  * ป้าย "เอกสารยกเลิก" สีแดงข้างเลขที่ (ข้อกำหนดเจ้าของ 30/10/2569): เอกสารยังแสดงอยู่ แต่ยอดไม่นำไปใช้ที่ใด และไม่ลงบัญชี
@@ -51,8 +52,15 @@ export function DocDelete({ kind, id, docNo, cancelled, cancelUrl, listPath, can
       const r = await api.post<{ doc_no: string }>(`/api/v1/docs/${kind}/${id}/delete`, { reason: reason.trim() });
       setAsk(false);
       toast(`ลบ ${r.doc_no} แล้ว — ไม่แสดงในระบบอีก เลขที่นี้ว่างให้ใช้ใหม่ได้`);
-      await qc.invalidateQueries();
-      nav(listPath, { replace: true });
+      // ข้อมูลของเอกสารที่ลบแล้ว (หัว ประวัติ ไฟล์แนบ …) ไม่ต้องโหลดซ้ำ — เซิร์ฟเวอร์ตอบ "ไม่พบ" แล้ว
+      const gone = (q: { queryKey: readonly unknown[] }) => JSON.stringify(q.queryKey).includes(String(id));
+      await qc.cancelQueries({ predicate: gone });
+      await qc.invalidateQueries({ predicate: (q) => !gone(q) });
+      qc.removeQueries({ type: 'inactive' });   // หน้าที่กลับไป (แยกประเภท/รายงาน) โหลดใหม่ ไม่แสดงเอกสารที่ลบจากข้อมูลเก่าในเครื่องแวบหนึ่ง
+      // กลับหน้าที่เปิดเอกสารนี้มา (บัญชีแยกประเภท/รายงาน/รายการ พร้อมเงื่อนไขเดิม) ข้ามเอกสารชนิดเดียวกันที่เลื่อน ◀▶ ผ่านมา
+      // ไม่รู้ว่ามาจากไหน (เปิดตรง/รีเฟรช) = ไปหน้ารายการแบบเดิม (เจ้าของ 10/12/2569)
+      const back = backSteps((p) => p.startsWith(`${listPath}/`));
+      if (back) nav(back); else nav(listPath, { replace: true });
     } catch (e) { setAsk(false); await qc.invalidateQueries(); toastError(e); }
   };
   return <>

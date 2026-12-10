@@ -1221,6 +1221,39 @@ require('fs').mkdirSync(OUT, { recursive: true });
     const picked = await page.locator('.hint b').first().innerText();
     if (!picked.includes(name)) throw new Error(`hovered "${name}" but bar says "${picked}"`);
   });
+  // เจ้าของ 10/12/2569: งบทดลอง › บัญชีแยกประเภททั้งปี › เปิดใบสำคัญ › ลบ → กลับบัญชีแยกประเภทช่วงเดิม (ไม่ใช่หน้ารายการสมุดรายวัน)
+  await step('delete from ledger 1012: delete a voucher opened from the ledger → back to the same ledger, same date range', async () => {
+    const me = await (await page.request.get(BASE + '/api/v1/auth/me')).json();
+    const wd = me.work_date ?? new Date().toISOString().slice(0, 10);
+    const from = `${wd.slice(0, 4)}-01-01`;
+    const bs = await (await page.request.get(BASE + '/api/v1/gl/books')).json();
+    const accts = await (await page.request.get(BASE + '/api/v1/gl/accounts')).json();
+    const post = accts.filter((a) => !a.is_control && a.status === 'A');
+    const a1 = post.find((a) => a.account_no.startsWith('111')) ?? post[0], a2 = post.find((a) => a !== a1 && a.account_no.startsWith('3')) ?? post.find((a) => a !== a1);
+    if (!a1 || !a2) throw new Error('demo chart has no postable accounts');
+    const desc = 'smoke ลบแล้วกลับแยกประเภท ' + Date.now();
+    const r = await page.request.post(BASE + '/api/v1/gl/journals', { data: { journal_book_id: (bs.find((b) => b.code === '00') ?? bs[0]).id, voucher_date: wd, description: desc,
+      lines: [{ account_id: a1.id, debit: '1.00', description: desc }, { account_id: a2.id, credit: '1.00', description: desc }] } });
+    if (!r.ok()) throw new Error('create voucher ' + r.status() + ' ' + (await r.text()).slice(0, 200));
+    const ledger = `/reports/ledger?account_id=${a1.id}&from=${from}&to=${wd}`;
+    await page.goto(BASE + ledger);
+    const row = page.locator('tr.row-open', { hasText: desc });
+    await row.first().waitFor({ timeout: 15000 });
+    await row.first().click();
+    await page.waitForURL(/\/gl\/journals\/[0-9a-f-]{36}$/);
+    await page.getByRole('button', { name: /ลบ/ }).filter({ hasText: 'Alt+D' }).click();
+    await page.locator('.modal input:visible').last().fill('ทดสอบ smoke');
+    await page.getByRole('button', { name: 'ยกเลิกและลบเอกสาร' }).click();
+    await page.waitForURL((u) => u.pathname === '/reports/ledger', { timeout: 10000 });
+    const u = new URL(page.url());
+    if (u.searchParams.get('from') !== from || u.searchParams.get('to') !== wd) throw new Error('ledger range changed: ' + u.search);
+    // หน้าแยกประเภทโหลดใหม่ทันที — ไม่มีแถวของใบที่ลบแม้แวบเดียว (ไม่ใช้ข้อมูลเก่าในเครื่อง)
+    let seen = 0;
+    for (let k = 0; k < 40; k++) { if (await page.locator('tr.row-open', { hasText: desc }).count()) seen++; if (await page.locator('tr.row-open').count()) break; await page.waitForTimeout(50); }
+    await page.waitForSelector('tr.row-open');
+    if (seen || await page.locator('tr.row-open', { hasText: desc }).count()) throw new Error('deleted voucher still listed in the ledger');
+    await shot('16c-delete-back-to-ledger');
+  });
   await step('company', async () => { await page.goto(BASE + '/settings/company'); await page.waitForSelector('.card .field input'); await shot('17-company'); });
   // แท็บย่อยตามหัวข้อ (เจ้าของ 10/12/2569 · docs/18 ข้อ 6): ช่องในแท็บอื่นซ่อนอยู่ ต้องกดแท็บก่อน · จำแท็บล่าสุด
   await step('tabs 1012: AI settings — guidance field is reached via its tab, save button on top, last tab remembered', async () => {
