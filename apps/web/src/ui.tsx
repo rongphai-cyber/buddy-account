@@ -441,6 +441,8 @@ export function DateInput({ value, onChange, id, disabled, invalid, autoFocus }:
   return (
     <span className="date-in" ref={box}>
       <input id={id} value={txt} disabled={disabled} autoFocus={autoFocus} aria-invalid={invalid || undefined} placeholder={ys === 'B' ? 'วว/ดด/ปปปป' : 'dd/mm/yyyy'} inputMode="numeric"
+        // เข้าช่องวันที่ (หลังบันทึก+ใหม่ / Enter / Tab) → เลือกทั้งช่อง เคอร์เซอร์อยู่หน้าสุด คีย์ทับได้ทันทีไม่ต้องลบ (เจ้าของ 10/12/2569)
+        onFocus={(e) => { const el = e.currentTarget; setTimeout(() => { if (document.activeElement === el) el.setSelectionRange(0, el.value.length, 'backward'); }, 0); }}
         onChange={(e) => setTxt(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit(); else if (e.key === 'F4' || (e.altKey && e.key === 'ArrowDown')) { e.preventDefault(); setOpen(true); } }} />
       <button type="button" className="cal-btn" tabIndex={-1} disabled={disabled} title="เลือกจากปฏิทิน (F4)" aria-label="เลือกจากปฏิทิน" onClick={() => setOpen((x) => !x)}>📅</button>
       <span className="cal" aria-hidden="true">{ys === 'B' ? 'พ.ศ.' : 'ค.ศ.'}</span>
