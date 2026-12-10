@@ -539,7 +539,8 @@ require('fs').mkdirSync(OUT, { recursive: true });
   });
   await step('month-end VAT closing fill (S-ME-01, not saved)', async () => {
     await page.goto(await jvNew());
-    await page.getByTitle('ปรับปรุงภาษีมูลค่าเพิ่มประจำเดือน').click({ timeout: 15000 });
+    // ปุ่มอยู่บนแถบเครื่องมือ เฉพาะสมุดรายวันทั่วไป + บริษัทจด VAT (เจ้าของ 10/12/2569 · เดิมปุ่ม % ข้างเลขที่)
+    await page.locator('.toolbar button:has-text("ปรับปรุง VAT ประจำเดือน")').click({ timeout: 15000 });
     await page.waitForSelector('.modal', { timeout: 10000 });
     await page.getByRole('button', { name: 'เติมรายการ' }).click();
     // เดือนที่ปิดภาษีแล้วไม่มียอดคงเหลือ → ระบบแจ้งเตือนแทนการเติมรายการ

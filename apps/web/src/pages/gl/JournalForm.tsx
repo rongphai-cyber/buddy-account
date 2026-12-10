@@ -16,6 +16,7 @@ import { LineNoteButton, LineNotePreview, useLineNoteHotkey } from '../../compon
 import { useDocEdit } from '../../components/DocEdit';
 import { DocActions } from '../../components/DocPrint';
 import { DocVatTab, DocWhtList } from '../../components/DocTaxTabs';
+import { useVatAt } from '../../components/VatHistory';
 import { JvChequeTab, JvVatTab, vatPayload, WhtTab, whtPayload, type VatDraft, type WhtDraft } from './JvLinks';
 import { TemplateForm, templateToLines, useTemplates } from './Templates';
 import { JournalPicker } from '../../components/JournalPicker';
@@ -326,6 +327,9 @@ export function JournalFormPage() {
   const linkInfo = { id: id ?? null, no: doc.data?.voucher_no ?? '', date: String(h.voucher_date).slice(0, 10) };
   const issueLines = new Set(((err as { issues?: Array<{ line?: number }> })?.issues ?? []).map((i) => i.line).filter((x) => x !== undefined));
   const book = books.data?.find((b) => b.id === h.journal_book_id);
+  // ปรับปรุง VAT ประจำเดือน: เฉพาะสมุดรายวันทั่วไป (00/JV) ใบใหม่ และบริษัทจด VAT ณ วันที่ใบสำคัญ — ย้ายจากปุ่ม % ข้างเลขที่ขึ้นแถบเครื่องมือ (เจ้าของ 10/12/2569)
+  const vatAtDate = useVatAt(isNew ? h.voucher_date : null);
+  const canVatClose = isNew && editable && !!book && (book.code === '00' || book.prefix?.toUpperCase() === 'JV') && vatAtDate.data?.registered === true;
   const j = doc.data;
   /** ใบสำคัญที่ระบบลงจากเอกสาร (แก้ที่เอกสารต้นทาง) */
   const fromDoc = !!j?.source_header_id && !j.editable;
@@ -366,7 +370,8 @@ export function JournalFormPage() {
             del={j && !j.source_header_id && (!j.source_module || j.source_module === 'GL') ? { cancelled: j.doc_status === 'C', cancelUrl: `/api/v1/gl/journals/${id}/cancel`, listPath: '/gl/journals', docNo: j.voucher_no } : undefined} />
         </div>
         <div className="tb-group">{editable && <AiBillButton target="journal" party="none" onApply={applyBill} />}<button onClick={() => leave(`/gl/journals${h.journal_book_id ? `?book=${h.journal_book_id}` : ''}`)} title="กลับไปรายการ (Esc)">รายการ <kbd>Esc</kbd></button>
-          {can('add') && <button onClick={() => leave('/gl/journals/import')} title="นำเข้าใบสำคัญหลายใบจากแฟ้ม Excel (สมุดรายวันทุกเล่ม)">⬆ นำเข้า Excel</button>}</div>
+          {can('add') && <button onClick={() => leave('/gl/journals/import')} title="นำเข้าใบสำคัญหลายใบจากแฟ้ม Excel (สมุดรายวันทุกเล่ม)">⬆ นำเข้า Excel</button>}
+          {canVatClose && <button onClick={() => setVatAsk(true)} title="เติมรายการปิดภาษีขาย/ภาษีซื้อเข้าภาษีค้างจ่าย (หรือขอคืน) ของเดือนที่เลือก">% ปรับปรุง VAT ประจำเดือน</button>}</div>
       </div>
       {needBook && <BookChooser title="เลือกสมุดรายวัน" hint="ใบสำคัญนี้บันทึกลงสมุดไหน — เลขที่ใบสำคัญและต้นแบบรายการเป็นไปตามสมุดที่เลือก"
         items={books.data!.map((b) => ({ id: b.id, code: b.prefix, name: b.name_th, color: bookColor(b) }))}
@@ -396,7 +401,6 @@ export function JournalFormPage() {
                   : <input readOnly value={j?.voucher_no ?? ''} className="mono" />}
                 {isNew && <button type="button" className="icon-btn" onClick={() => setTplPick('')} title="เลือกต้นแบบวิธีการบันทึก (F4)">🔍</button>}
                 {isNew && <button type="button" className="icon-btn" onClick={() => setCopyPick(true)} title="คัดลอกรายการจากใบสำคัญอื่น (Ctrl+F6)">📋</button>}
-                {isNew && <button type="button" className="icon-btn" onClick={() => setVatAsk(true)} title="ปรับปรุงภาษีมูลค่าเพิ่มประจำเดือน">%</button>}
               </span>
             </Field>
             <Field label="อ้างอิง"><input value={h.reference} maxLength={30} onChange={(e) => { setDirty(true); setH({ ...h, reference: e.target.value }); }} /></Field>
