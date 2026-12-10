@@ -106,7 +106,7 @@ export function JournalFormPage() {
   const can = useCan('GL.JNL');
   const editBase = (isNew ? can('add') : can('edit')) && (isNew || !!doc.data?.editable);
   // ใบสำคัญที่บันทึกแล้ว: ดูอย่างเดียวจนกด แก้ไข (Alt+E) · Enter ช่องสุดท้าย = ถามบันทึก (ข้อกำหนดเจ้าของ)
-  const ed = useDocEdit({ id, allowed: !isNew && editBase, dirty, word: 'ใบสำคัญ', onSave: (n) => void save(!!n), onDiscard: () => { void qc.refetchQueries({ queryKey: ['journal', id] }); setDirty(false); } });
+  const ed = useDocEdit({ id, allowed: !isNew && editBase, dirty, word: 'ใบสำคัญ', preferNew: true, onSave: (n) => void save(!!n), onDiscard: () => { void qc.refetchQueries({ queryKey: ['journal', id] }); setDirty(false); } });
   // ใบใหม่ที่ยังไม่รู้สมุด (เปิดจากแถบ "ทุกสมุดรายวัน"): เลือกสมุดก่อน — ฟอร์มล็อกทั้งใบจนกว่าจะเลือก (เจ้าของ 03/12/2569 · docs/18 ข้อ 3)
   const needBook = isNew && !h.journal_book_id && (books.data?.length ?? 0) > 1;
   const editable = editBase && !ed.locked && !needBook;

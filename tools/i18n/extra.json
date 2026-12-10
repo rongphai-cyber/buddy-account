@@ -5844,5 +5844,7 @@
  "ยอดบัญชีต่างจากแฟ้มภาษี {0} บาท — ตรวจใบสำคัญที่ลงบัญชีนี้ในเดือนนั้น": "GL differs from the tax register by {0} THB — check the vouchers posted to this account in that month",
  "ต้องยื่น {0} รายการ{1}": "{0} filing(s) due{1}",
  " (เลยกำหนด {0})": " ({0} overdue)",
- "(เลยกำหนด {0})": "({0} overdue)"
+ "(เลยกำหนด {0})": "({0} overdue)",
+ "· ใบใหม่ที่ยังไม่คีย์ กด Esc = ออกไปหน้ารายการ": "· On a blank new voucher, Esc = back to the list",
+ "← → หรือ Tab เลือกปุ่ม · Enter กดปุ่มที่เลือก · Esc กลับไปแก้{0}": "← → or Tab to choose a button · Enter to press it · Esc to go back{0}"
 }

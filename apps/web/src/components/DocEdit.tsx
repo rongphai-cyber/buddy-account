@@ -13,13 +13,15 @@ import { confirmLeave, markClean, useUnsaved } from '../unsaved';
  * - back(รายการ) = Esc / ปุ่ม "รายการ": ใบใหม่ที่ยังไม่ได้คีย์อะไร = กลับรายการเลย · คีย์แล้ว = ถามครั้งเดียว "ยกเลิกเอกสารใหม่ที่ยังไม่บันทึก?" ·
  *   ใบที่บันทึกแล้ว = กลับรายการ (กำลังแก้ค้าง = ถามบันทึก/ทิ้ง ตามด่านกลาง)
  */
-export function useDocEdit({ id, allowed, dirty, onSave, onDiscard, reset, word = 'เอกสาร', noNew }: {
+export function useDocEdit({ id, allowed, dirty, onSave, onDiscard, reset, word = 'เอกสาร', noNew, preferNew }: {
   id: string | undefined; allowed: boolean; dirty: boolean;
   onSave: (andNew?: boolean) => void; onDiscard?: () => void;
   /** ล้างฟอร์มทั้งหมดเมื่อเลขที่เอกสารในเส้นทางเปลี่ยน (หัว รายการ ชำระ ฯลฯ — ไม่ใช่แค่หัว) */
   reset?: () => void;
   word?: string;
   /** หน้าที่ไม่มี "บันทึก+ใหม่" */ noNew?: boolean;
+  /** ใบใหม่: ปุ่มเริ่มต้น (Enter) ของหน้าต่าง "คีย์ครบแล้ว" = บันทึก + เพิ่มใบใหม่ (สมุดรายวัน · เจ้าของ 10/12/2569) — ไม่เพิ่มต่อก็ Esc ออกจากใบใหม่ว่างได้ */
+  preferNew?: boolean;
 }) {
   const nav = useNavigate();
   const [editing, setEditing] = useState(!id);
@@ -46,6 +48,7 @@ export function useDocEdit({ id, allowed, dirty, onSave, onDiscard, reset, word 
     ? <button disabled={!allowed} onClick={() => (locked ? start() : stop())} title={allowed ? (locked ? `เปิดให้แก้ไข${word}นี้` : 'เลิกแก้ไข กลับเป็นดูอย่างเดียว') : `${word}นี้แก้ไขไม่ได้`}>{locked ? 'แก้ไข' : 'เลิกแก้ไข'} <kbd>Alt+E</kbd></button>
     : <button disabled title={`${word}ใหม่ยังไม่ได้บันทึก — แก้ไขได้หลังบันทึก`}>แก้ไข <kbd>Alt+E</kbd></button>;
   const save = (andNew?: boolean) => { setAsk(false); onSave(andNew); };
+  const newFirst = !!preferNew && !id && !noNew;
   /** เปลี่ยนหน้าเองหลังบันทึก/ทิ้งงาน — ไม่ให้ด่านงานค้างถามซ้ำหรือเลื่อนการเปลี่ยนหน้า */
   const go = (to: string) => { markClean(uid); nav(to, { replace: true }); };
   const back = (to: string) => {
@@ -62,11 +65,16 @@ export function useDocEdit({ id, allowed, dirty, onSave, onDiscard, reset, word 
     {ask && (
       <Modal title={`คีย์ครบแล้ว — บันทึก${word}?`} size="confirm" onClose={() => setAsk(false)} footer={<>
         <button onClick={() => setAsk(false)}>กลับไปแก้ <kbd>Esc</kbd></button>
-        {!noNew && <button onClick={() => save(true)}>บันทึก + เพิ่มใบใหม่</button>}
-        <button className="primary" autoFocus onClick={() => save()}>บันทึก <kbd>Enter</kbd></button>
+        {newFirst ? <>
+          <button onClick={() => save()}>บันทึก</button>
+          <button className="primary" autoFocus onClick={() => save(true)}>บันทึก + เพิ่มใบใหม่ <kbd>Enter</kbd></button>
+        </> : <>
+          {!noNew && <button onClick={() => save(true)}>บันทึก + เพิ่มใบใหม่</button>}
+          <button className="primary" autoFocus onClick={() => save()}>บันทึก <kbd>Enter</kbd></button>
+        </>}
       </>}>
         <p>{id ? `บันทึกการแก้ไข${word}นี้` : `บันทึก${word}ใหม่`}{noNew ? '' : ' หรือบันทึกแล้วเริ่มใบถัดไปทันที'}</p>
-        <p className="hint">← → หรือ Tab เลือกปุ่ม · Enter กดปุ่มที่เลือก · Esc กลับไปแก้</p>
+        <p className="hint">← → หรือ Tab เลือกปุ่ม · Enter กดปุ่มที่เลือก · Esc กลับไปแก้{newFirst ? ' · ใบใหม่ที่ยังไม่คีย์ กด Esc = ออกไปหน้ารายการ' : ''}</p>
       </Modal>
     )}
     {leaveTo && (

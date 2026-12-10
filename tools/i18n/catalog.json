@@ -210,7 +210,7 @@
 },
 {
 "th": "บันทึก",
-"n": 120,
+"n": 121,
 "files": [
 "apps/web/src/unsaved.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -14263,6 +14263,13 @@
 ]
 },
 {
+"th": "บันทึก + เพิ่มใบใหม่",
+"n": 2,
+"files": [
+"apps/web/src/components/DocEdit.tsx"
+]
+},
+{
 "th": "บันทึก {0} แล้ว (ไม่ลงบัญชี)",
 "n": 2,
 "files": [
@@ -26754,6 +26761,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalImport.tsx"
+]
+},
+{
+"th": "· ใบใหม่ที่ยังไม่คีย์ กด Esc = ออกไปหน้ารายการ",
+"n": 1,
+"files": [
+"apps/web/src/components/DocEdit.tsx"
 ]
 },
 {
@@ -42868,13 +42882,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalForm.tsx"
-]
-},
-{
-"th": "บันทึก + เพิ่มใบใหม่",
-"n": 1,
-"files": [
-"apps/web/src/components/DocEdit.tsx"
 ]
 },
 {
@@ -83226,7 +83233,7 @@
 ]
 },
 {
-"th": "← → หรือ Tab เลือกปุ่ม · Enter กดปุ่มที่เลือก · Esc กลับไปแก้",
+"th": "← → หรือ Tab เลือกปุ่ม · Enter กดปุ่มที่เลือก · Esc กลับไปแก้{0}",
 "n": 1,
 "files": [
 "apps/web/src/components/DocEdit.tsx"
