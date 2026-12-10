@@ -327,6 +327,15 @@ export function JournalFormPage() {
   const linkInfo = { id: id ?? null, no: doc.data?.voucher_no ?? '', date: String(h.voucher_date).slice(0, 10) };
   const issueLines = new Set(((err as { issues?: Array<{ line?: number }> })?.issues ?? []).map((i) => i.line).filter((x) => x !== undefined));
   const book = books.data?.find((b) => b.id === h.journal_book_id);
+  // คำอธิบายที่เคยคีย์ — แนะนำในช่องคำอธิบาย (เจ้าของ 10/12/2569)
+  const descs = useQuery({ queryKey: ['jv-descs', h.journal_book_id], enabled: editable, staleTime: 5 * 60_000, queryFn: () => api.get<{ rows: string[] }>('/api/v1/gl/journal-descriptions', { book: h.journal_book_id || undefined }) });
+  // ต้องเลือกเลขที่บัญชีก่อนคีย์จำนวนเงิน (คลิกเมาส์ข้ามไปช่องเงินได้ → พากลับช่องเลขที่บัญชี · เจ้าของ 10/12/2569)
+  const needAccount = (l: { key: number; account_id: string | null }) => (e: { currentTarget: HTMLInputElement }) => {
+    if (l.account_id || !editable) return;
+    e.currentTarget.blur();
+    toast('เลือกเลขที่บัญชีของบรรทัดนี้ก่อน แล้วจึงคีย์จำนวนเงิน', 'bad');
+    setTimeout(() => gridRef.current?.querySelector<HTMLInputElement>(`tr[data-k="${l.key}"] .lk-in input`)?.focus(), 10);
+  };
   // ปรับปรุง VAT ประจำเดือน: เฉพาะสมุดรายวันทั่วไป (00/JV) ใบใหม่ และบริษัทจด VAT ณ วันที่ใบสำคัญ — ย้ายจากปุ่ม % ข้างเลขที่ขึ้นแถบเครื่องมือ (เจ้าของ 10/12/2569)
   const vatAtDate = useVatAt(isNew ? h.voucher_date : null);
   const canVatClose = isNew && editable && !!book && (book.code === '00' || book.prefix?.toUpperCase() === 'JV') && vatAtDate.data?.registered === true;
@@ -404,7 +413,8 @@ export function JournalFormPage() {
               </span>
             </Field>
             <Field label="อ้างอิง"><input value={h.reference} maxLength={30} onChange={(e) => { setDirty(true); setH({ ...h, reference: e.target.value }); }} /></Field>
-            <Field label="คำอธิบาย"><input id="jv-desc" value={h.description} maxLength={200} onChange={(e) => setHeadDescription(e.target.value)} title="ใช้เป็นคำอธิบายรายการของทุกบรรทัด (แก้รายบรรทัดได้) — แสดงในบัญชีแยกประเภท" /></Field>
+            <Field label="คำอธิบาย"><input id="jv-desc" list={editable ? 'jv-desc-list' : undefined} autoComplete="off" value={h.description} maxLength={200} onChange={(e) => setHeadDescription(e.target.value)} title="ใช้เป็นคำอธิบายรายการของทุกบรรทัด (แก้รายบรรทัดได้) — แสดงในบัญชีแยกประเภท · คีย์บางคำ ระบบแนะนำคำอธิบายที่เคยคีย์ (เลือก หรือคีย์ใหม่ก็ได้)" />
+              {editable && <datalist id="jv-desc-list">{(descs.data?.rows ?? []).map((x) => <option key={x} value={x} />)}</datalist>}</Field>
         </div>
       </fieldset>
       {/* แท็บคลิกดูได้เสมอ (ข้อกำหนดเจ้าของ 31/10/2569) — ภาษีและเช็คเป็นระบบแยกจากรายการบัญชี */}
@@ -431,8 +441,8 @@ export function JournalFormPage() {
                         </select>
                       </td>
                       <td><div className="desc-cell"><input value={l.description} maxLength={200} onChange={(e) => setLine(l.key, { description: e.target.value })} aria-label="คำอธิบายรายการ" placeholder={h.description || undefined} /><LineNoteButton note={l.line_note} print={l.line_note_print} disabled={!editable} label={l.description} onChange={(v) => setLine(l.key, v)} /></div><LineNotePreview note={l.line_note} print={l.line_note_print} /></td>
-                      <td><MoneyInput value={l.debit} onChange={(v) => setLine(l.key, { debit: v, credit: v ? '' : l.credit })} onNegative={() => flipLine(l.key)} data-side="debit" aria-label={`เดบิต บรรทัด ${i + 1}`} /></td>
-                      <td><MoneyInput value={l.credit} onChange={(v) => setLine(l.key, { credit: v, debit: v ? '' : l.debit })} onNegative={() => flipLine(l.key)} data-credit="" data-side="credit" aria-label={`เครดิต บรรทัด ${i + 1}`} {...(i === lines.length - 1 ? { 'data-last': '' } : {})} /></td>
+                      <td><MoneyInput value={l.debit} onChange={(v) => setLine(l.key, { debit: v, credit: v ? '' : l.credit })} onNegative={() => flipLine(l.key)} onFocus={needAccount(l)} data-side="debit" aria-label={`เดบิต บรรทัด ${i + 1}`} /></td>
+                      <td><MoneyInput value={l.credit} onChange={(v) => setLine(l.key, { credit: v, debit: v ? '' : l.debit })} onNegative={() => flipLine(l.key)} onFocus={needAccount(l)} data-credit="" data-side="credit" aria-label={`เครดิต บรรทัด ${i + 1}`} {...(i === lines.length - 1 ? { 'data-last': '' } : {})} /></td>
                       <td><button type="button" className="icon-btn" tabIndex={-1} onClick={() => delLine(l.key)} title="ลบบรรทัด">✕</button></td>
                     </tr>
                   );

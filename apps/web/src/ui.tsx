@@ -509,7 +509,7 @@ export function MoneyInput({ value, onChange, onNegative, disabled, invalid, cla
   const shown = focus ? draft : value ? fmt(value, { blankZero: true }) : '';
   return (
     <input {...rest} ref={box} className={cx('num', className)} inputMode="decimal" value={shown} disabled={disabled} aria-invalid={invalid || undefined}
-      onFocus={(e) => { setFocus(true); setDraft(value && parseFloat(value) !== 0 ? value : ''); const el = e.target; setTimeout(() => { if (document.activeElement === el) el.select(); }, 0); }}
+      onFocus={(e) => { setFocus(true); setDraft(value && parseFloat(value) !== 0 ? value : ''); const el = e.target; setTimeout(() => { if (document.activeElement === el) el.select(); }, 0); (rest.onFocus as ((e: RFE<HTMLInputElement>) => void) | undefined)?.(e); }}
       onBlur={() => { setFocus(false); const v = parseInput(draft); onChange(v === null ? (value ?? '') : v.isZero() ? '' : v.toFixed(2)); if (v?.isNegative() && onNegative) onNegative(); }}
       onChange={(e) => {
         // ส่งค่าทันทีที่พิมพ์ (ไม่รอออกจากช่อง) — กด F9 ขณะอยู่ในช่องแล้วบันทึกค่าที่เพิ่งพิมพ์

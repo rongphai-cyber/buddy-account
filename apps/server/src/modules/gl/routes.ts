@@ -259,6 +259,21 @@ export function glRoutes(app: FastifyInstance, db: Db) {
   });
 
   /* ---------------------------------------------------------------- ใบสำคัญ (บทที่ 15 S-GL-02) */
+  /** คำอธิบายที่เคยคีย์ในใบสำคัญ (ใบที่คีย์เอง ไม่รวมใบจากเอกสาร) — สมุดเล่มเดียวกันก่อน ล่าสุดก่อน · ช่องคำอธิบายแนะนำให้เลือก (เจ้าของ 10/12/2569) */
+  app.get('/api/v1/gl/journal-descriptions', async (req) => {
+    const a = requireCompany(req);
+    const q = parse(z.object({ book: uuid.optional() }), req.query);
+    const rows = (await sql<{ description: string }>`
+      SELECT description FROM (
+        SELECT btrim(j.description) AS description, max(j.voucher_date) AS last, coalesce(bool_or(j.journal_book_id = ${q.book ?? null}::uuid), false) AS same
+          FROM gl_journal j
+         WHERE j.company_id = ${a.companyId} AND j.deleted_at IS NULL AND j.source_header_id IS NULL
+           AND j.description IS NOT NULL AND btrim(j.description) <> '' AND j.voucher_date >= current_date - 1095
+         GROUP BY btrim(j.description)) x
+      ORDER BY same DESC, last DESC, description LIMIT 300`.execute(db)).rows;
+    return { rows: rows.map((r) => r.description) };
+  });
+
   app.get('/api/v1/gl/journals', async (req) => {
     const a = requireCompany(req);
     const q = parse(z.object({
