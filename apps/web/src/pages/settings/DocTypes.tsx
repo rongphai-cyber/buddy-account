@@ -32,7 +32,6 @@ export function DocTypesPage() {
   const [q, setQ] = useState('');
   const [edit, setEdit] = useState<string | 'new' | null>(null);
   const [mod, setMod] = useState('');
-  const rs = useRowSelect(list.data);
   const reload = () => qc.invalidateQueries({ queryKey: ['doc-types'] });
   const groups = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -42,6 +41,10 @@ export function DocTypesPage() {
     return [...m.entries()].sort(([a], [b]) => Object.keys(MODULE_TH).indexOf(a) - Object.keys(MODULE_TH).indexOf(b));
   }, [list.data, q]);
   const shown = mod ? groups.filter(([m]) => m === mod) : groups;
+  // แถวที่เลือก/ชี้ นับต่อเนื่องทุกกลุ่มตามลำดับบนจอ (เจ้าของ 10/12/2569: เดิมนับใหม่ทุกกลุ่ม → แถบเทาขึ้น 3 แถวพร้อมกัน และปุ่มแก้ไข/ลบชี้ผิดเอกสาร)
+  const flat = useMemo(() => shown.flatMap(([, r]) => r), [shown]);
+  const pos = new Map(flat.map((r, i) => [r.id, i]));
+  const rs = useRowSelect(flat);
   return (
     <div className="page" data-tone="setup">
       <PageHead eyebrow="เริ่มระบบ › กำหนดเลขที่เอกสาร" title="กำหนดเลขที่เอกสาร"
@@ -56,8 +59,8 @@ export function DocTypesPage() {
           {shown.map(([mod, rows]) => (
             <tbody key={mod}>
               <tr className="group-row"><td colSpan={8}><b>{MODULE_TH[mod] ?? mod}</b></td></tr>
-              {rows.map((r, i) => (
-                <tr key={r.id} className={cx('row-open', rs.cls(i))} onMouseEnter={rs.hover(i)} tabIndex={0} onClick={() => setEdit(r.id)} onKeyDown={(e) => e.key === 'Enter' && setEdit(r.id)}>
+              {rows.map((r) => (
+                <tr key={r.id} className={cx('row-open', rs.cls(pos.get(r.id)!))} onMouseEnter={rs.hover(pos.get(r.id)!)} tabIndex={0} onClick={() => setEdit(r.id)} onKeyDown={(e) => e.key === 'Enter' && setEdit(r.id)}>
                   <td className="mono">{r.doc_class}</td><td>{r.name_th}{r.account_count > 0 && <span className="muted small"> · บัญชีเฉพาะ {r.account_count}</span>}</td><td className="muted">{r.name_en}</td>
                   <td className="mono"><b>{r.no_format && !checkDocNoFormat(r.code, r.no_format) ? docNoPatternPreview(r.code, r.no_format, todayIso()) : formatDocNo(r.code, r.next_no)}</b></td><td>{r.book_code ? `${r.book_code} ${r.book_name}` : <span className="muted">ไม่ลงบัญชี</span>}</td>
                   <td className="mono">{r.department_code}</td><td className="r">{Number(r.doc_count).toLocaleString()}</td><td>{r.status === 'A' ? <Pill tone="n">ใช้งาน</Pill> : <Pill tone="x">เลิกใช้</Pill>}</td>

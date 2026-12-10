@@ -1207,6 +1207,20 @@ require('fs').mkdirSync(OUT, { recursive: true });
     if (!ys.some((y) => y.jn > 0 && y.text.includes('ใบสำคัญ'))) throw new Error('no year shows its voucher count');
     await shot('16b-221-periods-contents');
   });
+  // เจ้าของ 10/12/2569: ชี้เมาส์แถวในรายการเลขที่เอกสาร (แบ่งกลุ่ม) → แถบเทาแถวเดียว และ "เลือก:" ตรงกับแถวที่ชี้
+  await step('doc-types hover 1012: one grey row across groups, "เลือก:" names the hovered row', async () => {
+    await page.goto(BASE + '/settings/doc-types');
+    await page.waitForSelector('tr.row-open');
+    const rows = page.locator('tbody').nth(1).locator('tr.row-open');
+    const target = (await rows.count()) > 3 ? rows.nth(3) : rows.last();
+    await target.hover();
+    await page.waitForTimeout(150);
+    const sel = await page.locator('tr.row-open.sel').count();
+    if (sel !== 1) throw new Error(`expected 1 highlighted row, got ${sel}`);
+    const name = (await target.locator('td').nth(1).innerText()).split(' · ')[0].trim();
+    const picked = await page.locator('.hint b').first().innerText();
+    if (!picked.includes(name)) throw new Error(`hovered "${name}" but bar says "${picked}"`);
+  });
   await step('company', async () => { await page.goto(BASE + '/settings/company'); await page.waitForSelector('.card .field input'); await shot('17-company'); });
   // แท็บย่อยตามหัวข้อ (เจ้าของ 10/12/2569 · docs/18 ข้อ 6): ช่องในแท็บอื่นซ่อนอยู่ ต้องกดแท็บก่อน · จำแท็บล่าสุด
   await step('tabs 1012: AI settings — guidance field is reached via its tab, save button on top, last tab remembered', async () => {
