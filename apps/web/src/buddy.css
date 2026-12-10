@@ -705,3 +705,12 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .tax-track td.st-late { background: color-mix(in srgb, var(--bad) 7%, transparent); }
 .tax-track td.st-soon { background: color-mix(in srgb, var(--warn) 8%, transparent); }
 .tax-track td.tax-cell:hover, .tax-track td.tax-cell:focus { outline: 2px solid color-mix(in srgb, var(--tone) 45%, transparent); outline-offset: -2px; }
+
+/* ช่องคำอธิบาย: คำอธิบายใบล่าสุดเป็นตัวอักษรสีเทาเอียง (เจ้าของ 10/12/2569) · หน้าต่างคำอธิบายมาตรฐาน */
+input.ghost-hint::placeholder { color: #9a98a8; font-style: italic; opacity: 1; }
+.std-text > input { width: 100%; margin-bottom: 10px; }
+.std-text-list { list-style: none; margin: 0 0 8px; padding: 0; max-height: 50vh; overflow: auto; border: 1px solid var(--line, #d9d6e6); border-radius: 8px; }
+.std-text-list li { display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-bottom: 1px solid var(--line, #eceaf3); }
+.std-text-list li:last-child { border-bottom: 0; }
+.std-text-list li.on { background: #efeafd; }
+.std-text-use { flex: 1; text-align: left; background: none; border: 0; padding: 8px 4px; box-shadow: none; cursor: pointer; white-space: normal; }

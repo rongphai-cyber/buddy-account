@@ -633,7 +633,7 @@
 },
 {
 "th": "ลบ",
-"n": 65,
+"n": 66,
 "files": [
 "apps/web/src/readonly.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -641,6 +641,7 @@
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/components/ItemImages.tsx",
 "apps/web/src/components/MasterBar.tsx",
+"apps/web/src/components/StdText.tsx",
 "apps/web/src/components/VatHistory.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
@@ -724,7 +725,7 @@
 },
 {
 "th": "ปิด",
-"n": 60,
+"n": 61,
 "files": [
 "apps/web/src/ui.tsx",
 "apps/web/src/components/AiBill.tsx",
@@ -733,6 +734,7 @@
 "apps/web/src/components/ItemImages.tsx",
 "apps/web/src/components/ListExport.tsx",
 "apps/web/src/components/ModuleSwitches.tsx",
+"apps/web/src/components/StdText.tsx",
 "apps/web/src/components/SubstituteReceipt.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/docs/Cheques.tsx",
@@ -8623,6 +8625,15 @@
 ]
 },
 {
+"th": "กำลังโหลด…",
+"n": 3,
+"files": [
+"apps/web/src/components/StdText.tsx",
+"apps/web/src/pages/provider/OnlineUsers.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "กำหนดบริษัทใหม่",
 "n": 3,
 "files": [
@@ -12161,14 +12172,6 @@
 "files": [
 "apps/web/src/components/StylePicker.tsx",
 "apps/web/src/components/ThemePicker.tsx"
-]
-},
-{
-"th": "กำลังโหลด…",
-"n": 2,
-"files": [
-"apps/web/src/pages/provider/OnlineUsers.tsx",
-"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -16582,6 +16585,14 @@
 "files": [
 "apps/server/src/modules/reports/fa.ts",
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "ลบ {0}",
+"n": 2,
+"files": [
+"apps/web/src/components/Attachments.tsx",
+"apps/web/src/components/StdText.tsx"
 ]
 },
 {
@@ -21252,6 +21263,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Cheques.tsx"
+]
+},
+{
+"th": "+ เพิ่มเป็นคำอธิบายมาตรฐาน",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
 ]
 },
 {
@@ -26246,6 +26264,13 @@
 ]
 },
 {
+"th": "· ตัวอักษรสีเทา = คำอธิบายใบล่าสุด กด Enter ใช้ต่อ หรือคีย์ใหม่ทับได้เลย",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
 "th": "· ตามแฟ้มภาษี {0} บาท",
 "n": 1,
 "files": [
@@ -29424,6 +29449,13 @@
 ]
 },
 {
+"th": "ข้อความยาวเกิน 200 ตัวอักษร — ตัดให้สั้นลง",
+"n": 1,
+"files": [
+"apps/server/src/modules/std-text.ts"
+]
+},
+{
 "th": "ข้อความยาวเกิน 60,000 ตัวอักษร — บิลมีหลายหน้าเกินไป",
 "n": 1,
 "files": [
@@ -31307,6 +31339,27 @@
 ]
 },
 {
+"th": "คำอธิบายมาตรฐาน",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "คำอธิบายมาตรฐาน — {0}",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
+]
+},
+{
+"th": "คำอธิบายมาตรฐานของสมุดเล่มนี้ — เลือกใช้ / เพิ่ม / ลบ (F4)",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
 "th": "คำอธิบายยาวเกิน 200 ตัว",
 "n": 1,
 "files": [
@@ -31482,6 +31535,20 @@
 ]
 },
 {
+"th": "คีย์ข้อความคำอธิบายก่อน",
+"n": 1,
+"files": [
+"apps/server/src/modules/std-text.ts"
+]
+},
+{
+"th": "คีย์ข้อความคำอธิบายในช่องค้นหาก่อน แล้วกด Insert / + เพิ่ม",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
+]
+},
+{
 "th": "คีย์ข้อมูลผิด",
 "n": 1,
 "files": [
@@ -31514,6 +31581,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/DepositOpening.tsx"
+]
+},
+{
+"th": "คีย์บางคำเพื่อค้นหา หรือคีย์ข้อความใหม่แล้วกด Insert เพื่อเพิ่ม",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
 ]
 },
 {
@@ -32795,6 +32869,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ค้นหาคำอธิบายมาตรฐาน",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
 ]
 },
 {
@@ -49850,6 +49931,13 @@
 ]
 },
 {
+"th": "มีคำอธิบาย \"{0}\" อยู่แล้ว — เลือกใช้จากรายการได้เลย",
+"n": 1,
+"files": [
+"apps/server/src/modules/std-text.ts"
+]
+},
+{
 "th": "มีคำเตือน {0} รายการ (บันทึกได้)",
 "n": 1,
 "files": [
@@ -53168,6 +53256,13 @@
 ]
 },
 {
+"th": "ยังไม่ได้กำหนดคำอธิบายมาตรฐานของ{0} — คีย์ข้อความในช่องด้านบน แล้วกด Insert เพื่อเพิ่ม",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
+]
+},
+{
 "th": "ยังไม่ได้กำหนดจุดสั่งซื้อ",
 "n": 1,
 "files": [
@@ -55615,6 +55710,13 @@
 "n": 1,
 "files": [
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "รหัสหน้าจอไม่ถูกต้อง",
+"n": 1,
+"files": [
+"apps/server/src/modules/std-text.ts"
 ]
 },
 {
@@ -58761,6 +58863,20 @@
 ]
 },
 {
+"th": "ลบ \"{0}\" ออกจากคำอธิบายมาตรฐานแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
+]
+},
+{
+"th": "ลบ \"{0}\" ออกจากรายการคำอธิบายมาตรฐาน? (ใบสำคัญที่ใช้คำนี้ไปแล้วไม่เปลี่ยน)",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
+]
+},
+{
 "th": "ลบ (ที่ยกเลิกแล้ว)",
 "n": 1,
 "files": [
@@ -58786,13 +58902,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/Jobs.tsx"
-]
-},
-{
-"th": "ลบ {0}",
-"n": 1,
-"files": [
-"apps/web/src/components/Attachments.tsx"
 ]
 },
 {
@@ -59108,6 +59217,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/FsLayouts.tsx"
+]
+},
+{
+"th": "ลบคำอธิบายมาตรฐาน",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
 ]
 },
 {
@@ -59542,6 +59658,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Serials.tsx"
+]
+},
+{
+"th": "ลบออกจากคำอธิบายมาตรฐาน",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
 ]
 },
 {
@@ -70997,6 +71120,13 @@
 ]
 },
 {
+"th": "เพิ่มคำอธิบายมาตรฐาน \"{0}\" แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
+]
+},
+{
 "th": "เพิ่มค่าจ้าง",
 "n": 1,
 "files": [
@@ -77983,6 +78113,13 @@
 ]
 },
 {
+"th": "ใช้ข้อความนี้",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
+]
+},
+{
 "th": "ใช้คำนวณวันครบกำหนดในบิลขาย",
 "n": 1,
 "files": [
@@ -78263,7 +78400,7 @@
 ]
 },
 {
-"th": "ใช้เป็นคำอธิบายรายการของทุกบรรทัด (แก้รายบรรทัดได้) — แสดงในบัญชีแยกประเภท · คีย์บางคำ ระบบแนะนำคำอธิบายที่เคยคีย์ (เลือก หรือคีย์ใหม่ก็ได้)",
+"th": "ใช้เป็นคำอธิบายรายการของทุกบรรทัด (แก้รายบรรทัดได้) — แสดงในบัญชีแยกประเภท{0} · F4/🔍 คำอธิบายมาตรฐาน",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalForm.tsx"
@@ -80402,6 +80539,20 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/stockcount.ts"
+]
+},
+{
+"th": "ไม่พบคำที่ค้นหา — กด Insert เพื่อเพิ่ม \"{0}\" เป็นคำอธิบายมาตรฐาน",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
+]
+},
+{
+"th": "ไม่พบคำอธิบายนี้ (อาจถูกลบไปแล้ว) — ปิดหน้าต่างแล้วเปิดใหม่",
+"n": 1,
+"files": [
+"apps/server/src/modules/std-text.ts"
 ]
 },
 {
@@ -83279,6 +83430,13 @@
 "n": 1,
 "files": [
 "apps/web/src/ui.tsx"
+]
+},
+{
+"th": "↑↓ เลือก · Enter ใช้คำที่เลือก · Insert เพิ่มข้อความที่คีย์ · ระบบไม่เก็บคำที่คีย์เอง มีเฉพาะคำที่กำหนดไว้ที่นี่",
+"n": 1,
+"files": [
+"apps/web/src/components/StdText.tsx"
 ]
 },
 {

@@ -5351,6 +5351,35 @@ COMMENT ON COLUMN tax_filing.deleted_at IS 'ลบแบบ soft delete (Express
 COMMENT ON COLUMN tax_filing.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
 CREATE INDEX ix_tax_filing_company_form_period ON tax_filing (company_id, form, period);
 
+-- md_std_text: คำอธิบายมาตรฐาน (เจ้าของ 10/12/2569 "ควรจะมีให้คีย์เป็นข้อความคำอธิบายของแต่ละหน้าจอไว้ เพื่อเรียกใช้ก็พอ ถ้าไม่ได้กำหนดไว้ก็ไม่ต้องเก็บข้อมูล") — ผู้ใช้กำหนดเองต่อหน้าจอ แล้วเลือกใช้ในช่องคำอธิบาย · ไม่เก็บประวัติคำที่คีย์  [Express: (คำอธิบายมาตรฐาน)]
+CREATE TABLE md_std_text (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  company_id uuid NOT NULL,
+  screen varchar(30) NOT NULL,
+  text varchar(200) NOT NULL,
+  created_at timestamptz DEFAULT now() NOT NULL,
+  created_by uuid,
+  updated_at timestamptz DEFAULT now() NOT NULL,
+  updated_by uuid,
+  row_version bigint DEFAULT 1 NOT NULL,
+  deleted_at timestamptz,
+  origin_device_id uuid,
+  PRIMARY KEY (id)
+);
+COMMENT ON TABLE md_std_text IS 'คำอธิบายมาตรฐาน (เจ้าของ 10/12/2569 "ควรจะมีให้คีย์เป็นข้อความคำอธิบายของแต่ละหน้าจอไว้ เพื่อเรียกใช้ก็พอ ถ้าไม่ได้กำหนดไว้ก็ไม่ต้องเก็บข้อมูล") — ผู้ใช้กำหนดเองต่อหน้าจอ แล้วเลือกใช้ในช่องคำอธิบาย · ไม่เก็บประวัติคำที่คีย์ | Express: (คำอธิบายมาตรฐาน)';
+COMMENT ON COLUMN md_std_text.id IS 'รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน)';
+COMMENT ON COLUMN md_std_text.company_id IS 'บริษัท';
+COMMENT ON COLUMN md_std_text.screen IS 'หน้าจอที่ใช้ เช่น GL.JNL.01 = สมุดรายวันเล่ม 01';
+COMMENT ON COLUMN md_std_text.text IS 'ข้อความคำอธิบาย';
+COMMENT ON COLUMN md_std_text.created_at IS 'เวลาสร้าง';
+COMMENT ON COLUMN md_std_text.created_by IS 'ผู้สร้าง [Express: CREBY]';
+COMMENT ON COLUMN md_std_text.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
+COMMENT ON COLUMN md_std_text.updated_by IS 'ผู้แก้ไขล่าสุด [Express: USERID]';
+COMMENT ON COLUMN md_std_text.row_version IS 'เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict)';
+COMMENT ON COLUMN md_std_text.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
+COMMENT ON COLUMN md_std_text.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
+CREATE UNIQUE INDEX uq_md_std_text_company_screen_text ON md_std_text (company_id, screen, text) WHERE deleted_at IS NULL;
+
 -- md_asset_account_group: กลุ่มบัญชีทรัพย์สิน  [Express: ISACC (ACCTYP='F')]
 CREATE TABLE md_asset_account_group (
   id uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -7561,6 +7590,12 @@ ALTER TABLE tax_filing ADD CONSTRAINT fk_tax_filing_created_by FOREIGN KEY (crea
 CREATE INDEX IF NOT EXISTS ix_fk_tax_filing_created_by ON tax_filing (created_by);
 ALTER TABLE tax_filing ADD CONSTRAINT fk_tax_filing_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_tax_filing_updated_by ON tax_filing (updated_by);
+ALTER TABLE md_std_text ADD CONSTRAINT fk_md_std_text_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_md_std_text_company_id ON md_std_text (company_id);
+ALTER TABLE md_std_text ADD CONSTRAINT fk_md_std_text_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_md_std_text_created_by ON md_std_text (created_by);
+ALTER TABLE md_std_text ADD CONSTRAINT fk_md_std_text_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_md_std_text_updated_by ON md_std_text (updated_by);
 ALTER TABLE md_asset_account_group ADD CONSTRAINT fk_md_asset_account_group_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_md_asset_account_group_company_id ON md_asset_account_group (company_id);
 ALTER TABLE md_asset_account_group ADD CONSTRAINT fk_md_asset_account_group_asset_account_id FOREIGN KEY (asset_account_id) REFERENCES gl_account(id) DEFERRABLE INITIALLY DEFERRED;
@@ -8028,6 +8063,7 @@ CREATE TRIGGER trg_fin_bank_rule_ver BEFORE UPDATE ON fin_bank_rule FOR EACH ROW
 CREATE TRIGGER trg_fin_bank_match_ver BEFORE UPDATE ON fin_bank_match FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_fin_bank_match_line_ver BEFORE UPDATE ON fin_bank_match_line FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_tax_filing_ver BEFORE UPDATE ON tax_filing FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
+CREATE TRIGGER trg_md_std_text_ver BEFORE UPDATE ON md_std_text FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_doc_commission_run_ver BEFORE UPDATE ON doc_commission_run FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_doc_commission_run_person_ver BEFORE UPDATE ON doc_commission_run_person FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_doc_commission_line_ver BEFORE UPDATE ON doc_commission_line FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
@@ -8324,6 +8360,7 @@ CREATE TRIGGER trg_gl_fs_line_rid BEFORE INSERT ON gl_fs_line FOR EACH ROW EXECU
 CREATE TRIGGER trg_tax_vat_entry_rid BEFORE INSERT ON tax_vat_entry FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_tax_wht_entry_rid BEFORE INSERT ON tax_wht_entry FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_tax_filing_rid BEFORE INSERT ON tax_filing FOR EACH ROW EXECUTE FUNCTION sync_row_id();
+CREATE TRIGGER trg_md_std_text_rid BEFORE INSERT ON md_std_text FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_md_asset_account_group_rid BEFORE INSERT ON md_asset_account_group FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_fa_asset_rid BEFORE INSERT ON fa_asset FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_fa_depreciation_rid BEFORE INSERT ON fa_depreciation FOR EACH ROW EXECUTE FUNCTION sync_row_id();

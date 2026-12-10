@@ -377,7 +377,9 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/gl/default-accounts': LOOKUP,
   'GET /api/v1/gl/chart-templates': LOOKUP, 'GET /api/v1/gl/chart-templates/:key': M('GL.ACC', 'read'), 'POST /api/v1/gl/chart-templates/:key/apply': M('GL.ACC', 'add'),
   'GET /api/v1/gl/books': LOOKUP, 'POST /api/v1/gl/books': M('GL.BOOK', 'add'), 'PUT /api/v1/gl/books/:id': M('GL.BOOK', 'edit'),
-  'GET /api/v1/gl/journals': M('GL.JNL', 'read'), 'GET /api/v1/gl/journals/:id': M('GL.JNL', 'read'), 'GET /api/v1/gl/journals-next-no': M('GL.JNL', 'read'), 'GET /api/v1/gl/journal-descriptions': M('GL.JNL', 'read'),
+  'GET /api/v1/gl/journals': M('GL.JNL', 'read'), 'GET /api/v1/gl/journals/:id': M('GL.JNL', 'read'), 'GET /api/v1/gl/journals-next-no': M('GL.JNL', 'read'), 'GET /api/v1/gl/journal-last-description': M('GL.JNL', 'read'),
+  // คำอธิบายมาตรฐานต่อหน้าจอ (เจ้าของ 10/12/2569) — ตอนนี้ใช้ในสมุดรายวัน
+  'GET /api/v1/std-texts': M('GL.JNL', 'read'), 'POST /api/v1/std-texts': M('GL.JNL', 'add'), 'DELETE /api/v1/std-texts/:id': M('GL.JNL', 'add'),
   'POST /api/v1/gl/journals': M('GL.JNL', 'add'), 'PUT /api/v1/gl/journals/:id': M('GL.JNL', 'edit'), 'POST /api/v1/gl/journals/:id/cancel': M('GL.JNL', 'cancel'),
   'GET /api/v1/gl/opening': M('GL.OB', 'read'), 'PUT /api/v1/gl/opening': M('GL.OB', 'edit'),
   'GET /api/v1/gl/prior-year': M('GL.LY', 'read'), 'GET /api/v1/gl/prior-year/entry': M('GL.LY', 'read'), 'PUT /api/v1/gl/prior-year/entry': M('GL.LY', 'edit'),

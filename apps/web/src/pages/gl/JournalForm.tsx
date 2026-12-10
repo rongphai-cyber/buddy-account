@@ -17,6 +17,7 @@ import { useDocEdit } from '../../components/DocEdit';
 import { DocActions } from '../../components/DocPrint';
 import { DocVatTab, DocWhtList } from '../../components/DocTaxTabs';
 import { useVatAt } from '../../components/VatHistory';
+import { StdTextPicker, useStdTexts } from '../../components/StdText';
 import { JvChequeTab, JvVatTab, vatPayload, WhtTab, whtPayload, type VatDraft, type WhtDraft } from './JvLinks';
 import { TemplateForm, templateToLines, useTemplates } from './Templates';
 import { JournalPicker } from '../../components/JournalPicker';
@@ -65,6 +66,7 @@ export function JournalFormPage() {
   const doc = useQuery({ enabled: !isNew, queryKey: ['journal', id], queryFn: () => api.get<JournalDoc>(`/api/v1/gl/journals/${id}`) });
   const br = useDocBranch(isNew ? null : id, (doc.data as { branch_id?: string | null } | undefined)?.branch_id);
   const [vatAsk, setVatAsk] = useState(false);
+  const [stdPick, setStdPick] = useState(false);
   const ys = useYearSystem();
   /** S-ME-01: เติมรายการปิดภาษีขาย/ภาษีซื้อของเดือน จากยอดคงเหลือในบัญชี ณ สิ้นเดือน */
   const fillVatClosing = async (month: string) => {
@@ -268,7 +270,7 @@ export function JournalFormPage() {
       const r = isNew ? await api.post<{ id: string; voucher_no: string }>('/api/v1/gl/journals', body) : await api.put<{ id: string; voucher_no: string }>(`/api/v1/gl/journals/${id}`, body);
       toast(`บันทึกใบสำคัญ ${r.voucher_no} แล้ว${isNew && (drafts.vat.length || drafts.wht.length) ? ' พร้อมรายการภาษี' : ''}`); setSaves((n) => n + 1);
       setDirty(false); if (!isNew) ed.lock(); setDrafts({ vat: [], wht: [] }); setTab('lines');
-      qc.invalidateQueries({ queryKey: ['journals'] }); qc.invalidateQueries({ queryKey: ['journal', r.id] }); qc.invalidateQueries({ queryKey: ['accounts', 'bal'] });
+      qc.invalidateQueries({ queryKey: ['journals'] }); qc.invalidateQueries({ queryKey: ['journal', r.id] }); qc.invalidateQueries({ queryKey: ['accounts', 'bal'] }); qc.invalidateQueries({ queryKey: ['jv-last-desc'] });
       if (andNew || isNew) { setLines(andNew ? freshLines(bookTpl.data, '') : [blank(), blank()]); setH((x) => ({ ...x, description: '', reference: '' })); if (andNew) focusStart(); if (!andNew) nav(`/gl/journals/${r.id}`, { replace: true }); else nav(`/gl/journals/new?book=${h.journal_book_id}`, { replace: true }); }
     } catch (e) { setErr(e); } finally { setBusy(false); }
   };
@@ -327,8 +329,12 @@ export function JournalFormPage() {
   const linkInfo = { id: id ?? null, no: doc.data?.voucher_no ?? '', date: String(h.voucher_date).slice(0, 10) };
   const issueLines = new Set(((err as { issues?: Array<{ line?: number }> })?.issues ?? []).map((i) => i.line).filter((x) => x !== undefined));
   const book = books.data?.find((b) => b.id === h.journal_book_id);
-  // คำอธิบายที่เคยคีย์ — แนะนำในช่องคำอธิบาย (เจ้าของ 10/12/2569)
-  const descs = useQuery({ queryKey: ['jv-descs', h.journal_book_id], enabled: editable, staleTime: 5 * 60_000, queryFn: () => api.get<{ rows: string[] }>('/api/v1/gl/journal-descriptions', { book: h.journal_book_id || undefined }) });
+  // ช่องคำอธิบาย (เจ้าของ 10/12/2569 ครั้งที่ 2): คำอธิบายของใบที่บันทึกล่าสุดในเล่มนี้ขึ้นเป็นตัวอักษรสีเทา (Enter/Tab = ใช้ต่อ · คีย์ทับ = ใหม่)
+  // + คำอธิบายมาตรฐานของเล่มนี้ที่ผู้ใช้กำหนดไว้ (🔍/F4) — ไม่เก็บ/ไม่แนะนำคำที่เคยคีย์ทั้งหมด
+  const lastDesc = useQuery({ queryKey: ['jv-last-desc', h.journal_book_id], enabled: isNew && editable && !!h.journal_book_id, queryFn: () => api.get<{ text: string | null }>('/api/v1/gl/journal-last-description', { book: h.journal_book_id }) });
+  const descHint = isNew && editable && !h.description ? (lastDesc.data?.text ?? '') : '';
+  const stdScreen = book ? `GL.JNL.${book.code}` : null;
+  const std = useStdTexts(editable ? stdScreen : null);
   // ต้องเลือกเลขที่บัญชีก่อนคีย์จำนวนเงิน (คลิกเมาส์ข้ามไปช่องเงินได้ → พากลับช่องเลขที่บัญชี · เจ้าของ 10/12/2569)
   const needAccount = (l: { key: number; account_id: string | null }) => (e: { currentTarget: HTMLInputElement }) => {
     if (l.account_id || !editable) return;
@@ -413,8 +419,17 @@ export function JournalFormPage() {
               </span>
             </Field>
             <Field label="อ้างอิง"><input value={h.reference} maxLength={30} onChange={(e) => { setDirty(true); setH({ ...h, reference: e.target.value }); }} /></Field>
-            <Field label="คำอธิบาย"><input id="jv-desc" list={editable ? 'jv-desc-list' : undefined} autoComplete="off" value={h.description} maxLength={200} onChange={(e) => setHeadDescription(e.target.value)} title="ใช้เป็นคำอธิบายรายการของทุกบรรทัด (แก้รายบรรทัดได้) — แสดงในบัญชีแยกประเภท · คีย์บางคำ ระบบแนะนำคำอธิบายที่เคยคีย์ (เลือก หรือคีย์ใหม่ก็ได้)" />
-              {editable && <datalist id="jv-desc-list">{(descs.data?.rows ?? []).map((x) => <option key={x} value={x} />)}</datalist>}</Field>
+            <Field label="คำอธิบาย"><span className="lk-in">
+              <input id="jv-desc" className={descHint ? 'ghost-hint' : undefined} list={editable && std.data?.rows.length ? 'jv-desc-list' : undefined} autoComplete="off" value={h.description} maxLength={200}
+                placeholder={descHint || undefined} onChange={(e) => setHeadDescription(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'F4' && editable && stdScreen) { e.preventDefault(); setStdPick(true); return; }
+                  if ((e.key === 'Enter' || e.key === 'Tab') && descHint && !e.currentTarget.value) setHeadDescription(descHint);
+                }}
+                title={`ใช้เป็นคำอธิบายรายการของทุกบรรทัด (แก้รายบรรทัดได้) — แสดงในบัญชีแยกประเภท${descHint ? ' · ตัวอักษรสีเทา = คำอธิบายใบล่าสุด กด Enter ใช้ต่อ หรือคีย์ใหม่ทับได้เลย' : ''} · F4/🔍 คำอธิบายมาตรฐาน`} />
+              {editable && <button type="button" className="icon-btn" onClick={() => setStdPick(true)} disabled={!stdScreen} title="คำอธิบายมาตรฐานของสมุดเล่มนี้ — เลือกใช้ / เพิ่ม / ลบ (F4)" aria-label="คำอธิบายมาตรฐาน">🔍</button>}
+            </span>
+              {editable && !!std.data?.rows.length && <datalist id="jv-desc-list">{std.data.rows.map((x) => <option key={x.id} value={x.text} />)}</datalist>}</Field>
         </div>
       </fieldset>
       {/* แท็บคลิกดูได้เสมอ (ข้อกำหนดเจ้าของ 31/10/2569) — ภาษีและเช็คเป็นระบบแยกจากรายการบัญชี */}
@@ -479,6 +494,8 @@ export function JournalFormPage() {
         autoOpen={taxFlow ? autoOpen : 0} onSkip={taxFlow ? () => setResume({ andNew: taxFlow.andNew, skip: true }) : undefined} onCancel={() => setTaxFlow(null)} />}
       {!fromDoc && (isNew || doc.data) && (tab === 'chqP' || tab === 'chqR') && <JvChequeTab key={tab} direction={tab === 'chqP' ? 'P' : 'R'} journal={{ id: linkInfo.id, voucher_no: linkInfo.no, date: linkInfo.date }} lineAmount={sums[tab].toFixed(2)} editable={tabEditable} />}
       {j && <p className="hint">สร้างโดย {j.created_by_name ?? 'นำเข้าจากระบบเดิม'} · <DateText v={j.created_at.slice(0, 10)} /> · แก้ไขล่าสุด <DateText v={j.updated_at.slice(0, 10)} /></p>}
+      {stdPick && stdScreen && book && <StdTextPicker screen={stdScreen} screenName={book.name_th} initial={h.description}
+        onPick={(t) => { setHeadDescription(t); setStdPick(false); setTimeout(() => document.querySelector<HTMLInputElement>('#jv-desc')?.focus(), 30); }} onClose={() => setStdPick(false)} />}
       {vatAsk && <VatClosingModal workDate={h.voucher_date} onClose={() => setVatAsk(false)} onOk={fillVatClosing} />}
       <KeyHints keys={[['Enter', 'ช่องถัดไป (ช่องสุดท้าย = ถามบันทึก)'], ['Alt+E', 'แก้ไขเอกสารที่บันทึกแล้ว'], ['F4', 'ค้นหาบัญชี / ต้นแบบ (ที่ช่องเลขที่)'], ['Ctrl+F6', 'คัดลอกจากใบสำคัญอื่น'],['F9', 'บันทึก'], ['Ctrl+Enter', 'บันทึก+ใหม่'], ['Ctrl+Ins', 'เพิ่มบรรทัด'], ['F2', 'ใส่ยอดให้ดุล (บรรทัดที่เคอร์เซอร์อยู่)'], ['-', 'คีย์ผิดฝั่ง: ใส่ - หน้าตัวเลข = ย้ายไปอีกฝั่ง'], ['Alt+C', 'ยกเลิกเอกสาร'], ['Alt+P', 'พิมพ์'], ['Esc', 'กลับรายการ']]} />
       {cancelAsk && <CancelDialog onClose={() => setCancelAsk(false)} onOk={(reason) => api.post(`/api/v1/gl/journals/${id}/cancel`, { reason }).then(() => { toast('ยกเลิกใบสำคัญแล้ว'); setCancelAsk(false); qc.invalidateQueries({ queryKey: ['journal', id] }); qc.invalidateQueries({ queryKey: ['journals'] }); }).catch(toastError)} />}
