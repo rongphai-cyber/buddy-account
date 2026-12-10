@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { checkTaxId, d, ZERO, addMonths, nextCode } from '@buddy/core';
+import { checkTaxId, d, ZERO, addMonths, nextCode, linkedCustomerCode } from '@buddy/core';
 import type { Db } from '../db.js';
-import { badRequest, conflict, notFound, parse, requireCompany, type AuthContext } from '../http.js';
+import { AppError, badRequest, conflict, notFound, parse, requireCompany, type AuthContext } from '../http.js';
 import { logActivity } from '../audit.js';
 import { registerMasterSaver } from './master-registry.js';
 import { companySettings } from '../company-template.js';
@@ -223,10 +223,31 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
     return { ...c, tax_branches: await taxBranchesOf(db, a.companyId, 'customer_id', id, c.tax_branch_no), ship_tos, branches, contacts: await contactsOf(db, a.companyId, 'C', id), outstanding_bills: bills, balance: bills.reduce((t, b) => t.plus(d(b.outstanding)), ZERO).toFixed(2), last_invoice_date: last?.d ?? null };
   });
 
+  /**
+   * เปลี่ยนรหัสลูกค้า/ผู้จำหน่าย (เจ้าของ 10/12/2569 "แก้ไขรหัสลูกค้า หรือเจ้าหนี้ได้ … ให้แก้เอกสารอื่นๆด้วย แต่ต้องไม่ไปทับกับที่มีอยู่เดิม")
+   * เอกสาร ใบสำคัญ เช็ค ภาษี ยอดค้าง รายงาน และโปรแกรมที่เชื่อม อ้างคู่ค้าด้วย id ทั้งหมด (ตรวจ 10/12/2569 — ไม่มีตารางใดเก็บสำเนารหัส
+   * มีแต่ชื่อ/ที่อยู่/เลขผู้เสียภาษีแบบ snapshot) → แก้แถวเดียวในทะเบียน เอกสารเดิมทุกใบแสดงรหัสใหม่ทันที ไม่ต้องลบแล้วคีย์ใหม่
+   * กติกา: รหัสใหม่ห้ามซ้ำกับรายอื่นที่ยังไม่ถูกลบ (unique index ไม่รวมแถวที่ลบแล้ว) · รหัสที่โปรแกรมที่เชื่อมค้นด้วยรหัส (linkedCustomerCode) เปลี่ยนไม่ได้
+   * บันทึก sys_activity_log: EDIT + detail.code_from / code_to
+   */
+  function codeChange(kind: 'C' | 'S', from: string | undefined, to: string): { code_from: string; code_to: string } | Record<string, never> {
+    if (from === undefined || from === to) return {};
+    const why = kind === 'C' ? linkedCustomerCode(from) : null;
+    if (why) throw badRequest(`รหัส ${from} เป็น${why} — ถ้าเปลี่ยน โปรแกรมนั้นจะหาลูกค้ารายนี้ไม่เจอแล้วสร้างลูกค้าซ้ำ จึงเปลี่ยนรหัสนี้ไม่ได้ · ใส่รหัสเดิม ${from} กลับ แล้วแก้ชื่อ ที่อยู่ หรือช่องอื่นได้ตามปกติ`, [{ field: 'code', message: `ใช้รหัสเดิม ${from}` }]);
+    return { code_from: from, code_to: to };
+  }
+  async function checkCodeFree(companyId: string, kind: 'C' | 'S', id: string | null, code: string, prevCode: string | undefined) {
+    const tbl = kind === 'C' ? 'md_customer' : 'md_supplier', who = kind === 'C' ? 'ลูกค้า' : 'ผู้จำหน่าย';
+    const dup = await db.selectFrom(tbl).select(['id', 'name', 'status']).where('company_id', '=', companyId).where('code', '=', code).where('deleted_at', 'is', null).executeTakeFirst();
+    if (!dup || dup.id === id) return;
+    const keep = prevCode !== undefined ? ` (รหัสเดิม ${prevCode} ยังไม่เปลี่ยน)` : '';
+    throw new AppError(409, 'CONFLICT', `รหัส${who} ${code} ใช้กับ${who} ${dup.name}${dup.status === 'I' ? ' (เลิกใช้อยู่)' : ''} อยู่แล้ว — ใส่รหัสอื่นที่ยังไม่มีในทะเบียน${who}${keep}`, [{ field: 'code', message: 'รหัสนี้มีอยู่แล้ว' }]);
+  }
+
   async function saveCustomer(a: AuthContext & { companyId: string }, id: string | null, b: z.infer<typeof customerBody>) {
-    const dup = await db.selectFrom('md_customer').select('id').where('company_id', '=', a.companyId).where('code', '=', b.code).where('deleted_at', 'is', null).executeTakeFirst();
-    if (dup && dup.id !== id) throw conflict(`รหัสลูกค้า ${b.code} มีอยู่แล้ว`);
-    const prev = id ? await db.selectFrom('md_customer').select(['tax_id', 'tax_branch_no']).where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst() : undefined;
+    const prev = id ? await db.selectFrom('md_customer').select(['code', 'tax_id', 'tax_branch_no']).where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst() : undefined;
+    const recode = codeChange('C', prev?.code, b.code);
+    await checkCodeFree(a.companyId, 'C', id, b.code, prev?.code);
     const tax = await checkTax(db, a.companyId, b.tax_id, b.tax_branch_no, prev ? prev.tax_id : undefined);
     const warnings = await checkTaxDup(db, a.companyId, 'C', id, tax, prev);
     await checkAccount(db, a.companyId, b.ar_account_id, 'ar_account_id');
@@ -259,8 +280,8 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
       await tx.updateTable('md_customer_branch').set({ deleted_at: sql`now()` as never }).where('company_id', '=', a.companyId).where('customer_id', '=', cid!).where('deleted_at', 'is', null).execute();
       if (branches.length) await tx.insertInto('md_customer_branch').values(branches.map((r) => ({ ...r, company_id: a.companyId, customer_id: cid!, created_by: a.userId }))).execute();
       await saveContacts(tx, a, 'C', cid!, contacts);
-      await logActivity(tx, a, { module: 'AR', action: id ? 'EDIT' : 'ADD', docNo: b.code, table: 'md_customer', rowId: cid, detail: id ? { before } : undefined });
-      return { id: cid, warnings };
+      await logActivity(tx, a, { module: 'AR', action: id ? 'EDIT' : 'ADD', docNo: b.code, table: 'md_customer', rowId: cid, detail: id ? { before, ...recode } : undefined });
+      return { id: cid, warnings, ...recode };
     });
   }
   registerMasterSaver(app, 'customer', { body: customerBody, save: saveCustomer as never });   // นำเข้า Excel (HANDOFF 173)
@@ -328,9 +349,9 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
   });
 
   async function saveSupplier(a: AuthContext & { companyId: string }, id: string | null, b: z.infer<typeof supplierBody>) {
-    const dup = await db.selectFrom('md_supplier').select('id').where('company_id', '=', a.companyId).where('code', '=', b.code).where('deleted_at', 'is', null).executeTakeFirst();
-    if (dup && dup.id !== id) throw conflict(`รหัสผู้จำหน่าย ${b.code} มีอยู่แล้ว`);
-    const prev = id ? await db.selectFrom('md_supplier').select(['tax_id', 'tax_branch_no']).where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst() : undefined;
+    const prev = id ? await db.selectFrom('md_supplier').select(['code', 'tax_id', 'tax_branch_no']).where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst() : undefined;
+    const recode = codeChange('S', prev?.code, b.code);
+    await checkCodeFree(a.companyId, 'S', id, b.code, prev?.code);
     const tax = await checkTax(db, a.companyId, b.tax_id, b.tax_branch_no, prev ? prev.tax_id : undefined);
     // เลขผู้เสียภาษี = กุญแจของเจ้าหนี้ (เจ้าของ 19/11/2569): เพิ่มใหม่/เปลี่ยนเลขแล้วซ้ำกับผู้จำหน่ายรายอื่น (ทุกสาขา ทุกสถานะ) = ไม่ให้ — สาขาอื่นเพิ่มที่แท็บสาขาของรายเดิม
     // ข้อมูลเดิมที่ซ้ำอยู่แล้ว (ย้ายจากระบบเดิม) ยังแก้ช่องอื่นได้ · ไม่ใช้ unique index ในฐานข้อมูล (ดู HANDOFF 144)
@@ -361,8 +382,8 @@ export function partyRoutes(app: FastifyInstance, db: Db) {
       await saveContacts(tx, a, 'S', sid!, contacts);
       await tx.updateTable('md_supplier_branch').set({ deleted_at: sql`now()` as never }).where('company_id', '=', a.companyId).where('supplier_id', '=', sid!).where('deleted_at', 'is', null).execute();
       if (branches.length) await tx.insertInto('md_supplier_branch').values(branches.map((r) => ({ ...r, company_id: a.companyId, supplier_id: sid!, created_by: a.userId }))).execute();
-      await logActivity(tx, a, { module: 'AP', action: id ? 'EDIT' : 'ADD', docNo: b.code, table: 'md_supplier', rowId: sid, detail: id ? { before } : fromBill ? { from: 'AI_BILL', tax_id: tax.tax_id, tax_branch_no: tax.tax_branch_no } : undefined });
-      return { id: sid, warnings };
+      await logActivity(tx, a, { module: 'AP', action: id ? 'EDIT' : 'ADD', docNo: b.code, table: 'md_supplier', rowId: sid, detail: id ? { before, ...recode } : fromBill ? { from: 'AI_BILL', tax_id: tax.tax_id, tax_branch_no: tax.tax_branch_no } : undefined });
+      return { id: sid, warnings, ...recode };
     });
   }
   registerMasterSaver(app, 'supplier', { body: supplierBody, save: saveSupplier as never });

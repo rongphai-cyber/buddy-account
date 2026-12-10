@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { customerCodeByPhone, customerCodeByTax, nameKey, phoneKey, phoneLast4, thaiMobile } from './party-identity.js';
+import { customerCodeByPhone, customerCodeByTax, linkedCustomerCode, nameKey, phoneKey, phoneLast4, thaiMobile } from './party-identity.js';
 
 /** ชุดเดียวกับที่ทดสอบ API เทียบกับฟังก์ชัน SQL md_phone_key() — ต้องให้ผลตรงกัน */
 const PHONE_KEY_CASES: Array<[string | null, string | null]> = [
@@ -42,5 +42,12 @@ describe('party identity (docs/23 C1)', () => {
     expect(nameKey('คุณ สมชาย  ใจดี')).toBe('สมชายใจดี');
     expect(nameKey('นางสาวสมหญิง')).toBe('สมหญิง');
     expect(nameKey(' Mr. John Smith ')).toBe('johnsmith');
+  });
+});
+
+describe('linkedCustomerCode (rename guard)', () => {
+  it('blocks codes other programs look up by code, allows the rest', () => {
+    for (const c of ['M0812345678', 'm0912345678', 'C0812345678', 'SPC0812345678', 'SPA-WALKIN', 'PF-GRAB', 'LV0001']) expect([c, linkedCustomerCode(c)]).toEqual([c, expect.any(String)]);
+    for (const c of ['C-020', 'BKK-01', 'T010556200001800000', 'M001', 'C001', 'ก-001', '', null]) expect([c, linkedCustomerCode(c)]).toEqual([c, null]);
   });
 });

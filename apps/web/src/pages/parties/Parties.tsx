@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { d, fmt, PARTY_DOC_LANGS, SALESPERSON_KIND, SALESPERSON_KIND_PAY } from '@buddy/core';
+import { d, fmt, linkedCustomerCode, PARTY_DOC_LANGS, SALESPERSON_KIND, SALESPERSON_KIND_PAY } from '@buddy/core';
 import { api, type FiscalYear } from '../../api';
 import { useCan } from '../../session';
 import { AccountCell } from '../../components/AccountCell';
@@ -203,6 +203,26 @@ interface CusBranch { branch_no: string; name: string; address_1: string | null;
 interface CustomerDetail extends Record<string, unknown> { id: string; code: string; on_hold: boolean; ar_account_id: string | null; salesperson_id: string | null; ship_tos: ShipTo[]; branches: CusBranch[]; contacts: Contact[]; outstanding_bills: Bill[]; balance: string; last_invoice_date: string | null }
 const CUS_KEYS = [...HEAD_KEYS, 'on_hold_reason', 'email', 'customer_type', 'sales_area_code', 'price_level', 'price_type', 'wht_category', 'default_ship_to'];
 
+/**
+ * เปลี่ยนรหัสลูกค้า/ผู้จำหน่าย (เจ้าของ 10/12/2569 "แก้ไขรหัสลูกค้า หรือเจ้าหนี้ได้ … ให้แก้เอกสารอื่นๆด้วย แต่ต้องไม่ไปทับกับที่มีอยู่เดิม")
+ * เอกสารทุกใบอ้างคู่ค้าด้วยตัวตน (ไม่ใช่รหัส) → เปลี่ยนรหัสแล้วเอกสารเดิมแสดงรหัสใหม่ทันที · server ตรวจรหัสซ้ำ/รหัสที่โปรแกรมที่เชื่อมใช้ค้น แล้วบันทึกประวัติ
+ * หน้าจอ: ชื่อหน้าต่างคงรหัสเดิม · คำแนะนำใต้ช่องบอกผล · ถามยืนยันก่อนบันทึก · รหัสที่เปลี่ยนไม่ได้ = ช่องอ่านอย่างเดียวพร้อมเหตุผล
+ */
+function useRecode(who: 'ลูกค้า' | 'ผู้จำหน่าย', id: string | null, oldCode: string | undefined, now: string, base: string) {
+  const [ask, setAsk] = useState(false);
+  const locked = id && who === 'ลูกค้า' ? linkedCustomerCode(oldCode) : null;
+  const changed = !!id && !!oldCode && !!now.trim() && now.trim() !== oldCode;
+  const hint = !id || !oldCode ? base
+    : locked ? `รหัสนี้เปลี่ยนไม่ได้ — เป็น${locked} (แก้ช่องอื่นได้ตามปกติ)`
+    : changed ? `จะเปลี่ยนรหัส ${oldCode} → ${now.trim()} · เอกสาร ยอดค้าง และรายงานเดิมทั้งหมดแสดงรหัสใหม่ทันที`
+    : `แก้รหัสได้ — เอกสารเดิมทุกใบเปลี่ยนเป็นรหัสใหม่ให้เอง (ห้ามซ้ำกับ${who}รายอื่น)`;
+  const confirm = (go: () => void) => ask && (
+    <Confirm title={`เปลี่ยนรหัส${who} ${oldCode} เป็น ${now.trim()}?`} okText="เปลี่ยนรหัสและบันทึก" onClose={() => setAsk(false)} onOk={() => { setAsk(false); go(); }}
+      text={`เอกสาร ใบสำคัญ ยอดค้าง และรายงานเดิมของ${who}รายนี้จะแสดงรหัส ${now.trim()} ทั้งหมด โดยไม่ต้องลบเอกสารแล้วคีย์ใหม่ · รหัส ${oldCode} จะว่างให้ใช้กับ${who}รายอื่นได้ · ระบบบันทึกการเปลี่ยนไว้ในประวัติการแก้ไข`} />
+  );
+  return { locked: !!locked, changed, hint, ask: () => setAsk(true), confirm };
+}
+
 export function CustomersPage() {
   return <PartyList kind="customers" menu="SA.CUS" eyebrow="ขาย › รายละเอียดลูกค้า" title="รายละเอียดลูกค้า" Form={CustomerForm}
     lead="ทะเบียนลูกค้า: ที่อยู่ เลขผู้เสียภาษี บัญชีลูกหนี้ เครดิต วงเงิน พนักงานขาย และสถานที่ส่งสินค้า — ค่าเหล่านี้ขึ้นอัตโนมัติตอนเปิดเอกสารขาย (แก้ในเอกสารได้)" />;
@@ -228,13 +248,16 @@ export function CustomerForm({ id, onClose, onSaved, initial }: { id: string | n
   }
   const set = (p: Form) => setF((x) => ({ ...x!, ...p }));
   const t = useText(f, set);
-  const save = async () => {
+  const oldCode = id ? String(cur.data?.code ?? '') || undefined : undefined;
+  const rc = useRecode('ลูกค้า', id, oldCode, val(f ?? {}, 'code'), 'สื่อประเภทหรือเขต เช่น ก-001, BKK-01');
+  const save = async (sure = false) => {
     if (!f || busy) return;
+    if (rc.changed && !sure) { rc.ask(); return; }
     setErr(null); setBusy(true);
     const body = { ...f, ar_account_id: acc.ar, salesperson_id: acc.slm, ship_tos: ships.filter((s) => s.code.trim()), branches: branches.filter((b) => b.branch_no.trim() || b.name.trim()), contacts: contacts.filter((c) => c.name.trim()) };
     try {
-      const r = id ? await api.put<{ id: string; warnings?: string[] }>(`/api/v1/customers/${id}`, body) : await api.post<{ id: string; warnings?: string[] }>('/api/v1/customers', body);
-      toast(`บันทึกลูกค้า ${f.code} แล้ว`);
+      const r = id ? await api.put<{ id: string; warnings?: string[]; code_from?: string; code_to?: string }>(`/api/v1/customers/${id}`, body) : await api.post<{ id: string; warnings?: string[]; code_from?: string; code_to?: string }>('/api/v1/customers', body);
+      toast(r.code_from ? `เปลี่ยนรหัสลูกค้า ${r.code_from} เป็น ${r.code_to} แล้ว — เอกสารเดิมแสดงรหัสใหม่ทั้งหมด` : `บันทึกลูกค้า ${f.code} แล้ว`);
       for (const w of r.warnings ?? []) toast(w, 'warn');
       qc.invalidateQueries({ queryKey: ['customer', id] }); qc.invalidateQueries({ queryKey: ['pick'] });
       onSaved({ id: id ?? r.id, code: String(f.code ?? '').trim() });
@@ -245,11 +268,12 @@ export function CustomerForm({ id, onClose, onSaved, initial }: { id: string | n
   const [shipAddr, setShipAddr] = useState<number | null>(null);
   const masterBr = val(f ?? {}, 'tax_branch_no') || '00000';
   return (
-    <MasterModal notes={{ entity: 'customer', id, code: val(f ?? {}, 'code') }} title={id ? `แก้ไขลูกค้า ${val(f ?? {}, 'code')}` : 'เพิ่มลูกค้า'} menu="SA.CUS" isNew={!id} busy={busy} ready={!!f} err={err ?? cur.error} onClose={onClose} onSave={save} onDelete={remove} onNavEnd={nextTab}
+    <MasterModal notes={{ entity: 'customer', id, code: val(f ?? {}, 'code') }} title={id ? `แก้ไขลูกค้า ${oldCode ?? ''}` : 'เพิ่มลูกค้า'} menu="SA.CUS" isNew={!id} busy={busy} ready={!!f} err={err ?? cur.error} onClose={onClose} onSave={() => save()} onDelete={remove} onNavEnd={nextTab}
       delText={`ลบลูกค้า ${val(f ?? {}, 'code')}? ลบได้เฉพาะลูกค้าที่ยังไม่มีเอกสาร — ถ้ามีเอกสารแล้วให้เปลี่ยนสถานะเป็นเลิกใช้`}>
       {f && <>
         <div className="form-grid party-head">
-          <Field label="รหัสลูกค้า" req hint="สื่อประเภทหรือเขต เช่น ก-001, BKK-01"><input autoFocus className="mono" {...t('code', 20)} onChange={(e) => set({ code: e.target.value.toUpperCase() })} /></Field>
+          <Field label="รหัสลูกค้า" req hint={rc.hint}><input autoFocus className="mono" {...t('code', 20)} readOnly={rc.locked} onChange={(e) => set({ code: e.target.value.toUpperCase() })} /></Field>
+          {rc.confirm(() => save(true))}
           <Field label="คำนำหน้าชื่อ"><LkSelect byName table="70" rows={lk.data?.['70']} value={val(f, 'title')} onChange={(v) => set({ title: v })} aria-label="คำนำหน้าชื่อ" /></Field>
           <Field label="ชื่อลูกค้า" req><input {...t('name', 120)} /></Field>
           <Field label="สถานะ"><select value={val(f, 'status')} onChange={(e) => set({ status: e.target.value })}><option value="A">ใช้งาน (Active)</option><option value="I">เลิกใช้ (Inactive)</option></select></Field>
@@ -403,13 +427,16 @@ export function SupplierForm({ id, onClose, onSaved, initial, startTab }: { id: 
   }
   const set = (p: Form) => setF((x) => ({ ...x!, ...p }));
   const t = useText(f, set);
-  const save = async () => {
+  const oldCode = id ? String(cur.data?.code ?? '') || undefined : undefined;
+  const rc = useRecode('ผู้จำหน่าย', id, oldCode, val(f ?? {}, 'code'), 'สื่อประเภท เช่น ประจำ/ชั่วคราว/ต่างประเทศ');
+  const save = async (sure = false) => {
     if (!f || busy) return;
+    if (rc.changed && !sure) { rc.ask(); return; }
     setErr(null); setBusy(true);
     const body = { ...f, ap_account_id: ap, banks: banks.filter((b) => b.bank_code || b.account_no), branches: branches.filter((b) => b.branch_no.trim() || b.name.trim()), contacts: contacts.filter((c) => c.name.trim()) };
     try {
-      const r = id ? await api.put<{ id: string; warnings?: string[] }>(`/api/v1/suppliers/${id}`, body) : await api.post<{ id: string; warnings?: string[] }>('/api/v1/suppliers', body);
-      toast(`บันทึกผู้จำหน่าย ${f.code} แล้ว`);
+      const r = id ? await api.put<{ id: string; warnings?: string[]; code_from?: string; code_to?: string }>(`/api/v1/suppliers/${id}`, body) : await api.post<{ id: string; warnings?: string[]; code_from?: string; code_to?: string }>('/api/v1/suppliers', body);
+      toast(r.code_from ? `เปลี่ยนรหัสผู้จำหน่าย ${r.code_from} เป็น ${r.code_to} แล้ว — เอกสารเดิมแสดงรหัสใหม่ทั้งหมด` : `บันทึกผู้จำหน่าย ${f.code} แล้ว`);
       for (const w of r.warnings ?? []) toast(w, 'warn');
       qc.invalidateQueries({ queryKey: ['supplier', id] }); qc.invalidateQueries({ queryKey: ['pick'] });
       onSaved({ id: id ?? r.id, code: String(f.code ?? '').trim() });
@@ -418,11 +445,12 @@ export function SupplierForm({ id, onClose, onSaved, initial, startTab }: { id: 
   const remove = () => api.del(`/api/v1/suppliers/${id}`).then(() => { toast('ลบผู้จำหน่ายแล้ว'); onSaved(); });
   const setBank = (i: number, p: Partial<BankRow>) => setBanks((s) => s.map((x, k) => (k === i ? { ...x, ...p } : p.is_default ? { ...x, is_default: false } : x)));
   return (
-    <MasterModal notes={{ entity: 'supplier', id, code: val(f ?? {}, 'code') }} title={id ? `แก้ไขผู้จำหน่าย ${val(f ?? {}, 'code')}` : 'เพิ่มผู้จำหน่าย'} menu="PU.SUP" isNew={!id} busy={busy} ready={!!f} err={err ?? cur.error} onClose={onClose} onSave={save} onDelete={remove} onNavEnd={nextTab}
+    <MasterModal notes={{ entity: 'supplier', id, code: val(f ?? {}, 'code') }} title={id ? `แก้ไขผู้จำหน่าย ${oldCode ?? ''}` : 'เพิ่มผู้จำหน่าย'} menu="PU.SUP" isNew={!id} busy={busy} ready={!!f} err={err ?? cur.error} onClose={onClose} onSave={() => save()} onDelete={remove} onNavEnd={nextTab}
       delText={`ลบผู้จำหน่าย ${val(f ?? {}, 'code')}? ลบได้เฉพาะผู้จำหน่ายที่ยังไม่มีเอกสาร — ถ้ามีเอกสารแล้วให้เปลี่ยนสถานะเป็นเลิกใช้`}>
       {f && <>
         <div className="form-grid party-head">
-          <Field label="รหัสผู้จำหน่าย" req hint="สื่อประเภท เช่น ประจำ/ชั่วคราว/ต่างประเทศ"><input autoFocus className="mono" {...t('code', 20)} onChange={(e) => set({ code: e.target.value.toUpperCase() })} /></Field>
+          <Field label="รหัสผู้จำหน่าย" req hint={rc.hint}><input autoFocus className="mono" {...t('code', 20)} onChange={(e) => set({ code: e.target.value.toUpperCase() })} /></Field>
+          {rc.confirm(() => save(true))}
           <Field label="คำนำหน้าชื่อ"><LkSelect byName table="70" rows={lk.data?.['70']} value={val(f, 'title')} onChange={(v) => set({ title: v })} aria-label="คำนำหน้าชื่อ" /></Field>
           <Field label="ชื่อผู้จำหน่าย" req><input {...t('name', 120)} /></Field>
           <Field label="สถานะ"><select value={val(f, 'status')} onChange={(e) => set({ status: e.target.value })}><option value="A">ใช้งาน (Active)</option><option value="I">เลิกใช้ (Inactive)</option></select></Field>

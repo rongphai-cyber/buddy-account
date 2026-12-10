@@ -1295,6 +1295,55 @@ require('fs').mkdirSync(OUT, { recursive: true });
     const leave = page.getByRole('button', { name: /ไม่บันทึก — ทิ้งการแก้ไข/ }); if (await leave.count()) await leave.first().click();
     await page.waitForSelector('.modal', { state: 'detached', timeout: 5000 });
   });
+  // ---- เปลี่ยนรหัสลูกค้า (เจ้าของ 10/12/2569 · party-code-rename-1012) — บล็อกของงานนี้ ----
+  await step('party code rename 1012: change a customer code from the edit dialog → documents show the new code · duplicate refused · rename back', async () => {
+    const api = (u) => page.evaluate(async (x) => (await fetch(x)).json(), u);
+    const linked = (c) => /^(M0\d{9}|C0\d{9}|SPC\d{9,10}|SPA-WALKIN|PF-.*|LV.+)$/i.test(c);
+    const list = (await api('/api/v1/customers?open=1&limit=200')).rows.filter((c) => !linked(c.code));
+    let cust = null, bill = null;
+    for (const c of list) { const full = await api('/api/v1/customers/' + c.id); bill = (full.outstanding_bills ?? []).find((b) => b.doc_class === 'IV'); if (bill) { cust = c; break; } }
+    if (!cust) throw new Error('no customer with an open sales invoice in the demo copy');
+    const other = (await api('/api/v1/customers?limit=50')).rows.find((c) => c.id !== cust.id);
+    const OLD = cust.code, NEW = ('RN' + Date.now().toString(36)).toUpperCase().slice(0, 20);
+    const open = async (code) => {
+      await page.goto(BASE + '/ar/customers');
+      await page.locator('input[type=search]').fill(code);
+      await page.locator('table.grid tbody tr.row-open', { hasText: code }).first().click({ timeout: 15000 });
+      await page.waitForSelector('.modal .party-head input', { timeout: 15000 });
+    };
+    const rename = async (from, to) => {
+      await open(from);
+      await page.getByLabel('รหัสลูกค้า').fill(to);
+      await page.locator('.modal .party-head', { hasText: `จะเปลี่ยนรหัส ${from} → ${to}` }).waitFor({ timeout: 5000 });
+      if (!(await page.locator('.modal h2, .modal .modal-title, .modal header', { hasText: `แก้ไขลูกค้า ${from}` }).count())) throw new Error('dialog title should keep the old code ' + from);
+      await page.keyboard.press('F9');
+      await page.getByRole('button', { name: 'เปลี่ยนรหัสและบันทึก' }).click({ timeout: 5000 });
+    };
+    await rename(OLD, NEW);
+    await page.waitForSelector('.modal', { state: 'detached', timeout: 10000 });
+    if ((await api('/api/v1/customers/' + cust.id)).code !== NEW) throw new Error('code not changed');
+    const doc = await api('/api/v1/sales-invoices/' + bill.header_id);
+    if (doc.party_code !== NEW || doc.doc_no !== bill.doc_no) throw new Error(`invoice ${bill.doc_no} shows ${doc.party_code}, expected ${NEW}`);
+    const bills2 = (await api('/api/v1/customers/' + cust.id)).outstanding_bills ?? [];
+    if (!bills2.some((b) => b.header_id === bill.header_id && b.outstanding === bill.outstanding)) throw new Error('open bill changed after rename');
+    await shot('party-code-rename-done');
+    // รหัสซ้ำกับลูกค้ารายอื่น = ไม่ให้ บอกชื่อรายนั้น
+    if (other) {
+      const n0 = errors.length;   // 409 ที่ตั้งใจให้เกิด (รหัสซ้ำ) ไม่นับเป็นข้อผิดพลาดของหน้า
+      await rename(NEW, other.code);
+      await page.locator('.modal', { hasText: `ใช้กับลูกค้า` }).first().waitFor({ timeout: 8000 });
+      await shot('party-code-rename-duplicate');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+      const leave = page.getByRole('button', { name: /ไม่บันทึก — ทิ้งการแก้ไข/ }); if (await leave.count()) await leave.first().click();
+      await page.waitForSelector('.modal', { state: 'detached', timeout: 5000 });
+      if ((await api('/api/v1/customers/' + cust.id)).code !== NEW) throw new Error('duplicate code was saved');
+      for (let i = errors.length - 1; i >= n0; i--) if (/status of 409/.test(errors[i])) errors.splice(i, 1);
+    }
+    // คืนรหัสเดิม
+    await rename(NEW, OLD);
+    await page.waitForSelector('.modal', { state: 'detached', timeout: 10000 });
+    if ((await api('/api/v1/sales-invoices/' + bill.header_id)).party_code !== OLD) throw new Error('rename back failed');
+  });
   await step('planned menu', async () => { await page.goto(BASE + '/planned/SA.IV'); await page.waitForSelector('.notebox'); await shot('18-planned'); });
   await step('mobile', async () => { await page.setViewportSize({ width: 390, height: 844 }); await page.goto(await jvNew()); await page.waitForSelector('.lines'); await shot('19-mobile');
     const w = await page.evaluate(() => document.documentElement.scrollWidth); if (w > 400) throw new Error('horizontal overflow ' + w); });

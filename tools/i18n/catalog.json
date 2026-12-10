@@ -277,7 +277,7 @@
 },
 {
 "th": "ลูกค้า",
-"n": 104,
+"n": 109,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/ListExport.tsx",
@@ -535,7 +535,7 @@
 },
 {
 "th": "ผู้จำหน่าย",
-"n": 72,
+"n": 76,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -15823,14 +15823,6 @@
 ]
 },
 {
-"th": "รหัสลูกค้า {0} มีอยู่แล้ว",
-"n": 2,
-"files": [
-"apps/server/src/modules/parties.ts",
-"apps/server/src/modules/signup.ts"
-]
-},
-{
 "th": "รหัสลูกค้าไม่ถูกต้อง",
 "n": 2,
 "files": [
@@ -20134,6 +20126,13 @@
 ]
 },
 {
+"th": "(รหัสเดิม {0} ยังไม่เปลี่ยน)",
+"n": 1,
+"files": [
+"apps/server/src/modules/parties.ts"
+]
+},
+{
 "th": "(ระดับรับรอง/พิมพ์ซ้ำ) และ ค่าเริ่มต้นระบบ",
 "n": 1,
 "files": [
@@ -20303,6 +20302,13 @@
 },
 {
 "th": "(เลิกใช้อยู่ — เปิดใช้รหัสเดิม)",
+"n": 1,
+"files": [
+"apps/server/src/modules/parties.ts"
+]
+},
+{
+"th": "(เลิกใช้อยู่)",
 "n": 1,
 "files": [
 "apps/server/src/modules/parties.ts"
@@ -32948,6 +32954,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
+]
+},
+{
+"th": "จะเปลี่ยนรหัส {0} → {1} · เอกสาร ยอดค้าง และรายงานเดิมทั้งหมดแสดงรหัสใหม่ทันที",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -53650,6 +53663,13 @@
 ]
 },
 {
+"th": "รหัส {0} เป็น{1} — ถ้าเปลี่ยน โปรแกรมนั้นจะหาลูกค้ารายนี้ไม่เจอแล้วสร้างลูกค้าซ้ำ จึงเปลี่ยนรหัสนี้ไม่ได้ · ใส่รหัสเดิม {2} กลับ แล้วแก้ชื่อ ที่อยู่ หรือช่องอื่นได้ตามปกติ",
+"n": 1,
+"files": [
+"apps/server/src/modules/parties.ts"
+]
+},
+{
 "th": "รหัส {0} เป็นรหัสในแฟ้มสินค้าชนิดอื่นแล้ว ({1}) — ใช้รหัสอื่น",
 "n": 1,
 "files": [
@@ -53731,6 +53751,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/import-masters.ts"
+]
+},
+{
+"th": "รหัส{0} {1} ใช้กับ{2} {3}{4} อยู่แล้ว — ใส่รหัสอื่นที่ยังไม่มีในทะเบียน{5}{6}",
+"n": 1,
+"files": [
+"apps/server/src/modules/parties.ts"
 ]
 },
 {
@@ -54000,6 +54027,20 @@
 ]
 },
 {
+"th": "รหัสนี้มีอยู่แล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/parties.ts"
+]
+},
+{
+"th": "รหัสนี้เปลี่ยนไม่ได้ — เป็น{0} (แก้ช่องอื่นได้ตามปกติ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
 "th": "รหัสบรรทัด {0}",
 "n": 1,
 "files": [
@@ -54081,13 +54122,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/YearFix.tsx"
-]
-},
-{
-"th": "รหัสผู้จำหน่าย {0} มีอยู่แล้ว",
-"n": 1,
-"files": [
-"apps/server/src/modules/parties.ts"
 ]
 },
 {
@@ -54455,10 +54489,52 @@
 ]
 },
 {
+"th": "รหัสลูกค้า {0} มีอยู่แล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/signup.ts"
+]
+},
+{
+"th": "รหัสลูกค้าจากเบอร์มือถือที่โปรแกรมหน้าร้านใช้ค้นหาลูกค้า",
+"n": 1,
+"files": [
+"packages/core/src/party-identity.ts"
+]
+},
+{
+"th": "รหัสลูกค้าจากเบอร์โทรที่โปรแกรมหน้าร้านใช้ค้นหาลูกค้า",
+"n": 1,
+"files": [
+"packages/core/src/party-identity.ts"
+]
+},
+{
 "th": "รหัสลูกค้านี้มีอยู่แล้ว (อาจมีผู้เพิ่มพร้อมกันจากอีกเครื่อง) — เปลี่ยนรหัสลูกค้าแล้วบันทึกอีกครั้ง",
 "n": 1,
 "files": [
 "apps/server/src/http.ts"
+]
+},
+{
+"th": "รหัสลูกค้าผู้เช่า/เจ้าของแปลงที่โปรแกรมบริหารอาคารสร้างและใช้ค้นหา",
+"n": 1,
+"files": [
+"packages/core/src/party-identity.ts"
+]
+},
+{
+"th": "รหัสลูกค้าหน้าร้าน (ไม่ระบุชื่อ) ที่โปรแกรมหน้าร้านใช้",
+"n": 1,
+"files": [
+"packages/core/src/party-identity.ts"
+]
+},
+{
+"th": "รหัสลูกค้าแพลตฟอร์มส่งอาหารที่โปรแกรมหน้าร้านใช้",
+"n": 1,
+"files": [
+"packages/core/src/party-identity.ts"
 ]
 },
 {
@@ -68861,6 +68937,13 @@
 ]
 },
 {
+"th": "เปลี่ยนรหัส{0} {1} เป็น {2}?",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
 "th": "เปลี่ยนรหัสทรัพย์สิน",
 "n": 1,
 "files": [
@@ -68882,6 +68965,13 @@
 ]
 },
 {
+"th": "เปลี่ยนรหัสผู้จำหน่าย {0} เป็น {1} แล้ว — เอกสารเดิมแสดงรหัสใหม่ทั้งหมด",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
 "th": "เปลี่ยนรหัสผ่านแล้ว",
 "n": 1,
 "files": [
@@ -68889,10 +68979,24 @@
 ]
 },
 {
+"th": "เปลี่ยนรหัสลูกค้า {0} เป็น {1} แล้ว — เอกสารเดิมแสดงรหัสใหม่ทั้งหมด",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
 "th": "เปลี่ยนรหัสเป็น {0} แล้ว",
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "เปลี่ยนรหัสและบันทึก",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -73334,6 +73438,13 @@
 ]
 },
 {
+"th": "เอกสาร ใบสำคัญ ยอดค้าง และรายงานเดิมของ{0}รายนี้จะแสดงรหัส {1} ทั้งหมด โดยไม่ต้องลบเอกสารแล้วคีย์ใหม่ · รหัส {2} จะว่างให้ใช้กับ{3}รายอื่นได้ · ระบบบันทึกการเปลี่ยนไว้ในประวัติการแก้ไข",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
 "th": "เอกสารของปีที่ปิดแล้วที่ยังค้าง — คลิกเปิดเอกสารเดิม",
 "n": 1,
 "files": [
@@ -73919,6 +74030,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/CompaniesAdmin.tsx"
+]
+},
+{
+"th": "แก้รหัสได้ — เอกสารเดิมทุกใบเปลี่ยนเป็นรหัสใหม่ให้เอง (ห้ามซ้ำกับ{0}รายอื่น)",
+"n": 1,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx"
 ]
 },
 {
@@ -76863,6 +76981,13 @@
 },
 {
 "th": "ใช้รหัสอื่น",
+"n": 1,
+"files": [
+"apps/server/src/modules/parties.ts"
+]
+},
+{
+"th": "ใช้รหัสเดิม {0}",
 "n": 1,
 "files": [
 "apps/server/src/modules/parties.ts"
