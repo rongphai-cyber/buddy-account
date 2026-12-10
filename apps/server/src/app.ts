@@ -44,6 +44,7 @@ import { pettyCashRoutes } from './modules/docs/pettycash.js';
 import { openingRoutes } from './modules/docs/opening.js';
 import { whtRoutes } from './modules/wht.js';
 import { vatRoutes } from './modules/vat.js';
+import { taxFilingRoutes } from './modules/tax-filing.js';
 import { stockRoutes } from './modules/stock.js';
 import { partyMovementRoutes } from './modules/party-movements.js';
 import { stockDocRoutes } from './modules/docs/stockdocs.js';
@@ -192,6 +193,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   openingRoutes(app, db);
   whtRoutes(app, db);
   vatRoutes(app, db);
+  taxFilingRoutes(app, db);
   stockRoutes(app, db);
   stockDocRoutes(app, db);
   stockCountRoutes(app, db);

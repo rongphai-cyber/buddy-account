@@ -3470,6 +3470,8 @@ export interface DocAttachmentTable {
   header_id: Gen<string | null>;
   /** หรือ ใบสำคัญลงบัญชี */
   journal_id: Gen<string | null>;
+  /** หรือ การยื่นแบบภาษี (แบบที่ยื่น ใบเสร็จกรมสรรพากร) */
+  filing_id: Gen<string | null>;
   /** ลำดับไฟล์ */
   line_no: number;
   /** ชื่อไฟล์เดิม */
@@ -4812,6 +4814,71 @@ export interface TaxWhtEntryTable {
   /** เครื่องที่สร้างแถวนี้ */
   origin_device_id: Gen<string | null>;
 }
+/** ติดตามการยื่นภาษี (เจ้าของ 10/12/2569) — ยอดที่ยื่นกรมสรรพากรจริงของแต่ละเดือน/สาขา ภ.พ.30 ภ.พ.36 ภ.ง.ด.1 ภ.ง.ด.3 ภ.ง.ด.53 · ไม่ลงบัญชี (ผู้ใช้บันทึกเอกสารจ่ายชำระเอง) · ใช้เทียบกับแฟ้มภาษีและบัญชีแยกประเภท */
+export interface TaxFilingTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** PP30 PP36 PND1 PND3 PND53 */
+  form: string;
+  /** เดือนภาษี (วันที่ 1) */
+  period: string;
+  /** 0 = ยื่นปกติ · 1–9 = ยื่นเพิ่มเติมครั้งที่ */
+  filing_no: Gen<number>;
+  /** สาขาที่ยื่น (ว่าง = ยื่นรวมทุกสาขา) */
+  branch_id: Gen<string | null>;
+  /** วันที่ยื่น */
+  filed_date: string;
+  /** I=ยื่นทางอินเทอร์เน็ต O=ยื่นที่สำนักงาน */
+  channel: Gen<string>;
+  /** ภ.พ.30 ยอดขาย (ข้อ 1) · ภ.พ.36 ค่าบริการ · ภ.ง.ด. เงินได้ที่จ่าย */
+  base_amount: Gen<string>;
+  /** ภ.พ.30 ภาษีขาย (ข้อ 5) */
+  output_vat: Gen<string>;
+  /** ภ.พ.30 ภาษีซื้อ (ข้อ 7) */
+  input_vat: Gen<string>;
+  /** ภ.พ.30 ภาษีชำระเกินยกมา (ข้อ 10) */
+  carry_amount: Gen<string>;
+  /** ภาษีที่ต้องชำระ (ภ.พ.30 ติดลบ = ชำระเกิน) */
+  tax_amount: Gen<string>;
+  /** จำนวนราย (ภ.ง.ด.) */
+  headcount: Gen<number>;
+  /** เงินเพิ่ม */
+  surcharge: Gen<string>;
+  /** เบี้ยปรับ */
+  penalty: Gen<string>;
+  /** วันที่ชำระ */
+  paid_date: Gen<string | null>;
+  /** เลขอ้างอิงการยื่นแบบ */
+  filing_ref: Gen<string | null>;
+  /** เลขที่ใบเสร็จรับเงินของกรมสรรพากร */
+  receipt_no: Gen<string | null>;
+  /** เลขที่เอกสารจ่ายชำระในบัญชี (ผู้ใช้บันทึกเอง) */
+  payment_ref: Gen<string | null>;
+  /** ภาษีตามแฟ้มภาษีของระบบ ณ วันที่บันทึก (หาสาเหตุเมื่อแฟ้มถูกแก้หลังยื่น) */
+  system_tax: Gen<string | null>;
+  /** A=ยื่นแล้ว C=ยกเลิก */
+  status: Gen<string>;
+  /** หมายเหตุ */
+  note: Gen<string | null>;
+  /** เหตุผลที่ยกเลิก */
+  cancel_reason: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
 /** กลุ่มบัญชีทรัพย์สิน */
 export interface MdAssetAccountGroupTable {
   /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
@@ -5885,6 +5952,7 @@ export interface DB {
   gl_fs_line: GlFsLineTable;
   tax_vat_entry: TaxVatEntryTable;
   tax_wht_entry: TaxWhtEntryTable;
+  tax_filing: TaxFilingTable;
   md_asset_account_group: MdAssetAccountGroupTable;
   fa_asset: FaAssetTable;
   fa_depreciation: FaDepreciationTable;

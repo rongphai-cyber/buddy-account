@@ -3797,6 +3797,7 @@ CREATE TABLE doc_attachment (
   company_id uuid NOT NULL,
   header_id uuid,
   journal_id uuid,
+  filing_id uuid,
   line_no smallint NOT NULL,
   name varchar(200) NOT NULL,
   mime varchar(100) NOT NULL,
@@ -3813,13 +3814,14 @@ CREATE TABLE doc_attachment (
   deleted_at timestamptz,
   origin_device_id uuid,
   PRIMARY KEY (id),
-  CHECK ((header_id IS NULL) <> (journal_id IS NULL))
+  CONSTRAINT doc_attachment_check CHECK (num_nonnulls(header_id, journal_id, filing_id) = 1)
 );
-COMMENT ON TABLE doc_attachment IS 'ไฟล์แนบของเอกสาร/ใบสำคัญ (เจ้าของ 08/12/2569 "แนบไฟล์เอกสารเพื่อประกอบการบันทึกหรือเป็นหลักฐาน") — PDF รูป Excel Word ไม่เกิน 10 MB ต่อไฟล์ สูงสุด 10 ไฟล์ต่อเอกสาร · รูปย่อ/บีบอัดก่อนส่ง | Express: (ใหม่) | ต้องมี header_id หรือ journal_id อย่างใดอย่างหนึ่ง (CHECK) · ลบไฟล์ = ตั้ง deleted_at + ล้างข้อมูลไฟล์';
+COMMENT ON TABLE doc_attachment IS 'ไฟล์แนบของเอกสาร/ใบสำคัญ (เจ้าของ 08/12/2569 "แนบไฟล์เอกสารเพื่อประกอบการบันทึกหรือเป็นหลักฐาน") — PDF รูป Excel Word ไม่เกิน 10 MB ต่อไฟล์ สูงสุด 10 ไฟล์ต่อเอกสาร · รูปย่อ/บีบอัดก่อนส่ง | Express: (ใหม่) | ต้องมี header_id journal_id หรือ filing_id อย่างใดอย่างหนึ่ง (CHECK) · ลบไฟล์ = ตั้ง deleted_at + ล้างข้อมูลไฟล์';
 COMMENT ON COLUMN doc_attachment.id IS 'รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน)';
 COMMENT ON COLUMN doc_attachment.company_id IS 'บริษัท';
 COMMENT ON COLUMN doc_attachment.header_id IS 'เอกสาร (ขาย ซื้อ มัดจำ รับ/จ่ายชำระ ธนาคาร ฯลฯ)';
 COMMENT ON COLUMN doc_attachment.journal_id IS 'หรือ ใบสำคัญลงบัญชี';
+COMMENT ON COLUMN doc_attachment.filing_id IS 'หรือ การยื่นแบบภาษี (แบบที่ยื่น ใบเสร็จกรมสรรพากร)';
 COMMENT ON COLUMN doc_attachment.line_no IS 'ลำดับไฟล์';
 COMMENT ON COLUMN doc_attachment.name IS 'ชื่อไฟล์เดิม';
 COMMENT ON COLUMN doc_attachment.mime IS 'ชนิดไฟล์ เช่น application/pdf image/jpeg';
@@ -3837,6 +3839,7 @@ COMMENT ON COLUMN doc_attachment.deleted_at IS 'ลบแบบ soft delete (Exp
 COMMENT ON COLUMN doc_attachment.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
 CREATE INDEX ix_doc_attachment_header ON doc_attachment (header_id);
 CREATE INDEX ix_doc_attachment_journal ON doc_attachment (journal_id);
+CREATE INDEX ix_doc_attachment_filing ON doc_attachment (filing_id);
 
 -- doc_payment: วิธีรับ/จ่ายเงินของเอกสาร (เงินสด เช็ค โอน หัก ณ ที่จ่าย …)  [Express: ARRCPCQ / APRCPCQ]
 CREATE TABLE doc_payment (
@@ -5278,6 +5281,75 @@ COMMENT ON COLUMN tax_wht_entry.row_version IS 'เวอร์ชันขอ�
 COMMENT ON COLUMN tax_wht_entry.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
 COMMENT ON COLUMN tax_wht_entry.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
 CREATE INDEX ix_tax_wht_entry_company_form_type_tax_period ON tax_wht_entry (company_id, form_type, tax_period_id);
+
+-- tax_filing: ติดตามการยื่นภาษี (เจ้าของ 10/12/2569) — ยอดที่ยื่นกรมสรรพากรจริงของแต่ละเดือน/สาขา ภ.พ.30 ภ.พ.36 ภ.ง.ด.1 ภ.ง.ด.3 ภ.ง.ด.53 · ไม่ลงบัญชี (ผู้ใช้บันทึกเอกสารจ่ายชำระเอง) · ใช้เทียบกับแฟ้มภาษีและบัญชีแยกประเภท  [Express: (ใหม่)]
+CREATE TABLE tax_filing (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  company_id uuid NOT NULL,
+  form varchar(10) NOT NULL CHECK (form IN ('PP30','PP36','PND1','PND3','PND53')),
+  period date NOT NULL,
+  filing_no smallint DEFAULT 0 NOT NULL CHECK (filing_no BETWEEN 0 AND 9),
+  branch_id uuid,
+  filed_date date NOT NULL,
+  channel char(1) DEFAULT 'I' NOT NULL CHECK (channel IN ('I','O')),
+  base_amount numeric(18,2) DEFAULT 0 NOT NULL,
+  output_vat numeric(18,2) DEFAULT 0 NOT NULL,
+  input_vat numeric(18,2) DEFAULT 0 NOT NULL,
+  carry_amount numeric(18,2) DEFAULT 0 NOT NULL,
+  tax_amount numeric(18,2) DEFAULT 0 NOT NULL,
+  headcount integer DEFAULT 0 NOT NULL,
+  surcharge numeric(18,2) DEFAULT 0 NOT NULL,
+  penalty numeric(18,2) DEFAULT 0 NOT NULL,
+  paid_date date,
+  filing_ref varchar(60),
+  receipt_no varchar(60),
+  payment_ref varchar(60),
+  system_tax numeric(18,2),
+  status char(1) DEFAULT 'A' NOT NULL CHECK (status IN ('A','C')),
+  note varchar(200),
+  cancel_reason varchar(200),
+  created_at timestamptz DEFAULT now() NOT NULL,
+  created_by uuid,
+  updated_at timestamptz DEFAULT now() NOT NULL,
+  updated_by uuid,
+  row_version bigint DEFAULT 1 NOT NULL,
+  deleted_at timestamptz,
+  origin_device_id uuid,
+  PRIMARY KEY (id)
+);
+COMMENT ON TABLE tax_filing IS 'ติดตามการยื่นภาษี (เจ้าของ 10/12/2569) — ยอดที่ยื่นกรมสรรพากรจริงของแต่ละเดือน/สาขา ภ.พ.30 ภ.พ.36 ภ.ง.ด.1 ภ.ง.ด.3 ภ.ง.ด.53 · ไม่ลงบัญชี (ผู้ใช้บันทึกเอกสารจ่ายชำระเอง) · ใช้เทียบกับแฟ้มภาษีและบัญชีแยกประเภท | Express: (ใหม่)';
+COMMENT ON COLUMN tax_filing.id IS 'รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน)';
+COMMENT ON COLUMN tax_filing.company_id IS 'บริษัท';
+COMMENT ON COLUMN tax_filing.form IS 'PP30 PP36 PND1 PND3 PND53';
+COMMENT ON COLUMN tax_filing.period IS 'เดือนภาษี (วันที่ 1)';
+COMMENT ON COLUMN tax_filing.filing_no IS '0 = ยื่นปกติ · 1–9 = ยื่นเพิ่มเติมครั้งที่';
+COMMENT ON COLUMN tax_filing.branch_id IS 'สาขาที่ยื่น (ว่าง = ยื่นรวมทุกสาขา)';
+COMMENT ON COLUMN tax_filing.filed_date IS 'วันที่ยื่น';
+COMMENT ON COLUMN tax_filing.channel IS 'I=ยื่นทางอินเทอร์เน็ต O=ยื่นที่สำนักงาน';
+COMMENT ON COLUMN tax_filing.base_amount IS 'ภ.พ.30 ยอดขาย (ข้อ 1) · ภ.พ.36 ค่าบริการ · ภ.ง.ด. เงินได้ที่จ่าย';
+COMMENT ON COLUMN tax_filing.output_vat IS 'ภ.พ.30 ภาษีขาย (ข้อ 5)';
+COMMENT ON COLUMN tax_filing.input_vat IS 'ภ.พ.30 ภาษีซื้อ (ข้อ 7)';
+COMMENT ON COLUMN tax_filing.carry_amount IS 'ภ.พ.30 ภาษีชำระเกินยกมา (ข้อ 10)';
+COMMENT ON COLUMN tax_filing.tax_amount IS 'ภาษีที่ต้องชำระ (ภ.พ.30 ติดลบ = ชำระเกิน)';
+COMMENT ON COLUMN tax_filing.headcount IS 'จำนวนราย (ภ.ง.ด.)';
+COMMENT ON COLUMN tax_filing.surcharge IS 'เงินเพิ่ม';
+COMMENT ON COLUMN tax_filing.penalty IS 'เบี้ยปรับ';
+COMMENT ON COLUMN tax_filing.paid_date IS 'วันที่ชำระ';
+COMMENT ON COLUMN tax_filing.filing_ref IS 'เลขอ้างอิงการยื่นแบบ';
+COMMENT ON COLUMN tax_filing.receipt_no IS 'เลขที่ใบเสร็จรับเงินของกรมสรรพากร';
+COMMENT ON COLUMN tax_filing.payment_ref IS 'เลขที่เอกสารจ่ายชำระในบัญชี (ผู้ใช้บันทึกเอง)';
+COMMENT ON COLUMN tax_filing.system_tax IS 'ภาษีตามแฟ้มภาษีของระบบ ณ วันที่บันทึก (หาสาเหตุเมื่อแฟ้มถูกแก้หลังยื่น)';
+COMMENT ON COLUMN tax_filing.status IS 'A=ยื่นแล้ว C=ยกเลิก';
+COMMENT ON COLUMN tax_filing.note IS 'หมายเหตุ';
+COMMENT ON COLUMN tax_filing.cancel_reason IS 'เหตุผลที่ยกเลิก';
+COMMENT ON COLUMN tax_filing.created_at IS 'เวลาสร้าง';
+COMMENT ON COLUMN tax_filing.created_by IS 'ผู้สร้าง [Express: CREBY]';
+COMMENT ON COLUMN tax_filing.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
+COMMENT ON COLUMN tax_filing.updated_by IS 'ผู้แก้ไขล่าสุด [Express: USERID]';
+COMMENT ON COLUMN tax_filing.row_version IS 'เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict)';
+COMMENT ON COLUMN tax_filing.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
+COMMENT ON COLUMN tax_filing.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
+CREATE INDEX ix_tax_filing_company_form_period ON tax_filing (company_id, form, period);
 
 -- md_asset_account_group: กลุ่มบัญชีทรัพย์สิน  [Express: ISACC (ACCTYP='F')]
 CREATE TABLE md_asset_account_group (
@@ -7099,6 +7171,8 @@ ALTER TABLE doc_attachment ADD CONSTRAINT fk_doc_attachment_header_id FOREIGN KE
 CREATE INDEX IF NOT EXISTS ix_fk_doc_attachment_header_id ON doc_attachment (header_id);
 ALTER TABLE doc_attachment ADD CONSTRAINT fk_doc_attachment_journal_id FOREIGN KEY (journal_id) REFERENCES gl_journal(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_doc_attachment_journal_id ON doc_attachment (journal_id);
+ALTER TABLE doc_attachment ADD CONSTRAINT fk_doc_attachment_filing_id FOREIGN KEY (filing_id) REFERENCES tax_filing(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_doc_attachment_filing_id ON doc_attachment (filing_id);
 ALTER TABLE doc_attachment ADD CONSTRAINT fk_doc_attachment_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_doc_attachment_created_by ON doc_attachment (created_by);
 ALTER TABLE doc_attachment ADD CONSTRAINT fk_doc_attachment_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
@@ -7479,6 +7553,14 @@ ALTER TABLE tax_wht_entry ADD CONSTRAINT fk_tax_wht_entry_created_by FOREIGN KEY
 CREATE INDEX IF NOT EXISTS ix_fk_tax_wht_entry_created_by ON tax_wht_entry (created_by);
 ALTER TABLE tax_wht_entry ADD CONSTRAINT fk_tax_wht_entry_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_tax_wht_entry_updated_by ON tax_wht_entry (updated_by);
+ALTER TABLE tax_filing ADD CONSTRAINT fk_tax_filing_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_tax_filing_company_id ON tax_filing (company_id);
+ALTER TABLE tax_filing ADD CONSTRAINT fk_tax_filing_branch_id FOREIGN KEY (branch_id) REFERENCES sys_branch(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_tax_filing_branch_id ON tax_filing (branch_id);
+ALTER TABLE tax_filing ADD CONSTRAINT fk_tax_filing_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_tax_filing_created_by ON tax_filing (created_by);
+ALTER TABLE tax_filing ADD CONSTRAINT fk_tax_filing_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_tax_filing_updated_by ON tax_filing (updated_by);
 ALTER TABLE md_asset_account_group ADD CONSTRAINT fk_md_asset_account_group_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_md_asset_account_group_company_id ON md_asset_account_group (company_id);
 ALTER TABLE md_asset_account_group ADD CONSTRAINT fk_md_asset_account_group_asset_account_id FOREIGN KEY (asset_account_id) REFERENCES gl_account(id) DEFERRABLE INITIALLY DEFERRED;
@@ -7945,6 +8027,7 @@ CREATE TRIGGER trg_fin_bank_statement_line_ver BEFORE UPDATE ON fin_bank_stateme
 CREATE TRIGGER trg_fin_bank_rule_ver BEFORE UPDATE ON fin_bank_rule FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_fin_bank_match_ver BEFORE UPDATE ON fin_bank_match FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_fin_bank_match_line_ver BEFORE UPDATE ON fin_bank_match_line FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
+CREATE TRIGGER trg_tax_filing_ver BEFORE UPDATE ON tax_filing FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_doc_commission_run_ver BEFORE UPDATE ON doc_commission_run FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_doc_commission_run_person_ver BEFORE UPDATE ON doc_commission_run_person FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_doc_commission_line_ver BEFORE UPDATE ON doc_commission_line FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
@@ -8240,6 +8323,7 @@ CREATE TRIGGER trg_gl_fs_report_rid BEFORE INSERT ON gl_fs_report FOR EACH ROW E
 CREATE TRIGGER trg_gl_fs_line_rid BEFORE INSERT ON gl_fs_line FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_tax_vat_entry_rid BEFORE INSERT ON tax_vat_entry FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_tax_wht_entry_rid BEFORE INSERT ON tax_wht_entry FOR EACH ROW EXECUTE FUNCTION sync_row_id();
+CREATE TRIGGER trg_tax_filing_rid BEFORE INSERT ON tax_filing FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_md_asset_account_group_rid BEFORE INSERT ON md_asset_account_group FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_fa_asset_rid BEFORE INSERT ON fa_asset FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_fa_depreciation_rid BEFORE INSERT ON fa_depreciation FOR EACH ROW EXECUTE FUNCTION sync_row_id();

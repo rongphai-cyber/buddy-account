@@ -7,6 +7,7 @@ import { badRequest, notFound, parse, requireCompany } from '../http.js';
 import { logActivity } from '../audit.js';
 import { dropStored } from './company-images.js';
 import { fileKey, fileStore, offloadFiles, scopedStore } from '../storage/index.js';
+import { taxFormTh } from '@buddy/core';
 
 /**
  * ไฟล์แนบของเอกสาร/ใบสำคัญ (เจ้าของ 08/12/2569 "แนบไฟล์เอกสารเพื่อประกอบการบันทึกหรือเพื่อไว้เป็นหลักฐาน" — HANDOFF 272)
@@ -36,20 +37,26 @@ const KIND_TEXT = 'PDF รูป (JPG PNG WEBP) Excel Word หรือ CSV';
 const INLINE = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
 const mb = (n: number) => (n / 1024 / 1024).toFixed(1);
 
-const params = z.object({ kind: z.enum(['doc', 'journal']), id: z.string().uuid() });
+const params = z.object({ kind: z.enum(['doc', 'journal', 'filing']), id: z.string().uuid() });
 const fileParams = params.extend({ fileId: z.string().uuid() });
-type Kind = 'doc' | 'journal';
+type Kind = 'doc' | 'journal' | 'filing';
 
 export function attachmentRoutes(app: FastifyInstance, db: Db) {
   /** เอกสารเจ้าของไฟล์ — ต้องเป็นของบริษัทใน session */
   const parentOf = async (companyId: string, kind: Kind, id: string) => {
+    if (kind === 'filing') {
+      // การยื่นแบบภาษี (ติดตามการยื่นภาษี): แนบแบบที่ยื่น/ใบเสร็จกรมสรรพากร · ยกเลิกแล้ว = ดูได้อย่างเดียว
+      const f = await db.selectFrom('tax_filing').select(['form', 'period', 'filing_no', 'status']).where('id', '=', id).where('company_id', '=', companyId).where('deleted_at', 'is', null).executeTakeFirst();
+      if (!f) throw notFound('การยื่นแบบ');
+      return { doc_no: `${taxFormTh(f.form)} ${String(f.period).slice(0, 7)}${f.filing_no ? ` เพิ่มเติม ${f.filing_no}` : ''}`, doc_status: f.status === 'C' ? 'C' : 'N' };
+    }
     const r = kind === 'doc'
       ? await db.selectFrom('doc_header').select(['doc_no', 'doc_status']).where('id', '=', id).where('company_id', '=', companyId).where('deleted_at', 'is', null).executeTakeFirst()
       : await db.selectFrom('gl_journal').select(['voucher_no as doc_no', 'doc_status']).where('id', '=', id).where('company_id', '=', companyId).where('deleted_at', 'is', null).executeTakeFirst();
     if (!r) throw notFound(kind === 'doc' ? 'เอกสาร' : 'ใบสำคัญ');
     return r;
   };
-  const col = (kind: Kind) => (kind === 'doc' ? sql.ref('header_id') : sql.ref('journal_id'));
+  const col = (kind: Kind) => (kind === 'doc' ? sql.ref('header_id') : kind === 'filing' ? sql.ref('filing_id') : sql.ref('journal_id'));
   const editable = (p: { doc_no: string; doc_status: string }) => {
     if (p.doc_status === 'C') throw badRequest(`${p.doc_no} ยกเลิกแล้ว — เปิดดูไฟล์แนบได้ แต่เพิ่ม/ลบไม่ได้`);
   };
@@ -93,8 +100,8 @@ export function attachmentRoutes(app: FastifyInstance, db: Db) {
         const cur = (await sql<{ n: number; last: number | null }>`SELECT count(*)::int AS n, max(line_no) AS last FROM doc_attachment
             WHERE company_id = ${a.companyId} AND ${col(p.kind)} = ${p.id} AND deleted_at IS NULL`.execute(tx)).rows[0]!;
         if (cur.n >= MAX_ATTACH_FILES) throw badRequest(`${parent.doc_no} มีไฟล์แนบครบ ${MAX_ATTACH_FILES} ไฟล์แล้ว — ลบไฟล์เดิม หรือรวมหลายหน้าเป็น PDF ไฟล์เดียว`);
-        const r = (await sql<{ id: string }>`INSERT INTO doc_attachment (company_id, header_id, journal_id, line_no, name, mime, original_bytes, bytes, encoding, data, storage_key, created_by)
-            VALUES (${a.companyId}, ${p.kind === 'doc' ? p.id : null}, ${p.kind === 'journal' ? p.id : null}, ${(cur.last ?? 0) + 1}, ${b.name}, ${mime},
+        const r = (await sql<{ id: string }>`INSERT INTO doc_attachment (company_id, header_id, journal_id, filing_id, line_no, name, mime, original_bytes, bytes, encoding, data, storage_key, created_by)
+            VALUES (${a.companyId}, ${p.kind === 'doc' ? p.id : null}, ${p.kind === 'journal' ? p.id : null}, ${p.kind === 'filing' ? p.id : null}, ${(cur.last ?? 0) + 1}, ${b.name}, ${mime},
               ${Math.max(b.original_bytes ?? 0, body.length)}, ${stored.length}, ${encoding}, ${key ? '' : stored.toString('base64')}, ${key}, ${a.userId}) RETURNING id`.execute(tx)).rows[0]!;
         await logActivity(tx, a, { module: 'DOC', action: 'ATTACH', docNo: parent.doc_no, table: 'doc_attachment', rowId: r.id, detail: { name: b.name, bytes: stored.length } });
         return { id: r.id, bytes: stored.length };

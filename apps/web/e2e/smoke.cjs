@@ -461,6 +461,15 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.waitForSelector('table.grid tbody tr', { timeout: 15000 });
     await shot('15u-wht-register');
   });
+  await step('tax filing tracker + filed vs GL comparison (เจ้าของ 10/12/2569, view only)', async () => {
+    await page.goto(BASE + '/tax/filings');
+    await page.waitForSelector('table.tax-track tbody td.tax-cell', { timeout: 20000 });
+    await shot('15u2-tax-filings');
+    await page.goto(BASE + '/tax/reconcile');
+    await page.waitForSelector('table.grid tbody tr, p.muted', { timeout: 60000 });
+    await page.waitForFunction(() => !document.body.innerText.includes('กำลังคำนวณ…'), null, { timeout: 60000 });
+    await shot('15u3-tax-reconcile');
+  });
   await step('deposits + other income/expense (S-AI-01, S-PU-02, S-OI-01, S-PU-08, view only)', async () => {
     for (const url of ['/pu/deposits', '/pu/other-expense', '/sa/deposits']) {
       await page.goto(BASE + url);

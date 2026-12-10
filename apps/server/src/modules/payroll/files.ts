@@ -30,6 +30,13 @@ const send = (reply: FastifyReply, type: string, name: string, body: Buffer | st
   reply.header('content-type', type).header('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(name)}`).send(body);
 const problems = (list: string[]) => { if (list.length) throw badRequest(`สร้างแฟ้มไม่ได้ — แก้ ${list.length} รายการก่อน: ${list.slice(0, 8).join(' · ')}${list.length > 8 ? ' …' : ''}`, list.map((m) => ({ message: m }))); };
 
+/** ภ.ง.ด.1 ของเดือนภาษี (วันที่ 1) ตามรอบเงินเดือนที่บันทึกแล้ว — หน้าบันทึกการยื่นของระบบเงินเดือน + ติดตามการยื่นภาษี */
+export async function pnd1Due(db: Db, companyId: string, period: string, branchId?: string) {
+  const t = await totalsBy(db, companyId, period, period, branchId);
+  const r = pnd1Rows(t.map((x) => ({ employee_id: x.employee_id, code: x.employee_id, title: null, first_name: '', last_name: null, tax_id: null, bearer: 'W' as TaxBearer, pay_date: period, totals: x })));
+  return { headcount: r.count, base: r.income, amount: r.tax };
+}
+
 /** แถว ภ.ง.ด.1 / 1ก สำหรับแฟ้ม (เลขเต็ม + ที่อยู่แยกส่วน) */
 async function rdRows(db: Db, companyId: string, q: { month?: string; year?: number; branch_id?: string }) {
   const annual = !q.month;
@@ -221,7 +228,7 @@ export function payrollFileRoutes(app: FastifyInstance, db: Db) {
   const due = async (companyId: string, form: string, period: string, branchId?: string) => {
     if (form === 'PND1A') { const r = await rdRows(db, companyId, { year: Number(period.slice(0, 4)), branch_id: branchId }); return { headcount: r.count, base: r.income, amount: '0.00' }; }
     const t = (await totalsBy(db, companyId, period, period, branchId));
-    if (form === 'PND1') { const r = pnd1Rows(t.map((x) => ({ employee_id: x.employee_id, code: x.employee_id, title: null, first_name: '', last_name: null, tax_id: null, bearer: 'W' as TaxBearer, pay_date: period, totals: x }))); return { headcount: r.count, base: r.income, amount: r.tax }; }
+    if (form === 'PND1') return pnd1Due(db, companyId, period, branchId);
     if (form === 'SSO') { const u = t.filter((x) => d(x.sso_ee).gt(0)); return { headcount: u.length, base: u.reduce((s, x) => s.plus(x.sso_wage), d(0)).toFixed(2), amount: u.reduce((s, x) => s.plus(d(x.sso_ee)).plus(d(x.sso_er)), d(0)).toFixed(2) }; }
     const u = t.filter((x) => d(x.pvd_ee).gt(0) || d(x.pvd_er).gt(0));
     const pvd = (await sql<{ ee: string; er: string }>`SELECT coalesce(sum(re.pvd_ee),0) AS ee, coalesce(sum(re.pvd_er),0) AS er FROM pay_run_employee re JOIN pay_run r ON r.id = re.run_id

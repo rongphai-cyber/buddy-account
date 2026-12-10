@@ -1,7 +1,7 @@
 [
 {
 "th": "ยกเลิก",
-"n": 194,
+"n": 195,
 "files": [
 "apps/web/src/App.tsx",
 "apps/web/src/readonly.tsx",
@@ -73,6 +73,7 @@
 "apps/web/src/pages/settings/Tenants.tsx",
 "apps/web/src/pages/settings/TwoFactor.tsx",
 "apps/web/src/pages/settings/Users.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "apps/server/src/modules/permissions.ts",
@@ -84,7 +85,7 @@
 },
 {
 "th": "สถานะ",
-"n": 128,
+"n": 129,
 "files": [
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -137,6 +138,7 @@
 "apps/web/src/pages/settings/Tenants.tsx",
 "apps/web/src/pages/settings/Users.tsx",
 "apps/web/src/pages/settings/YearFix.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "apps/server/src/modules/reports/gl.ts",
@@ -149,7 +151,7 @@
 },
 {
 "th": "วันที่",
-"n": 121,
+"n": 124,
 "files": [
 "apps/web/src/components/Attachments.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -188,6 +190,7 @@
 "apps/web/src/pages/settings/Periods.tsx",
 "apps/web/src/pages/settings/RepostPanel.tsx",
 "apps/web/src/pages/tax/Etax.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "apps/web/src/pages/tools/DocImport.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx",
@@ -207,7 +210,7 @@
 },
 {
 "th": "บันทึก",
-"n": 119,
+"n": 120,
 "files": [
 "apps/web/src/unsaved.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -271,13 +274,14 @@
 "apps/web/src/pages/settings/Sync.tsx",
 "apps/web/src/pages/settings/Tenants.tsx",
 "apps/web/src/pages/settings/Users.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx"
 ]
 },
 {
 "th": "ลูกค้า",
-"n": 109,
+"n": 108,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/ListExport.tsx",
@@ -385,7 +389,7 @@
 },
 {
 "th": "รายการ",
-"n": 87,
+"n": 90,
 "files": [
 "apps/web/src/components/ListExport.tsx",
 "apps/web/src/components/LkSelect.tsx",
@@ -418,6 +422,7 @@
 "apps/web/src/pages/provider/ProviderActions.tsx",
 "apps/web/src/pages/settings/DataTables.tsx",
 "apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx",
@@ -535,7 +540,7 @@
 },
 {
 "th": "ผู้จำหน่าย",
-"n": 76,
+"n": 75,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -585,7 +590,7 @@
 },
 {
 "th": "หมายเหตุ",
-"n": 69,
+"n": 70,
 "files": [
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -617,6 +622,7 @@
 "apps/web/src/pages/settings/Pdpa.tsx",
 "apps/web/src/pages/settings/PrintForms.tsx",
 "apps/web/src/pages/settings/Tenants.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "packages/core/src/doc-import.ts",
 "packages/core/src/list-export.ts",
@@ -671,7 +677,7 @@
 },
 {
 "th": "สาขา",
-"n": 60,
+"n": 65,
 "files": [
 "apps/web/src/App.tsx",
 "apps/web/src/components/AuxTools.tsx",
@@ -701,6 +707,8 @@
 "apps/web/src/pages/settings/Branches.tsx",
 "apps/web/src/pages/settings/Pdpa.tsx",
 "apps/web/src/pages/settings/Sync.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/server/src/modules/company-address.ts",
 "apps/server/src/modules/company.ts",
@@ -712,6 +720,56 @@
 "packages/core/src/menu.ts",
 "packages/core/src/payroll-import.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "ปิด",
+"n": 60,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/web/src/components/AiBill.tsx",
+"apps/web/src/components/AuxTools.tsx",
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/components/ItemImages.tsx",
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/components/ModuleSwitches.tsx",
+"apps/web/src/components/SubstituteReceipt.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/inventory/Counts.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/provider/OnlineUsers.tsx",
+"apps/web/src/pages/provider/ProviderActions.tsx",
+"apps/web/src/pages/reports/FsLayouts.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/Permissions.tsx",
+"apps/web/src/pages/settings/PlatformAiKey.tsx",
+"apps/web/src/pages/settings/Sync.tsx",
+"apps/web/src/pages/settings/Tenants.tsx",
+"apps/web/src/pages/settings/Users.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx"
 ]
 },
 {
@@ -760,54 +818,6 @@
 ]
 },
 {
-"th": "ปิด",
-"n": 57,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/web/src/components/AiBill.tsx",
-"apps/web/src/components/AuxTools.tsx",
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/components/ItemImages.tsx",
-"apps/web/src/components/ListExport.tsx",
-"apps/web/src/components/ModuleSwitches.tsx",
-"apps/web/src/components/SubstituteReceipt.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/ChartTemplate.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/inventory/Counts.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/provider/OnlineUsers.tsx",
-"apps/web/src/pages/provider/ProviderActions.tsx",
-"apps/web/src/pages/reports/FsLayouts.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/settings/Permissions.tsx",
-"apps/web/src/pages/settings/PlatformAiKey.tsx",
-"apps/web/src/pages/settings/Sync.tsx",
-"apps/web/src/pages/settings/Tenants.tsx",
-"apps/web/src/pages/settings/Users.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx"
-]
-},
-{
 "th": "เลขที่บัญชี",
 "n": 56,
 "files": [
@@ -851,6 +861,45 @@
 ]
 },
 {
+"th": "เอกสาร",
+"n": 53,
+"files": [
+"apps/web/src/unsaved.tsx",
+"apps/web/src/components/Attachments.tsx",
+"apps/web/src/components/DocEdit.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankRecon.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/Sync.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/web/src/pages/tax/Wht50.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/modules/ai.ts",
+"apps/server/src/modules/attachments.ts",
+"apps/server/src/modules/neighbors.ts",
+"apps/server/src/modules/notes.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/docs/engine.ts",
+"apps/server/src/modules/docs/routes.ts",
+"apps/server/src/modules/docs/substitute.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/stock.ts"
+]
+},
+{
 "th": "รับ",
 "n": 51,
 "files": [
@@ -878,44 +927,6 @@
 "apps/server/src/modules/docs/trade.ts",
 "apps/server/src/modules/reports/stock.ts",
 "packages/core/src/bank-statement.ts"
-]
-},
-{
-"th": "เอกสาร",
-"n": 50,
-"files": [
-"apps/web/src/unsaved.tsx",
-"apps/web/src/components/Attachments.tsx",
-"apps/web/src/components/DocEdit.tsx",
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankRecon.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/settings/Sync.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"apps/web/src/pages/tax/Wht50.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/owned.ts",
-"apps/server/src/modules/ai.ts",
-"apps/server/src/modules/attachments.ts",
-"apps/server/src/modules/neighbors.ts",
-"apps/server/src/modules/notes.ts",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/docs/engine.ts",
-"apps/server/src/modules/docs/routes.ts",
-"apps/server/src/modules/docs/substitute.ts",
-"apps/server/src/modules/gl/fiscal-years.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/stock.ts"
 ]
 },
 {
@@ -1033,6 +1044,34 @@
 ]
 },
 {
+"th": "ปกติ",
+"n": 43,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/modules/tax-filing.ts",
+"apps/server/src/modules/payroll/files.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/theme.ts"
+]
+},
+{
 "th": "สินค้า",
 "n": 43,
 "files": [
@@ -1064,33 +1103,6 @@
 "packages/core/src/menu.ts",
 "packages/core/src/reports.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "ปกติ",
-"n": 42,
-"files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/modules/payroll/files.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/theme.ts"
 ]
 },
 {
@@ -1185,40 +1197,8 @@
 ]
 },
 {
-"th": "คำอธิบาย",
-"n": 38,
-"files": [
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/reports/FsLayouts.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/master-import.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/gl/journal-import.ts",
-"apps/server/src/modules/gl/prior-year-import.ts",
-"apps/server/src/modules/payroll/files.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/doc-line-rules.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "ถึง",
-"n": 38,
+"n": 39,
 "files": [
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -1249,7 +1229,40 @@
 "apps/web/src/pages/reports/ReportCenter.tsx",
 "apps/web/src/pages/settings/ActivityLog.tsx",
 "apps/web/src/pages/tax/Etax.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
 "packages/core/src/payroll.ts"
+]
+},
+{
+"th": "คำอธิบาย",
+"n": 38,
+"files": [
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/reports/FsLayouts.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/master-import.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/payroll/files.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/doc-line-rules.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -1513,6 +1526,37 @@
 ]
 },
 {
+"th": "บัญชี",
+"n": 32,
+"files": [
+"apps/web/src/components/ReportFilters.tsx",
+"apps/web/src/components/WtsConnect.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/InventoryAccount.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/YearEnd.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/reports/AccountDetail.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/gl/budget.ts",
+"apps/server/src/modules/gl/inventory.ts",
+"apps/server/src/modules/gl/prior-year.ts",
+"apps/server/src/modules/gl/reports.ts",
+"apps/server/src/modules/gl/routes.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
 "th": "ชื่อบัญชี",
 "n": 31,
 "files": [
@@ -1602,36 +1646,6 @@
 "packages/core/src/journal-import.ts",
 "packages/core/src/list-export.ts",
 "packages/core/src/printforms.ts",
-"packages/core/src/prior-year-import.ts"
-]
-},
-{
-"th": "บัญชี",
-"n": 30,
-"files": [
-"apps/web/src/components/ReportFilters.tsx",
-"apps/web/src/components/WtsConnect.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/InventoryAccount.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/YearEnd.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/reports/AccountDetail.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/gl/budget.ts",
-"apps/server/src/modules/gl/inventory.ts",
-"apps/server/src/modules/gl/prior-year.ts",
-"apps/server/src/modules/gl/reports.ts",
-"apps/server/src/modules/gl/routes.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/menu.ts",
 "packages/core/src/prior-year-import.ts"
 ]
 },
@@ -1762,6 +1776,39 @@
 ]
 },
 {
+"th": "วันที่ไม่ถูกต้อง",
+"n": 27,
+"files": [
+"apps/server/src/modules/bank-statements.ts",
+"apps/server/src/modules/bankrecon.ts",
+"apps/server/src/modules/cheques.ts",
+"apps/server/src/modules/commission.ts",
+"apps/server/src/modules/etax.ts",
+"apps/server/src/modules/fa.ts",
+"apps/server/src/modules/party-movements.ts",
+"apps/server/src/modules/pdpa.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/serials.ts",
+"apps/server/src/modules/stock.ts",
+"apps/server/src/modules/tax-filing.ts",
+"apps/server/src/modules/vat.ts",
+"apps/server/src/modules/wht.ts",
+"apps/server/src/modules/docs/bankdocs.ts",
+"apps/server/src/modules/docs/bills.ts",
+"apps/server/src/modules/docs/cashdocs.ts",
+"apps/server/src/modules/docs/depositrefund.ts",
+"apps/server/src/modules/docs/opening.ts",
+"apps/server/src/modules/docs/payments.ts",
+"apps/server/src/modules/docs/pettycash.ts",
+"apps/server/src/modules/docs/settle.ts",
+"apps/server/src/modules/docs/stockcount.ts",
+"apps/server/src/modules/docs/stockdocs.ts",
+"apps/server/src/modules/docs/stockopening.ts",
+"apps/server/src/modules/docs/trade.ts",
+"apps/server/src/modules/payroll/master.ts"
+]
+},
+{
 "th": "คงเหลือ",
 "n": 26,
 "files": [
@@ -1778,38 +1825,6 @@
 "apps/web/src/pages/reports/Ledger.tsx",
 "apps/server/src/modules/reports/parties.ts",
 "apps/server/src/modules/reports/stock.ts"
-]
-},
-{
-"th": "วันที่ไม่ถูกต้อง",
-"n": 26,
-"files": [
-"apps/server/src/modules/bank-statements.ts",
-"apps/server/src/modules/bankrecon.ts",
-"apps/server/src/modules/cheques.ts",
-"apps/server/src/modules/commission.ts",
-"apps/server/src/modules/etax.ts",
-"apps/server/src/modules/fa.ts",
-"apps/server/src/modules/party-movements.ts",
-"apps/server/src/modules/pdpa.ts",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/serials.ts",
-"apps/server/src/modules/stock.ts",
-"apps/server/src/modules/vat.ts",
-"apps/server/src/modules/wht.ts",
-"apps/server/src/modules/docs/bankdocs.ts",
-"apps/server/src/modules/docs/bills.ts",
-"apps/server/src/modules/docs/cashdocs.ts",
-"apps/server/src/modules/docs/depositrefund.ts",
-"apps/server/src/modules/docs/opening.ts",
-"apps/server/src/modules/docs/payments.ts",
-"apps/server/src/modules/docs/pettycash.ts",
-"apps/server/src/modules/docs/settle.ts",
-"apps/server/src/modules/docs/stockcount.ts",
-"apps/server/src/modules/docs/stockdocs.ts",
-"apps/server/src/modules/docs/stockopening.ts",
-"apps/server/src/modules/docs/trade.ts",
-"apps/server/src/modules/payroll/master.ts"
 ]
 },
 {
@@ -1857,6 +1872,25 @@
 "apps/server/src/modules/print.ts",
 "apps/server/src/modules/gl/fiscal-years.ts",
 "apps/server/src/modules/gl/journals.ts"
+]
+},
+{
+"th": "ภาษี",
+"n": 25,
+"files": [
+"apps/web/src/components/DocTaxTabs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/menu.ts"
 ]
 },
 {
@@ -1932,26 +1966,8 @@
 ]
 },
 {
-"th": "ภาษี",
-"n": 24,
-"files": [
-"apps/web/src/components/DocTaxTabs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/menu.ts"
-]
-},
-{
 "th": "ตั้งแต่",
-"n": 23,
+"n": 24,
 "files": [
 "apps/web/src/components/ListExport.tsx",
 "apps/web/src/components/Movements.tsx",
@@ -1972,6 +1988,7 @@
 "apps/web/src/pages/reports/Dashboard.tsx",
 "apps/web/src/pages/reports/JobCost.tsx",
 "apps/web/src/pages/tax/Etax.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
 "packages/core/src/commission.ts",
 "packages/core/src/payroll.ts"
 ]
@@ -2080,6 +2097,27 @@
 ]
 },
 {
+"th": "เดือน",
+"n": 21,
+"files": [
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/modules/reports/analysis.ts",
+"packages/core/src/prior-year-import.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/starter-data.ts"
+]
+},
+{
 "th": "ตกลง",
 "n": 20,
 "files": [
@@ -2111,26 +2149,6 @@
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/web/src/pages/gl/JournalForm.tsx",
 "apps/web/src/pages/inventory/StockOpening.tsx"
-]
-},
-{
-"th": "เดือน",
-"n": 20,
-"files": [
-"apps/web/src/components/ListExport.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/modules/reports/analysis.ts",
-"packages/core/src/prior-year-import.ts",
-"packages/core/src/reports.ts",
-"packages/core/src/starter-data.ts"
 ]
 },
 {
@@ -2350,6 +2368,25 @@
 ]
 },
 {
+"th": "ภาษีซื้อ",
+"n": 17,
+"files": [
+"apps/web/src/components/DocTaxTabs.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/posting-desc.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "ยอดยกมา",
 "n": 17,
 "files": [
@@ -2480,16 +2517,16 @@
 ]
 },
 {
-"th": "ภาษีซื้อ",
+"th": "ภาษีขาย",
 "n": 16,
 "files": [
 "apps/web/src/components/DocTaxTabs.tsx",
 "apps/web/src/pages/gl/JournalForm.tsx",
 "apps/web/src/pages/gl/JournalImport.tsx",
 "apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/server/src/modules/gl/fiscal-years.ts",
-"apps/server/src/modules/gl/journal-import.ts",
 "apps/server/src/modules/reports/tax.ts",
 "packages/core/src/gl-link.ts",
 "packages/core/src/journal-import.ts",
@@ -2601,6 +2638,20 @@
 ]
 },
 {
+"th": "แบบ",
+"n": 16,
+"files": [
+"apps/web/src/components/DocTaxTabs.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "โทรศัพท์",
 "n": 16,
 "files": [
@@ -2683,19 +2734,75 @@
 ]
 },
 {
-"th": "ภาษีขาย",
+"th": "ต้องเป็นตัวเลข",
 "n": 15,
 "files": [
-"apps/web/src/components/DocTaxTabs.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/bankrecon.ts",
+"apps/server/src/modules/cheques.ts",
+"apps/server/src/modules/fa.ts",
+"apps/server/src/modules/tax-filing.ts",
+"apps/server/src/modules/vat.ts",
+"apps/server/src/modules/wht.ts",
+"apps/server/src/modules/docs/bankdocs.ts",
+"apps/server/src/modules/docs/opening.ts",
+"apps/server/src/modules/docs/payments.ts",
+"apps/server/src/modules/docs/stockdocs.ts",
+"apps/server/src/modules/docs/stockopening.ts",
+"apps/server/src/modules/docs/trade.ts",
+"apps/server/src/modules/payroll/master.ts",
+"packages/core/src/items.ts"
+]
+},
+{
+"th": "ป้อนเหตุผลที่ยกเลิก",
+"n": 15,
+"files": [
+"apps/server/src/modules/cheques.ts",
+"apps/server/src/modules/tax-filing.ts",
+"apps/server/src/modules/docs/bankdocs.ts",
+"apps/server/src/modules/docs/bills.ts",
+"apps/server/src/modules/docs/cashdocs.ts",
+"apps/server/src/modules/docs/depositrefund.ts",
+"apps/server/src/modules/docs/opening.ts",
+"apps/server/src/modules/docs/pettycash.ts",
+"apps/server/src/modules/docs/settle.ts",
+"apps/server/src/modules/docs/stockcount.ts",
+"apps/server/src/modules/docs/stockdocs.ts",
+"apps/server/src/modules/docs/stockopening.ts",
+"apps/server/src/modules/docs/trade.ts",
+"apps/server/src/modules/gl/routes.ts"
+]
+},
+{
+"th": "ผล",
+"n": 15,
+"files": [
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/provider/ProviderActions.tsx",
+"apps/web/src/pages/settings/AiSettings.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/settings/Tenants.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx"
+]
+},
+{
+"th": "ภาษีมูลค่าเพิ่ม",
+"n": 15,
+"files": [
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/docs/trade.ts",
 "apps/server/src/modules/reports/tax.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/posting-desc.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/source-totals.ts",
+"packages/core/src/tax-filing.ts",
 "packages/core/src/trade-import.ts"
 ]
 },
@@ -2741,6 +2848,22 @@
 ]
 },
 {
+"th": "เหตุผล",
+"n": 15,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Signups.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/server/src/modules/reports/stock.ts"
+]
+},
+{
 "th": "เหตุผลที่ยกเลิก",
 "n": 15,
 "files": [
@@ -2758,25 +2881,6 @@
 "apps/web/src/pages/gl/JournalForm.tsx",
 "apps/web/src/pages/inventory/Counts.tsx",
 "apps/web/src/pages/inventory/StockOpening.tsx"
-]
-},
-{
-"th": "ต้องเป็นตัวเลข",
-"n": 14,
-"files": [
-"apps/server/src/modules/bankrecon.ts",
-"apps/server/src/modules/cheques.ts",
-"apps/server/src/modules/fa.ts",
-"apps/server/src/modules/vat.ts",
-"apps/server/src/modules/wht.ts",
-"apps/server/src/modules/docs/bankdocs.ts",
-"apps/server/src/modules/docs/opening.ts",
-"apps/server/src/modules/docs/payments.ts",
-"apps/server/src/modules/docs/stockdocs.ts",
-"apps/server/src/modules/docs/stockopening.ts",
-"apps/server/src/modules/docs/trade.ts",
-"apps/server/src/modules/payroll/master.ts",
-"packages/core/src/items.ts"
 ]
 },
 {
@@ -2798,40 +2902,17 @@
 ]
 },
 {
-"th": "ป้อนเหตุผลที่ยกเลิก",
+"th": "ผลต่าง",
 "n": 14,
 "files": [
-"apps/server/src/modules/cheques.ts",
-"apps/server/src/modules/docs/bankdocs.ts",
-"apps/server/src/modules/docs/bills.ts",
-"apps/server/src/modules/docs/cashdocs.ts",
-"apps/server/src/modules/docs/depositrefund.ts",
-"apps/server/src/modules/docs/opening.ts",
-"apps/server/src/modules/docs/pettycash.ts",
-"apps/server/src/modules/docs/settle.ts",
-"apps/server/src/modules/docs/stockcount.ts",
-"apps/server/src/modules/docs/stockdocs.ts",
-"apps/server/src/modules/docs/stockopening.ts",
-"apps/server/src/modules/docs/trade.ts",
-"apps/server/src/modules/gl/routes.ts"
-]
-},
-{
-"th": "ภาษีมูลค่าเพิ่ม",
-"n": 14,
-"files": [
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/docs/BankRecon.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/inventory/Counts.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
 "apps/server/src/modules/print.ts",
-"apps/server/src/modules/docs/trade.ts",
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/source-totals.ts",
-"packages/core/src/trade-import.ts"
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -2848,21 +2929,6 @@
 "apps/server/src/modules/reports/settle-detail.ts",
 "packages/core/src/menu.ts",
 "packages/core/src/settle-report.ts"
-]
-},
-{
-"th": "เหตุผล",
-"n": 14,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Signups.tsx",
-"apps/server/src/modules/reports/stock.ts"
 ]
 },
 {
@@ -2921,19 +2987,6 @@
 ]
 },
 {
-"th": "ผล",
-"n": 13,
-"files": [
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/provider/ProviderActions.tsx",
-"apps/web/src/pages/settings/AiSettings.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/web/src/pages/settings/Tenants.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx"
-]
-},
-{
 "th": "ส่วนลด",
 "n": 13,
 "files": [
@@ -2976,6 +3029,24 @@
 ]
 },
 {
+"th": "เปิด",
+"n": 13,
+"files": [
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/gl/YearEnd.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/Users.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "เลขที่ใบสำคัญ",
 "n": 13,
 "files": [
@@ -2986,6 +3057,19 @@
 "apps/server/src/modules/reports/gl.ts",
 "packages/core/src/journal-import.ts",
 "packages/core/src/list-export.ts",
+"packages/core/src/printforms.ts"
+]
+},
+{
+"th": "ครบกำหนด",
+"n": 12,
+"files": [
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/register.ts",
 "packages/core/src/printforms.ts"
 ]
 },
@@ -3025,19 +3109,6 @@
 "packages/core/src/items.ts",
 "packages/core/src/starter-data.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "ผลต่าง",
-"n": 12,
-"files": [
-"apps/web/src/pages/docs/BankRecon.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/inventory/Counts.tsx",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/settle-detail.ts"
 ]
 },
 {
@@ -3419,23 +3490,6 @@
 ]
 },
 {
-"th": "เปิด",
-"n": 11,
-"files": [
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/gl/YearEnd.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/provider/ProviderConsole.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/settings/Users.tsx"
-]
-},
-{
 "th": "เพิ่ม{0}",
 "n": 11,
 "files": [
@@ -3496,19 +3550,6 @@
 ]
 },
 {
-"th": "แบบ",
-"n": 11,
-"files": [
-"apps/web/src/components/DocTaxTabs.tsx",
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "กำลังตรวจ…",
 "n": 10,
 "files": [
@@ -3565,6 +3606,18 @@
 ]
 },
 {
+"th": "ปีภาษี",
+"n": 10,
+"files": [
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "รวม {0} รายการ",
 "n": 10,
 "files": [
@@ -3587,6 +3640,18 @@
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/web/src/pages/tax/Wht50.tsx",
 "apps/server/src/modules/reports/tax.ts"
+]
+},
+{
+"th": "ส่งออก Excel",
+"n": 10,
+"files": [
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/components/Movements.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -3709,18 +3774,6 @@
 ]
 },
 {
-"th": "ครบกำหนด",
-"n": 9,
-"files": [
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/register.ts",
-"packages/core/src/printforms.ts"
-]
-},
-{
 "th": "คลังสินค้า",
 "n": 9,
 "files": [
@@ -3797,6 +3850,21 @@
 ]
 },
 {
+"th": "ปี",
+"n": 9,
+"files": [
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/components/PeriodPicker.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx"
+]
+},
+{
 "th": "ปีที่แล้ว",
 "n": 9,
 "files": [
@@ -3807,6 +3875,46 @@
 "apps/server/src/modules/gl/reports.ts",
 "packages/core/src/fs-layout.ts",
 "packages/core/src/list-export.ts"
+]
+},
+{
+"th": "ภ.ง.ด.3",
+"n": 9,
+"files": [
+"apps/web/src/components/DocTaxTabs.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"packages/core/src/journal-import.ts",
+"packages/core/src/tax-filing.ts"
+]
+},
+{
+"th": "ภ.ง.ด.53",
+"n": 9,
+"files": [
+"apps/web/src/components/DocTaxTabs.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"packages/core/src/journal-import.ts",
+"packages/core/src/tax-filing.ts"
+]
+},
+{
+"th": "ยื่นปกติ",
+"n": 9,
+"files": [
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"packages/core/src/reports.ts"
 ]
 },
 {
@@ -3933,6 +4041,19 @@
 "packages/core/src/doc-import.ts",
 "packages/core/src/journal-import.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "แสดง",
+"n": 9,
+"files": [
+"apps/web/src/pages/docs/BankRecon.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/web/src/pages/settings/PrintForms.tsx",
+"apps/web/src/pages/settings/Tenants.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -4195,31 +4316,6 @@
 ]
 },
 {
-"th": "ปี",
-"n": 8,
-"files": [
-"apps/web/src/components/ListExport.tsx",
-"apps/web/src/components/PeriodPicker.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx"
-]
-},
-{
-"th": "ปีภาษี",
-"n": 8,
-"files": [
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/payroll/Runs.tsx"
-]
-},
-{
 "th": "พนักงาน",
 "n": 8,
 "files": [
@@ -4318,16 +4414,6 @@
 ]
 },
 {
-"th": "ส่งออก Excel",
-"n": 8,
-"files": [
-"apps/web/src/components/ListExport.tsx",
-"apps/web/src/components/Movements.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/payroll/Forms.tsx"
-]
-},
-{
 "th": "เกณฑ์สิทธิ",
 "n": 8,
 "files": [
@@ -4348,6 +4434,16 @@
 "apps/server/src/modules/reports/settle-detail.ts",
 "packages/core/src/posting-desc.ts",
 "packages/core/src/starter-data.ts"
+]
+},
+{
+"th": "เดือนภาษี",
+"n": 8,
+"files": [
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"packages/core/src/journal-import.ts"
 ]
 },
 {
@@ -4460,12 +4556,33 @@
 ]
 },
 {
+"th": "การยื่น",
+"n": 7,
+"files": [
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"packages/core/src/reports.ts"
+]
+},
+{
 "th": "การเงิน › {0}",
 "n": 7,
 "files": [
 "apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
 "apps/web/src/pages/docs/SettleDocs.tsx"
+]
+},
+{
+"th": "กำลังคำนวณ…",
+"n": 7,
+"files": [
+"apps/web/src/pages/docs/PostingTab.tsx",
+"apps/web/src/pages/reports/JobCost.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -4561,6 +4678,13 @@
 ]
 },
 {
+"th": "ตามระบบ {0}",
+"n": 7,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "ต้องแก้",
 "n": 7,
 "files": [
@@ -4636,30 +4760,6 @@
 "n": 7,
 "files": [
 "packages/core/src/settings.ts"
-]
-},
-{
-"th": "ภ.ง.ด.3",
-"n": 7,
-"files": [
-"apps/web/src/components/DocTaxTabs.tsx",
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"packages/core/src/journal-import.ts"
-]
-},
-{
-"th": "ภ.ง.ด.53",
-"n": 7,
-"files": [
-"apps/web/src/components/DocTaxTabs.tsx",
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"packages/core/src/journal-import.ts"
 ]
 },
 {
@@ -4833,18 +4933,6 @@
 "files": [
 "apps/web/src/pages/provider/ProviderActions.tsx",
 "apps/web/src/pages/settings/ActivityLog.tsx"
-]
-},
-{
-"th": "แสดง",
-"n": 7,
-"files": [
-"apps/web/src/pages/docs/BankRecon.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/web/src/pages/settings/PrintForms.tsx",
-"apps/web/src/pages/settings/Tenants.tsx"
 ]
 },
 {
@@ -5278,12 +5366,33 @@
 ]
 },
 {
+"th": "รายการนี้ถูกยกเลิกแล้ว",
+"n": 6,
+"files": [
+"apps/server/src/modules/tax-filing.ts",
+"apps/server/src/modules/vat.ts",
+"apps/server/src/modules/wht.ts",
+"apps/server/src/modules/payroll/files.ts"
+]
+},
+{
 "th": "รายการภาษีหัก ณ ที่จ่าย",
 "n": 6,
 "files": [
 "apps/web/src/pages/docs/PettyCash.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/server/src/modules/wht.ts"
+]
+},
+{
+"th": "รายงาน",
+"n": 6,
+"files": [
+"apps/web/src/App.tsx",
+"apps/web/src/components/ExcelExport.tsx",
+"apps/web/src/pages/reports/ReportCenter.tsx",
+"apps/server/src/modules/reports/index.ts",
+"packages/core/src/menu.ts"
 ]
 },
 {
@@ -5618,13 +5727,12 @@
 ]
 },
 {
-"th": "กำลังคำนวณ…",
+"th": "การยื่นแบบ",
 "n": 5,
 "files": [
-"apps/web/src/pages/docs/PostingTab.tsx",
-"apps/web/src/pages/reports/JobCost.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx"
+"apps/server/src/modules/attachments.ts",
+"apps/server/src/modules/tax-filing.ts",
+"apps/server/src/modules/payroll/files.ts"
 ]
 },
 {
@@ -5633,6 +5741,17 @@
 "files": [
 "apps/web/src/pages/gl/Jobs.tsx",
 "apps/web/src/pages/reports/JobCost.tsx"
+]
+},
+{
+"th": "กำลังบันทึก…",
+"n": 5,
+"files": [
+"apps/web/src/components/ItemImages.tsx",
+"apps/web/src/pages/Invite.tsx",
+"apps/web/src/pages/settings/PrintForms.tsx",
+"apps/web/src/pages/settings/Users.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -5839,6 +5958,16 @@
 ]
 },
 {
+"th": "บัญชีแยกประเภท",
+"n": 5,
+"files": [
+"apps/web/src/App.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"packages/core/src/menu.ts"
+]
+},
+{
 "th": "บันทึกค่าใช้จ่ายอื่น ๆ",
 "n": 5,
 "files": [
@@ -6030,16 +6159,6 @@
 ]
 },
 {
-"th": "ยื่นปกติ",
-"n": 5,
-"files": [
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"packages/core/src/reports.ts"
-]
-},
-{
 "th": "รวม {0} บัญชี",
 "n": 5,
 "files": [
@@ -6128,26 +6247,6 @@
 "apps/web/src/pages/items/Items.tsx",
 "packages/core/src/list-export.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "รายการนี้ถูกยกเลิกแล้ว",
-"n": 5,
-"files": [
-"apps/server/src/modules/vat.ts",
-"apps/server/src/modules/wht.ts",
-"apps/server/src/modules/payroll/files.ts"
-]
-},
-{
-"th": "รายงาน",
-"n": 5,
-"files": [
-"apps/web/src/App.tsx",
-"apps/web/src/components/ExcelExport.tsx",
-"apps/web/src/pages/reports/ReportCenter.tsx",
-"apps/server/src/modules/reports/index.ts",
-"packages/core/src/menu.ts"
 ]
 },
 {
@@ -6252,6 +6351,15 @@
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/web/src/pages/settings/ApiKeys.tsx",
 "apps/web/src/pages/settings/CompaniesAdmin.tsx"
+]
+},
+{
+"th": "สาขาที่ยื่น",
+"n": 5,
+"files": [
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -6646,6 +6754,15 @@
 ]
 },
 {
+"th": "(ยกเลิก)",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "3 หรือ 53",
 "n": 4,
 "files": [
@@ -6678,16 +6795,6 @@
 "apps/web/src/pages/payroll/Filing.tsx",
 "apps/web/src/pages/tax/Wht50.tsx",
 "packages/core/src/payroll.ts"
-]
-},
-{
-"th": "กำลังบันทึก…",
-"n": 4,
-"files": [
-"apps/web/src/components/ItemImages.tsx",
-"apps/web/src/pages/Invite.tsx",
-"apps/web/src/pages/settings/PrintForms.tsx",
-"apps/web/src/pages/settings/Users.tsx"
 ]
 },
 {
@@ -7360,6 +7467,16 @@
 ]
 },
 {
+"th": "ภ.ง.ด.1",
+"n": 4,
+"files": [
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/server/src/modules/payroll/runs.ts",
+"packages/core/src/tax-filing.ts"
+]
+},
+{
 "th": "มัดจำ",
 "n": 4,
 "files": [
@@ -7572,6 +7689,15 @@
 ]
 },
 {
+"th": "รอบเงินเดือน",
+"n": 4,
+"files": [
+"apps/server/src/modules/tax-filing.ts",
+"apps/server/src/modules/payroll/forms.ts",
+"apps/server/src/modules/payroll/runs.ts"
+]
+},
+{
 "th": "ระดับสินค้า",
 "n": 4,
 "files": [
@@ -7766,6 +7892,14 @@
 ]
 },
 {
+"th": "สรุป",
+"n": 4,
+"files": [
+"apps/web/src/pages/provider/ProviderActions.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "สร้างเป็นเอกสารใหม่",
 "n": 4,
 "files": [
@@ -7781,6 +7915,14 @@
 "packages/core/src/journal-import.ts",
 "packages/core/src/master-import.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "สาเหตุ",
+"n": 4,
+"files": [
+"apps/web/src/pages/settings/Sync.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -8020,6 +8162,16 @@
 ]
 },
 {
+"th": "เลือกสาขา",
+"n": 4,
+"files": [
+"apps/server/src/modules/tax-filing.ts",
+"apps/server/src/modules/docs/payments.ts",
+"apps/server/src/modules/gl/routes.ts",
+"apps/server/src/modules/sync/central.ts"
+]
+},
+{
 "th": "เลือกเดือน",
 "n": 4,
 "files": [
@@ -8174,6 +8326,15 @@
 ]
 },
 {
+"th": "ไฟล์",
+"n": 4,
+"files": [
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "ไม่พบบัญชีนี้ในผังบัญชี",
 "n": 4,
 "files": [
@@ -8214,6 +8375,15 @@
 ]
 },
 {
+"th": "ไม่ลงบัญชี",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "↻ ตรวจแฟ้มอีกครั้ง",
 "n": 4,
 "files": [
@@ -8232,11 +8402,12 @@
 ]
 },
 {
-"th": "(ยกเลิก)",
+"th": "(สำนักงานใหญ่)",
 "n": 3,
 "files": [
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/payroll/Runs.tsx"
+"apps/web/src/components/DocBranch.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"packages/core/src/forms/wht50.ts"
 ]
 },
 {
@@ -8434,12 +8605,12 @@
 ]
 },
 {
-"th": "การยื่น",
+"th": "การเชื่อมต่อบัญชี",
 "n": 3,
 "files": [
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"packages/core/src/reports.ts"
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/server/src/modules/doc-types.ts",
+"packages/core/src/menu.ts"
 ]
 },
 {
@@ -8992,12 +9163,29 @@
 ]
 },
 {
+"th": "ตั้งแต่ {0}",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"packages/core/src/list-export.ts"
+]
+},
+{
 "th": "ตำบล",
 "n": 3,
 "files": [
 "packages/core/src/geo-th.ts",
 "packages/core/src/payroll-forms.ts",
 "packages/core/src/payroll-import.ts"
+]
+},
+{
+"th": "ติดตามการยื่นภาษี",
+"n": 3,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"packages/core/src/menu.ts"
 ]
 },
 {
@@ -9073,6 +9261,23 @@
 ]
 },
 {
+"th": "ทุกสาขารวมกัน",
+"n": 3,
+"files": [
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ทุกแบบ",
+"n": 3,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx"
+]
+},
+{
 "th": "ทุน",
 "n": 3,
 "files": [
@@ -9145,21 +9350,19 @@
 ]
 },
 {
-"th": "บัญชีแยกประเภท",
-"n": 3,
-"files": [
-"apps/web/src/App.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"packages/core/src/menu.ts"
-]
-},
-{
 "th": "บันทึก {0} แล้ว",
 "n": 3,
 "files": [
 "apps/web/src/pages/docs/BankDocs.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
 "apps/web/src/pages/docs/StockDocs.tsx"
+]
+},
+{
+"th": "บันทึกการยื่น",
+"n": 3,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -9455,6 +9658,14 @@
 ]
 },
 {
+"th": "ภ.พ.36",
+"n": 3,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"packages/core/src/tax-filing.ts"
+]
+},
+{
 "th": "ภงด",
 "n": 3,
 "files": [
@@ -9585,6 +9796,13 @@
 ]
 },
 {
+"th": "ยกเลิกการยื่น",
+"n": 3,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "ยกเลิกรับรอง",
 "n": 3,
 "files": [
@@ -9686,6 +9904,15 @@
 ]
 },
 {
+"th": "ยังไม่ถึงกำหนด",
+"n": 3,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/server/src/modules/reports/dashboard.ts",
+"apps/server/src/modules/reports/parties.ts"
+]
+},
+{
 "th": "ยังไม่นับ",
 "n": 3,
 "files": [
@@ -9717,6 +9944,14 @@
 "apps/web/src/pages/docs/WhtCert.tsx",
 "apps/server/src/modules/reports/tax.ts",
 "packages/core/src/reports.ts"
+]
+},
+{
+"th": "ยื่นเพิ่มเติมครั้งที่ {0}",
+"n": 3,
+"files": [
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -9837,14 +10072,6 @@
 "packages/core/src/doc-import.ts",
 "packages/core/src/master-import.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "รอบเงินเดือน",
-"n": 3,
-"files": [
-"apps/server/src/modules/payroll/forms.ts",
-"apps/server/src/modules/payroll/runs.ts"
 ]
 },
 {
@@ -10161,6 +10388,14 @@
 ]
 },
 {
+"th": "วันที่ยื่น",
+"n": 3,
+"files": [
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "วันที่รับ",
 "n": 3,
 "files": [
@@ -10273,13 +10508,6 @@
 "apps/web/src/pages/payroll/Employees.tsx",
 "packages/core/src/date.ts",
 "packages/core/src/i18n.ts"
-]
-},
-{
-"th": "สรุป",
-"n": 3,
-"files": [
-"apps/web/src/pages/provider/ProviderActions.tsx"
 ]
 },
 {
@@ -10736,6 +10964,14 @@
 ]
 },
 {
+"th": "เพิ่มเติมครั้งที่ {0}",
+"n": 3,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "เพิ่มเอง",
 "n": 3,
 "files": [
@@ -10866,12 +11102,11 @@
 ]
 },
 {
-"th": "เลือกสาขา",
+"th": "เลือกเดือนภาษี",
 "n": 3,
 "files": [
-"apps/server/src/modules/docs/payments.ts",
-"apps/server/src/modules/gl/routes.ts",
-"apps/server/src/modules/sync/central.ts"
+"apps/server/src/modules/tax-filing.ts",
+"apps/server/src/modules/wht.ts"
 ]
 },
 {
@@ -11138,14 +11373,6 @@
 ]
 },
 {
-"th": "ไฟล์",
-"n": 3,
-"files": [
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/settings/Usage.tsx"
-]
-},
-{
 "th": "ไฟล์แนบ",
 "n": 3,
 "files": [
@@ -11251,14 +11478,6 @@
 "apps/web/src/pages/provider/ProviderActions.tsx",
 "apps/web/src/pages/provider/ProviderConsole.tsx",
 "apps/web/src/pages/settings/Tenants.tsx"
-]
-},
-{
-"th": "ไม่ลงบัญชี",
-"n": 3,
-"files": [
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx"
 ]
 },
 {
@@ -11369,14 +11588,6 @@
 "files": [
 "apps/web/src/components/ImportMapping.tsx",
 "apps/web/src/pages/settings/PrintForms.tsx"
-]
-},
-{
-"th": "(สำนักงานใหญ่)",
-"n": 2,
-"files": [
-"apps/web/src/components/DocBranch.tsx",
-"packages/core/src/forms/wht50.ts"
 ]
 },
 {
@@ -11898,14 +12109,6 @@
 ]
 },
 {
-"th": "การเชื่อมต่อบัญชี",
-"n": 2,
-"files": [
-"apps/server/src/modules/doc-types.ts",
-"packages/core/src/menu.ts"
-]
-},
-{
 "th": "การใช้งานและแพ็กเกจ",
 "n": 2,
 "files": [
@@ -11958,6 +12161,14 @@
 "files": [
 "apps/web/src/components/StylePicker.tsx",
 "apps/web/src/components/ThemePicker.tsx"
+]
+},
+{
+"th": "กำลังโหลด…",
+"n": 2,
+"files": [
+"apps/web/src/pages/provider/OnlineUsers.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -12324,6 +12535,14 @@
 "files": [
 "packages/core/src/gl-link.ts",
 "packages/core/src/payroll.ts"
+]
+},
+{
+"th": "ค่าบริการที่จ่าย",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/server/src/modules/reports/tax.ts"
 ]
 },
 {
@@ -12708,6 +12927,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/items/ItemTables.tsx"
+]
+},
+{
+"th": "จำนวนเงินต้องไม่ติดลบ",
+"n": 2,
+"files": [
+"apps/server/src/modules/tax-filing.ts",
+"apps/server/src/modules/payroll/files.ts"
 ]
 },
 {
@@ -13296,14 +13523,6 @@
 ]
 },
 {
-"th": "ตั้งแต่ {0}",
-"n": 2,
-"files": [
-"apps/web/src/pages/docs/Commissions.tsx",
-"packages/core/src/list-export.ts"
-]
-},
-{
 "th": "ตั้งแต่ต้นปี",
 "n": 2,
 "files": [
@@ -13375,6 +13594,21 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ติดลบไม่ได้",
+"n": 2,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
+]
+},
+{
+"th": "ต่างกัน {0}",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -13472,6 +13706,14 @@
 "files": [
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/pages/payroll/common.tsx"
+]
+},
+{
+"th": "ถึง {0}",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"packages/core/src/list-export.ts"
 ]
 },
 {
@@ -13629,26 +13871,11 @@
 ]
 },
 {
-"th": "ทุกสาขารวมกัน",
-"n": 2,
-"files": [
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Forms.tsx"
-]
-},
-{
 "th": "ทุกหมวด",
 "n": 2,
 "files": [
 "apps/web/src/pages/items/Items.tsx",
 "apps/web/src/pages/reports/Dashboard.tsx"
-]
-},
-{
-"th": "ทุกแบบ",
-"n": 2,
-"files": [
-"apps/web/src/pages/tax/WhtRegister.tsx"
 ]
 },
 {
@@ -14948,19 +15175,19 @@
 ]
 },
 {
-"th": "ภ.ง.ด.1",
-"n": 2,
-"files": [
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/server/src/modules/payroll/runs.ts"
-]
-},
-{
 "th": "ภ.ง.ด.1 {0}",
 "n": 2,
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx",
 "apps/server/src/modules/payroll/files.ts"
+]
+},
+{
+"th": "ภ.พ.30",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"packages/core/src/tax-filing.ts"
 ]
 },
 {
@@ -15070,6 +15297,14 @@
 "files": [
 "apps/server/src/modules/print.ts",
 "packages/core/src/printforms.ts"
+]
+},
+{
+"th": "ภาษีหัก ณ ที่จ่ายค้างจ่าย",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"packages/core/src/gl-link.ts"
 ]
 },
 {
@@ -15256,6 +15491,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/docs/Cheques.tsx"
+]
+},
+{
+"th": "ยกเลิกการยื่นแล้ว",
+"n": 2,
+"files": [
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -15528,14 +15771,6 @@
 ]
 },
 {
-"th": "ยังไม่ถึงกำหนด",
-"n": 2,
-"files": [
-"apps/server/src/modules/reports/dashboard.ts",
-"apps/server/src/modules/reports/parties.ts"
-]
-},
-{
 "th": "ยังไม่มี{0} — กด Ins เพื่อเพิ่ม",
 "n": 2,
 "files": [
@@ -15613,6 +15848,36 @@
 ]
 },
 {
+"th": "ยื่น",
+"n": 2,
+"files": [
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
+"th": "ยื่น − แฟ้ม",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ยื่นจริง",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ยื่นรวมทุกสาขา",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ยื่นรวมในงวด",
 "n": 2,
 "files": [
@@ -15658,6 +15923,14 @@
 "files": [
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx"
+]
+},
+{
+"th": "รวมทุกสาขา",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -16930,14 +17203,6 @@
 ]
 },
 {
-"th": "สาขาที่ยื่น",
-"n": 2,
-"files": [
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/payroll/Forms.tsx"
-]
-},
-{
 "th": "สาขาธนาคาร",
 "n": 2,
 "files": [
@@ -17623,6 +17888,14 @@
 ]
 },
 {
+"th": "เงินเพิ่ม",
+"n": 2,
+"files": [
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "เงินโอน/บัตร",
 "n": 2,
 "files": [
@@ -17792,14 +18065,6 @@
 ]
 },
 {
-"th": "เดือนภาษี",
-"n": 2,
-"files": [
-"apps/web/src/pages/payroll/Filing.tsx",
-"packages/core/src/journal-import.ts"
-]
-},
-{
 "th": "เดือนสิ้นสุดต้องไม่ก่อนเดือนเริ่ม",
 "n": 2,
 "files": [
@@ -17836,6 +18101,14 @@
 "files": [
 "packages/core/src/master-import.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "เปรียบเทียบยอดยื่นภาษีกับบัญชีแยกประเภท",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"packages/core/src/menu.ts"
 ]
 },
 {
@@ -18213,6 +18486,14 @@
 ]
 },
 {
+"th": "เลขที่ใบเสร็จ",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "เลขที่ใบแจ้งหนี้",
 "n": 2,
 "files": [
@@ -18256,6 +18537,13 @@
 "files": [
 "apps/web/src/pages/tax/Wht50.tsx",
 "apps/server/src/modules/wht.ts"
+]
+},
+{
+"th": "เลยกำหนด",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -18422,6 +18710,13 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/settings/Packages.tsx"
+]
+},
+{
+"th": "เอกสารจ่ายชำระในบัญชี",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -18593,6 +18888,14 @@
 ]
 },
 {
+"th": "แบบที่ยื่น",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx"
+]
+},
+{
 "th": "แบบฟอร์มพิมพ์เอกสาร",
 "n": 2,
 "files": [
@@ -18639,6 +18942,13 @@
 ]
 },
 {
+"th": "แฟ้ม − บัญชี",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "แฟ้มข้อมูลสำรอง",
 "n": 2,
 "files": [
@@ -18658,6 +18968,20 @@
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/server/src/modules/bank-statements.ts"
+]
+},
+{
+"th": "แฟ้มภาษี",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "แฟ้มภาษีของระบบ",
+"n": 2,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -19580,6 +19904,13 @@
 ]
 },
 {
+"th": "(+เพิ่มเติม {0})",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "(1) หัก ณ ที่จ่าย",
 "n": 1,
 "files": [
@@ -20098,6 +20429,13 @@
 ]
 },
 {
+"th": "(ยื่นทางอินเทอร์เน็ต) · ยื่นที่สำนักงาน",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "(ยื่นเพิ่มเติม)",
 "n": 1,
 "files": [
@@ -20284,6 +20622,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/MoveCompanies.tsx"
+]
+},
+{
+"th": "(เลยกำหนด {0})",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -20585,6 +20930,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/Home.tsx"
+]
+},
+{
+"th": "+ บันทึกการยื่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -21113,6 +21465,13 @@
 ]
 },
 {
+"th": "1 && ` (+เพิ่มเติม ${0})`} ·",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "1 - บัญชีคุม",
 "n": 1,
 "files": [
@@ -21404,6 +21763,13 @@
 "n": 1,
 "files": [
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "2 && ` · อีก ${0}`}",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -22251,6 +22617,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "ACC[a] ?? a).join(', ')} — ตั้งที่",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -23451,6 +23824,13 @@
 ]
 },
 {
+"th": "{0} (เพิ่มเองในแฟ้มภาษี)",
+"n": 1,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
+]
+},
+{
 "th": "{0} (ใช้กุญแจของ WTS)",
 "n": 1,
 "files": [
@@ -23574,6 +23954,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/item-images.ts"
+]
+},
+{
+"th": "{0} {1} รายการ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -23871,6 +24258,13 @@
 ]
 },
 {
+"th": "{0} ครบกำหนด",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "{0} ครั้ง",
 "n": 1,
 "files": [
@@ -23976,6 +24370,13 @@
 ]
 },
 {
+"th": "{0} ตามแฟ้มภาษี",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "{0} ถูกยกเลิกหรือลบระหว่างบันทึก (อาจทำพร้อมกันจากอีกเครื่อง) — ไม่ได้บันทึก{1} · เปิดรายการบิลค้างใหม่แล้วบันทึกอีกครั้ง",
 "n": 1,
 "files": [
@@ -24025,6 +24426,13 @@
 ]
 },
 {
+"th": "{0} ปี",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "{0} ป้อนในแฟ้มภาษีแล้ว {1}{2}",
 "n": 1,
 "files": [
@@ -24036,6 +24444,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/Dashboard.tsx"
+]
+},
+{
+"th": "{0} ภาษีที่ยื่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -24179,10 +24594,31 @@
 ]
 },
 {
+"th": "{0} วันที่",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "{0} วันที่ยื่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "{0} วิธี",
 "n": 1,
 "files": [
 "apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
+"th": "{0} สถานะ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -24211,6 +24647,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/cashdocs.ts"
+]
+},
+{
+"th": "{0} เดือน",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -25796,6 +26239,20 @@
 ]
 },
 {
+"th": "· ตามแฟ้มภาษี {0} บาท",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
+"th": "· ตามแฟ้มภาษีของระบบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "· ต่อจาก {0} ({1}{2})",
 "n": 1,
 "files": [
@@ -25915,6 +26372,13 @@
 ]
 },
 {
+"th": "· ยอดภาษีซื้อเป็นยอดที่ขอคืนได้ · ใบลดหนี้เป็นยอดลบ · ภ.ง.ด.3 กับ ภ.ง.ด.53 ใช้บัญชีเดียวกัน จึงเทียบบัญชีที่แถวรวม",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "· ยอดรวม VAT ใช้ออกรายงานสถานะ{0}",
 "n": 1,
 "files": [
@@ -25975,6 +26439,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/tax.ts"
+]
+},
+{
+"th": "· ยื่นเกินกำหนด — ใส่เงินเพิ่ม/เบี้ยปรับ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -26129,6 +26600,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Usage.tsx"
+]
+},
+{
+"th": "· อีก {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -27196,17 +27674,24 @@
 ]
 },
 {
+"th": "การยื่น (ยกเลิกแล้ว)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
+"th": "การยื่น {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "การยื่น/นำส่ง",
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx"
-]
-},
-{
-"th": "การยื่นแบบ",
-"n": 1,
-"files": [
-"apps/server/src/modules/payroll/files.ts"
 ]
 },
 {
@@ -27641,13 +28126,6 @@
 "n": 1,
 "files": [
 "apps/web/src/components/AddressFields.tsx"
-]
-},
-{
-"th": "กำลังโหลด…",
-"n": 1,
-"files": [
-"apps/web/src/pages/provider/OnlineUsers.tsx"
 ]
 },
 {
@@ -29646,6 +30124,13 @@
 ]
 },
 {
+"th": "ครบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "ครบ/เกิน",
 "n": 1,
 "files": [
@@ -29657,6 +30142,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/settle-detail.ts"
+]
+},
+{
+"th": "ครบกำหนดตามยื่นทางอินเทอร์เน็ต (ภ.พ.30 วันที่ 23 · ภ.ง.ด./ภ.พ.36 วันที่ 15 ของเดือนถัดไป) ตรงเสาร์–อาทิตย์เลื่อนเป็นวันจันทร์ — วันหยุดราชการอื่นตรวจเอง",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -30745,6 +31237,13 @@
 ]
 },
 {
+"th": "คำนวณให้: ภาษีขาย − ภาษีซื้อ − ชำระเกินยกมา",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "คำนำหน้าชื่อลูกค้า ผู้จำหน่าย พนักงาน — เลือกในช่องคำนำหน้าชื่อ",
 "n": 1,
 "files": [
@@ -31589,13 +32088,6 @@
 "n": 1,
 "files": [
 "packages/core/src/master-import.ts"
-]
-},
-{
-"th": "ค่าบริการที่จ่าย",
-"n": 1,
-"files": [
-"apps/server/src/modules/reports/tax.ts"
 ]
 },
 {
@@ -32817,6 +33309,13 @@
 ]
 },
 {
+"th": "งวดภาษีไม่ถูกต้อง: {0} {1}",
+"n": 1,
+"files": [
+"packages/core/src/tax-filing.ts"
+]
+},
+{
 "th": "งวดวันที่ 1 ถึงสิ้นเดือน",
 "n": 1,
 "files": [
@@ -33153,6 +33652,13 @@
 ]
 },
 {
+"th": "จากระบบเงินเดือน",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "จากระบบเงินเดือนเดิม",
 "n": 1,
 "files": [
@@ -33328,6 +33834,13 @@
 ]
 },
 {
+"th": "จำนวนราย",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "จำนวนรายการภาษีซื้อ/ขาย/หัก ณ ที่จ่ายที่จะเติมในแฟ้มภาษี",
 "n": 1,
 "files": [
@@ -33486,13 +33999,6 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DiscountInput.tsx"
-]
-},
-{
-"th": "จำนวนเงินต้องไม่ติดลบ",
-"n": 1,
-"files": [
-"apps/server/src/modules/payroll/files.ts"
 ]
 },
 {
@@ -33783,6 +34289,13 @@
 ]
 },
 {
+"th": "จ่ายชำระ (เดือนถัดไป)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "จ่ายชำระบิลนี้",
 "n": 1,
 "files": [
@@ -33804,6 +34317,13 @@
 ]
 },
 {
+"th": "จ่ายชำระเดือนถัดไป",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "จ่ายชำระแล้ว",
 "n": 1,
 "files": [
@@ -33815,6 +34335,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/settle-detail.ts"
+]
+},
+{
+"th": "จ่ายชำระในบัญชีเดือนถัดไป:",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -34987,6 +35514,13 @@
 ]
 },
 {
+"th": "ช่องทาง",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "ช่องที่ {0}",
 "n": 1,
 "files": [
@@ -35757,6 +36291,13 @@
 ]
 },
 {
+"th": "ดูสาเหตุของแถวที่เลือก",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ดูอย่างเดียว — คลิกแถวเพื่อไปแก้สิทธิ์ของกลุ่ม/ผู้ใช้นั้นที่เมนูนี้",
 "n": 1,
 "files": [
@@ -35824,6 +36365,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Backup.tsx"
+]
+},
+{
+"th": "ตรงกัน {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -37451,6 +37999,13 @@
 ]
 },
 {
+"th": "ติดตามการยื่นภาษี {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "ติดต่อตัวส่งอีเมล (Worker) ไม่ได้: {0}",
 "n": 1,
 "files": [
@@ -37717,6 +38272,13 @@
 ]
 },
 {
+"th": "ต่อเดือน ต่อสาขา: ยอดที่ยื่นกรมสรรพากรจริง · แฟ้มภาษีของระบบ · ยอดที่ลงบัญชีแยกประเภท — แถวที่ต่างกัน คลิกดูสาเหตุรายเอกสาร",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ต่อเอกสารที่เกิน",
 "n": 1,
 "files": [
@@ -37738,10 +38300,10 @@
 ]
 },
 {
-"th": "ต่างกัน {0}",
+"th": "ต่างกัน",
 "n": 1,
 "files": [
-"apps/web/src/pages/gl/Opening.tsx"
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -38347,13 +38909,6 @@
 ]
 },
 {
-"th": "ถึง {0}",
-"n": 1,
-"files": [
-"packages/core/src/list-export.ts"
-]
-},
-{
 "th": "ถึงกำหนดจ่ายเงิน เรียงตามวันที่ซื้อ",
 "n": 1,
 "files": [
@@ -38841,6 +39396,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/Etax.tsx"
+]
+},
+{
+"th": "ทั้งหมด {0} แถว ·",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -39548,6 +40110,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/ApiKeys.tsx"
+]
+},
+{
+"th": "ทุกแถว",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -42001,6 +42570,41 @@
 ]
 },
 {
+"th": "บัญชีภาษี ภ.พ.36 ค้างจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "บัญชีภาษีขาย",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "บัญชีภาษีซื้อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "บัญชีภาษีหัก ณ ที่จ่ายค้างจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "บัญชีภาษีเงินได้พนักงานค้างจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "บัญชีมาตรฐาน ภ.พ.36 / ภาษีถูกหักเรียกคืน",
 "n": 1,
 "files": [
@@ -42337,6 +42941,20 @@
 ]
 },
 {
+"th": "บันทึกการยื่น {0}{1} ของเดือนนี้ไว้แล้ว — เปิดรายการเดิมเพื่อแก้ หรือเลือกยื่นเพิ่มเติมครั้งถัดไป",
+"n": 1,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
+]
+},
+{
+"th": "บันทึกการยื่น ภ.ง.ด.1 ของเดือนนี้ไว้แล้วที่ระบบเงินเดือน (เงินเดือน › ภาษีและประกันสังคม) — ดู/แก้ที่หน้านั้น",
+"n": 1,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
+]
+},
+{
 "th": "บันทึกการยื่น/นำส่งแล้ว",
 "n": 1,
 "files": [
@@ -42355,6 +42973,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Filing.tsx"
+]
+},
+{
+"th": "บันทึกการยื่นแล้ว — แนบแบบที่ยื่น/ใบเสร็จได้ที่แท็บไฟล์แนบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -42610,6 +43235,13 @@
 ]
 },
 {
+"th": "บันทึกที่ระบบเงินเดือน ›",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "บันทึกธีม",
 "n": 1,
 "files": [
@@ -42621,6 +43253,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ThemePicker.tsx"
+]
+},
+{
+"th": "บันทึกนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -42747,6 +43386,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankRecon.tsx"
+]
+},
+{
+"th": "บันทึกยอดที่ยื่นกรมสรรพากรจริง แนบแบบที่ยื่นและใบเสร็จ — หน้านี้ไม่ลงบัญชี (บันทึกการจ่ายชำระเองที่ใบสำคัญจ่าย/สมุดรายวัน) · คลิกช่องเพื่อบันทึกหรือเปิดดู",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -43398,6 +44044,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
+"th": "บาท ({0} รายการ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -44189,6 +44842,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Employees.tsx"
+]
+},
+{
+"th": "ปรับปรุง (คำนวณใหม่)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -47937,6 +48597,13 @@
 ]
 },
 {
+"th": "ภ.ง.ด.1 (เงินเดือน)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ภ.ง.ด.1 รายเดือน",
 "n": 1,
 "files": [
@@ -47969,6 +48636,41 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx"
+]
+},
+{
+"th": "ภ.ง.ด.3 + ภ.ง.ด.53",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ภ.ง.ด.3 / ภ.ง.ด.53",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ภ.พ.30 ภาษีขาย",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ภ.พ.30 ภาษีขาย − ภาษีซื้อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ภ.พ.30 ภาษีซื้อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -48189,6 +48891,13 @@
 ]
 },
 {
+"th": "ภาษี › รายงาน",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ภาษี: {0}{1} · ส่วนของเงินได้ไม่ประจำ {2}",
 "n": 1,
 "files": [
@@ -48228,6 +48937,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/payroll/master.ts"
+]
+},
+{
+"th": "ภาษีขาย (ข้อ 5)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -48280,10 +48996,24 @@
 ]
 },
 {
+"th": "ภาษีชำระเกินยกมา (ข้อ 10)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "ภาษีซื้อ (VAT 1) ต้องมีใบกำกับภาษีจากแพลตฟอร์ม",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/MoneyParts.tsx"
+]
+},
+{
+"th": "ภาษีซื้อ (ข้อ 7)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -48413,6 +49143,13 @@
 ]
 },
 {
+"th": "ภาษีที่ชำระเกิน (ข้อ 12)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "ภาษีที่ชำระเกินยกมา",
 "n": 1,
 "files": [
@@ -48431,6 +49168,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/tax.ts"
+]
+},
+{
+"th": "ภาษีที่ต้องชำระ (ข้อ 11)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -48469,10 +49213,38 @@
 ]
 },
 {
+"th": "ภาษีที่นำส่ง",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
+"th": "ภาษีที่นำส่งต้องไม่ติดลบ",
+"n": 1,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
+]
+},
+{
 "th": "ภาษีที่บริษัทออกให้",
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx"
+]
+},
+{
+"th": "ภาษีที่ยื่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
+"th": "ภาษีที่ยื่น {0} ต่างจากแฟ้มภาษีของระบบ {1} ({2} บาท) — ตรวจสาเหตุที่หน้าเปรียบเทียบยอดยื่นภาษีกับบัญชีแยกประเภท",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -48539,6 +49311,13 @@
 ]
 },
 {
+"th": "ภาษีมูลค่าเพิ่มที่นำส่งแทนผู้ให้บริการต่างประเทศ",
+"n": 1,
+"files": [
+"packages/core/src/tax-filing.ts"
+]
+},
+{
 "th": "ภาษีมูลค่าเพิ่มรอขอคืน",
 "n": 1,
 "files": [
@@ -48588,6 +49367,27 @@
 ]
 },
 {
+"th": "ภาษีหัก ณ ที่จ่าย นิติบุคคล",
+"n": 1,
+"files": [
+"packages/core/src/tax-filing.ts"
+]
+},
+{
+"th": "ภาษีหัก ณ ที่จ่าย บุคคลธรรมดา",
+"n": 1,
+"files": [
+"packages/core/src/tax-filing.ts"
+]
+},
+{
+"th": "ภาษีหัก ณ ที่จ่าย เงินเดือน",
+"n": 1,
+"files": [
+"packages/core/src/tax-filing.ts"
+]
+},
+{
 "th": "ภาษีหัก ณ ที่จ่าย — {0}",
 "n": 1,
 "files": [
@@ -48627,13 +49427,6 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DocTaxTabs.tsx"
-]
-},
-{
-"th": "ภาษีหัก ณ ที่จ่ายค้างจ่าย",
-"n": 1,
-"files": [
-"packages/core/src/gl-link.ts"
 ]
 },
 {
@@ -48725,6 +49518,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/PaySetup.tsx"
+]
+},
+{
+"th": "ภาษีเงินได้พนักงานค้างจ่าย (ภ.ง.ด.1)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -49757,13 +50557,6 @@
 ]
 },
 {
-"th": "ยกเลิกการยื่นแล้ว",
-"n": 1,
-"files": [
-"apps/web/src/pages/payroll/Filing.tsx"
-]
-},
-{
 "th": "ยกเลิกการรับรอง (Ctrl+O)",
 "n": 1,
 "files": [
@@ -49880,6 +50673,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ยกเลิกรายการ{0}? (ไม่มีผลกับบัญชี · ไฟล์แนบยังเปิดดูได้)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -50006,6 +50806,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Import.tsx"
+]
+},
+{
+"th": "ยกเลิกแล้ว: {0} — ดูได้อย่างเดียว บันทึกการยื่นใหม่แทน",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -50209,6 +51016,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/Dashboard.tsx"
+]
+},
+{
+"th": "ยอดขาย (ข้อ 1)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -50506,6 +51320,13 @@
 ]
 },
 {
+"th": "ยอดจ่ายชำระในบัญชีเดือนถัดไปไม่เท่ากับภาษีที่ยื่น{0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ยอดชำระ {0} ของ {1} มากกว่ายอดคงค้าง {2}",
 "n": 1,
 "files": [
@@ -50751,6 +51572,20 @@
 ]
 },
 {
+"th": "ยอดที่ยื่น {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
+"th": "ยอดที่ยื่นไม่เท่ากับแฟ้มภาษีของระบบ — มีรายการเพิ่ม/แก้หลังยื่น ให้ยื่นเพิ่มเติม หรือคีย์ยอดที่ยื่นผิด",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ยอดที่รับ/จ่ายด้วยวิธีอื่น (เงินโอน QR เช็ค …) · ที่เหลือเป็นเงินสด",
 "n": 1,
 "files": [
@@ -50853,6 +51688,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Counts.tsx"
+]
+},
+{
+"th": "ยอดบัญชีต่างจากแฟ้มภาษี {0} บาท — ตรวจใบสำคัญที่ลงบัญชีนี้ในเดือนนั้น",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ยอดบัญชีรวม ภ.พ.36 ของเดือนก่อน {0} บาท ที่ใช้เป็นภาษีซื้อเดือนนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -51332,6 +52181,13 @@
 ]
 },
 {
+"th": "ยอดในแฟ้มภาษีไม่เท่ากับที่ลงบัญชี (แก้ยอดภาษีในแฟ้มภาษีหรือในใบสำคัญอย่างใดอย่างหนึ่ง)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ยอดใบกำกับภาษีอย่างย่อรวมทุกเครื่องไม่เท่าเอกสาร: {0} — แก้ยอดรายเครื่องที่ต้นทาง",
 "n": 1,
 "files": [
@@ -51476,6 +52332,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "ยังไม่บันทึกการยื่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -52137,6 +53000,13 @@
 ]
 },
 {
+"th": "ยังไม่มีใบสำคัญปิดภาษีประจำเดือน (โอนภาษีขาย/ภาษีซื้อเข้าภาษีค้างจ่าย/ขอคืน)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ยังไม่มีไฟล์แนบ",
 "n": 1,
 "files": [
@@ -52148,6 +53018,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/YearEnd.tsx"
+]
+},
+{
+"th": "ยังไม่ยื่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ยังไม่ยื่น {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -52442,6 +53326,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/signup-mail.ts"
+]
+},
+{
+"th": "ยังไม่ได้บันทึกการยื่น (บันทึกที่หน้าติดตามการยื่นภาษี)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -52774,13 +53665,6 @@
 ]
 },
 {
-"th": "ยื่น",
-"n": 1,
-"files": [
-"apps/web/src/pages/payroll/Filing.tsx"
-]
-},
-{
 "th": "ยื่น ภ.ง.ด.1ก",
 "n": 1,
 "files": [
@@ -52792,6 +53676,27 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DocTaxTabs.tsx"
+]
+},
+{
+"th": "ยื่นจริง:",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ยื่นทางอินเทอร์เน็ต",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
+"th": "ยื่นที่สำนักงาน",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -52809,17 +53714,17 @@
 ]
 },
 {
+"th": "ยื่นรวมทุกสาขา (ได้รับอนุมัติให้ยื่นรวม)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "ยื่นวันที่ ......../......../........",
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx"
-]
-},
-{
-"th": "ยื่นเพิ่มเติมครั้งที่ {0}",
-"n": 1,
-"files": [
-"apps/web/src/pages/payroll/Filing.tsx"
 ]
 },
 {
@@ -52834,6 +53739,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/tax.ts"
+]
+},
+{
+"th": "ยื่นแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -53054,6 +53966,13 @@
 ]
 },
 {
+"th": "ย้ายเป็นภาษีซื้อขอคืนไม่ได้ในแฟ้มภาษี แต่บัญชียังอยู่ในบัญชีภาษีซื้อ (โอนเข้าค่าใช้จ่ายด้วยใบสำคัญ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ย้ายแล้ว {0}/{1}",
 "n": 1,
 "files": [
@@ -53128,6 +54047,13 @@
 "n": 1,
 "files": [
 "packages/core/src/starter-data.ts"
+]
+},
+{
+"th": "รวม (= แฟ้มภาษี − บัญชี)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -53243,6 +54169,20 @@
 ]
 },
 {
+"th": "รวมกับ ภ.ง.ด.3 ในบัญชีภาษีหัก ณ ที่จ่ายค้างจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "รวมกับ ภ.ง.ด.53 ในบัญชีภาษีหัก ณ ที่จ่ายค้างจ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "รวมกับเบี้ยประกันชีวิตไม่เกิน 100,000",
 "n": 1,
 "files": [
@@ -53261,6 +54201,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/provider/ProviderActions.tsx"
+]
+},
+{
+"th": "รวมชำระ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -56449,6 +57396,13 @@
 ]
 },
 {
+"th": "รายการนี้ยกเลิกแล้ว — แก้ไม่ได้ บันทึกการยื่นใหม่แทน",
+"n": 1,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
+]
+},
+{
 "th": "รายการนี้ไม่ได้ติดปัญหา",
 "n": 1,
 "files": [
@@ -56698,6 +57652,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "รายการในแฟ้มภาษีที่เพิ่ม/แก้/ยกเลิกหลังวันที่ยื่น ({0})",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -56985,6 +57946,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DocPrint.tsx"
+]
+},
+{
+"th": "รายละเอียดการยื่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -57534,6 +58502,13 @@
 ]
 },
 {
+"th": "ลงบัญชีภาษีแต่ไม่มีในแฟ้มภาษี (ใบสำคัญทั่วไปที่ลงบัญชีภาษีตรง หรือเอกสารที่ลบรายการในแฟ้มภาษีออก)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ลงบัญชียอดยกมา",
 "n": 1,
 "files": [
@@ -57559,6 +58534,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/engine.ts"
+]
+},
+{
+"th": "ลงบัญชีในเดือนอื่น (งวดภาษีกับวันที่ใบสำคัญต่างเดือน — ปกติถ้ายื่นภาษีซื้อเดือนถัดไป)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -59914,6 +60896,13 @@
 ]
 },
 {
+"th": "วันที่ชำระ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "วันที่ซื้อล่าสุด",
 "n": 1,
 "files": [
@@ -60026,17 +61015,24 @@
 ]
 },
 {
-"th": "วันที่ยื่น",
+"th": "วันที่ยื่น/นำส่ง",
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Filing.tsx"
 ]
 },
 {
-"th": "วันที่ยื่น/นำส่ง",
+"th": "วันที่ยื่นก่อนสิ้นเดือนภาษี",
 "n": 1,
 "files": [
-"apps/web/src/pages/payroll/Filing.tsx"
+"apps/server/src/modules/tax-filing.ts"
+]
+},
+{
+"th": "วันที่ยื่นต้องไม่ก่อนสิ้นเดือนภาษี — ยื่นได้ตั้งแต่ {0} (ค.ศ.)",
+"n": 1,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
 ]
 },
 {
@@ -61979,13 +62975,6 @@
 ]
 },
 {
-"th": "สาเหตุ",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Sync.tsx"
-]
-},
-{
 "th": "สาเหตุที่พ้นสภาพพนักงาน",
 "n": 1,
 "files": [
@@ -61997,6 +62986,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Employees.tsx"
+]
+},
+{
+"th": "สาเหตุรายเอกสาร",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "สาเหตุโดยย่อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -63022,6 +64025,13 @@
 ]
 },
 {
+"th": "ส่งออกตารางติดตามของปีนี้เป็น Excel",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "ส่งออกตารางนี้เป็นแฟ้ม Excel (.xlsx)",
 "n": 1,
 "files": [
@@ -63054,6 +64064,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "ส่งออกสรุปและสาเหตุรายเอกสารเป็น Excel",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -64037,6 +65054,13 @@
 ]
 },
 {
+"th": "หลักฐานการยื่นและชำระ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "หลักฐานทางบัญชี/ใบกำกับภาษี",
 "n": 1,
 "files": [
@@ -64678,6 +65702,20 @@
 "n": 1,
 "files": [
 "apps/web/src/App.tsx"
+]
+},
+{
+"th": "อยู่ในแฟ้มภาษีของงวดอื่น (ยื่นเดือนอื่นหรือยื่นเพิ่มเติม)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "อยู่ในแฟ้มภาษีแต่ไม่ได้ลงบัญชีภาษี (เพิ่มเองในแฟ้มภาษี หรือใบสำคัญใช้บัญชีอื่น)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -66774,17 +67812,17 @@
 ]
 },
 {
-"th": "เงินเพิ่ม",
+"th": "เงินเพิ่ม/ค่าปรับ",
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Filing.tsx"
 ]
 },
 {
-"th": "เงินเพิ่ม/ค่าปรับ",
+"th": "เงินเพิ่ม/เบี้ยปรับ",
 "n": 1,
 "files": [
-"apps/web/src/pages/payroll/Filing.tsx"
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -66820,6 +67858,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/PaySetup.tsx"
+]
+},
+{
+"th": "เงินได้ที่จ่าย",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -67072,6 +68117,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Counts.tsx"
+]
+},
+{
+"th": "เฉพาะที่ต่าง/ยังไม่ยื่น",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -68426,6 +69478,13 @@
 ]
 },
 {
+"th": "เดือนที่พบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "เดือนที่ยื่น",
 "n": 1,
 "files": [
@@ -68465,6 +69524,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/tax.ts"
+]
+},
+{
+"th": "เดือนเริ่มต้นต้องไม่หลังเดือนสุดท้าย",
+"n": 1,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
 ]
 },
 {
@@ -68846,6 +69912,13 @@
 ]
 },
 {
+"th": "เบี้ยปรับ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "เบี้ยเลี้ยง",
 "n": 1,
 "files": [
@@ -68857,6 +69930,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/Statements.tsx"
+]
+},
+{
+"th": "เปรียบเทียบยอดยื่นภาษีกับบัญชี {0}-{1}",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -69235,6 +70315,13 @@
 "n": 1,
 "files": [
 "apps/web/src/unsaved.tsx"
+]
+},
+{
+"th": "เปิดช่องที่เลือก",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -71667,6 +72754,13 @@
 ]
 },
 {
+"th": "เลขที่ใบสำคัญจ่ายที่บันทึกเอง",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "เลขที่ใบสำคัญต้องขึ้นต้นด้วย {0} ตามสมุดรายวัน — หรือเว้นว่างเพื่อใช้เลขอัตโนมัติ",
 "n": 1,
 "files": [
@@ -71688,13 +72782,6 @@
 ]
 },
 {
-"th": "เลขที่ใบเสร็จ",
-"n": 1,
-"files": [
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "เลขที่ใบเสร็จ/อ้างอิง",
 "n": 1,
 "files": [
@@ -71706,6 +72793,13 @@
 "n": 1,
 "files": [
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "เลขที่ใบเสร็จรับเงิน (กรมสรรพากร)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -72038,6 +73132,13 @@
 ]
 },
 {
+"th": "เลขอ้างอิงการยื่นแบบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "เลขใบอนุญาตกองทุนทดแทน",
 "n": 1,
 "files": [
@@ -72056,6 +73157,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Employees.tsx"
+]
+},
+{
+"th": "เลยกำหนดแล้วแต่ไม่พบการจ่ายชำระในบัญชีเดือนถัดไป (บันทึกใบสำคัญจ่ายชำระภาษี)",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -72934,10 +74042,17 @@
 ]
 },
 {
-"th": "เลือกเดือนภาษี",
+"th": "เลือกเดือนสุดท้าย",
 "n": 1,
 "files": [
-"apps/server/src/modules/wht.ts"
+"apps/server/src/modules/tax-filing.ts"
+]
+},
+{
+"th": "เลือกเดือนเริ่มต้น",
+"n": 1,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
 ]
 },
 {
@@ -72959,6 +74074,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DocPrint.tsx"
+]
+},
+{
+"th": "เลือกแบบที่ยื่น",
+"n": 1,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
 ]
 },
 {
@@ -73120,6 +74242,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "เลือกได้ไม่เกิน 24 เดือนต่อครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
 ]
 },
 {
@@ -74222,6 +75351,13 @@
 ]
 },
 {
+"th": "แก้ไขการยื่นแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "แก้ไขต้นแบบ {0}",
 "n": 1,
 "files": [
@@ -74387,6 +75523,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Branches.tsx"
+]
+},
+{
+"th": "แก้ไขเมื่อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -74936,13 +76079,6 @@
 ]
 },
 {
-"th": "แบบที่ยื่น",
-"n": 1,
-"files": [
-"apps/web/src/pages/tax/WhtRegister.tsx"
-]
-},
-{
 "th": "แบบปัจจุบัน",
 "n": 1,
 "files": [
@@ -75426,6 +76562,13 @@
 ]
 },
 {
+"th": "แฟ้มภาษีของระบบ:",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "แฟ้มภาษีซื้อ/ขาย",
 "n": 1,
 "files": [
@@ -75437,6 +76580,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Pdpa.tsx"
+]
+},
+{
+"th": "แฟ้มภาษีต่างจากบัญชีแยกประเภท — รายเอกสาร ({0})",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -75825,6 +76975,13 @@
 ]
 },
 {
+"th": "แยกทุกสาขา",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "แยกหลายวิธี (เงินสด + โอน/เช็ค)",
 "n": 1,
 "files": [
@@ -75899,6 +77056,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/MoveCompanies.tsx"
+]
+},
+{
+"th": "แล้วกดปรับปรุง",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -76529,6 +77693,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Usage.tsx"
+]
+},
+{
+"th": "ใกล้ครบกำหนด",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -78086,6 +79257,20 @@
 ]
 },
 {
+"th": "ใบสำคัญปิดภาษีประจำเดือน",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ใบสำคัญปิดภาษีประจำเดือนไม่เท่ากับภาษีขาย − ภาษีซื้อในแฟ้มภาษี (ต่าง {0} บาท) — ตรวจยอดในใบสำคัญปิดภาษี หรือมีรายการเพิ่ม/แก้หลังปิดภาษี",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ใบสำคัญผ่านเช็ค",
 "n": 1,
 "files": [
@@ -78783,6 +79968,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/attachments.ts"
+]
+},
+{
+"th": "ไฟล์แนบ {0} ไฟล์",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -79556,6 +80748,13 @@
 ]
 },
 {
+"th": "ไม่พบสาขานี้ — เลือกสาขาใหม่",
+"n": 1,
+"files": [
+"apps/server/src/modules/tax-filing.ts"
+]
+},
+{
 "th": "ไม่พบสาขานี้ในบริษัทที่เลือก",
 "n": 1,
 "files": [
@@ -80263,6 +81462,13 @@
 ]
 },
 {
+"th": "ไม่มีรายการในช่วงที่เลือก",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "ไม่มีรายการในบัญชีที่ค้าง",
 "n": 1,
 "files": [
@@ -80365,6 +81571,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/import-map.ts"
+]
+},
+{
+"th": "ไม่มีสิทธิ์บันทึกการยื่น — ติดต่อผู้ดูแลระบบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -81222,6 +82435,13 @@
 ]
 },
 {
+"th": "ไม่ได้จด VAT",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "ไม่ได้จดทะเบียน VAT",
 "n": 1,
 "files": [
@@ -81537,6 +82757,13 @@
 ]
 },
 {
+"th": "— บันทึกการจ่ายชำระภาษีเองที่ใบสำคัญจ่าย/สมุดรายวัน แล้วใส่เลขที่ไว้ที่ช่อง \"เอกสารจ่ายชำระในบัญชี\" · ตรวจยอดกับบัญชีได้ที่หน้าเปรียบเทียบยอดยื่นภาษีกับบัญชีแยกประเภท",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "— ปิดหน้าต่างนี้แล้วจะดูกุญแจเต็มอีกไม่ได้",
 "n": 1,
 "files": [
@@ -81555,6 +82782,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
+"th": "— พบที่เดือน {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -82076,6 +83310,13 @@
 ]
 },
 {
+"th": "↺ ใช้ยอดตามแฟ้มภาษีของระบบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
 "th": "↻ ประกอบข้อความใหม่จากช่อง",
 "n": 1,
 "files": [
@@ -82370,6 +83611,13 @@
 ]
 },
 {
+"th": "✓ ตรงกัน",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "✓ ตรงกัน 0.00",
 "n": 1,
 "files": [
@@ -82405,10 +83653,24 @@
 ]
 },
 {
+"th": "✓ ยอดที่ยื่น แฟ้มภาษี และบัญชีแยกประเภท ตรงกัน",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "✓ ยอดภาษี/ยอดรวมตรงกับแฟ้มทุกฉบับ ({0})",
 "n": 1,
 "files": [
 "apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
+"th": "✓ ยื่นแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -82776,6 +84038,13 @@
 ]
 },
 {
+"th": "📅 ติดตามการยื่นภาษี",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
 "th": "📊 รายงานต้นทุน/กำไรตาม Job",
 "n": 1,
 "files": [
@@ -82787,6 +84056,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "📊 เปรียบเทียบกับบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -82836,6 +84112,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/AiBill.tsx"
+]
+},
+{
+"th": "🔄 ปรับปรุง",
+"n": 1,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {

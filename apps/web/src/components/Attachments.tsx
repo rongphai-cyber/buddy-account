@@ -9,7 +9,7 @@ import { Confirm, toast, toastError, useYearSystem } from '../ui';
  * แนบได้หลังบันทึกเอกสาร · บันทึกทันที · รูปย่อ/บีบอัดก่อนส่ง (ด้านยาว ≤ 2000 px, JPEG) · PDF Excel Word CSV ส่งตามเดิม (เซิร์ฟเวอร์บีบต่อถ้าได้)
  * ไม่เกิน 10 MB ต่อไฟล์ สูงสุด 10 ไฟล์ · เอกสารที่ยกเลิกแล้ว ดูได้อย่างเดียว
  */
-export type AttachKind = 'doc' | 'journal';
+export type AttachKind = 'doc' | 'journal' | 'filing';
 type Row = { id: string; line_no: number; name: string; mime: string; original_bytes: number; bytes: number; created_at: string; created_by_name: string | null };
 type List = { rows: Row[]; doc_no: string; cancelled: boolean; max_files: number; max_bytes: number };
 

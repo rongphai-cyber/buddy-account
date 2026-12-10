@@ -70,6 +70,15 @@ export class P {
   }
 }
 
+/** เรียกรายงานจากโมดูลอื่น (ติดตามการยื่นภาษี: ยอดตามแบบ ภ.พ.30 / ใบแนบ ภ.ง.ด.) — branchId ว่าง = ทุกสาขา */
+export async function runReportFor(db: Db, a: Ctx, code: string, params: Params, branchId: string | null) {
+  const run = RUNNERS.get(code);
+  if (!run) throw notFound('รายงาน');
+  const co = await db.selectFrom('sys_company').select('year_system').where('id', '=', a.companyId).executeTakeFirst();
+  const br = branchId ? await db.selectFrom('sys_branch').select(['id', 'is_head_office']).where('id', '=', branchId).where('company_id', '=', a.companyId).executeTakeFirst() : undefined;
+  return run(db, a, new P(params, (co?.year_system ?? 'B') as YearSystem, br?.id ?? null, !!br?.is_head_office), code);
+}
+
 export function rptRoutes(app: FastifyInstance, db: Db) {
   registerReports();
   partyReports();

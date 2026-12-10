@@ -1174,6 +1174,7 @@ add(T('doc_settlement', 'การตัดชำระหนี้ (ใบเ�
 add(T('doc_attachment', 'ไฟล์แนบของเอกสาร/ใบสำคัญ (เจ้าของ 08/12/2569 "แนบไฟล์เอกสารเพื่อประกอบการบันทึกหรือเป็นหลักฐาน") — PDF รูป Excel Word ไม่เกิน 10 MB ต่อไฟล์ สูงสุด 10 ไฟล์ต่อเอกสาร · รูปย่อ/บีบอัดก่อนส่ง', 'doc', express='(ใหม่)', cols=[
   lk('header_id', 'doc_header', 'เอกสาร (ขาย ซื้อ มัดจำ รับ/จ่ายชำระ ธนาคาร ฯลฯ)'),
   lk('journal_id', 'gl_journal', 'หรือ ใบสำคัญลงบัญชี'),
+  lk('filing_id', 'tax_filing', 'หรือ การยื่นแบบภาษี (แบบที่ยื่น ใบเสร็จกรมสรรพากร)'),
   C('line_no', 'smallint', nn=True, th='ลำดับไฟล์'),
   C('name', 'str200', nn=True, th='ชื่อไฟล์เดิม'),
   C('mime', 'str100', nn=True, th='ชนิดไฟล์ เช่น application/pdf image/jpeg'),
@@ -1182,8 +1183,8 @@ add(T('doc_attachment', 'ไฟล์แนบของเอกสาร/ใบ
   C('encoding', 'code10', th='gzip = เก็บแบบบีบอัด (คลายก่อนส่งให้ผู้ใช้) · ว่าง = เก็บตามเดิม', chk="encoding IN ('gzip')"),
   C('data', 'text', nn=True, d="''", th='ไฟล์ (base64) — ว่างเมื่อเก็บในที่เก็บไฟล์ (storage_key)'),
   C('storage_key', 'str200', th='ที่อยู่ไฟล์ในที่เก็บไฟล์ R2 <company_id>/attachment/<uuid>.<ext> (docs/20) — ว่าง = ไฟล์อยู่ในช่อง data'),
-], idx=[('header_id',), ('journal_id',)],
- note='ต้องมี header_id หรือ journal_id อย่างใดอย่างหนึ่ง (CHECK) · ลบไฟล์ = ตั้ง deleted_at + ล้างข้อมูลไฟล์'))
+], idx=[('header_id',), ('journal_id',), ('filing_id',)],
+ note='ต้องมี header_id journal_id หรือ filing_id อย่างใดอย่างหนึ่ง (CHECK) · ลบไฟล์ = ตั้ง deleted_at + ล้างข้อมูลไฟล์'))
 
 add(T('doc_payment', 'วิธีรับ/จ่ายเงินของเอกสาร (เงินสด เช็ค โอน หัก ณ ที่จ่าย …)', 'doc', express='ARRCPCQ / APRCPCQ', cols=[
   lk('header_id', 'doc_header', 'เอกสาร (RE PS AI AE HS HP OI OE DP)', 'RCPNUM', nn=True),
@@ -1621,6 +1622,31 @@ add(T('tax_wht_entry', 'ทะเบียนภาษีหัก ณ ที่
   C('doc_status', 'char1', nn=True, d="'N'", th='N=ปกติ C=ยกเลิก', chk="doc_status IN ('N','C')"),
   lk('journal_id', 'gl_journal', 'ใบสำคัญที่ป้อนรายการนี้ (สมุดรายวัน แท็บภาษีหัก ณ ที่จ่าย)'),
 ], idx=[('company_id','form_type','tax_period_id')]))
+
+add(T('tax_filing', 'ติดตามการยื่นภาษี (เจ้าของ 10/12/2569) — ยอดที่ยื่นกรมสรรพากรจริงของแต่ละเดือน/สาขา ภ.พ.30 ภ.พ.36 ภ.ง.ด.1 ภ.ง.ด.3 ภ.ง.ด.53 · ไม่ลงบัญชี (ผู้ใช้บันทึกเอกสารจ่ายชำระเอง) · ใช้เทียบกับแฟ้มภาษีและบัญชีแยกประเภท', 'tax', sync='server', express='(ใหม่)', cols=[
+  C('form', 'code10', nn=True, th='PP30 PP36 PND1 PND3 PND53', chk="form IN ('PP30','PP36','PND1','PND3','PND53')"),
+  C('period', 'date', nn=True, th='เดือนภาษี (วันที่ 1)'),
+  C('filing_no', 'smallint', nn=True, d='0', th='0 = ยื่นปกติ · 1–9 = ยื่นเพิ่มเติมครั้งที่', chk='filing_no BETWEEN 0 AND 9'),
+  lk('branch_id', 'sys_branch', 'สาขาที่ยื่น (ว่าง = ยื่นรวมทุกสาขา)'),
+  C('filed_date', 'date', nn=True, th='วันที่ยื่น'),
+  C('channel', 'char1', nn=True, d="'I'", th='I=ยื่นทางอินเทอร์เน็ต O=ยื่นที่สำนักงาน', chk="channel IN ('I','O')"),
+  C('base_amount', 'money', nn=True, d='0', th='ภ.พ.30 ยอดขาย (ข้อ 1) · ภ.พ.36 ค่าบริการ · ภ.ง.ด. เงินได้ที่จ่าย'),
+  C('output_vat', 'money', nn=True, d='0', th='ภ.พ.30 ภาษีขาย (ข้อ 5)'),
+  C('input_vat', 'money', nn=True, d='0', th='ภ.พ.30 ภาษีซื้อ (ข้อ 7)'),
+  C('carry_amount', 'money', nn=True, d='0', th='ภ.พ.30 ภาษีชำระเกินยกมา (ข้อ 10)'),
+  C('tax_amount', 'money', nn=True, d='0', th='ภาษีที่ต้องชำระ (ภ.พ.30 ติดลบ = ชำระเกิน)'),
+  C('headcount', 'int', nn=True, d='0', th='จำนวนราย (ภ.ง.ด.)'),
+  C('surcharge', 'money', nn=True, d='0', th='เงินเพิ่ม'),
+  C('penalty', 'money', nn=True, d='0', th='เบี้ยปรับ'),
+  C('paid_date', 'date', th='วันที่ชำระ'),
+  C('filing_ref', 'str60', th='เลขอ้างอิงการยื่นแบบ'),
+  C('receipt_no', 'str60', th='เลขที่ใบเสร็จรับเงินของกรมสรรพากร'),
+  C('payment_ref', 'str60', th='เลขที่เอกสารจ่ายชำระในบัญชี (ผู้ใช้บันทึกเอง)'),
+  C('system_tax', 'money', th='ภาษีตามแฟ้มภาษีของระบบ ณ วันที่บันทึก (หาสาเหตุเมื่อแฟ้มถูกแก้หลังยื่น)'),
+  C('status', 'char1', nn=True, d="'A'", th='A=ยื่นแล้ว C=ยกเลิก', chk="status IN ('A','C')"),
+  C('note', 'str200', th='หมายเหตุ'),
+  C('cancel_reason', 'str200', th='เหตุผลที่ยกเลิก'),
+], idx=[('company_id','form','period')]))
 
 # =====================================================================
 # FIXED ASSETS

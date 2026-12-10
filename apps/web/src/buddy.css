@@ -698,3 +698,10 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
   .statement td.fs-drill { cursor: pointer; border-radius: 4px; }
   .statement td.fs-drill:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); text-decoration: underline; text-underline-offset: 3px; }
 }
+/* ติดตามการยื่นภาษี (เจ้าของ 10/12/2569) */
+fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
+.tax-track td.tax-cell { vertical-align: top; cursor: pointer; }
+.tax-track td.tax-cell .small { margin-top: 3px; line-height: 1.35; }
+.tax-track td.st-late { background: color-mix(in srgb, var(--bad) 7%, transparent); }
+.tax-track td.st-soon { background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.tax-track td.tax-cell:hover, .tax-track td.tax-cell:focus { outline: 2px solid color-mix(in srgb, var(--tone) 45%, transparent); outline-offset: -2px; }

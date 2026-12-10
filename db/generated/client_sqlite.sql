@@ -1658,6 +1658,7 @@ CREATE TABLE IF NOT EXISTS doc_attachment (
   company_id TEXT NOT NULL REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED,
   header_id TEXT REFERENCES doc_header(id) DEFERRABLE INITIALLY DEFERRED,
   journal_id TEXT REFERENCES gl_journal(id) DEFERRABLE INITIALLY DEFERRED,
+  filing_id TEXT,
   line_no INTEGER NOT NULL,
   name TEXT NOT NULL,
   mime TEXT NOT NULL,
@@ -1676,6 +1677,7 @@ CREATE TABLE IF NOT EXISTS doc_attachment (
 );
 CREATE INDEX IF NOT EXISTS ix_doc_attachment_header ON doc_attachment (header_id);
 CREATE INDEX IF NOT EXISTS ix_doc_attachment_journal ON doc_attachment (journal_id);
+CREATE INDEX IF NOT EXISTS ix_doc_attachment_filing ON doc_attachment (filing_id);
 
 -- doc_payment: วิธีรับ/จ่ายเงินของเอกสาร (เงินสด เช็ค โอน หัก ณ ที่จ่าย …)
 CREATE TABLE IF NOT EXISTS doc_payment (
@@ -4103,7 +4105,7 @@ BEGIN
   INSERT INTO sync_outbox(id, seq, table_name, row_id, op, base_version, payload, tx_id, created_at)
   VALUES (lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-7'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))), (SELECT IFNULL(MAX(seq),0)+1 FROM sync_outbox), 'doc_attachment', NEW.id,
           CASE WHEN NEW.deleted_at IS NULL THEN 'U' ELSE 'D' END,
-          NULL, json_object('id', NEW.id, 'company_id', NEW.company_id, 'header_id', NEW.header_id, 'journal_id', NEW.journal_id, 'line_no', NEW.line_no, 'name', NEW.name, 'mime', NEW.mime, 'original_bytes', NEW.original_bytes, 'bytes', NEW.bytes, 'encoding', NEW.encoding, 'data', NEW.data, 'storage_key', NEW.storage_key, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
+          NULL, json_object('id', NEW.id, 'company_id', NEW.company_id, 'header_id', NEW.header_id, 'journal_id', NEW.journal_id, 'filing_id', NEW.filing_id, 'line_no', NEW.line_no, 'name', NEW.name, 'mime', NEW.mime, 'original_bytes', NEW.original_bytes, 'bytes', NEW.bytes, 'encoding', NEW.encoding, 'data', NEW.data, 'storage_key', NEW.storage_key, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
           IFNULL((SELECT value FROM sync_state WHERE key='current_tx'), NEW.id), strftime('%Y-%m-%dT%H:%M:%fZ','now'));
 END;
 CREATE TRIGGER IF NOT EXISTS trg_doc_attachment_update_outbox AFTER UPDATE ON doc_attachment
@@ -4112,7 +4114,7 @@ BEGIN
   INSERT INTO sync_outbox(id, seq, table_name, row_id, op, base_version, payload, tx_id, created_at)
   VALUES (lower(hex(randomblob(4))||'-'||hex(randomblob(2))||'-7'||substr(hex(randomblob(2)),2)||'-'||substr('89ab',1+(abs(random())%4),1)||substr(hex(randomblob(2)),2)||'-'||hex(randomblob(6))), (SELECT IFNULL(MAX(seq),0)+1 FROM sync_outbox), 'doc_attachment', NEW.id,
           CASE WHEN NEW.deleted_at IS NULL THEN 'U' ELSE 'D' END,
-          OLD.row_version, json_object('id', NEW.id, 'company_id', NEW.company_id, 'header_id', NEW.header_id, 'journal_id', NEW.journal_id, 'line_no', NEW.line_no, 'name', NEW.name, 'mime', NEW.mime, 'original_bytes', NEW.original_bytes, 'bytes', NEW.bytes, 'encoding', NEW.encoding, 'data', NEW.data, 'storage_key', NEW.storage_key, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
+          OLD.row_version, json_object('id', NEW.id, 'company_id', NEW.company_id, 'header_id', NEW.header_id, 'journal_id', NEW.journal_id, 'filing_id', NEW.filing_id, 'line_no', NEW.line_no, 'name', NEW.name, 'mime', NEW.mime, 'original_bytes', NEW.original_bytes, 'bytes', NEW.bytes, 'encoding', NEW.encoding, 'data', NEW.data, 'storage_key', NEW.storage_key, 'created_at', NEW.created_at, 'created_by', NEW.created_by, 'updated_at', NEW.updated_at, 'updated_by', NEW.updated_by, 'row_version', NEW.row_version, 'deleted_at', NEW.deleted_at, 'origin_device_id', NEW.origin_device_id),
           IFNULL((SELECT value FROM sync_state WHERE key='current_tx'), NEW.id), strftime('%Y-%m-%dT%H:%M:%fZ','now'));
 END;
 CREATE TRIGGER IF NOT EXISTS trg_doc_attachment_ver AFTER UPDATE ON doc_attachment

@@ -88,6 +88,8 @@ import { OpeningFormPage, OpeningListPage } from './pages/docs/OpeningDocs';
 import { DepositOpeningFormPage, DepositOpeningListPage } from './pages/docs/DepositOpening';
 import { WhtRegisterPage } from './pages/tax/WhtRegister';
 import { VatRegisterPage } from './pages/tax/VatRegister';
+import { TaxFilingsPage } from './pages/tax/TaxFilings';
+import { TaxReconcilePage } from './pages/tax/TaxReconcile';
 import { StockPage } from './pages/inventory/Stock';
 import { CountsPage } from './pages/inventory/Counts';
 import { StockOpeningFormPage, StockOpeningListPage } from './pages/inventory/StockOpening';
@@ -306,6 +308,8 @@ function Shell() {
           {STOCK_KINDS.flatMap((k) => [<Route key={k.cls} path={k.route} element={<StockDocListPage key={k.cls} cls={k.cls} />} />, <Route key={k.cls + '-f'} path={`${k.route}/:id`} element={<StockDocFormPage key={k.cls + '-f'} cls={k.cls} />} />])}
           <Route path="/tax/vat/P" element={<VatRegisterPage key="P" kind="P" />} />
           <Route path="/tax/vat/S" element={<VatRegisterPage key="S" kind="S" />} />
+          <Route path="/tax/filings" element={<TaxFilingsPage />} />
+          <Route path="/tax/reconcile" element={<TaxReconcilePage />} />
           <Route path="/tax/etax" element={<EtaxPage />} />
           <Route path="/ic/items" element={<StockItemsPage />} />
           <Route path="/ic/kits" element={<KitsPage />} />

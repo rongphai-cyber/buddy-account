@@ -264,6 +264,7 @@ const DOC = (action: Action): Rule => ({ kind: 'menu', menu: 'GL.JNL', action, p
   const p = (req.params ?? {}) as Record<string, string>, b = (req.body ?? {}) as Record<string, string>;
   // GET /api/v1/docs/:id/print (กุญแจ API ของระบบอื่น · ข้อ 87) ไม่มี :kind = เอกสาร doc_header
   const kind = p.kind ?? b.kind ?? (req.routeOptions?.url === '/api/v1/docs/:id/print' ? 'doc' : undefined), id = p.id;
+  if (kind === 'filing') return 'FI.TAX.FILE';   // แนบแบบที่ยื่น/ใบเสร็จกรมสรรพากร (ติดตามการยื่นภาษี)
   if (kind !== 'doc') return 'GL.JNL';
   if (id && /^[0-9a-f-]{36}$/i.test(id)) {
     const h = await db.selectFrom('doc_header').select(['doc_class', 'is_opening']).where('id', '=', id).where('company_id', '=', companyId).executeTakeFirst();
@@ -579,6 +580,10 @@ export const API_RULES: Record<string, Rule> = {
     [`GET /api/v1/vat/${k}`, M(m!, 'read')], [`POST /api/v1/vat/${k}`, M(m!, 'add')], [`PUT /api/v1/vat/${k}/:id`, M(m!, 'edit')], [`POST /api/v1/vat/${k}/:id/cancel`, M(m!, 'cancel')],
   ])),
   'GET /api/v1/wht/efile': M('FI.WHT', 'print'),
+  // ติดตามการยื่นภาษี + เปรียบเทียบยอดยื่นกับบัญชี (เจ้าของ 10/12/2569)
+  'GET /api/v1/tax/filings': M('FI.TAX.FILE', 'read'), 'GET /api/v1/tax/filings/system': M('FI.TAX.FILE', 'read'), 'GET /api/v1/tax/filings/:id': M('FI.TAX.FILE', 'read'),
+  'POST /api/v1/tax/filings': M('FI.TAX.FILE', 'add'), 'PUT /api/v1/tax/filings/:id': M('FI.TAX.FILE', 'edit'), 'POST /api/v1/tax/filings/:id/cancel': M('FI.TAX.FILE', 'cancel'),
+  'GET /api/v1/tax/reconcile': M('FI.TAX.REC', 'read'),
   'GET /api/v1/wht': M('FI.WHT', 'read'), 'GET /api/v1/wht/:id': M('FI.WHT', 'read'), 'POST /api/v1/wht': M('FI.WHT', 'add'),
   'PUT /api/v1/wht/:id': M('FI.WHT', 'edit'), 'POST /api/v1/wht/:id/cancel': M('FI.WHT', 'cancel'), 'POST /api/v1/wht/:id/printed': M('FI.WHT.CERT', 'print'),
   // WTS Connect ฟีดข้อมูลหลักที่เปลี่ยน (docs/17 B0.3) — ข้อมูลเดียวกับหน้าต่างค้นหา
