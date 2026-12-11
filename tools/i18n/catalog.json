@@ -11939,6 +11939,13 @@
 ]
 },
 {
+"th": "{0} (งวด {1})",
+"n": 2,
+"files": [
+"apps/web/src/components/PeriodPicker.tsx"
+]
+},
+{
 "th": "{0} (สำเนา)",
 "n": 2,
 "files": [
@@ -17267,14 +17274,6 @@
 "files": [
 "apps/web/src/pages/provider/ProviderActions.tsx",
 "packages/core/src/menu.ts"
-]
-},
-{
-"th": "สิ้นงวด",
-"n": 2,
-"files": [
-"apps/web/src/components/PeriodPicker.tsx",
-"apps/web/src/pages/gl/InventoryAccount.tsx"
 ]
 },
 {
@@ -23848,6 +23847,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ListExport.tsx"
+]
+},
+{
+"th": "{0} (สิ้นงวด {1})",
+"n": 1,
+"files": [
+"apps/web/src/components/PeriodPicker.tsx"
 ]
 },
 {
@@ -63867,6 +63873,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/Home.tsx"
+]
+},
+{
+"th": "สิ้นงวด",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/InventoryAccount.tsx"
 ]
 },
 {

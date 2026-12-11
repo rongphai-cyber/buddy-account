@@ -5896,5 +5896,7 @@
  "ใบสำคัญ {0} ลงบัญชีทรัพย์สินถาวร — บันทึกทะเบียนทรัพย์สินเพื่อให้ระบบคิดค่าเสื่อมให้ (เติมกลุ่มบัญชี ราคาทุน วันที่ จากรายการนี้)": "Voucher {0} posts to a fixed asset account — register the asset so the system can depreciate it (account group, cost and date are filled from this line)",
  "ไม่มีสิทธิ์ \"คิดค่าเสื่อม-ลงบัญชี\" — ค่าเสื่อมยังไม่ลงบัญชี ให้ผู้มีสิทธิ์คิดที่หน้าคิดค่าเสื่อม": "No \"Depreciation posting\" right — depreciation was not posted; ask someone with the right to run it on the depreciation page",
  "— ค่าเสื่อมลงบัญชีครบถึงงวด {0} แล้ว": "— depreciation is already posted up to period {0}",
- "— ลงค่าเสื่อมอัตโนมัติ {0} งวด (ถึงงวด {1})": "— depreciation posted automatically for {0} period(s) (up to {1})"
+ "— ลงค่าเสื่อมอัตโนมัติ {0} งวด (ถึงงวด {1})": "— depreciation posted automatically for {0} period(s) (up to {1})",
+ "{0} (งวด {1})": "{0} (period {1})",
+ "{0} (สิ้นงวด {1})": "{0} (end of period {1})"
 }
