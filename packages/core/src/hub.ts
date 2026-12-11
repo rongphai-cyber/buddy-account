@@ -21,7 +21,7 @@ export const HUB_APPS: Record<TenantModuleKey, { name: string; description: stri
   hr: { name: 'WTS-HR', description: 'ระบบบุคคล (HR) ทั้งระบบ และเงินเดือน', mark: 'HR', tone: 'hr', launch: 'sso', source: 'wts-sop', audience: 'wts-sop' },
   spa: { name: 'WTS-Spa', description: 'สปา นัดหมาย คอร์ส', mark: 'SPA', tone: 'spa', launch: 'sso', source: 'wts-spa', audience: 'wts-spa' },
   living: { name: 'WTS-Living', description: 'หอพัก อพาร์ตเมนต์ นิติบุคคล', mark: 'LIV', tone: 'living', launch: 'sso', source: 'wts-living', audience: 'wts-living' },
-  licenses: { name: 'คลังใบอนุญาต', description: 'เช็กลิสต์เอกสาร ขั้นตอน ค่าธรรมเนียม งานจดทะเบียนและขอใบอนุญาต', mark: 'KB', tone: 'erp', launch: 'page', source: null, audience: null },
+  licenses: { name: 'ข้อมูลจดทะเบียนและใบอนุญาต', description: 'เช็กลิสต์เอกสาร ขั้นตอน ค่าธรรมเนียม งานจดทะเบียนและขอใบอนุญาต', mark: 'KB', tone: 'erp', launch: 'page', source: null, audience: null },
 };
 /** ลำดับไทล์: Buddy ใหญ่ซ้าย แล้ว POS Hotel HR Spa Living (ผังใน Design System) · คลังใบอนุญาตท้ายสุด */
 export const HUB_ORDER: TenantModuleKey[] = ['buddy', 'pos', 'hotel', 'hr', 'spa', 'living', 'licenses'];

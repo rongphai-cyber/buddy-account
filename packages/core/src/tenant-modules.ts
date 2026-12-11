@@ -9,8 +9,8 @@ export const TENANT_MODULES = [
   { key: 'hr', label: 'WTS-HR (ระบบบุคคลและเงินเดือน)', default_on: false },
   { key: 'hotel', label: 'Hotel (โรงแรม)', default_on: false },
   { key: 'spa', label: 'Spa (สปา)', default_on: false },
-  // เจ้าของ 11/12/2569: การ์ดคลังงานจดทะเบียนและใบอนุญาต — ผู้ให้บริการเปิดรายลูกค้า · ตัวหน้าเป็นหน้าสาธารณะ /licenses/ ไม่ต้องเข้าระบบ
-  { key: 'licenses', label: 'คลังงานจดทะเบียนและใบอนุญาต', default_on: false },
+  // เจ้าของ 11/12/2569: การ์ดข้อมูลจดทะเบียนและใบอนุญาต (เดิมชื่อคลังใบอนุญาต) — ผู้ให้บริการเปิดรายลูกค้า · ตัวหน้าเป็นหน้าสาธารณะ /licenses/ ไม่ต้องเข้าระบบ
+  { key: 'licenses', label: 'ข้อมูลจดทะเบียนและใบอนุญาต', default_on: false },
 ] as const;
 export type TenantModuleKey = (typeof TENANT_MODULES)[number]['key'];
 export const isTenantModuleKey = (k: string): k is TenantModuleKey => TENANT_MODULES.some((m) => m.key === k);

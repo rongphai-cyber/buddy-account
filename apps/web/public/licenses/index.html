@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>คลังงานจดทะเบียนและใบอนุญาต</title>
+<title>ข้อมูลจดทะเบียนและใบอนุญาต</title>
 <!-- หน้าสาธารณะ ไม่ต้องเข้าระบบ (เจ้าของ 11/12/2569) — การ์ดใน Hub เปิดรายลูกค้า (โมดูล licenses) · ยังไม่ให้เครื่องค้นหาเก็บจนกว่าเจ้าของจะเปิดให้บุคคลภายนอก -->
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.ico">
@@ -156,7 +156,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 22px 16px 56px; }
 <header class="top">
   <div class="top-in">
     <div class="brand">
-      <h1>คลังงานจดทะเบียนและใบอนุญาต</h1>
+      <h1>ข้อมูลจดทะเบียนและใบอนุญาต</h1>
       <span class="pill draft">ฉบับตัวอย่าง รอสำนักงานตรวจรับ</span>
       <span class="pill date" id="checked"></span>
     </div>
@@ -199,7 +199,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 22px 16px 56px; }
     var id = current();
     navHtml(id);
     view.innerHTML = id === 'hostel' ? bundleHtml() : topicHtml(id);
-    document.title = topicOf(id).title + ' · คลังงานจดทะเบียนและใบอนุญาต';
+    document.title = topicOf(id).title + ' · ข้อมูลจดทะเบียนและใบอนุญาต';
   }
 
   function headHtml(t) {

@@ -28,7 +28,7 @@ const SYNC_ICON: Record<Sync['state'], string> = { online: '✓', syncing: '⟳'
 const ICON: Record<string, string> = { buddy: '📒', pos: '🛒', living: '🏢', hr: '👥', hotel: '🏨', spa: '💆', licenses: '📚' };
 // โลโก้ของแต่ละโปรแกรมจาก WTS_Logo_Pack (เจ้าของ 04/12/2569 "ปรับโลโก้แต่ละโปรแกรมตาม WTS_Logo_Pack") — ตัดขอบใส ไฟล์สูง 112px แสดง 50px (คมบนจอความละเอียดสูง) บนแผ่นขาว
 // HR ไม่มีใน pack → ทำแบบเดียวกับ POS (ตรา WTS ของ pack + "HR" ส้ม/น้ำเงิน ฟอนต์ Georgia แทน Literata) · เจ้าของวงการ์ด HR 04/12/2569 · Hotel ยังใช้ไอคอนเดิม
-const LOGO: Record<string, string> = { buddy: '/brand/app-buddy.png', pos: '/brand/app-pos.png', living: '/brand/app-living.png', spa: '/brand/app-spa.png', hr: '/brand/app-hr.png' };
+const LOGO: Record<string, string> = { buddy: '/brand/app-buddy.png', pos: '/brand/app-pos.png', living: '/brand/app-living.png', spa: '/brand/app-spa.png', hr: '/brand/app-hr.png', licenses: '/brand/app-licenses.png' };
 const timeTh = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) : '');
 const BAHT = '฿';
 const showMetric = (v: string) => (/^-?\d+(\.\d+)?$/.test(v) ? BAHT + fmt(v) : v);

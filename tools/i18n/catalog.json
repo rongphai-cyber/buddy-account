@@ -12326,6 +12326,14 @@
 ]
 },
 {
+"th": "ข้อมูลจดทะเบียนและใบอนุญาต",
+"n": 2,
+"files": [
+"packages/core/src/hub.ts",
+"packages/core/src/tenant-modules.ts"
+]
+},
+{
 "th": "ข้อมูลที่คัดลอก",
 "n": 2,
 "files": [
@@ -30325,13 +30333,6 @@
 ]
 },
 {
-"th": "คลังงานจดทะเบียนและใบอนุญาต",
-"n": 1,
-"files": [
-"packages/core/src/tenant-modules.ts"
-]
-},
-{
 "th": "คลังงานระหว่างผลิต",
 "n": 1,
 "files": [
@@ -30406,13 +30407,6 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
-]
-},
-{
-"th": "คลังใบอนุญาต",
-"n": 1,
-"files": [
-"packages/core/src/hub.ts"
 ]
 },
 {
