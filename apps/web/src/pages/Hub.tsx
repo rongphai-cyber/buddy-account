@@ -18,14 +18,14 @@ import { ErrorBox, toast, toastError, useHotkeys } from '../ui';
  */
 type Sync = { state: 'online' | 'syncing' | 'error' | 'offline'; pending: number; failed: number; text: string; reported_at?: string; message?: string | null };
 type App = {
-  key: string; name: string; description: string; mark: string; tone: string; launch: 'self' | 'sso' | 'link' | 'soon';
+  key: string; name: string; description: string; mark: string; tone: string; launch: 'self' | 'sso' | 'link' | 'soon' | 'page';
   status: 'active' | 'locked' | 'soon'; reason: string | null; valid_to: string | null; url: string | null;
   metric: { label: string; value: string; at: string } | null; sync: Sync | null;
 };
 type Hub = { tenant: { code: string; name: string } | null; company: { id: string; code: string; name_th: string }; user?: { name: string; username: string; restricted: boolean }; apps: App[]; sync: (Sync & { text: string }) | null };
 
 const SYNC_ICON: Record<Sync['state'], string> = { online: '✓', syncing: '⟳', offline: '⚠', error: '✕' };
-const ICON: Record<string, string> = { buddy: '📒', pos: '🛒', living: '🏢', hr: '👥', hotel: '🏨', spa: '💆' };
+const ICON: Record<string, string> = { buddy: '📒', pos: '🛒', living: '🏢', hr: '👥', hotel: '🏨', spa: '💆', licenses: '📚' };
 // โลโก้ของแต่ละโปรแกรมจาก WTS_Logo_Pack (เจ้าของ 04/12/2569 "ปรับโลโก้แต่ละโปรแกรมตาม WTS_Logo_Pack") — ตัดขอบใส ไฟล์สูง 112px แสดง 50px (คมบนจอความละเอียดสูง) บนแผ่นขาว
 // HR ไม่มีใน pack → ทำแบบเดียวกับ POS (ตรา WTS ของ pack + "HR" ส้ม/น้ำเงิน ฟอนต์ Georgia แทน Literata) · เจ้าของวงการ์ด HR 04/12/2569 · Hotel ยังใช้ไอคอนเดิม
 const LOGO: Record<string, string> = { buddy: '/brand/app-buddy.png', pos: '/brand/app-pos.png', living: '/brand/app-living.png', spa: '/brand/app-spa.png', hr: '/brand/app-hr.png' };
@@ -57,7 +57,8 @@ export function HubPage() {
     if (x.status !== 'active') { toast(x.reason ?? `เปิด ${x.name} ไม่ได้`, 'warn'); return; }
     if (x.launch === 'self') { markEntered(); nav('/'); return; }
     if (x.reason) { toast(x.reason, 'warn'); return; }
-    if (x.launch === 'link') { if (x.url) window.open(x.url, '_blank', 'noopener'); return; }
+    // page = หน้าสาธารณะในเว็บนี้ (คลังใบอนุญาต) ไม่ต้องเข้าระบบ · link = เว็บของโปรแกรมอื่น เข้าระบบที่นั่น
+    if (x.launch === 'link' || x.launch === 'page') { if (x.url) window.open(x.url, '_blank', 'noopener'); return; }
     // เปิดแท็บก่อน (กันเบราว์เซอร์บล็อกหน้าต่างที่เปิดหลังรอคำตอบ) แล้วค่อยใส่ที่อยู่พร้อมบัตรผ่าน
     const w = window.open('', '_blank');
     try {
@@ -97,7 +98,7 @@ export function HubPage() {
           {cards.map((x) => {
             const off = x.status !== 'active';
             const badge = off ? (x.reason?.includes('หมดอายุ') ? 'หมดอายุ' : 'ยังไม่เปิดใช้')
-              : x.reason ? 'ยังไม่ตั้งที่อยู่' : x.launch === 'link' ? 'เปิดหน้าเว็บ ↗' : null;   // ใช้ได้ปกติ = ไม่มีป้าย (แบบ WTS-App)
+              : x.reason ? 'ยังไม่ตั้งที่อยู่' : x.launch === 'link' || x.launch === 'page' ? 'เปิดหน้าเว็บ ↗' : null;   // ใช้ได้ปกติ = ไม่มีป้าย (แบบ WTS-App)
             return (
               <button key={x.key} type="button" className={`landing-card${off ? ' off' : ''}`} aria-disabled={off || undefined}
                 data-app={x.key} onClick={() => void open(x)} title={x.reason ?? `เปิด ${x.name}`}>
@@ -108,6 +109,7 @@ export function HubPage() {
                 <span className="d">{x.description}</span>
                 {x.reason && <span className="d small">{x.reason}</span>}
                 {!off && x.launch === 'link' && !x.reason && <span className="d small">เข้าระบบที่ {x.name} (ยังไม่รับบัตรผ่าน)</span>}
+                {!off && x.launch === 'page' && <span className="d small">เปิดได้โดยไม่ต้องเข้าระบบ — ส่งลิงก์ให้ลูกค้าได้</span>}
                 {(x.sync || (x.metric && !off)) && <span className="landing-card-foot">
                   {x.sync && <SyncPill s={x.sync} title={[x.sync.message, x.sync.reported_at ? `รายงานล่าสุด ${timeTh(x.sync.reported_at)} น.` : ''].filter(Boolean).join(' · ')} />}
                   {x.metric && !off && <span className="hub-metric"><span>{x.metric.label}</span><b className="num">{showMetric(x.metric.value)}</b></span>}

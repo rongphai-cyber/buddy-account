@@ -34,7 +34,7 @@ require('fs').mkdirSync(OUT, { recursive: true });
   const keys = await page.locator('.landing-card').evaluateAll((xs) => xs.map((x) => x.getAttribute('data-app')));
   // การ์ด: Buddy ก่อน · ที่ลูกค้ายังไม่เปิดใช้ ผู้ดูแลเห็นแบบจาง · Hotel/Spa (เร็ว ๆ นี้) อยู่บรรทัดท้าย ไม่ใช่การ์ด (09/11/2569)
   // WTS-Spa รับบัตรผ่านแล้ว (03/12/2569) → เป็นการ์ด ไม่อยู่บรรทัด "เร็ว ๆ นี้" แล้ว
-  if (keys.join() !== 'buddy,pos,hr,spa,living') errors.push(`tile order ${keys.join()}`);
+  if (keys.join() !== 'buddy,pos,hr,spa,living,licenses') errors.push(`tile order ${keys.join()}`);
   await page.screenshot({ path: `${OUT}/desktop-1-default.png` });
 
   // 2) เปิด POS + HR ให้ลูกค้าของบริษัทนี้ · ตั้งที่อยู่ · รายงานสถานะด้วยกุญแจ API

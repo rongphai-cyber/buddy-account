@@ -68,7 +68,7 @@ describe('สิทธิ์เปิดโปรแกรมรายผู้�
     const me = (await call('GET', '/api/v1/auth/me')).body.user;
     expect([me.apps, me.hub_only]).toEqual([null, false]);
     const keys = (await call('GET', '/api/v1/hub')).body.apps.map((x: { key: string }) => x.key);
-    expect(keys).toEqual(['buddy', 'pos', 'hotel', 'hr', 'spa', 'living']);
+    expect(keys).toEqual(['buddy', 'pos', 'hotel', 'hr', 'spa', 'living', 'licenses']);
     expect((await call('POST', '/api/v1/hub/launch', { module: 'pos' })).status).toBe(200);
     expect((await call('GET', '/api/v1/customers')).status).toBe(200);
   });
@@ -134,7 +134,7 @@ describe('สิทธิ์เปิดโปรแกรมรายผู้�
     // ผู้ดูแลระบบ: ไม่จำกัดแม้ไม่ได้ติ๊ก
     await as('admin', 'secret123');
     await call('POST', '/api/v1/auth/select', { company_id: ids.co });
-    expect((await call('GET', '/api/v1/hub')).body.apps.length).toBe(6);
+    expect((await call('GET', '/api/v1/hub')).body.apps.length).toBe(7);   // + คลังใบอนุญาต (11/12/2569)
   });
 
   it('ข้ามลูกค้าไม่ได้: ผู้ดูแลของลูกค้าอื่นแก้สิทธิ์โปรแกรมของผู้ใช้ลูกค้านี้ไม่ได้', async () => {
@@ -144,5 +144,23 @@ describe('สิทธิ์เปิดโปรแกรมรายผู้�
     const r = await call('PUT', `/api/v1/users/${ids.pos}`, { username: 'u.pos', display_name: 'x', approval_level: 9, companies: [], app_access: null });
     expect(r.status).toBe(404);
     expect(((await call('GET', '/api/v1/users')).body.users as Array<{ username: string }>).map((u) => u.username)).not.toContain('u.pos');
+  });
+  it('คลังใบอนุญาต (เจ้าของ 11/12/2569): ปิดอยู่จนผู้ให้บริการเปิดให้ลูกค้า · เปิดแล้วการ์ดได้ที่อยู่ /licenses/ ไม่ต้องตั้งที่อยู่ · สิทธิ์รายผู้ใช้ใช้ได้ · ไม่ออกบัตรผ่าน', async () => {
+    await as('admin', 'secret123');
+    await call('POST', '/api/v1/auth/select', { company_id: ids.co });
+    const tile = async () => ((await call('GET', '/api/v1/hub')).body.apps as Array<{ key: string; status: string; url: string | null; launch: string; reason: string | null }>).find((x) => x.key === 'licenses');
+    expect(await tile()).toMatchObject({ status: 'locked', url: null, launch: 'page' });
+    // ผู้ใช้ทั่วไป: ได้สถานะปิด ไม่มีที่อยู่ (หน้า Hub ซ่อนการ์ดที่ปิดจากผู้ใช้ทั่วไป)
+    await as('u.all', 'pass12345'); await call('POST', '/api/v1/auth/select', { company_id: ids.co });
+    expect(await tile()).toMatchObject({ status: 'locked', url: null });
+    await as('admin', 'secret123');
+    expect((await call('PUT', `/api/v1/tenants/${ids.tenant}/modules`, { modules: [{ key: 'licenses', enabled: true, app_url: 'https://kb.example.test/' }] })).status).toBe(200);
+    await call('POST', '/api/v1/auth/select', { company_id: ids.co });
+    expect(await tile()).toMatchObject({ status: 'active', url: '/licenses/', reason: null });   // ที่อยู่ที่ตั้งรายลูกค้าไม่มีผลกับการ์ดแบบหน้าสาธารณะ
+    await as('u.all', 'pass12345'); await call('POST', '/api/v1/auth/select', { company_id: ids.co });
+    expect(await tile()).toMatchObject({ status: 'active', url: '/licenses/' });
+    expect((await call('POST', '/api/v1/hub/launch', { module: 'licenses' })).status).toBe(400);
+    await as('u.buddy', 'pass12345'); await call('POST', '/api/v1/auth/select', { company_id: ids.co });
+    expect(await tile()).toBeUndefined();
   });
 });

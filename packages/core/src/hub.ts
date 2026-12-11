@@ -4,8 +4,13 @@
  */
 import type { TenantModuleKey } from './tenant-modules.js';
 
-/** ใช้ในโปรแกรมนี้: sso = เปิดพร้อมบัตรผ่าน (ไม่ต้องล็อกอินซ้ำ) · link = เปิดหน้าเว็บ ล็อกอินที่โปรแกรมนั้น · soon = ยังไม่พร้อมใช้ · self = Buddy เอง */
-export type HubLaunch = 'self' | 'sso' | 'link' | 'soon';
+/**
+ * ใช้ในโปรแกรมนี้: sso = เปิดพร้อมบัตรผ่าน (ไม่ต้องล็อกอินซ้ำ) · link = เปิดหน้าเว็บ ล็อกอินที่โปรแกรมนั้น · soon = ยังไม่พร้อมใช้ · self = Buddy เอง
+ * page = หน้าสาธารณะในเว็บนี้ (ไม่ต้องเข้าระบบ บุคคลภายนอกเปิดได้) — ที่อยู่คงที่ PAGE_URL ไม่ต้องตั้งรายลูกค้า · การ์ดยังเปิด/ปิดรายลูกค้าเหมือนโปรแกรมอื่น
+ */
+export type HubLaunch = 'self' | 'sso' | 'link' | 'soon' | 'page';
+/** ที่อยู่ของการ์ดแบบ page (ไฟล์ใน apps/web/public) */
+export const PAGE_URL: Partial<Record<TenantModuleKey, string>> = { licenses: '/licenses/' };
 /** สีประจำโมดูลตาม Design System WTS Solutions (living ใช้สีเพิ่มของ Buddy) */
 export type HubTone = 'erp' | 'pos' | 'hotel' | 'hr' | 'spa' | 'living';
 
@@ -16,9 +21,10 @@ export const HUB_APPS: Record<TenantModuleKey, { name: string; description: stri
   hr: { name: 'WTS-HR', description: 'ระบบบุคคล (HR) ทั้งระบบ และเงินเดือน', mark: 'HR', tone: 'hr', launch: 'sso', source: 'wts-sop', audience: 'wts-sop' },
   spa: { name: 'WTS-Spa', description: 'สปา นัดหมาย คอร์ส', mark: 'SPA', tone: 'spa', launch: 'sso', source: 'wts-spa', audience: 'wts-spa' },
   living: { name: 'WTS-Living', description: 'หอพัก อพาร์ตเมนต์ นิติบุคคล', mark: 'LIV', tone: 'living', launch: 'sso', source: 'wts-living', audience: 'wts-living' },
+  licenses: { name: 'คลังใบอนุญาต', description: 'เช็กลิสต์เอกสาร ขั้นตอน ค่าธรรมเนียม งานจดทะเบียนและขอใบอนุญาต', mark: 'KB', tone: 'erp', launch: 'page', source: null, audience: null },
 };
-/** ลำดับไทล์: Buddy ใหญ่ซ้าย แล้ว POS Hotel HR Spa Living (ผังใน Design System) */
-export const HUB_ORDER: TenantModuleKey[] = ['buddy', 'pos', 'hotel', 'hr', 'spa', 'living'];
+/** ลำดับไทล์: Buddy ใหญ่ซ้าย แล้ว POS Hotel HR Spa Living (ผังใน Design System) · คลังใบอนุญาตท้ายสุด */
+export const HUB_ORDER: TenantModuleKey[] = ['buddy', 'pos', 'hotel', 'hr', 'spa', 'living', 'licenses'];
 
 /** โปรแกรมที่ไม่ได้รายงานสถานะนานเกินนี้ = "ไม่ได้รับสถานะ" (โปรแกรมรายงานทุก 1–5 นาที) */
 export const SOURCE_STALE_MINUTES = 15;
@@ -59,7 +65,7 @@ export function hubTileState(key: TenantModuleKey, m: { active: boolean; expired
   const app = HUB_APPS[key];
   if (app.launch === 'soon') return { status: 'soon', reason: `${app.name} กำลังพัฒนา` };
   if (!m.active) return { status: 'locked', reason: m.expired ? `สิทธิ์ใช้ ${app.name} หมดอายุแล้ว — ติดต่อผู้ให้บริการเพื่อต่ออายุ` : `ยังไม่ได้เปิดใช้ ${app.name} — ติดต่อผู้ให้บริการเพื่อเปิดใช้` };
-  if (app.launch !== 'self' && !appUrl) return { status: 'active', reason: `ยังไม่ได้ตั้งที่อยู่ของ ${app.name} — ผู้ให้บริการตั้งได้ที่ ลูกค้าผู้ใช้บริการ › โปรแกรมที่ลูกค้าใช้ได้` };
+  if (app.launch !== 'self' && app.launch !== 'page' && !appUrl) return { status: 'active', reason: `ยังไม่ได้ตั้งที่อยู่ของ ${app.name} — ผู้ให้บริการตั้งได้ที่ ลูกค้าผู้ใช้บริการ › โปรแกรมที่ลูกค้าใช้ได้` };
   return { status: 'active', reason: null };
 }
 

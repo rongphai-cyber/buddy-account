@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คลังงานจดทะเบียนและใบอนุญาต</title>
+<!-- หน้าสาธารณะ ไม่ต้องเข้าระบบ (เจ้าของ 11/12/2569) — การ์ดใน Hub เปิดรายลูกค้า (โมดูล licenses) · ยังไม่ให้เครื่องค้นหาเก็บจนกว่าเจ้าของจะเปิดให้บุคคลภายนอก -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico">
+<meta name="claude:search" content="หน้าตัวอย่างคลังข้อมูลงานจดทะเบียนธุรกิจและใบอนุญาตในประเทศไทยสำหรับสำนักงานบัญชี มีเช็กลิสต์เอกสารที่ลูกค้าต้องเตรียม ขั้นตอน ค่าธรรมเนียม และแหล่งที่มาจากหน่วยงานราชการ ครอบคลุมจดทะเบียนบริษัทจำกัด จดภาษีมูลค่าเพิ่ม ขึ้นทะเบียนประกันสังคม และชุดงานชาวต่างชาติเปิดโฮสเทล ผู้ใช้เลือกกรณี ติ๊กรายการ และคัดลอกข้อความส่งลูกค้าได้ โทนสีพาสเทลม่วงอ่อน">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* แนวจัดวาง: แถบหัว + แท็บเรื่อง, เนื้อหาคอลัมน์หลัก (เช็กลิสต์) คู่กับคอลัมน์ข้อเท็จจริง; พาสเทลตามโปรแกรมของสำนักงาน (สว่างเสมอ) */
+:root {
+  --bg: #f8f6fc;
+  --surface: #ffffff;
+  --surface-2: #f1edf9;
+  --ink: #2b2840;
+  --muted: #69657f;
+  --line: #e3ddf0;
+  --field-line: #c3b8de;
+  --accent: #6f5db8;
+  --accent-soft: #ece7fa;
+  --ok: #2f7d55;
+  --ok-soft: #e1f3e8;
+  --warn: #9a5f12;
+  --warn-soft: #fbefd9;
+  --bad: #b8435a;
+  --bad-soft: #fce6eb;
+  --bar: linear-gradient(90deg, #e9e3fa 0%, #e0f1fb 50%, #dff5e9 100%);
+  --sans: 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Leelawadee UI', Tahoma, system-ui, sans-serif;
+  --radius: 8px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.6; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.3; margin: 0; }
+
+.top { background: var(--bar); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1120px; margin: 0 auto; padding: 14px 16px 0; }
+.brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.brand h1 { font-size: 20px; font-weight: 700; }
+.pill { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 1px 9px; border-radius: 99px; border: 1px solid transparent; white-space: nowrap; }
+.pill.draft { background: var(--warn-soft); color: var(--warn); border-color: #ecd3a4; }
+.pill.date { background: var(--surface); color: var(--muted); border-color: var(--line); }
+.pill.local { background: #e0f1fb; color: #2a628f; border-color: #bcdcf0; }
+.pill.q { background: var(--warn-soft); color: var(--warn); border-color: #ecd3a4; }
+.pill.case { background: var(--accent-soft); color: var(--accent); border-color: #d3c9f0; }
+.cats { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; padding-bottom: 2px; }
+.cats a { flex: none; padding: 3px 13px; border-radius: 99px; text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 500; background: rgba(255,255,255,.6); border: 1px solid var(--line); }
+.cats a:hover { background: #fff; }
+.cats a[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.cats a .n { opacity: .7; font-variant-numeric: tabular-nums; margin-left: 4px; }
+/* จอกว้าง: หมวดขึ้นบรรทัดใหม่ให้เห็นครบ (10 หมวด ล้นจอ 11/12/2569) · มือถือเลื่อนซ้ายขวาเหมือนเดิม */
+@media (min-width: 720px) { .cats { flex-wrap: wrap; overflow-x: visible; } }
+.tabs { display: flex; gap: 4px; margin-top: 10px; overflow-x: auto; }
+.tabs a { flex: none; padding: 8px 14px; border-radius: var(--radius) var(--radius) 0 0; text-decoration: none; color: var(--ink); font-weight: 500; border: 1px solid transparent; border-bottom: 0; }
+.tabs a:hover { background: rgba(255,255,255,.55); }
+.tabs a[aria-current="page"] { background: var(--bg); border-color: var(--line); color: var(--accent); font-weight: 700; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 22px 16px 56px; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 20px; margin-bottom: 18px; }
+.head h2 { font-size: 24px; font-weight: 700; }
+.head p { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
+.head .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.col { display: grid; gap: 18px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; min-width: 0; }
+.card h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.card h3 .count { font-weight: 500; color: var(--muted); font-size: 13.5px; }
+.card.warn { background: var(--warn-soft); border-color: #ecd3a4; }
+.card.warn h3 { color: var(--warn); }
+.sub { color: var(--muted); font-size: 13.5px; margin: -4px 0 10px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--field-line); border-radius: 99px; background: var(--surface); cursor: pointer; font: inherit; color: var(--ink); }
+.chip input { accent-color: var(--accent); margin: 0; width: 15px; height: 15px; }
+.chip:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.case-notes { margin: 10px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13.5px; display: grid; gap: 4px; }
+
+.bar { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin: 2px 0 12px; }
+.bar i { display: block; height: 100%; background: var(--ok); width: 0; transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+.list { list-style: none; margin: 0; padding: 0; display: grid; }
+.list li { border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; }
+.item { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 9px 4px; cursor: pointer; border-radius: 6px; }
+.item:hover { background: var(--surface-2); }
+.item input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--ok); }
+.item .t { font-weight: 500; }
+.item .n { color: var(--muted); font-size: 13.5px; }
+.item .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+.item:has(input:checked) .t { color: var(--muted); text-decoration: line-through; }
+.who { font-size: 12.5px; color: var(--muted); background: var(--surface-2); border-radius: 4px; padding: 0 7px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.btn { font: inherit; font-weight: 600; padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+.btn.ghost { background: var(--surface); color: var(--accent); }
+.btn:hover { filter: brightness(1.06); }
+.said { color: var(--ok); font-size: 13.5px; font-weight: 600; }
+
+.facts { margin: 0; display: grid; gap: 10px; }
+.facts div { display: grid; gap: 1px; }
+.facts dt { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.facts dd { margin: 0; }
+.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.plain.none { list-style: none; padding-left: 0; }
+.steps { counter-reset: s; list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; }
+.steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.due { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; padding: 7px 0; border-top: 1px solid var(--line); }
+.due:first-child { border-top: 0; }
+.due b { font-weight: 600; color: var(--accent); font-size: 13.5px; text-align: right; }
+.forms { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.forms .n { color: var(--muted); font-size: 13.5px; }
+.src { font-size: 13.5px; }
+.src li { overflow-wrap: anywhere; }
+
+/* ชุดงาน */
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 18px; }
+.qs fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.qs legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+.seg { display: grid; gap: 6px; }
+.seg label { display: flex; gap: 8px; align-items: flex-start; padding: 6px 10px; border: 1px solid var(--field-line); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.seg label:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.seg input { accent-color: var(--accent); margin-top: 5px; }
+.alerts { display: grid; gap: 8px; }
+.alert { border-left: 4px solid var(--bad); background: var(--bad-soft); border-radius: 0 var(--radius) var(--radius) 0; padding: 9px 14px; }
+.alert.q { border-left-color: var(--warn); background: var(--warn-soft); }
+.alert b { display: block; }
+.alert span { font-size: 14px; }
+.stage { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.stage:first-child { border-top: 0; padding-top: 2px; }
+.stage .no { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.stage h4 { margin: 0; font-size: 15.5px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.stage .ag { color: var(--muted); font-size: 13.5px; }
+.stage p { margin: 4px 0 0; }
+.stage .fee { color: var(--muted); font-size: 13.5px; }
+.used { font-size: 12.5px; color: var(--muted); }
+
+.foot { margin-top: 26px; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--line); padding-top: 14px; max-width: 80ch; }
+
+@media (max-width: 820px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .head h2 { font-size: 21px; }
+  .due { grid-template-columns: minmax(0, 1fr); }
+  .due b { text-align: left; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <h1>คลังงานจดทะเบียนและใบอนุญาต</h1>
+      <span class="pill draft">ฉบับตัวอย่าง รอสำนักงานตรวจรับ</span>
+      <span class="pill date" id="checked"></span>
+    </div>
+    <nav class="cats" id="cats" aria-label="หมวด"></nav>
+    <nav class="tabs" id="tabs" aria-label="เรื่องในหมวด"></nav>
+  </div>
+</header>
+<main id="view"></main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var KB = window.KB;
+  var ORDER = [];
+  KB.cats.forEach(function (c) { c.items.forEach(function (id) { ORDER.push(id); }); });
+  var view = document.getElementById('view');
+  var state = load();
+
+  function load() { try { return JSON.parse(localStorage.getItem('bizkb-v1')) || {}; } catch (e) { return {}; } }
+  function save() { try { localStorage.setItem('bizkb-v1', JSON.stringify(state)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function link(t, u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '</a>'; }
+  function st(id) { if (!state[id]) state[id] = { cases: {}, done: {}, ans: {} }; return state[id]; }
+
+  document.getElementById('checked').textContent = 'ตรวจข้อมูลล่าสุด ' + KB.checked;
+  function topicOf(id) { return id === 'hostel' ? KB.bundle : KB.topics[id]; }
+  function catOf(id) { for (var i = 0; i < KB.cats.length; i++) if (KB.cats[i].items.indexOf(id) >= 0) return KB.cats[i]; return KB.cats[0]; }
+  function navHtml(id) {
+    var cat = catOf(id);
+    document.getElementById('cats').innerHTML = KB.cats.map(function (c) {
+      return '<a href="#' + c.items[0] + '"' + (c === cat ? ' aria-current="true"' : '') + '>' + esc(c.name) + '<span class="n">' + c.items.length + '</span></a>';
+    }).join('');
+    document.getElementById('tabs').innerHTML = cat.items.map(function (t) {
+      return '<a href="#' + t + '"' + (t === id ? ' aria-current="page"' : '') + '>' + esc(topicOf(t).tab) + '</a>';
+    }).join('');
+  }
+
+  function current() { var h = location.hash.replace('#', ''); return ORDER.indexOf(h) >= 0 ? h : 'company'; }
+  function render() {
+    var id = current();
+    navHtml(id);
+    view.innerHTML = id === 'hostel' ? bundleHtml() : topicHtml(id);
+    document.title = topicOf(id).title + ' · คลังงานจดทะเบียนและใบอนุญาต';
+  }
+
+  function headHtml(t) {
+    return '<div class="head"><div><h2>' + esc(t.title) + '</h2><p>' + esc(t.lead) + '</p></div>' +
+      '<div class="meta"><span class="pill date">' + esc(t.recheck) + '</span></div></div>';
+  }
+  function pendingHtml(t) {
+    return '<section class="card warn"><h3>ต้องตรวจก่อนใช้กับลูกค้า</h3><ul class="plain">' +
+      t.pending.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></section>';
+  }
+  function sourcesHtml(t) {
+    return '<section class="card"><h3>แหล่งที่มา</h3><ul class="plain src">' +
+      t.sources.map(function (s) { return '<li>' + link(s[0], s[1]) + '</li>'; }).join('') + '</ul></section>';
+  }
+  function footHtml() {
+    return '<p class="foot">ข้อมูลในหน้านี้รวบรวมจากเว็บไซต์หน่วยงานราชการเมื่อ ' + esc(KB.checked) +
+      ' เป็นร่างสำหรับให้สำนักงานตรวจรับ ไม่ใช่คำยืนยันทางกฎหมาย หลักเกณฑ์และค่าธรรมเนียมเปลี่ยนได้ ใบอนุญาตของท้องถิ่นให้ตรวจกับเทศบาลหรือ อบต. ของลูกค้าทุกครั้ง</p>';
+  }
+
+  /* ---------- เรื่องเดี่ยว ---------- */
+  function visible(t, s) { return function (x) { return !x.c || s.cases[x.c]; }; }
+  function caseLabel(t, c) { for (var i = 0; i < t.cases.length; i++) if (t.cases[i].id === c) return t.cases[i].label; return c; }
+
+  function topicHtml(id) {
+    var t = KB.topics[id], s = st(id);
+    var items = t.customer.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return visible(t, s)(o.x); });
+    var done = items.filter(function (o) { return s.done[o.i]; }).length;
+    var h = headHtml(t) + '<div class="grid"><div class="col">';
+
+    h += '<section class="card"><h3>กรณีของลูกค้า</h3><p class="sub">เลือกได้หลายข้อ เช็กลิสต์ด้านล่างจะเพิ่มรายการตามที่เลือก</p><div class="chips">' +
+      t.cases.map(function (c) {
+        return '<label class="chip"><input type="checkbox" id="c-' + id + '-' + c.id + '" data-case="' + c.id + '"' + (s.cases[c.id] ? ' checked' : '') + '>' + esc(c.label) + '</label>';
+      }).join('') + '</div>';
+    var notes = t.cases.filter(function (c) { return s.cases[c.id] && c.note; });
+    if (notes.length) h += '<ul class="case-notes">' + notes.map(function (c) { return '<li><b>' + esc(c.label) + ':</b> ' + esc(c.note) + '</li>'; }).join('') + '</ul>';
+    h += '</section>';
+
+    h += '<section class="card"><h3>เอกสารที่ลูกค้าต้องเตรียม <span class="count">ได้แล้ว ' + done + ' จาก ' + items.length + ' รายการ</span></h3>' +
+      '<div class="bar"><i style="width:' + (items.length ? Math.round(done * 100 / items.length) : 0) + '%"></i></div><ul class="list">' +
+      items.map(function (o) {
+        var x = o.x;
+        return '<li><label class="item"><input type="checkbox" id="d-' + id + '-' + o.i + '" data-doc="' + o.i + '"' + (s.done[o.i] ? ' checked' : '') + '>' +
+          '<span><span class="t">' + esc(x.t) + '</span>' + (x.note ? '<br><span class="n">' + esc(x.note) + '</span>' : '') +
+          '<span class="tags">' + (x.who ? '<span class="who">' + esc(x.who) + '</span>' : '') +
+          (x.c ? '<span class="pill case">' + esc(caseLabel(t, x.c)) + '</span>' : '') + '</span></span></label></li>';
+      }).join('') + '</ul>' +
+      '<div class="actions"><button class="btn" data-copy="' + id + '">คัดลอกข้อความส่งลูกค้า</button>' +
+      '<button class="btn ghost" data-reset="' + id + '">ล้างเครื่องหมาย</button><span class="said" id="said" role="status"></span></div></section>';
+
+    h += '<section class="card"><h3>แบบฟอร์มที่สำนักงานจัดทำ</h3><ul class="forms">' +
+      t.office.filter(visible(t, s)).map(function (o) {
+        return '<li>' + (o.url ? link(o.t, o.url) : esc(o.t)) + (o.note ? ' <span class="n">· ' + esc(o.note) + '</span>' : '') +
+          (o.c ? ' <span class="pill case">' + esc(caseLabel(t, o.c)) + '</span>' : '') + '</li>';
+      }).join('') + '</ul></section>';
+
+    h += '<section class="card"><h3>ขั้นตอน</h3><ol class="steps">' + t.steps.map(function (x) { return '<li><span>' + esc(x) + '</span></li>'; }).join('') + '</ol></section>';
+
+    h += '<section class="card"><h3>หลังจดเสร็จ ต้องทำอะไรต่อ</h3>' + t.after.map(function (a) {
+      return '<div class="due"><span>' + esc(a[0]) + '</span><b>' + esc(a[1]) + '</b></div>';
+    }).join('') + '</section>';
+
+    h += '</div><div class="col">';
+    h += '<section class="card"><h3>ข้อมูลหลัก</h3><dl class="facts">' + t.facts.map(function (f) {
+      return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>';
+    }).join('') + '</dl>' + (t.links ? '<div class="actions">' + t.links.map(function (l) { return link(l[0], l[1]); }).join(' · ') + '</div>' : '') + '</section>';
+    h += '<section class="card"><h3>เงื่อนไขสำคัญ</h3><ul class="plain">' + t.conditions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></section>';
+    if (t.penalty) h += '<section class="card"><h3>โทษถ้าไม่ทำ</h3><ul class="plain">' + t.penalty.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></section>';
+    h += pendingHtml(t) + sourcesHtml(t) + '</div></div>' + footHtml();
+    return h;
+  }
+
+  function topicText(id) {
+    var t = KB.topics[id], s = st(id), n = 0;
+    var lines = ['เอกสารที่ต้องเตรียม: ' + t.title, ''];
+    t.customer.forEach(function (x, i) {
+      if (x.c && !s.cases[x.c]) return;
+      n++;
+      lines.push((s.done[i] ? '[ได้แล้ว] ' : '[   ] ') + n + '. ' + x.t + (x.who ? ' (' + x.who + ')' : ''));
+      if (x.note) lines.push('      ' + x.note);
+    });
+    lines.push('', 'ข้อมูล ณ วันที่ ' + KB.checked);
+    return lines.join('\n');
+  }
+
+  /* ---------- ชุดงาน ---------- */
+  function ans() {
+    var s = st('hostel'), a = {};
+    KB.bundle.questions.forEach(function (q) { a[q.id] = s.ans[q.id] || q.opts[0][0]; });
+    return a;
+  }
+  function match(when, a) { for (var k in when) if (when[k] !== a[k]) return false; return true; }
+  function activeStages(a) { return KB.bundle.stages.filter(function (g) { return match(g.when, a); }); }
+  function mergedDocs(stages) {
+    var seen = {}, out = [];
+    stages.forEach(function (g, i) {
+      g.docs.forEach(function (k) {
+        if (!seen[k]) { seen[k] = { k: k, use: [] }; out.push(seen[k]); }
+        seen[k].use.push(i + 1);
+      });
+    });
+    return out;
+  }
+
+  function bundleHtml() {
+    var b = KB.bundle, s = st('hostel'), a = ans();
+    var stages = activeStages(a), docs = mergedDocs(stages);
+    var total = stages.reduce(function (n, g) { return n + g.docs.length; }, 0);
+    var done = docs.filter(function (d) { return s.done[d.k]; }).length;
+    var h = headHtml(b);
+
+    h += '<section class="card" style="margin-bottom:18px"><h3>ข้อมูลของลูกค้า</h3><div class="qs">' + b.questions.map(function (q) {
+      return '<fieldset><legend>' + esc(q.q) + '</legend><div class="seg">' + q.opts.map(function (o) {
+        return '<label><input type="radio" name="q-' + q.id + '" id="q-' + q.id + '-' + o[0] + '" data-q="' + q.id + '" value="' + o[0] + '"' + (a[q.id] === o[0] ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>';
+      }).join('') + '</div></fieldset>';
+    }).join('') + '</div></section>';
+
+    var alerts = b.alerts.filter(function (x) { return match(x.when, a); });
+    h += '<div class="alerts" style="margin-bottom:18px">' + alerts.map(function (x) {
+      return '<div class="alert' + (x.q ? ' q' : '') + '"><b>' + esc(x.t) + '</b><span>' + esc(x.d) + '</span></div>';
+    }).join('') + '</div>';
+
+    h += '<div class="grid"><div class="col">';
+    h += '<section class="card"><h3>ลำดับงาน <span class="count">' + stages.length + ' ขั้น</span></h3>' + stages.map(function (g, i) {
+      return '<div class="stage"><span class="no">' + (i + 1) + '</span><div><h4>' + esc(g.t) +
+        (g.local ? ' <span class="pill local">ต่างกันตามท้องถิ่น</span>' : '') + (g.q ? ' <span class="pill q">รอตรวจ</span>' : '') + '</h4>' +
+        '<div class="ag">' + esc(g.ag) + '</div><p>' + esc(g.d) + '</p><p class="fee">' + esc(g.fee) + '</p>' +
+        (g.link ? '<p><a href="#' + g.link + '">เปิดเช็กลิสต์เรื่องนี้</a></p>' : '') +
+        (g.form ? '<p>' + link(g.form[0], g.form[1]) + '</p>' : '') + '</div></div>';
+    }).join('') + '</section>';
+    h += '</div><div class="col">';
+
+    h += '<section class="card"><h3>เอกสารที่ลูกค้าต้องเตรียม <span class="count">ได้แล้ว ' + done + ' จาก ' + docs.length + ' รายการ</span></h3>' +
+      '<p class="sub">ทั้ง ' + stages.length + ' ขั้นใช้เอกสารรวม ' + total + ' ครั้ง ลูกค้าเตรียมจริง ' + docs.length + ' รายการ</p>' +
+      '<div class="bar"><i style="width:' + (docs.length ? Math.round(done * 100 / docs.length) : 0) + '%"></i></div><ul class="list">' +
+      docs.map(function (d) {
+        var x = b.docs[d.k];
+        return '<li><label class="item"><input type="checkbox" id="b-' + d.k + '" data-bdoc="' + d.k + '"' + (s.done[d.k] ? ' checked' : '') + '>' +
+          '<span><span class="t">' + esc(x[0]) + '</span>' + (x[1] ? '<br><span class="n">' + esc(x[1]) + '</span>' : '') +
+          '<br><span class="used">ใช้ในขั้นที่ ' + d.use.join(', ') + '</span></span></label></li>';
+      }).join('') + '</ul><p class="sub" style="margin:12px 0 0">' + esc(b.officeDocs) + '</p>' +
+      '<div class="actions"><button class="btn" data-copy="hostel">คัดลอกข้อความส่งลูกค้า</button>' +
+      '<button class="btn ghost" data-reset="hostel">ล้างเครื่องหมาย</button><span class="said" id="said" role="status"></span></div></section>';
+    h += pendingHtml(b) + sourcesHtml(b) + '</div></div>' + footHtml();
+    return h;
+  }
+
+  function bundleText() {
+    var b = KB.bundle, s = st('hostel'), stages = activeStages(ans()), docs = mergedDocs(stages);
+    var lines = ['เอกสารที่ต้องเตรียม: เปิดโฮสเทล (' + stages.length + ' ขั้นตอน)', ''];
+    docs.forEach(function (d, i) {
+      var x = b.docs[d.k];
+      lines.push((s.done[d.k] ? '[ได้แล้ว] ' : '[   ] ') + (i + 1) + '. ' + x[0]);
+      if (x[1]) lines.push('      ' + x[1]);
+    });
+    lines.push('', 'ลำดับงาน:');
+    stages.forEach(function (g, i) { lines.push((i + 1) + '. ' + g.t + ' (' + g.ag + ')'); });
+    lines.push('', 'ข้อมูล ณ วันที่ ' + KB.checked);
+    return lines.join('\n');
+  }
+
+  /* ---------- เหตุการณ์ ---------- */
+  view.addEventListener('change', function (e) {
+    var el = e.target, id = current(), s = st(id);
+    if (el.dataset.case) s.cases[el.dataset.case] = el.checked;
+    else if (el.dataset.doc) s.done[el.dataset.doc] = el.checked;
+    else if (el.dataset.bdoc) s.done[el.dataset.bdoc] = el.checked;
+    else if (el.dataset.q) s.ans[el.dataset.q] = el.value;
+    else return;
+    save();
+    var keep = el.id, y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+    var again = keep && document.getElementById(keep);
+    if (again) again.focus({ preventScroll: true });
+  });
+  view.addEventListener('click', function (e) {
+    var el = e.target.closest('button');
+    if (!el) return;
+    if (el.dataset.reset) { st(el.dataset.reset).done = {}; save(); render(); return; }
+    if (el.dataset.copy) {
+      var text = el.dataset.copy === 'hostel' ? bundleText() : topicText(el.dataset.copy);
+      var said = document.getElementById('said');
+      var ok = function () { said.textContent = 'คัดลอกแล้ว นำไปวางใน LINE หรืออีเมลได้'; };
+      var fail = function () { said.textContent = 'คัดลอกไม่สำเร็จ ลองกดอีกครั้ง'; };
+      try { navigator.clipboard.writeText(text).then(ok, fail); } catch (err) { fail(); }
+    }
+  });
+  window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aggregateSync, checkAppUrl, HUB_APPS, HUB_ORDER, hubTileState, syncStateOf, syncText, TENANT_MODULES } from './index.js';
+import { aggregateSync, checkAppUrl, HUB_APPS, HUB_ORDER, hubTileState, PAGE_URL, syncStateOf, syncText, TENANT_MODULES } from './index.js';
 
 const now = new Date('2026-11-05T07:00:00Z');
 const ago = (min: number) => new Date(now.getTime() - min * 60_000).toISOString();
@@ -32,6 +32,11 @@ describe('Hub (docs/17 B6.2)', () => {
     expect(hubTileState('pos', on, null).reason).toContain('ยังไม่ได้ตั้งที่อยู่');
     expect(hubTileState('pos', on, 'https://pos.example.com/office/')).toEqual({ status: 'active', reason: null });
     expect(hubTileState('buddy', on, null)).toEqual({ status: 'active', reason: null });
+    // คลังใบอนุญาต (เจ้าของ 11/12/2569): หน้าสาธารณะ ไม่ต้องตั้งที่อยู่ · ยังปิดได้รายลูกค้า
+    expect(HUB_APPS.licenses.launch).toBe('page');
+    expect(PAGE_URL.licenses).toBe('/licenses/');
+    expect(hubTileState('licenses', on, null)).toEqual({ status: 'active', reason: null });
+    expect(hubTileState('licenses', { active: false, expired: false, valid_to: null }, null)).toMatchObject({ status: 'locked' });
   });
   it('ที่อยู่โปรแกรม', () => {
     expect(checkAppUrl('https://wtspos.example.com/office/')).toBeNull();

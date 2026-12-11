@@ -5898,5 +5898,11 @@
  "— ค่าเสื่อมลงบัญชีครบถึงงวด {0} แล้ว": "— depreciation is already posted up to period {0}",
  "— ลงค่าเสื่อมอัตโนมัติ {0} งวด (ถึงงวด {1})": "— depreciation posted automatically for {0} period(s) (up to {1})",
  "{0} (งวด {1})": "{0} (period {1})",
- "{0} (สิ้นงวด {1})": "{0} (end of period {1})"
+ "{0} (สิ้นงวด {1})": "{0} (end of period {1})",
+ "{0} เป็นหน้าเว็บที่เปิดได้โดยไม่ต้องเข้าระบบ — เปิดที่ {1}": "{0} is a web page that opens without signing in — open it at {1}",
+ "คลังงานจดทะเบียนและใบอนุญาต": "Business Registration and Licence Library",
+ "คลังใบอนุญาต": "Licence Library",
+ "หน้าในเว็บนี้ {0} (ไม่ต้องเข้าระบบ)": "Page on this site {0} (no sign-in needed)",
+ "เช็กลิสต์เอกสาร ขั้นตอน ค่าธรรมเนียม งานจดทะเบียนและขอใบอนุญาต": "Document checklists, steps and fees for business registrations and licences",
+ "เปิดได้โดยไม่ต้องเข้าระบบ — ส่งลิงก์ให้ลูกค้าได้": "Opens without signing in — you can send the link to customers"
 }

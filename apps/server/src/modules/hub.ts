@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { aggregateSync, d, HUB_APPS, HUB_ORDER, hubTileState, isTenantModuleKey, normalizeAppAccess, syncStateOf, syncText, tenantModuleStatus, TENANT_MODULES, userCanOpen, type TenantModuleKey } from '@buddy/core';
+import { aggregateSync, d, HUB_APPS, HUB_ORDER, hubTileState, isTenantModuleKey, normalizeAppAccess, PAGE_URL, syncStateOf, syncText, tenantModuleStatus, TENANT_MODULES, userCanOpen, type TenantModuleKey } from '@buddy/core';
 import type { Db } from '../db.js';
 import type { Config } from '../config.js';
 import { AppError, badRequest, forbidden, parse, requireCompany } from '../http.js';
@@ -153,8 +153,11 @@ export function hubRoutes(app: FastifyInstance, db: Db, cfg: Config) {
     const now = new Date();
     // ไทล์เฉพาะโปรแกรมที่ผู้ดูแลให้ผู้ใช้คนนี้เปิดได้ (sys_user.app_access · 09/11/2569) — ไม่ให้ = ไม่แสดง
     const apps = HUB_ORDER.filter((key) => userCanOpen(a.apps, key, a.isAdmin)).map((key) => {
-      const hub = HUB_APPS[key], m = mods.find((x) => x.key === key)!, url = rows.find((r) => r.module_key === key)?.app_url ?? null;
-      const bad = url ? appUrlProblem(url) : null;
+      const hub = HUB_APPS[key], m = mods.find((x) => x.key === key)!;
+      // การ์ดแบบ page (หน้าสาธารณะในเว็บนี้ เช่น /licenses/) ใช้ที่อยู่คงที่ — ไม่ใช้ app_url ที่ตั้งรายลูกค้า
+      const page = hub.launch === 'page' ? PAGE_URL[key] ?? null : null;
+      const url = page ?? rows.find((r) => r.module_key === key)?.app_url ?? null;
+      const bad = url && !page ? appUrlProblem(url) : null;
       const tile = bad ? { status: 'locked' as const, reason: bad } : hubTileState(key, m, url);
       const st = hub.source ? status.find((s) => s.source_system === hub.source) : undefined;
       const state = st ? syncStateOf(st, now) : null;
@@ -162,7 +165,7 @@ export function hubRoutes(app: FastifyInstance, db: Db, cfg: Config) {
         key, name: hub.name, description: hub.description, mark: hub.mark, tone: hub.tone, launch: hub.launch,
         status: tile.status, reason: tile.reason, valid_to: m.valid_to,
         // ลิงก์ธรรมดา (ยังไม่รับบัตรผ่าน) ให้ที่อยู่ไปเลย · แบบบัตรผ่านต้องกดเปิด (POST launch)
-        url: hub.launch === 'link' && tile.status === 'active' ? url : null,
+        url: (hub.launch === 'link' || hub.launch === 'page') && tile.status === 'active' ? url : null,
         metric: st?.metric_label && st.metric_value ? { label: st.metric_label, value: st.metric_value, at: st.reported_at } : null,
         sync: st && state ? { state, pending: st.pending, failed: st.failed, reported_at: st.reported_at, last_sent_at: st.last_sent_at, oldest_pending_at: st.oldest_pending_at, message: st.message, text: syncText(state, st.pending, st.failed, hub.name) } : null,
       };
@@ -188,7 +191,7 @@ export function hubRoutes(app: FastifyInstance, db: Db, cfg: Config) {
     const { module } = parse(z.object({ module: z.string().refine(isTenantModuleKey, `ไม่รู้จักโปรแกรม — ใช้ได้: ${TENANT_MODULES.map((m) => m.key).join(' ')}`) }), req.body);
     const key = module as TenantModuleKey;
     const hub = HUB_APPS[key];
-    if (hub.launch !== 'sso' || !hub.audience) throw badRequest(hub.launch === 'link' ? `${hub.name} ยังไม่รับบัตรผ่าน — เปิดจากลิงก์แล้วเข้าระบบที่ ${hub.name}` : `${hub.name} ยังเปิดจาก Hub ไม่ได้`);
+    if (hub.launch !== 'sso' || !hub.audience) throw badRequest(hub.launch === 'page' ? `${hub.name} เป็นหน้าเว็บที่เปิดได้โดยไม่ต้องเข้าระบบ — เปิดที่ ${PAGE_URL[key] ?? '/'}` : hub.launch === 'link' ? `${hub.name} ยังไม่รับบัตรผ่าน — เปิดจากลิงก์แล้วเข้าระบบที่ ${hub.name}` : `${hub.name} ยังเปิดจาก Hub ไม่ได้`);
     const c = await companyOf(db, a.companyId);
     const rows = await tenantRows(db, c.tenant_id);
     const m = tenantModuleStatus(rows, today()).find((x) => x.key === key)!;

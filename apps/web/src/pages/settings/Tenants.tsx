@@ -8,6 +8,7 @@ import { MoveCompanies } from './MoveCompanies';
 import { DateInput, DateText, ErrorBox, Field, Modal, PageHead, PasswordInput, Pill, revealTabProblem, TabPanels, toast, toastError, useHotkeys } from '../../ui';
 import { packageBody, PackageFields, packageValues } from '../../components/PackageFields';
 import { useNavigate } from 'react-router-dom';
+import { PAGE_URL, type TenantModuleKey } from '@buddy/core';
 import { AI_PAYER_TH, SUSPEND_REASON_TH, TENANT_RETENTION_DAYS, tenantCountdown, tenantCountingDown, todayIso, type SuspendReason } from '@buddy/core';
 
 interface Tenant { id: string; code: string; name: string; is_demo?: boolean; contact_email: string | null; contact_phone: string | null; plan: string; max_companies: number | null; max_users: number | null; expires_on: string | null; status: string; company_count: number; user_count: number;
@@ -349,6 +350,8 @@ export function TenantFeatures({ tenantId }: { tenantId: string }) {
 type TMod = { key: string; label: string; enabled: boolean; valid_to: string | null; seats: number | null; remark: string | null; app_url: string | null; active: boolean; expired: boolean };
 /** โปรแกรมที่ลูกค้าใช้ได้ (docs/17 B0.6) — Hub แสดงไทล์ตามนี้ · โปรแกรมอื่นตรวจสิทธิ์ที่ GET /api/v1/tenant/modules */
 export function TenantModules({ tenantId }: { tenantId: string }) {
+  // การ์ดแบบหน้าสาธารณะ (คลังใบอนุญาต · เจ้าของ 11/12/2569) ที่อยู่คงที่ ไม่ต้องตั้งรายลูกค้า
+  const pageUrl = (k: string) => PAGE_URL[k as TenantModuleKey];
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['tenant-modules', tenantId], queryFn: () => api.get<TMod[]>(`/api/v1/tenants/${tenantId}/modules`) });
   const [rows, setRows] = useState<TMod[]>([]);
@@ -358,7 +361,7 @@ export function TenantModules({ tenantId }: { tenantId: string }) {
   const save = async () => {
     setErr(null);
     try {
-      await api.put(`/api/v1/tenants/${tenantId}/modules`, { modules: rows.map((x) => ({ key: x.key, enabled: x.enabled, valid_to: x.valid_to || null, seats: x.seats || null, remark: x.remark || null, ...(x.key === 'buddy' ? {} : { app_url: x.app_url?.trim() || null }) })) });
+      await api.put(`/api/v1/tenants/${tenantId}/modules`, { modules: rows.map((x) => ({ key: x.key, enabled: x.enabled, valid_to: x.valid_to || null, seats: x.seats || null, remark: x.remark || null, ...(x.key === 'buddy' || pageUrl(x.key) ? {} : { app_url: x.app_url?.trim() || null }) })) });
       toast('บันทึกโปรแกรมที่ลูกค้าใช้ได้แล้ว');
       await qc.invalidateQueries({ queryKey: ['tenant-modules', tenantId] });
     } catch (e) { setErr(e); }
@@ -375,8 +378,8 @@ export function TenantModules({ tenantId }: { tenantId: string }) {
           <td><DateInput value={x.valid_to ?? ''} onChange={(v) => set(x.key, { valid_to: v || null })} /></td>
           <td><input className="num" value={x.seats ?? ''} placeholder="ไม่จำกัด" onChange={(e) => set(x.key, { seats: e.target.value.replace(/\D/g, '') ? Number(e.target.value.replace(/\D/g, '')) : null })} aria-label="จำนวนผู้ใช้/เครื่อง" /></td>
           <td><input value={x.remark ?? ''} maxLength={200} onChange={(e) => set(x.key, { remark: e.target.value })} aria-label="หมายเหตุ" /></td>
-          <td>{x.key === 'buddy' ? <span className="muted small">โปรแกรมนี้</span> : <input value={x.app_url ?? ''} maxLength={200} placeholder="ยังไม่ได้ตั้งที่อยู่" onChange={(e) => set(x.key, { app_url: e.target.value })} aria-label={`ที่อยู่โปรแกรม ${x.label}`} />}</td>
-          <td>{x.active && x.key !== 'buddy' && !q.data?.find((d) => d.key === x.key)?.app_url ? <Pill tone="d">ยังไม่ตั้งที่อยู่</Pill> : x.active ? <Pill tone="n">ใช้ได้</Pill> : x.expired ? <Pill tone="d">หมดอายุ</Pill> : <Pill tone="x">ปิด</Pill>}</td>
+          <td>{x.key === 'buddy' ? <span className="muted small">โปรแกรมนี้</span> : pageUrl(x.key) ? <span className="muted small">หน้าในเว็บนี้ {pageUrl(x.key)} (ไม่ต้องเข้าระบบ)</span> : <input value={x.app_url ?? ''} maxLength={200} placeholder="ยังไม่ได้ตั้งที่อยู่" onChange={(e) => set(x.key, { app_url: e.target.value })} aria-label={`ที่อยู่โปรแกรม ${x.label}`} />}</td>
+          <td>{x.active && x.key !== 'buddy' && !pageUrl(x.key) && !q.data?.find((d) => d.key === x.key)?.app_url ? <Pill tone="d">ยังไม่ตั้งที่อยู่</Pill> : x.active ? <Pill tone="n">ใช้ได้</Pill> : x.expired ? <Pill tone="d">หมดอายุ</Pill> : <Pill tone="x">ปิด</Pill>}</td>
         </tr>)}</tbody>
       </table>
       <p className="small muted">ที่อยู่โปรแกรม = หน้าเว็บของโปรแกรมนั้น เช่น https://spa.worktruesolution.net/office/ · เปิดใช้แต่ยังไม่ตั้งที่อยู่ = กดไทล์ใน Hub แล้วเปิดไม่ได้</p>

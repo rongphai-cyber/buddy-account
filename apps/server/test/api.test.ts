@@ -4157,7 +4157,7 @@ describe('Buddy Account API (PGlite)', () => {
     const tid0 = (await call('GET', '/api/v1/tenants')).body.find((t: { code: string }) => t.code === 'DEFAULT').id as string;
     // ค่าเริ่มต้น: Buddy เปิด · POS/Living/Spa ยังไม่เปิด · Hotel กำลังพัฒนา
     let hub = (await call('GET', '/api/v1/hub')).body;
-    expect(hub.apps.map((x: App) => x.key)).toEqual(['buddy', 'pos', 'hotel', 'hr', 'spa', 'living']);
+    expect(hub.apps.map((x: App) => x.key)).toEqual(['buddy', 'pos', 'hotel', 'hr', 'spa', 'living', 'licenses']);
     let t = tiles(hub);
     expect([t.buddy!.status, t.pos!.status, t.hotel!.status, t.living!.status, t.spa!.status, t.spa!.launch, t.spa!.name, hub.sync]).toEqual(['active', 'locked', 'soon', 'locked', 'locked', 'sso', 'WTS-Spa', null]);
     expect(t.buddy!.metric!.label).toMatch(/ยอดขายเดือนนี้/);

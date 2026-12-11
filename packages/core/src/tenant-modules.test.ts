@@ -4,7 +4,7 @@ import { hubOnly, isTenantModuleKey, normalizeAppAccess, sourceSystemLabel, tena
 describe('สิทธิ์โมดูลระดับลูกค้า (docs/17 B0.6)', () => {
   it('defaults: buddy on, others off', () => {
     const s = tenantModuleStatus([], '2026-11-03');
-    expect(s.map((x) => `${x.key}:${x.active}`)).toEqual(['buddy:true', 'pos:false', 'living:false', 'hr:false', 'hotel:false', 'spa:false']);
+    expect(s.map((x) => `${x.key}:${x.active}`)).toEqual(['buddy:true', 'pos:false', 'living:false', 'hr:false', 'hotel:false', 'spa:false', 'licenses:false']);
   });
   it('rows override defaults; valid_to is inclusive; disabled buddy is off', () => {
     const rows = [{ module_key: 'pos', enabled: true, valid_to: '2026-11-03', seats: 3 }, { module_key: 'buddy', enabled: false, valid_to: null, seats: null }, { module_key: 'hr', enabled: true, valid_to: '2026-11-02', seats: null }];
