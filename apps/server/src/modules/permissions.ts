@@ -418,6 +418,8 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/item-images/:imageId': LOOKUP,
   // นำเข้ารายการขาย/ซื้อจาก Excel: สิทธิ์เมนูนำเข้า + (ตรวจในคำขอ) สิทธิ์เพิ่มเอกสารชนิดนั้น
   'GET /api/v1/gl/journal-import/template': M('GL.JNL', 'read'), 'POST /api/v1/gl/journal-import': M('GL.JNL', 'add'),
+  // AI อ่านบิลหลายใบลงสมุดรายวัน (เจ้าของ 12/12/2569): สร้างแฟ้ม Excel ให้ตรวจก่อนนำเข้า
+  'POST /api/v1/gl/journal-import/xlsx': M('GL.JNL', 'add'),
   'GET /api/v1/trade-import/:path/template': M('OT.IMPTRADE', 'read'), 'POST /api/v1/trade-import/:path': M('OT.IMPTRADE', 'add'),
   // นำเข้าเอกสารอื่นที่ลงบัญชี (HANDOFF 171): สิทธิ์นำเข้า + สิทธิ์เพิ่มที่เมนูของเอกสารนั้น (ตรวจใน route)
   // ลบ/กู้คืนบริษัท (HANDOFF 175): ตรวจผู้ดูแลของลูกค้า/เจ้าหน้าที่ผู้ให้บริการใน route

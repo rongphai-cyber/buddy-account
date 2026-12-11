@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { JOURNAL_IMPORT_COLUMNS, JOURNAL_IMPORT_NEED_LABEL, journalImportHeader, type ImportMapping, type JournalImportNeed } from '@buddy/core';
 import { api } from '../../api';
@@ -59,6 +59,15 @@ export function JournalImportPage() {
     try { const v = { name: f.name, data: await readBase64(f) }; setFile(v); await im.start(v, (m, c) => run(false, v, {}, m, c)); } catch (e) { setErr(e); }
   };
   im.bind((m, c) => run(false, file, acts, m, c));
+  // AI อ่านบิลหลายใบ (เจ้าของ 12/12/2569): หน้าอ่านบิลส่งแฟ้มที่สร้างแล้วมาให้ตรวจ/นำเข้าที่นี่ (ขั้นตอนเดียวกับเลือกแฟ้มเอง)
+  const handed = (useLocation().state as { file?: { name: string; data: string } } | null)?.file;
+  const took = useRef(false);
+  useEffect(() => {
+    if (!handed || took.current) return;
+    took.current = true; setFile(handed);
+    void im.start(handed, (m, c) => run(false, handed, {}, m, c));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handed]);
   /** เปลี่ยนการเลือกของใบซ้ำ → ตรวจแฟ้มใหม่ทันที (ระบบตรวจการเลือกซ้ำอีกครั้งตอนนำเข้า) */
   const choose = (next: Record<string, Action>) => { setActs(next); void run(false, file, next); };
   const dups = (res?.vouchers ?? []).filter((x) => x.match);

@@ -298,6 +298,29 @@ export function journalImportRoutes(app: FastifyInstance, db: Db) {
     ]);
   });
 
+  /**
+   * AI อ่านบิลหลายใบ (เจ้าของ 12/12/2569): แถวที่หน้าจอสร้างจากบิล → แฟ้ม Excel แบบฟอร์มนำเข้าใบสำคัญ (ตรวจ/แก้ใน Excel แล้วนำเข้าที่หน้านำเข้าเดิม)
+   * แผ่น "นำเข้า" = รูปแบบเดียวกับแบบฟอร์มตัวอย่าง · แผ่น "ผลอ่าน AI" = บิลละแถว (แฟ้ม ชนิดเอกสาร การลง VAT ข้อสังเกต) ไว้ตรวจ — ตัวนำเข้าอ่านเฉพาะแผ่นแรก
+   */
+  app.post('/api/v1/gl/journal-import/xlsx', async (req) => {
+    requireCompany(req);
+    const keys = JOURNAL_IMPORT_COLUMNS.map((c) => c.key) as [string, ...string[]];
+    const b = parse(z.object({
+      rows: z.array(z.record(z.enum(keys), z.string().max(300))).min(1, 'ยังไม่มีบิลที่อ่านได้').max(5000, 'มากเกิน 5,000 แถว — แบ่งเป็นหลายแฟ้ม'),
+      notes: z.array(z.array(z.string().max(1000)).max(12)).max(1000).optional(),
+    }), req.body);
+    const cols = JOURNAL_IMPORT_COLUMNS;
+    const textCols = cols.map((c, i) => (c.format === 'code' || c.format === 'date' || c.format === 'month' ? i : -1)).filter((i) => i >= 0);
+    const numCols = cols.map((c, i) => (c.format === 'number' ? i : -1)).filter((i) => i >= 0);
+    const headKinds = Object.fromEntries(cols.map((c, i) => [i, c.need === 'tax' ? 'cond' : c.need === 'optional' ? null : 'req'] as const).filter((x) => x[1])) as Record<number, 'req' | 'cond'>;
+    const head = ['เลขที่กลุ่ม', 'แฟ้มบิล', 'ชนิดเอกสาร', 'ผู้ขาย', 'เลขที่บิล', 'วันที่', 'ยอดก่อน VAT', 'VAT', 'การลง VAT', 'ภาษีหัก ณ ที่จ่าย', 'จ่ายสุทธิ', 'ข้อสังเกต'];
+    const data = buildXlsx([
+      { name: 'นำเข้า', rows: [cols.map(journalImportHeader), ...b.rows.map((r) => cols.map((c) => (r as Record<string, string | undefined>)[c.key] ?? ''))], textCols, numCols, headKinds, widths: cols.map((c) => (c.key.includes('description') || c.key === 'party' ? 30 : 13)) },
+      { name: 'ผลอ่าน AI', rows: [head, ...(b.notes ?? [])], textCols: [0, 4, 5], numCols: [6, 7, 9, 10], widths: [10, 28, 16, 30, 16, 12, 14, 12, 34, 14, 14, 80] },
+    ]);
+    return { file_name: 'ai-journal.xlsx', data: Buffer.from(data).toString('base64') };
+  });
+
   app.post('/api/v1/gl/journal-import', async (req) => {
     const a = requireCompany(req);
     const b = parse(importBody, req.body);

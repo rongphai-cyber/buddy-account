@@ -158,13 +158,22 @@ function AiBillDialog({ target, party, textLines, onClose, onApply }: { target: 
       setChoice(r.lines.map((l) => (l.suggestion && l.suggestion.confidence !== 'low' ? l.suggestion.item.id : '')));
     } catch (e) { setErr(e); } finally { setBusy(false); setStep(null); qc.invalidateQueries({ queryKey: ['ai-status'] }); }
   };
+  /** เจ้าของ 12/12/2569: กด "ใส่ลงเอกสาร" ตอนผู้จำหน่ายยังไม่มีในแฟ้ม → ถามก่อน (เพิ่มใหม่ / เจ้าหนี้กลาง / ใส่ชื่ออย่างเดียว) — เดิมใส่แต่ชื่อ รหัสว่าง */
+  const [ask, setAsk] = useState(false);
+  const noSupplier = !!res && !cust && !none && !res.supplier && !useCand;
+  const apply = (force = false) => {
+    if (!res) return;
+    if (noSupplier && !force) { setAsk(true); return; }
+    setAsk(false);
+    onApply({ ...res, supplier: res.supplier ?? (useCand ? res.supplier_check?.candidate ?? null : null),
+      lines: res.lines.map((l, i) => ({ ...l, item: [l.suggestion?.item, ...(l.alternatives ?? [])].find((x) => x && x.id === choice[i]) ?? null })) });
+  };
   const b = res?.bill;
   return (
     <Modal title="อ่านบิลด้วย AI (Claude)" size="wide" onClose={onClose} footer={<>
       <button onClick={onClose}>ปิด</button>
       {!res ? <button className="primary" disabled={!file || busy} onClick={read}>{busy ? step ?? 'กำลังอ่าน… (ประมาณ 10–60 วินาที)' : 'อ่านบิล'}</button>
-        : <button className="primary" autoFocus onClick={() => onApply({ ...res, supplier: res.supplier ?? (useCand ? res.supplier_check?.candidate ?? null : null),
-            lines: res.lines.map((l, i) => ({ ...l, item: [l.suggestion?.item, ...(l.alternatives ?? [])].find((x) => x && x.id === choice[i]) ?? null })) })}>ใส่ลงเอกสาร (ร่าง)</button>}</>}>
+        : <button className="primary" autoFocus onClick={() => apply()}>ใส่ลงเอกสาร (ร่าง)</button>}</>}>
       <div className="ai-bill">
         <div className="ai-bill-file">
           <input type="file" accept={MEDIA.join(',')} disabled={busy} onChange={(e) => pick(e.target.files?.[0] ?? null)} aria-label="แฟ้มบิล" />
@@ -232,6 +241,14 @@ function AiBillDialog({ target, party, textLines, onClose, onApply }: { target: 
           <p className="muted small">ค่าใช้จ่ายครั้งนี้ ${res.usage.cost_usd} · เดือนนี้ ${d(res.usage.month_cost_usd).toFixed(2)}{res.usage.monthly_limit_usd !== null ? ` / เพดาน $${res.usage.monthly_limit_usd}` : ''} · {aiModelLabel(res.usage.model)}</p>
         </div>}
       </div>
+      {ask && res && <Modal title="ผู้จำหน่ายรายนี้ยังไม่มีในแฟ้ม" size="confirm" onClose={() => setAsk(false)} footer={<>
+        <button onClick={() => setAsk(false)}>กลับไปตรวจ</button>
+        <button onClick={() => apply(true)} title="ใส่ชื่อผู้จำหน่ายลงเอกสารโดยไม่มีรหัส — ภายหลังต้องเลือกหรือเพิ่มผู้จำหน่ายในเอกสารเองก่อนบันทึก">ใส่ชื่ออย่างเดียว ไม่เพิ่ม</button>
+        <button onClick={() => { setAsk(false); void pickCentral(); }}>ไม่มีชื่อผู้ขาย — ใช้เจ้าหนี้กลาง</button>
+        <button className="primary" autoFocus onClick={() => { setAsk(false); void startAdd(); }}>＋ เพิ่มผู้จำหน่ายใหม่</button></>}>
+        <p><b>{res.bill.supplier.name || 'ผู้จำหน่ายตามบิล'}</b>{res.bill.supplier.tax_id && <span className="mono small"> {res.bill.supplier.tax_id}{res.bill.supplier.branch_no ? ` สาขา ${res.bill.supplier.branch_no}` : ''}</span>} ยังไม่มีในแฟ้มผู้จำหน่าย — เพิ่มเลยหรือไม่</p>
+        <p className="hint">เพิ่มผู้จำหน่ายใหม่: ระบบออกรหัสถัดไปและกรอกชื่อ เลขผู้เสียภาษี ที่อยู่จากบิลให้ ตรวจแล้วกดบันทึก แล้วกด ใส่ลงเอกสาร อีกครั้ง · ถ้าเลขผู้เสียภาษีนี้มีในแฟ้มแล้ว (คนละสาขา) ระบบจะเสนอเพิ่มสาขาให้รายเดิมแทน</p>
+      </Modal>}
     </Modal>
   );
 }

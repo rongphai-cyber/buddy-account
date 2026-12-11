@@ -21,6 +21,7 @@ import { MyProviderActionsPage, ProviderActionsPage } from './pages/provider/Pro
 import { AccountsPage } from './pages/gl/Accounts';
 import { JournalsPage } from './pages/gl/Journals';
 import { JournalImportPage } from './pages/gl/JournalImport';
+import { JournalAiReadPage } from './pages/gl/JournalAiRead';
 import { JournalFormRoute } from './pages/gl/JournalForm';
 import { BooksPage } from './pages/gl/Books';
 import { TemplatesPage } from './pages/gl/Templates';
@@ -266,6 +267,7 @@ function Shell() {
           <Route path="/gl/journals" element={<JournalsPage />} />
           <Route path="/gl/journals/new" element={<JournalFormRoute />} />
           <Route path="/gl/journals/import" element={<JournalImportPage />} />
+          <Route path="/gl/journals/ai-read" element={<JournalAiReadPage />} />
           <Route path="/gl/journals/:id" element={<JournalFormRoute />} />
           <Route path="/gl/books" element={<BooksPage />} />
           <Route path="/gl/templates" element={<TemplatesPage />} />
