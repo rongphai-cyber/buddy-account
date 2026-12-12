@@ -492,6 +492,13 @@ add(T('gl_default_account', 'บัญชีมาตรฐานสำหรั
   lk('account_id', 'gl_account', 'บัญชี', nn=True),
 ], uniq=[('company_id','role')]))
 
+add(T('gl_account_rule', 'แนวทางลงบัญชีที่ผู้ใช้สอน (เจ้าของ 12/12/2569 "ให้ผู้ใช้สอนการลงบัญชีตัวอย่างไว้ให้ … ระบบจะได้เรียนรู้ของแต่ละบริษัท") — AI อ่านบิล: ผู้ขาย/คำในรายการ → เลขที่บัญชี ใช้ก่อนประวัติการลงบัญชีและ AI · แยกตามบริษัท', 'gl', sync='server', express='(ใหม่)', cols=[
+  C('match_type', 'char1', nn=True, th='T=เลขผู้เสียภาษีผู้ขาย N=ชื่อผู้ขายมีคำนี้ K=รายการในบิลมีคำนี้', chk="match_type IN ('T','N','K')"),
+  C('match_text', 'str120', nn=True, th='เลขผู้เสียภาษี 13 หลัก หรือคำที่ค้นหา (ไม่สนตัวพิมพ์เล็ก/ใหญ่)'),
+  lk('account_id', 'gl_account', 'บัญชีที่ลง (เดบิต)', nn=True),
+  C('note', 'str200', th='หมายเหตุ เช่น ชื่อผู้ขายตอนสอน'),
+], uniq=[('company_id','match_type','match_text')]))
+
 add(T('gl_journal_route', 'ประเภทรายการ → สมุดรายวันที่ใช้ลงบัญชี', 'gl', express='ISINFO.*JNL (CRESALJNL, ARRCPJNL …)', cols=[
   C('txn_kind', 'code30', nn=True, th='ประเภทรายการ เช่น CREDIT_SALE AR_RECEIPT PASS_CHEQUE_RCV'),
   lk('journal_book_id', 'gl_journal_book', 'สมุดรายวัน', nn=True),

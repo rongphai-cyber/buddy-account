@@ -34,6 +34,7 @@ export * from './master-import.js';
 export * from './work-year.js';
 export * from './journal-import.js';
 export * from './ai-journal.js';
+export * from './account-hints.js';
 export * from './prior-year-import.js';
 export * from './import-mapping.js';
 export * from './doc-line-rules.js';

@@ -1,17 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { billToJournalRows, d, formatDate, todayIso, type AiJournalResult } from '@buddy/core';
+import { ACCOUNT_RULE_LABEL, billToJournalRows, d, formatDate, supplierCore, todayIso, type AccountHint, type AccountRuleType, type AiJournalResult } from '@buddy/core';
 import { api, type Book } from '../../api';
 import { useCan } from '../../session';
-import { ErrorBox, KeyHints, Money, PageHead, Pill, toast, useHotkeys, useYearSystem } from '../../ui';
+import { ErrorBox, KeyHints, Modal, Money, PageHead, Pill, toast, useHotkeys, useYearSystem } from '../../ui';
 import { AccountCell, useAccounts } from '../../components/AccountCell';
 import type { AiBillResult } from '../../components/AiBill';
 import { checkOllama, localOcrOn, readBillLocally } from '../../localOcr';
 
 type Res = AiBillResult & { seller_check?: { status: string } };
 type Status = 'wait' | 'reading' | 'ok' | 'error';
-type Item = { key: string; file: File; url: string; status: Status; res?: Res; accounts: Array<string | null>; include: boolean; err?: string; vatReg?: boolean; flags: string[] };
+/** ที่มาของเลขที่บัญชีในบรรทัด: user = ผู้ใช้เลือกเอง (ไม่ทับ) · rule = แนวทางที่สอนไว้ · ai = รหัสที่ AI/ประวัติเอกสารซื้อแนะนำ · history = ประวัติใบสำคัญ */
+type Src = 'user' | 'rule' | 'ai' | 'history' | null;
+type Item = { key: string; file: File; url: string; status: Status; res?: Res; accounts: Array<string | null>; src: Src[]; hints: Array<AccountHint | null>; include: boolean; err?: string; vatReg?: boolean; flags: string[] };
+type Rule = { id: string; match_type: AccountRuleType; match_text: string; account_id: string; account_no: string; account_name: string; note: string | null };
+type Teach = { type: AccountRuleType; text: string; account_id: string | null; note: string; tax: string; name: string; word: string };
 
 const MEDIA = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
 const MAX = 10 * 1024 * 1024;
@@ -66,12 +70,62 @@ export function JournalAiReadPage() {
     setItems((xs) => {
       const seen = new Set(xs.map((x) => `${x.file.name}|${x.file.size}`));
       const fresh = ok.filter((f) => !seen.has(`${f.name}|${f.size}`)).sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, 'th'))
-        .map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, file: f, url: URL.createObjectURL(f), status: 'wait' as const, accounts: [], include: true, flags: [] }));
+        .map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, file: f, url: URL.createObjectURL(f), status: 'wait' as const, accounts: [], src: [], hints: [], include: true, flags: [] }));
       return [...xs, ...fresh];
     });
     if (skipped) toast(`ข้าม ${skipped} แฟ้ม (ไม่ใช่รูป JPG PNG WEBP GIF หรือ PDF หรือใหญ่เกิน 10 MB)`, 'bad');
   };
   const patch = (key: string, p: Partial<Item>) => setItems((xs) => xs.map((x) => (x.key === key ? { ...x, ...p } : x)));
+  type HintBill = { supplier: { name: string | null; tax_id: string | null }; lines: string[] };
+  const hintBill = (r: Res): HintBill => ({ supplier: { name: r.bill.supplier.name || null, tax_id: r.bill.supplier.tax_id }, lines: r.lines.map((l) => l.description) });
+  const fetchHints = async (bills: HintBill[]) => (await api.post<{ bills: Array<Array<AccountHint | null>> }>('/api/v1/gl/account-hints', { bills })).bills;
+  /** บัญชีตั้งต้นของบรรทัด: แนวทางที่สอนไว้ → รหัสที่ AI แนะนำ (ยกเว้น "ไม่แน่ใจ") → ประวัติใบสำคัญ — บรรทัดที่ผู้ใช้เลือกเองไม่ทับ */
+  const defaults = (r: Res, hints: Array<AccountHint | null>, prev?: { accounts: Array<string | null>; src: Src[] }) => {
+    const accounts: Array<string | null> = [], src: Src[] = [];
+    r.lines.forEach((l, j) => {
+      if (prev?.src[j] === 'user') { accounts.push(prev.accounts[j] ?? null); src.push('user'); return; }
+      const h = hints[j], ai = l.suggestion && l.suggestion.confidence !== 'low' && l.suggestion.account ? idOfNo(l.suggestion.account.split(' ')[0]) : null;
+      const rule = h?.source === 'rule' ? idOfNo(h.account_no) : null, hist = h?.source === 'history' ? idOfNo(h.account_no) : null;
+      const [acc, s] = rule ? [rule, 'rule' as const] : ai ? [ai, 'ai' as const] : hist ? [hist, 'history' as const] : [null, null];
+      accounts.push(acc); src.push(s);
+    });
+    return { accounts, src };
+  };
+  /** แนวทางเปลี่ยน → แนะนำใหม่ทุกใบที่อ่านแล้ว (บรรทัดที่เลือกเองคงเดิม) */
+  const rehint = async () => {
+    const ok = items.filter((x) => x.status === 'ok' && x.res);
+    if (!ok.length) return;
+    try {
+      const hs = await fetchHints(ok.map((x) => hintBill(x.res!)));
+      const byKey = new Map(ok.map((x, i) => [x.key, hs[i] ?? []]));
+      setItems((xs) => xs.map((x) => (byKey.has(x.key) && x.res ? { ...x, hints: byKey.get(x.key)!, ...defaults(x.res, byKey.get(x.key)!, x) } : x)));
+    } catch (e) { setErr(e); }
+  };
+  const rules = useQuery({ queryKey: ['account-rules'], queryFn: () => api.get<{ rows: Rule[] }>('/api/v1/gl/account-rules') });
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [teach, setTeach] = useState<Teach | null>(null);
+  const [askMissing, setAskMissing] = useState(false);
+  /** 📌 จำไว้: ผู้ขายนี้ (เลขผู้เสียภาษี / ชื่อ) หรือคำในรายการ → บัญชีที่เลือก */
+  const openTeach = (x: Item, j: number) => {
+    const b = x.res!.bill, tax = (b.supplier.tax_id ?? '').replace(/\D/g, ''), name = supplierCore(b.supplier.name), word = (x.res!.lines[j]?.description ?? '').trim().split(/\s+/).find((w) => w.length >= 2 && !/[\d.]/.test(w)) ?? '';
+    // บิลหลายรายการที่ลงคนละบัญชี → ค่าเริ่มต้น = คำในรายการ (จำทั้งผู้ขายจะทับรายการอื่นของผู้ขายนี้ด้วย)
+    const mixed = new Set(x.accounts.filter(Boolean)).size > 1 || (x.res!.lines.length > 1 && x.accounts.some((acc, k) => k !== j && acc && acc !== x.accounts[j]));
+    const type: AccountRuleType = mixed && word ? 'K' : tax.length === 13 ? 'T' : name ? 'N' : 'K';
+    setTeach({ type, text: type === 'T' ? tax : type === 'N' ? name : word, account_id: x.accounts[j] ?? null, note: b.supplier.name, tax, name, word });
+  };
+  const saveRule = async (t: { type: AccountRuleType; text: string; account_id: string | null; note?: string }) => {
+    if (!t.account_id) { toast('เลือกเลขที่บัญชีก่อน', 'bad'); return false; }
+    try {
+      const r = await api.post<{ updated: boolean; match_text: string }>('/api/v1/gl/account-rules', { match_type: t.type, match_text: t.text, account_id: t.account_id, note: t.note || null });
+      toast(r.updated ? `เปลี่ยนบัญชีของแนวทาง "${r.match_text}" แล้ว` : `จำแนวทาง "${r.match_text}" แล้ว — ใช้กับบิลถัดไปทันที`);
+      await qc.invalidateQueries({ queryKey: ['account-rules'] });
+      await rehint();
+      return true;
+    } catch (e) { toast(e instanceof Error ? e.message : String(e), 'bad'); return false; }
+  };
+  const delRule = async (id: string) => {
+    try { await api.del(`/api/v1/gl/account-rules/${id}`); await qc.invalidateQueries({ queryKey: ['account-rules'] }); await rehint(); } catch (e) { toast(e instanceof Error ? e.message : String(e), 'bad'); }
+  };
 
   /** อ่านทีละใบตามลำดับ (คุมค่าใช้จ่าย/เพดานได้) · หยุดได้ทุกเมื่อ · ใบที่ผิดพลาดกดอ่านใหม่ได้ */
   const readAll = async () => {
@@ -92,15 +146,16 @@ export function JournalAiReadPage() {
           : await api.post<Res>('/api/v1/ai/read-bill', { target: 'journal', file_name: x.file.name, media_type: x.file.type, data: await toB64(x.file) });
         const date = r.bill.doc_date ?? todayIso();
         if (!vatCache.has(date)) vatCache.set(date, (await api.get<{ registered: boolean }>('/api/v1/company/vat-at', { date })).registered);
-        // บัญชีเดบิตตั้งต้น: รหัสที่ AI/ประวัติแนะนำ (ยกเว้น "ไม่แน่ใจ") → บัญชีของรหัสนั้น
-        const accounts = r.lines.map((l) => (l.suggestion && l.suggestion.confidence !== 'low' && l.suggestion.account ? idOfNo(l.suggestion.account.split(' ')[0]) : null));
+        // บัญชีเดบิตตั้งต้น: แนวทางที่สอนไว้ → รหัสที่ AI แนะนำ → ประวัติใบสำคัญของบริษัทนี้
+        const hints = (await fetchHints([hintBill(r)]).catch(() => [[]]))[0] ?? [];
+        const dft = defaults(r, hints);
         const flags: string[] = [];
         const sale = r.seller_check?.status === 'same' || r.seller_check?.status === 'misread';
         if (sale) flags.push('เป็นเอกสารขายของกิจการนี้ — ไม่ลงในสมุดนี้ (ติ๊กเองถ้าต้องการ)');
         if (r.bill.doc_kind === 'other') flags.push('AI ไม่แน่ใจว่าเป็นเอกสารซื้อขาย — ตรวจภาพ');
         if (r.buyer_check?.status === 'other') flags.push(r.buyer_check.message ?? 'ผู้ซื้อในบิลไม่ใช่กิจการนี้');
         setCost((c) => c.plus(d(r.usage.cost_usd)));
-        patch(x.key, { status: 'ok', res: r, accounts, vatReg: vatCache.get(date), flags, include: !sale && r.bill.doc_kind !== 'other' && r.buyer_check?.status !== 'other' });
+        patch(x.key, { status: 'ok', res: r, ...dft, hints, vatReg: vatCache.get(date), flags, include: !sale && r.bill.doc_kind !== 'other' && r.buyer_check?.status !== 'other' });
       } catch (e) {
         patch(x.key, { status: 'error', err: e instanceof Error ? e.message : String(e) });
         // เกินเพดาน/ไม่มีกุญแจ = หยุดทั้งชุด (ใบถัดไปก็ไม่ผ่าน)
@@ -168,7 +223,9 @@ export function JournalAiReadPage() {
     } catch (e) { setErr(e); }
   };
   const ready = chosen.length > 0 && !running && !!creditNo;
-  useHotkeys({ F9: ready && can('add') ? () => void toImport() : undefined, Escape: running ? undefined : () => nav(`/gl/journals${bookId ? `?book=${bookId}` : ''}`) }, [ready, running, bookId]);
+  /** ยังมีบรรทัดไม่มีเลขที่บัญชี → ถามก่อน (หน้านำเข้าจะไม่นับยอดบรรทัดนั้น ผลต่างไม่เป็นศูนย์) */
+  const goImport = () => (missing > 0 ? setAskMissing(true) : void toImport());
+  useHotkeys({ F9: ready && can('add') && !askMissing && !teach && !rulesOpen ? goImport : undefined, Escape: running ? undefined : () => nav(`/gl/journals${bookId ? `?book=${bookId}` : ''}`) }, [ready, running, bookId]);
   const waiting = items.filter((x) => x.status === 'wait' || x.status === 'error').length;
 
   return (
@@ -177,7 +234,7 @@ export function JournalAiReadPage() {
         lead={<>เลือกบิลหลายใบหรือ<b>ทั้งโฟลเดอร์</b> → AI อ่านทีละใบ แยกชนิดเอกสาร ผู้ขาย VAT ภาษีหัก ณ ที่จ่าย และแนะนำบัญชีจากประวัติ → ตรวจบนจอ → <b>ดาวน์โหลด Excel ไปตรวจ</b> หรือ<b>ส่งไปหน้านำเข้า</b> (ลงบัญชีในสมุดรายวันโดยตรง ไม่ตั้งเจ้าหนี้) ·
           <b> VAT</b>: กิจการจด VAT ณ วันที่บิลและเป็นใบกำกับภาษีเต็มรูป = ภาษีซื้อเข้าแฟ้มภาษี · นอกนั้นรวม VAT ในค่าใช้จ่าย</>}
         actions={<>
-          {can('add') && <button className="primary" disabled={!ready} onClick={() => void toImport()} title="สร้างแฟ้มแล้วไปหน้านำเข้า — ระบบตรวจเดบิต/เครดิต งวด อ้างอิงซ้ำ ก่อนลงบัญชี">ตรวจและนำเข้า {chosen.length ? `${chosen.length} ใบ` : ''} <kbd>F9</kbd></button>}
+          {can('add') && <button className="primary" disabled={!ready} onClick={goImport} title="สร้างแฟ้มแล้วไปหน้านำเข้า — ระบบตรวจเดบิต/เครดิต งวด อ้างอิงซ้ำ ก่อนลงบัญชี">ตรวจและนำเข้า {chosen.length ? `${chosen.length} ใบ` : ''} <kbd>F9</kbd></button>}
           <button disabled={!chosen.length || running} onClick={() => void excel()} title="แฟ้มแบบฟอร์มนำเข้าใบสำคัญ + แผ่นผลอ่าน AI — แก้ใน Excel แล้วนำเข้าที่ นำเข้า Excel">⬇ Excel ไปตรวจ</button>
           <button disabled={running} onClick={() => nav(`/gl/journals${bookId ? `?book=${bookId}` : ''}`)}>รายการ <kbd>Esc</kbd></button>
         </>} />
@@ -195,6 +252,7 @@ export function JournalAiReadPage() {
           {can('add') && <button className="primary" disabled={!waiting || running || !ai.data?.available} onClick={() => void readAll()}>🤖 อ่านด้วย AI {waiting ? `${waiting} ใบ` : ''}</button>}
           {running && <button onClick={() => { stop.current = true; }}>■ หยุด</button>}
           {!!items.length && !running && <button onClick={() => { items.forEach((x) => URL.revokeObjectURL(x.url)); setItems([]); setCost(d(0)); }}>ล้างรายการ</button>}
+          <button onClick={() => setRulesOpen(true)} title="แนวทางลงบัญชีที่สอนไว้: ผู้ขาย / คำในรายการ → เลขที่บัญชี (ใช้ก่อนประวัติและ AI)">📘 แนวทางลงบัญชี {rules.data?.rows.length ? `(${rules.data.rows.length})` : ''}</button>
           {step && <span className="muted small">{step}</span>}
         </div>
         <p className="hint">
@@ -239,8 +297,9 @@ export function JournalAiReadPage() {
                 </tr>
                 {x.res?.lines.map((l, j) => <tr key={j} className="ai-jnl-line">
                   <td /><td className="muted small r">{j + 1}</td>
-                  <td className="small">{l.description}{l.suggestion && <span className="muted"> · แนะนำ {l.suggestion.item.code} {l.suggestion.reason}</span>}</td>
-                  <td><AccountCell value={x.accounts[j] ?? null} onChange={(a) => patch(x.key, { accounts: x.res!.lines.map((_, k) => (k === j ? a?.id ?? null : x.accounts[k] ?? null)) })} invalid={x.include && !x.accounts[j]} aria-label={`เลขที่บัญชี บรรทัด ${j + 1}`} /></td>
+                  <td className="small">{l.description}<LineWhy src={x.src[j] ?? null} has={!!x.accounts[j]} hint={x.hints[j] ?? null} ai={l.suggestion ? `${l.suggestion.item.code} ${l.suggestion.reason}` : null} /></td>
+                  <td><div className="ai-jnl-acc"><AccountCell value={x.accounts[j] ?? null} onChange={(a) => patch(x.key, { accounts: x.res!.lines.map((_, k) => (k === j ? a?.id ?? null : x.accounts[k] ?? null)), src: x.res!.lines.map((_, k) => (k === j ? 'user' : x.src[k] ?? null)) })} invalid={x.include && !x.accounts[j]} aria-label={`เลขที่บัญชี บรรทัด ${j + 1}`} />
+                    {can('add') && <button type="button" className="icon-btn" disabled={!x.accounts[j]} onClick={() => openTeach(x, j)} title="จำไว้: ครั้งหน้าบิลของผู้ขายนี้ (หรือรายการที่มีคำนี้) ลงบัญชีนี้" aria-label={`จำบัญชี บรรทัด ${j + 1}`}>📌</button>}</div></td>
                   <td className="r"><Money v={r?.rows[j]?.debit ?? l.amount} /></td><td />
                 </tr>)}
                 {notes.length > 0 && <tr className="ai-jnl-note"><td /><td colSpan={5} className="small warn-text">⚠ {notes.join(' · ')}</td></tr>}
@@ -250,6 +309,65 @@ export function JournalAiReadPage() {
         </div>
       </>}
       <KeyHints keys={[['F9', 'ตรวจและนำเข้า'], ['F4', 'ค้นหาเลขที่บัญชี'], ['Esc', 'กลับรายการ']]} />
+      {askMissing && <Modal title="ยังมีบรรทัดที่ไม่มีเลขที่บัญชี" size="confirm" onClose={() => setAskMissing(false)} footer={<>
+        <button onClick={() => { setAskMissing(false); void excel(); }}>⬇ Excel ไปแก้</button>
+        <button onClick={() => { setAskMissing(false); void toImport(); }}>ไปหน้านำเข้าต่อ</button>
+        <button className="primary" autoFocus onClick={() => { setAskMissing(false); setTimeout(() => (document.querySelector('.ai-jnl input.invalid, .ai-jnl [aria-invalid=true]') as HTMLInputElement | null)?.focus(), 50); }}>กลับไปใส่บัญชี</button>
+      </>}>
+        <p>ยังไม่มีเลขที่บัญชี <b>{missing}</b> บรรทัด — หน้านำเข้าจะไม่นับยอดบรรทัดเหล่านี้ (เดบิตไม่เท่าเครดิต) และนำเข้าไม่ได้จนกว่าจะใส่ครบ</p>
+        <p className="hint">ใส่บนหน้าจอนี้ (กด 📌 จำไว้ ครั้งหน้าระบบแนะนำให้เอง) หรือดาวน์โหลด Excel ไปแก้แล้วนำเข้าที่ "นำเข้า Excel" — ระบบเรียนรู้จากบัญชีที่ลงจริงทั้งสองทาง</p>
+      </Modal>}
+      {teach && <Modal title="📌 จำการลงบัญชีนี้" size="confirm" onClose={() => setTeach(null)} footer={<>
+        <button onClick={() => setTeach(null)}>ยกเลิก</button>
+        <button className="primary" autoFocus onClick={async () => { if (await saveRule(teach)) setTeach(null); }}>จำไว้</button>
+      </>}>
+        <div className="ai-jnl-teach">
+          {teach.tax.length === 13 && <label><input type="radio" checked={teach.type === 'T'} onChange={() => setTeach({ ...teach, type: 'T', text: teach.tax })} /> ผู้ขายเลขผู้เสียภาษี <b className="mono">{teach.tax}</b> ({teach.note}) ทุกรายการ</label>}
+          {teach.name && <label><input type="radio" checked={teach.type === 'N'} onChange={() => setTeach({ ...teach, type: 'N', text: teach.name })} /> ผู้ขายที่ชื่อมีคำ</label>}
+          <label><input type="radio" checked={teach.type === 'K'} onChange={() => setTeach({ ...teach, type: 'K', text: teach.word })} /> รายการในบิลที่มีคำ (ผู้ขายใดก็ได้)</label>
+          {teach.type !== 'T' && <input value={teach.text} onChange={(e) => setTeach({ ...teach, text: e.target.value })} aria-label="คำที่ให้จำ" maxLength={120} />}
+          <label className="ai-jnl-teach-acc">ลงบัญชี<AccountCell value={teach.account_id} onChange={(a) => setTeach({ ...teach, account_id: a?.id ?? null })} aria-label="บัญชีที่ให้จำ" /></label>
+          <p className="hint">แนวทางใช้ก่อนประวัติและ AI · คำในรายการใช้ก่อนผู้ขาย · สอนซ้ำ = เปลี่ยนบัญชี · ดู/ลบได้ที่ 📘 แนวทางลงบัญชี</p>
+        </div>
+      </Modal>}
+      {rulesOpen && <RulesDialog rows={rules.data?.rows ?? []} canEdit={can('add')} onClose={() => setRulesOpen(false)} onAdd={saveRule} onDelete={delRule} />}
     </div>
   );
+}
+
+/** ที่มาของบัญชีที่แนะนำในบรรทัด (ให้ผู้ใช้รู้ว่าทำไมระบบเลือกบัญชีนี้) */
+function LineWhy({ src, has, hint, ai }: { src: Src; has: boolean; hint: AccountHint | null; ai: string | null }) {
+  if (src === 'user') return has ? <span className="muted"> · เลือกเอง</span> : null;
+  if ((src === 'rule' || src === 'history') && hint) return <span className={src === 'rule' ? 'ai-jnl-rule' : 'muted'}> · {hint.reason}</span>;
+  if (src === 'ai' && ai) return <span className="muted"> · แนะนำ {ai}</span>;
+  return hint ? <span className="muted"> · {hint.reason} ({hint.account_no})</span> : null;
+}
+
+/** 📘 แนวทางลงบัญชีของบริษัท: ดู · เพิ่ม · ลบ */
+function RulesDialog({ rows, canEdit, onClose, onAdd, onDelete }: { rows: Rule[]; canEdit: boolean; onClose: () => void;
+  onAdd: (t: { type: AccountRuleType; text: string; account_id: string | null; note?: string }) => Promise<boolean>; onDelete: (id: string) => Promise<void> }) {
+  const [f, setF] = useState<{ type: AccountRuleType; text: string; account_id: string | null; note: string }>({ type: 'K', text: '', account_id: null, note: '' });
+  const [q, setQ] = useState('');
+  const shown = rows.filter((r) => !q || `${r.match_text} ${r.account_no} ${r.account_name} ${r.note ?? ''}`.toLowerCase().includes(q.toLowerCase()));
+  return <Modal title="📘 แนวทางลงบัญชีของบริษัท" size="wide" onClose={onClose} footer={<button onClick={onClose}>ปิด <kbd>Esc</kbd></button>}>
+    <p className="hint">สอนระบบว่าบิลแบบไหนลงบัญชีอะไร — AI อ่านบิลใช้แนวทางก่อนประวัติและก่อน AI เดา · ระบบเรียนรู้จากใบสำคัญที่ลงจริงด้วย (รวมที่แก้ใน Excel แล้วนำเข้า) · แนวทางแยกตามบริษัท</p>
+    {canEdit && <div className="ai-jnl-rule-add">
+      <select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value as AccountRuleType })} aria-label="ชนิดแนวทาง">
+        {(['K', 'N', 'T'] as const).map((t) => <option key={t} value={t}>{ACCOUNT_RULE_LABEL[t]}</option>)}
+      </select>
+      <input value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} placeholder={f.type === 'T' ? 'เลขผู้เสียภาษี 13 หลัก' : 'เช่น LAZADA, ค่าไฟฟ้า, ถ่าน'} aria-label="คำหรือเลขผู้เสียภาษี" maxLength={120} />
+      <AccountCell value={f.account_id} onChange={(a) => setF({ ...f, account_id: a?.id ?? null })} aria-label="บัญชีของแนวทาง" />
+      <input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="หมายเหตุ" aria-label="หมายเหตุแนวทาง" maxLength={200} />
+      <button className="primary" disabled={!f.text.trim() || !f.account_id} onClick={async () => { if (await onAdd(f)) setF({ ...f, text: '', note: '' }); }}>+ เพิ่ม</button>
+    </div>}
+    {rows.length > 8 && <input className="ai-jnl-rule-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาแนวทาง" aria-label="ค้นหาแนวทาง" />}
+    <div className="table-wrap"><table className="grid">
+      <thead><tr><th style={{ width: 170 }}>ชนิด</th><th>เลขผู้เสียภาษี / คำ</th><th style={{ width: 260 }}>บัญชี</th><th>หมายเหตุ</th>{canEdit && <th style={{ width: 70 }} />}</tr></thead>
+      <tbody>{shown.length ? shown.map((r) => <tr key={r.id}>
+        <td>{ACCOUNT_RULE_LABEL[r.match_type]}</td><td className={r.match_type === 'T' ? 'mono' : undefined}>{r.match_text}</td>
+        <td><span className="mono">{r.account_no}</span> {r.account_name}</td><td className="small muted">{r.note}</td>
+        {canEdit && <td><button className="icon-btn" onClick={() => void onDelete(r.id)} title="ลบแนวทางนี้" aria-label={`ลบแนวทาง ${r.match_text}`}>🗑</button></td>}
+      </tr>) : <tr><td colSpan={canEdit ? 5 : 4} className="muted">ยังไม่มีแนวทาง — กด 📌 ข้างเลขที่บัญชีในบิลที่อ่านแล้ว หรือเพิ่มด้านบน</td></tr>}</tbody>
+    </table></div>
+  </Modal>;
 }

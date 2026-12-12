@@ -1,7 +1,7 @@
 [
 {
 "th": "ยกเลิก",
-"n": 195,
+"n": 196,
 "files": [
 "apps/web/src/App.tsx",
 "apps/web/src/readonly.tsx",
@@ -35,6 +35,7 @@
 "apps/web/src/pages/gl/Books.tsx",
 "apps/web/src/pages/gl/Budget.tsx",
 "apps/web/src/pages/gl/Jobs.tsx",
+"apps/web/src/pages/gl/JournalAiRead.tsx",
 "apps/web/src/pages/gl/JournalForm.tsx",
 "apps/web/src/pages/gl/Journals.tsx",
 "apps/web/src/pages/gl/JvLinks.tsx",
@@ -593,7 +594,7 @@
 },
 {
 "th": "หมายเหตุ",
-"n": 70,
+"n": 72,
 "files": [
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -612,6 +613,7 @@
 "apps/web/src/pages/docs/StockDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/web/src/pages/gl/Jobs.tsx",
+"apps/web/src/pages/gl/JournalAiRead.tsx",
 "apps/web/src/pages/gl/JvLinks.tsx",
 "apps/web/src/pages/inventory/Counts.tsx",
 "apps/web/src/pages/inventory/StockOpening.tsx",
@@ -728,7 +730,7 @@
 },
 {
 "th": "ปิด",
-"n": 61,
+"n": 62,
 "files": [
 "apps/web/src/ui.tsx",
 "apps/web/src/components/AiBill.tsx",
@@ -747,6 +749,7 @@
 "apps/web/src/pages/finance/Banking.tsx",
 "apps/web/src/pages/gl/Budget.tsx",
 "apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/gl/JournalAiRead.tsx",
 "apps/web/src/pages/gl/PriorYear.tsx",
 "apps/web/src/pages/gl/Templates.tsx",
 "apps/web/src/pages/inventory/Counts.tsx",
@@ -1534,7 +1537,7 @@
 },
 {
 "th": "บัญชี",
-"n": 32,
+"n": 33,
 "files": [
 "apps/web/src/components/ReportFilters.tsx",
 "apps/web/src/components/WtsConnect.tsx",
@@ -1542,6 +1545,7 @@
 "apps/web/src/pages/finance/Banking.tsx",
 "apps/web/src/pages/gl/Accounts.tsx",
 "apps/web/src/pages/gl/InventoryAccount.tsx",
+"apps/web/src/pages/gl/JournalAiRead.tsx",
 "apps/web/src/pages/gl/JournalImport.tsx",
 "apps/web/src/pages/gl/YearEnd.tsx",
 "apps/web/src/pages/items/Items.tsx",
@@ -2202,6 +2206,27 @@
 ]
 },
 {
+"th": "ชนิด",
+"n": 19,
+"files": [
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/gl/JournalAiRead.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/reports/FsLayouts.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/settings/RepostPanel.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/stock.ts",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "มูลค่า",
 "n": 19,
 "files": [
@@ -2301,26 +2326,6 @@
 "packages/core/src/journal-import.ts",
 "packages/core/src/master-import.ts",
 "packages/core/src/payroll-import.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "ชนิด",
-"n": 18,
-"files": [
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/reports/FsLayouts.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/web/src/pages/settings/RepostPanel.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/stock.ts",
-"apps/server/src/modules/reports/tax.ts",
 "packages/core/src/trade-import.ts"
 ]
 },
@@ -6340,6 +6345,16 @@
 ]
 },
 {
+"th": "ลงบัญชี",
+"n": 5,
+"files": [
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/gl/JournalAiRead.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"packages/core/src/activity-actions.ts"
+]
+},
+{
 "th": "ลดหนี้",
 "n": 5,
 "files": [
@@ -7633,6 +7648,13 @@
 ]
 },
 {
+"th": "ยังไม่มีเลขที่บัญชี",
+"n": 4,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "ยืนยัน",
 "n": 4,
 "files": [
@@ -7847,15 +7869,6 @@
 "n": 4,
 "files": [
 "packages/core/src/living-setup.ts"
-]
-},
-{
-"th": "ลงบัญชี",
-"n": 4,
-"files": [
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"packages/core/src/activity-actions.ts"
 ]
 },
 {
@@ -9432,6 +9445,14 @@
 ]
 },
 {
+"th": "นำเข้า Excel",
+"n": 3,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx",
+"apps/server/src/modules/import-map.ts"
+]
+},
+{
 "th": "นำเข้า{0}",
 "n": 3,
 "files": [
@@ -9447,6 +9468,15 @@
 "apps/server/src/modules/docs/stockdocs.ts",
 "apps/server/src/modules/docs/stockopening.ts",
 "apps/server/src/modules/docs/trade.ts"
+]
+},
+{
+"th": "บัญชี {0} เป็นบัญชีคุม ลงรายการไม่ได้ — เลือกบัญชีย่อย",
+"n": 3,
+"files": [
+"apps/server/src/modules/account-rules.ts",
+"apps/server/src/modules/wts.ts",
+"apps/server/src/modules/docs/opening.ts"
 ]
 },
 {
@@ -10044,13 +10074,6 @@
 "apps/web/src/pages/provider/ProviderConsole.tsx",
 "apps/web/src/pages/settings/Packages.tsx",
 "apps/web/src/pages/settings/Tenants.tsx"
-]
-},
-{
-"th": "ยังไม่มีเลขที่บัญชี",
-"n": 3,
-"files": [
-"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -11751,6 +11774,14 @@
 ]
 },
 {
+"th": "+ เพิ่ม",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx",
+"apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
 "th": "+ เพิ่มปีบัญชี",
 "n": 2,
 "files": [
@@ -12854,6 +12885,13 @@
 "files": [
 "apps/web/src/pages/docs/BillDocs.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx"
+]
+},
+{
+"th": "ค้นหาแนวทาง",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -14088,14 +14126,6 @@
 ]
 },
 {
-"th": "นำเข้า Excel",
-"n": 2,
-"files": [
-"apps/web/src/pages/gl/JournalAiRead.tsx",
-"apps/server/src/modules/import-map.ts"
-]
-},
-{
 "th": "นำเข้า {0} ฉบับ",
 "n": 2,
 "files": [
@@ -14291,14 +14321,6 @@
 "n": 2,
 "files": [
 "packages/core/src/etax.ts"
-]
-},
-{
-"th": "บัญชี {0} เป็นบัญชีคุม ลงรายการไม่ได้ — เลือกบัญชีย่อย",
-"n": 2,
-"files": [
-"apps/server/src/modules/wts.ts",
-"apps/server/src/modules/docs/opening.ts"
 ]
 },
 {
@@ -20197,6 +20219,13 @@
 ]
 },
 {
+"th": "({0}) ทุกรายการ",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "({0}) ภ.ง.ด.{1}",
 "n": 1,
 "files": [
@@ -21230,13 +21259,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/ChartTemplate.tsx"
-]
-},
-{
-"th": "+ เพิ่ม",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Users.tsx"
 ]
 },
 {
@@ -26973,6 +26995,13 @@
 ]
 },
 {
+"th": "· เลือกเอง",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "· เหตุผล:",
 "n": 1,
 "files": [
@@ -27015,7 +27044,7 @@
 ]
 },
 {
-"th": "· แนะนำ {0} {1}",
+"th": "· แนะนำ {0}",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalAiRead.tsx"
@@ -27551,6 +27580,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/PaySetup.tsx"
+]
+},
+{
+"th": "กลับไปใส่บัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -29724,6 +29760,13 @@
 ]
 },
 {
+"th": "ข้อความยาวเกิน 120 ตัวอักษร",
+"n": 1,
+"files": [
+"apps/server/src/modules/account-rules.ts"
+]
+},
+{
 "th": "ข้อความยาวเกิน 200 ตัวอักษร — ตัดให้สั้นลง",
 "n": 1,
 "files": [
@@ -31376,6 +31419,20 @@
 ]
 },
 {
+"th": "คำที่ให้จำ",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
+"th": "คำที่ให้จำต้องยาวอย่างน้อย 2 ตัวอักษร",
+"n": 1,
+"files": [
+"apps/server/src/modules/account-rules.ts"
+]
+},
+{
 "th": "คำนวณ (ยังไม่ลงบัญชี)",
 "n": 1,
 "files": [
@@ -31604,6 +31661,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/FsLayouts.tsx"
+]
+},
+{
+"th": "คำหรือเลขผู้เสียภาษี",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -34624,6 +34688,13 @@
 ]
 },
 {
+"th": "จำบัญชี บรรทัด {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "จำรูปแบบคอลัมน์นี้ไว้ใช้ครั้งต่อไป",
 "n": 1,
 "files": [
@@ -34642,6 +34713,27 @@
 "n": 1,
 "files": [
 "packages/core/src/pdpa.ts"
+]
+},
+{
+"th": "จำแนวทาง \"{0}\" แล้ว — ใช้กับบิลถัดไปทันที",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
+"th": "จำไว้",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
+"th": "จำไว้: ครั้งหน้าบิลของผู้ขายนี้ (หรือรายการที่มีคำนี้) ลงบัญชีนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -34950,6 +35042,13 @@
 "n": 1,
 "files": [
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "ชนิดแนวทาง",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -35398,6 +35497,13 @@
 "n": 1,
 "files": [
 "packages/core/src/journal-import.ts"
+]
+},
+{
+"th": "ชื่อผู้ขายมีคำ",
+"n": 1,
+"files": [
+"packages/core/src/account-hints.ts"
 ]
 },
 {
@@ -41603,6 +41709,13 @@
 ]
 },
 {
+"th": "บรรทัด — หน้านำเข้าจะไม่นับยอดบรรทัดเหล่านี้ (เดบิตไม่เท่าเครดิต) และนำเข้าไม่ได้จนกว่าจะใส่ครบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "บรรทัดขั้นต่ำในตาราง",
 "n": 1,
 "files": [
@@ -42576,6 +42689,13 @@
 ]
 },
 {
+"th": "บัญชี {0} ไม่ได้ใช้งาน — เลือกบัญชีอื่น",
+"n": 1,
+"files": [
+"apps/server/src/modules/account-rules.ts"
+]
+},
+{
 "th": "บัญชี {0}: {1}",
 "n": 1,
 "files": [
@@ -42741,6 +42861,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "บัญชีของแนวทาง",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -42930,6 +43057,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/parties.ts"
+]
+},
+{
+"th": "บัญชีที่ให้จำ",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -47294,10 +47428,24 @@
 ]
 },
 {
+"th": "ผู้ขายที่ชื่อมีคำ",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "ผู้ขายสินค้า/ผู้ให้บริการ",
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/VatRegister.tsx"
+]
+},
+{
+"th": "ผู้ขายเลขผู้เสียภาษี",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -52873,6 +53021,13 @@
 ]
 },
 {
+"th": "ยังมีบรรทัดที่ไม่มีเลขที่บัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "ยังส่งไม่ได้: {0}",
 "n": 1,
 "files": [
@@ -53584,6 +53739,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/DepositOpening.tsx"
+]
+},
+{
+"th": "ยังไม่มีแนวทาง — กด 📌 ข้างเลขที่บัญชีในบิลที่อ่านแล้ว หรือเพิ่มด้านบน",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -58340,6 +58502,20 @@
 ]
 },
 {
+"th": "รายการในบิลที่มีคำ (ผู้ขายใดก็ได้)",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
+"th": "รายการในบิลมีคำ",
+"n": 1,
+"files": [
+"packages/core/src/account-hints.ts"
+]
+},
+{
 "th": "รายการในแฟ้ม",
 "n": 1,
 "files": [
@@ -60339,6 +60515,20 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/master-import.ts"
+]
+},
+{
+"th": "ลบแนวทาง {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
+"th": "ลบแนวทางนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -63478,6 +63668,13 @@
 ]
 },
 {
+"th": "สอนระบบว่าบิลแบบไหนลงบัญชีอะไร — AI อ่านบิลใช้แนวทางก่อนประวัติและก่อน AI เดา · ระบบเรียนรู้จากใบสำคัญที่ลงจริงด้วย (รวมที่แก้ใน Excel แล้วนำเข้า) · แนวทางแยกตามบริษัท",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "สอบถามยอดสินค้าคงเหลือ (Shift+F4)",
 "n": 1,
 "files": [
@@ -65739,6 +65936,13 @@
 ]
 },
 {
+"th": "หมายเหตุแนวทาง",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "หมายเหตุแฟ้มหลัก",
 "n": 1,
 "files": [
@@ -67958,10 +68162,24 @@
 ]
 },
 {
+"th": "เคยลงกับผู้ขายนี้ที่บัญชีนี้ {0} ครั้ง",
+"n": 1,
+"files": [
+"packages/core/src/account-hints.ts"
+]
+},
+{
 "th": "เคยลงรหัสนี้ {0} ครั้ง{1}",
 "n": 1,
 "files": [
 "apps/server/src/modules/ai.ts"
+]
+},
+{
+"th": "เคยลงรายการคล้ายกันที่บัญชีนี้ {0} ครั้ง{1}",
+"n": 1,
+"files": [
+"packages/core/src/account-hints.ts"
 ]
 },
 {
@@ -69729,6 +69947,13 @@
 ]
 },
 {
+"th": "เช่น LAZADA, ค่าไฟฟ้า, ถ่าน",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "เช่น OT 1.5 เท่า",
 "n": 1,
 "files": [
@@ -70804,6 +71029,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ThemePicker.tsx"
+]
+},
+{
+"th": "เปลี่ยนบัญชีของแนวทาง \"{0}\" แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -73831,6 +74063,20 @@
 ]
 },
 {
+"th": "เลขผู้เสียภาษี / คำ",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
+"th": "เลขผู้เสียภาษี 13 หลัก",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "เลขผู้เสียภาษี {0}",
 "n": 1,
 "files": [
@@ -73922,10 +74168,38 @@
 ]
 },
 {
+"th": "เลขผู้เสียภาษีผู้ขาย",
+"n": 1,
+"files": [
+"packages/core/src/account-hints.ts"
+]
+},
+{
 "th": "เลขผู้เสียภาษีผู้ขาย \"{0}\" ไม่ครบ 13 หลัก",
 "n": 1,
 "files": [
 "packages/core/src/ai-bill.ts"
+]
+},
+{
+"th": "เลขผู้เสียภาษีผู้ขายต้องมี 13 หลัก — หรือเลือกชนิด \"ชื่อผู้ขายมีคำ\" แทน",
+"n": 1,
+"files": [
+"apps/server/src/modules/account-rules.ts"
+]
+},
+{
+"th": "เลขผู้เสียภาษีผู้ขายไม่ถูกต้อง (หลักตรวจสอบไม่ตรง) — ตรวจกับบิล",
+"n": 1,
+"files": [
+"packages/core/src/ai-journal.ts"
+]
+},
+{
+"th": "เลขผู้เสียภาษีผู้ถูกหักไม่ถูกต้อง — เว้นว่างในแฟ้มภาษีหัก ณ ที่จ่าย ใส่เองภายหลัง",
+"n": 1,
+"files": [
+"packages/core/src/ai-journal.ts"
 ]
 },
 {
@@ -74332,6 +74606,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/Wht50.tsx"
+]
+},
+{
+"th": "เลือกชนิดของแนวทาง",
+"n": 1,
+"files": [
+"apps/server/src/modules/account-rules.ts"
 ]
 },
 {
@@ -74920,6 +75201,20 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/tax-filing.ts"
+]
+},
+{
+"th": "เลือกเลขที่บัญชี",
+"n": 1,
+"files": [
+"apps/server/src/modules/account-rules.ts"
+]
+},
+{
+"th": "เลือกเลขที่บัญชีก่อน",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -76834,6 +77129,13 @@
 ]
 },
 {
+"th": "แนวทาง: {0} \"{1}\"",
+"n": 1,
+"files": [
+"packages/core/src/account-hints.ts"
+]
+},
+{
 "th": "แนวทางการลงบัญชี",
 "n": 1,
 "files": [
@@ -76852,6 +77154,20 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/ai.ts"
+]
+},
+{
+"th": "แนวทางลงบัญชีที่สอนไว้: ผู้ขาย / คำในรายการ → เลขที่บัญชี (ใช้ก่อนประวัติและ AI)",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
+"th": "แนวทางใช้ก่อนประวัติและ AI · คำในรายการใช้ก่อนผู้ขาย · สอนซ้ำ = เปลี่ยนบัญชี · ดู/ลบได้ที่ 📘 แนวทางลงบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -80516,6 +80832,13 @@
 ]
 },
 {
+"th": "ใส่บนหน้าจอนี้ (กด 📌 จำไว้ ครั้งหน้าระบบแนะนำให้เอง) หรือดาวน์โหลด Excel ไปแก้แล้วนำเข้าที่ \"นำเข้า Excel\" — ระบบเรียนรู้จากบัญชีที่ลงจริงทั้งสองทาง",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "ใส่ยอดอย่างเดียวได้ (คำนวณอัตราให้)",
 "n": 1,
 "files": [
@@ -80653,6 +80976,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/wts.ts"
+]
+},
+{
+"th": "ใส่เลขผู้เสียภาษีหรือคำที่ต้องการให้ระบบจำ",
+"n": 1,
+"files": [
+"apps/server/src/modules/account-rules.ts"
 ]
 },
 {
@@ -80877,6 +81207,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/LineEndPrompt.tsx"
+]
+},
+{
+"th": "ไปหน้านำเข้าต่อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -81804,10 +82141,24 @@
 ]
 },
 {
+"th": "ไม่พบเลขที่บัญชีนี้ในผังบัญชีของบริษัท",
+"n": 1,
+"files": [
+"apps/server/src/modules/account-rules.ts"
+]
+},
+{
 "th": "ไม่พบเอกสารที่อ้างถึง (หรือถูกยกเลิกแล้ว)",
 "n": 1,
 "files": [
 "apps/server/src/modules/vat.ts"
+]
+},
+{
+"th": "ไม่พบแนวทางนี้ (อาจถูกลบไปแล้ว) — ปิดหน้าต่างแล้วเปิดใหม่",
+"n": 1,
+"files": [
+"apps/server/src/modules/account-rules.ts"
 ]
 },
 {
@@ -84933,6 +85284,13 @@
 ]
 },
 {
+"th": "⬇ Excel ไปแก้",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "⬇ ดาวน์โหลดแบบฟอร์ม Excel",
 "n": 1,
 "files": [
@@ -85136,6 +85494,13 @@
 ]
 },
 {
+"th": "📌 จำการลงบัญชีนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "📎 บันทึกเอกสารก่อน (F9) แล้วจึงแนบไฟล์ได้ — ไฟล์แนบบันทึกทันทีที่เลือก ไม่ต้องกดบันทึกซ้ำ",
 "n": 1,
 "files": [
@@ -85147,6 +85512,20 @@
 "n": 1,
 "files": [
 "apps/web/src/components/Attachments.tsx"
+]
+},
+{
+"th": "📘 แนวทางลงบัญชี {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
+"th": "📘 แนวทางลงบัญชีของบริษัท",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {

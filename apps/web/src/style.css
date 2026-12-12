@@ -1017,6 +1017,15 @@ table.ai-jnl tr.ai-jnl-line td { padding-top: 3px; padding-bottom: 3px; }
 table.ai-jnl tr.ai-jnl-line td:nth-child(4) input { width: 100%; }
 table.ai-jnl tbody.ai-jnl-off { opacity: .55; }
 table.ai-jnl .pill { margin: 2px 4px 0 0; }
+.ai-jnl-acc { display: flex; gap: 4px; align-items: center; }
+.ai-jnl-acc > :first-child { flex: 1; min-width: 0; }
+.ai-jnl-rule { color: var(--accent-ink, #5b47b0); font-weight: 600; }
+.ai-jnl-teach { display: flex; flex-direction: column; gap: 8px; }
+.ai-jnl-teach label { display: flex; gap: 6px; align-items: center; }
+.ai-jnl-teach-acc { flex-direction: column; align-items: flex-start !important; font-weight: 600; }
+.ai-jnl-rule-add { display: grid; grid-template-columns: 170px 1fr 200px 1fr auto; gap: 6px; margin: 8px 0; align-items: start; }
+.ai-jnl-rule-q { margin: 4px 0 8px; width: 100%; }
+@media (max-width: 760px) { .ai-jnl-rule-add { grid-template-columns: 1fr; } }
 
 .ji-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-top: 8px; font-size: 13px; }
 .ji-legend .chip { display: inline-block; padding: 1px 8px; margin: 1px 2px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
