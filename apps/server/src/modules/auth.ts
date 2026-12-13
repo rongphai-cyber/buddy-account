@@ -326,7 +326,7 @@ export function attachAuth(app: FastifyInstance, db: Db) {
     const token = req.cookies?.[SESSION_COOKIE];
     req.auth = await loadSession(db, token);
     // เครื่องสาขา (T7.8) ยืนยันด้วยรหัสเครื่องใน header x-buddy-device แทนการเข้าระบบ
-    const open = ['/api/v1/setup', '/api/v1/setup/status', '/api/v1/auth/bot-check', '/api/v1/auth/login', '/api/v1/auth/login/totp', '/api/v1/health', '/api/v1/signup', '/api/v1/signup/config',
+    const open = ['/api/v1/setup', '/api/v1/setup/status', '/api/v1/auth/bot-check', '/api/v1/auth/login', '/api/v1/auth/login/totp', '/api/v1/auth/passkey/login/start', '/api/v1/auth/passkey/login/finish', '/api/v1/health', '/api/v1/signup', '/api/v1/signup/config',
       '/api/v1/sync/setup-branch', '/api/v1/sync/bootstrap', '/api/v1/sync/push', '/api/v1/sync/pull', '/api/v1/sso/jwks',
       // WTS-HR ขอรายชื่อบริษัทด้วยบัตรผ่าน (hub.ts) — บัตรผ่านคือการยืนยัน
       '/api/v1/sso/companies'];

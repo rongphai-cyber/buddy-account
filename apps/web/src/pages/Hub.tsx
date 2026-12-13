@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { PasskeyOffer } from '../components/Passkey';
 import { useNavigate } from 'react-router-dom';
 import { fmt } from '@buddy/core';
 import { api } from '../api';
@@ -93,6 +94,7 @@ export function HubPage() {
           </label>
         )}
         <ErrorBox error={q.error} />
+        <PasskeyOffer />
         {/* กล่องบิล (เจ้าของ 13/12/2569): ทุกคนที่เข้าบริษัทแล้วถ่ายบิลส่งให้ฝ่ายบัญชีได้ */}
         {me?.company && <button type="button" className="landing-bills" onClick={() => nav('/bills')}>
           <span aria-hidden="true">📷</span><span><b>ถ่ายบิลส่งเข้ากล่องบิล</b><small>ถ่ายใบเสร็จ/บิลด้วยมือถือ เก็บเข้าโฟลเดอร์ตามเดือนและหมวด ให้ฝ่ายบัญชีให้ AI ลงบัญชีต่อ</small></span></button>}

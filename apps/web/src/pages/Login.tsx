@@ -9,6 +9,7 @@ import { useSignupMode } from './Signup';
 import { LangSwitch } from '../components/LangSwitch';
 import { APP_VERSION } from '../version';
 import { markLanding } from './Hub';
+import { loginWithPasskey, passkeyOnDevice, passkeySupported } from '../components/Passkey';
 
 export function LoginPage() {
   const { refresh } = useSession();
@@ -33,6 +34,15 @@ export function LoginPage() {
     }
     catch (e) { setErr(e); bot.reset(); } finally { setBusy(false); }
   };
+  // เข้าด้วยสแกนนิ้ว/ใบหน้า (passkey · เจ้าของ 13/12/2569) — ขั้นเดียว ไม่ต้องพิมพ์รหัส
+  const pk = passkeySupported();
+  const pkFirst = pk && passkeyOnDevice();
+  const goPasskey = async () => {
+    setBusy(true); setErr(null);
+    try { await loginWithPasskey(); markLanding(); await refresh(); }
+    catch (e) { setErr(e); } finally { setBusy(false); }
+  };
+  const pkButton = (main: boolean) => <button type="button" className={main ? 'primary passkey-login main' : 'passkey-login'} disabled={busy} onClick={() => void goPasskey()}>👆 เข้าด้วยสแกนนิ้ว/ใบหน้า</button>;
   const go2 = async () => {
     setBusy(true); setErr(null);
     try { await api.post('/api/v1/auth/login/totp', { ticket, code }); markLanding(); await refresh(); }
@@ -58,10 +68,12 @@ export function LoginPage() {
         {replaced && <p className="bad" role="alert">รหัสผู้ใช้นี้เข้าระบบจากเครื่องอื่นแล้ว (ตั้งไว้ 1 รหัสเข้าได้ทีละ 1 เครื่อง) — ถ้าเป็นคุณ เข้าระบบใหม่ที่เครื่องนี้ได้ เครื่องอื่นจะออกจากระบบแทน · ถ้าไม่ใช่คุณ เปลี่ยนรหัสผ่านทันที</p>}
         {lost && <p className="bad" role="alert">หมดเวลาเข้าระบบระหว่างคีย์ — {lost} ที่ยังไม่บันทึกไม่ได้เก็บไว้ เข้าระบบแล้วคีย์ใหม่</p>}
         <ErrorBox error={err} />
-        <Field label="รหัสผู้ใช้" req><input autoFocus autoComplete="username" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} /></Field>
+        {pkFirst && <>{pkButton(true)}<p className="passkey-or"><span>หรือเข้าด้วยรหัสผ่าน</span></p></>}
+        <Field label="รหัสผู้ใช้" req><input autoFocus={!pkFirst} autoComplete="username" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} /></Field>
         <Field label="รหัสผ่าน" req><PasswordInput capsHint autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} data-noenter onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), go())} /></Field>
         {bot.el}
-        <button className="primary" type="submit" disabled={busy}>{busy ? 'กำลังเข้าระบบ…' : 'เข้าสู่ระบบ'}</button>
+        <button className={pkFirst ? '' : 'primary'} type="submit" disabled={busy}>{busy ? 'กำลังเข้าระบบ…' : 'เข้าสู่ระบบ'}</button>
+        {pk && !pkFirst && pkButton(false)}
         <p className="hint">Enter ไปช่องถัดไป · ลืมรหัสผ่านให้ผู้ดูแลระบบตั้งรหัสใหม่ให้</p>
         {signup && signup !== 'off' && <button type="button" className="link" onClick={() => nav('/signup')}>ยังไม่มีบัญชี? สมัครใช้งาน</button>}
         {signup === 'off' && <p className="hint su-closed-note">ขณะนี้ปิดรับสมัครใช้งานใหม่ชั่วคราว — ติดต่อผู้ให้บริการเพื่อเปิดบัญชี</p>}

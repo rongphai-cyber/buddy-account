@@ -295,6 +295,8 @@ export const VIEWER_OWN_ACCOUNT_ROUTES = [
   // สไตล์หน้าจอของตัวเอง (HANDOFF 248) — เขียนเฉพาะแถวผู้ใช้ของตัวเอง
   'PUT /api/v1/auth/ui-style',
   'POST /api/v1/auth/2fa/setup', 'POST /api/v1/auth/2fa/enable', 'POST /api/v1/auth/2fa/recovery', 'POST /api/v1/auth/2fa/disable',
+  // เข้าด้วยสแกนนิ้ว/ใบหน้า (passkey · 13/12/2569) — มือถือที่ผูกของตัวเอง
+  'POST /api/v1/auth/passkeys/register/start', 'POST /api/v1/auth/passkeys/register/finish', 'DELETE /api/v1/auth/passkeys/:id', 'POST /api/v1/auth/passkey/login/start', 'POST /api/v1/auth/passkey/login/finish',
   'POST /api/v1/signup', 'POST /api/v1/invite/:token/accept',
   // เครื่องสาขา (ยืนยันด้วยรหัสเครื่อง ไม่ใช่ผู้ใช้) · ตั้งเครื่องสาขาได้เฉพาะเครื่องที่ยังไม่มีข้อมูล · ซิงก์ทันที = ส่ง/ดึงคิวเดิม ไม่สร้างข้อมูลใหม่
   'POST /api/v1/sync/bootstrap', 'POST /api/v1/sync/pull', 'POST /api/v1/sync/push', 'POST /api/v1/sync/setup-branch', 'POST /api/v1/sync/now',
@@ -316,6 +318,8 @@ export const API_RULES: Record<string, Rule> = {
   'POST /api/v1/list-export': SELF,
   'GET /api/v1/health': OPEN, 'GET /api/v1/auth/bot-check': OPEN, 'GET /api/v1/setup/status': OPEN, 'POST /api/v1/setup': OPEN, 'POST /api/v1/auth/login': OPEN, 'POST /api/v1/auth/login/totp': OPEN,
   'GET /api/v1/tenant/security': SELF, 'PUT /api/v1/tenant/security': SELF,
+  'GET /api/v1/auth/passkeys': SELF, 'POST /api/v1/auth/passkeys/register/start': SELF, 'POST /api/v1/auth/passkeys/register/finish': SELF, 'DELETE /api/v1/auth/passkeys/:id': SELF,
+  'POST /api/v1/auth/passkey/login/start': OPEN, 'POST /api/v1/auth/passkey/login/finish': OPEN,
   'GET /api/v1/auth/2fa': SELF, 'POST /api/v1/auth/2fa/setup': SELF, 'POST /api/v1/auth/2fa/enable': SELF, 'POST /api/v1/auth/2fa/recovery': SELF, 'POST /api/v1/auth/2fa/disable': SELF,
   'POST /api/v1/users/:id/unlock': SELF, 'POST /api/v1/users/:id/reset-2fa': SELF,
   // ลิงก์เชิญ (HANDOFF 184): ผู้ดูแลสร้าง/ยกเลิก (ตรวจในตัว API) · หน้าเปิดลิงก์ไม่ต้องเข้าระบบ

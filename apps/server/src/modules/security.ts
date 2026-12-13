@@ -164,7 +164,7 @@ export function checkMfaGate(req: FastifyRequest, method: string, url: string) {
     throw new AppError(403, 'MFA_SETUP_REQUIRED', mfaForAll() ? 'ทุกผู้ใช้ต้องตั้งค่ายืนยันตัวตนสองขั้น (แอปในมือถือ) ก่อนใช้งาน — ทำตามขั้นตอนบนหน้าจอ' : 'กิจการของคุณกำหนดให้ทุกผู้ใช้ตั้งค่ายืนยันตัวตนสองขั้นก่อนใช้งาน — ทำตามขั้นตอนบนหน้าจอ');
 }
 
-async function checkPassword(db: Db, userId: string, password: string) {
+export async function checkPassword(db: Db, userId: string, password: string) {
   const u = await db.selectFrom('sys_user').select('password_hash').where('id', '=', userId).executeTakeFirstOrThrow();
   if (!u.password_hash || !(await bcrypt.compare(password, u.password_hash))) throw badRequest('รหัสผ่านไม่ถูกต้อง');
 }
@@ -301,6 +301,8 @@ export function securityRoutes(app: FastifyInstance, db: Db) {
     const u = await target(a, parse(z.object({ id: z.string().uuid() }), req.params).id, provider);
     if (u.id === a.userId) throw badRequest('ล้างของตัวเองไม่ได้ — ใช้ บัญชีของฉัน › ยืนยันตัวตนสองขั้น');
     await setSec(db, u.id, { totp_secret_enc: null, totp_enabled: false, totp_enabled_at: null, totp_last_step: null, totp_recovery: null });
+    // มือถือหาย: ล้างมือถือที่ผูกเข้าด้วยสแกนนิ้ว/ใบหน้า (passkey · 13/12/2569) ไปด้วย
+    await sql`UPDATE sys_user_passkey SET deleted_at = now() WHERE user_id = ${u.id} AND deleted_at IS NULL`.execute(db);
     await sql`UPDATE sys_session SET ended_at = now() WHERE user_id = ${u.id} AND ended_at IS NULL`.execute(db);
     await logActivity(db, a, { module: 'SET.SEC', action: 'USER_RESET_2FA', docNo: u.username, table: 'sys_user', rowId: u.id });
     // HANDOFF 204 ข้อ d1: ผู้ให้บริการล้าง 2FA ของผู้ใช้ลูกค้าจริง → แจ้งลูกค้าทางอีเมลผู้ติดต่อ

@@ -5,6 +5,7 @@ import { addMonths, formatDate, MONTH_TH_SHORT, todayIso, type YearSystem } from
 import { api } from '../../api';
 import { useSession } from '../../session';
 import { Confirm, ErrorBox, toast, toastError, useHotkeys, useYearSystem } from '../../ui';
+import { PasskeyOffer } from '../../components/Passkey';
 import { base64Of, shrinkImage, sizeText } from '../../components/Attachments';
 
 /**
@@ -103,6 +104,7 @@ export function BillSnapPage() {
         <div><b>📥 กล่องบิล</b><span data-no-i18n>{me?.company?.name_th}</span><span className="muted">ผู้ส่ง: <span data-no-i18n>{me?.user.display_name}</span></span></div>
       </header>
       <ErrorBox error={err} />
+      {!picks.length && <PasskeyOffer />}
       {!picks.length ? <section className="bill-snap-start">
         <label className="bill-snap-big">📷 ถ่ายบิล<input type="file" accept="image/*" capture="environment" hidden aria-label="ถ่ายบิล" onChange={(e) => { choose(e.target.files); e.target.value = ''; }} /></label>
         <label className="bill-snap-pick">🖼 เลือกรูปจากเครื่อง / PDF<input type="file" accept={ACCEPT} multiple hidden aria-label="เลือกรูปหรือ PDF" onChange={(e) => { choose(e.target.files); e.target.value = ''; }} /></label>

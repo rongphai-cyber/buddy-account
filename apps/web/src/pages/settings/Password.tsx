@@ -3,6 +3,7 @@ import { api } from '../../api';
 import { PASSWORD_RULE } from '@buddy/core';
 import { ErrorBox, Field, navKey, PageHead, PasswordInput, toast } from '../../ui';
 import { TwoFactorCard } from './TwoFactor';
+import { PasskeyCard } from '../../components/Passkey';
 
 /** เปลี่ยนรหัสผ่าน — คู่มือบทที่ 23 S-SEC-05 · ยืนยันตัวตนสองขั้น (T0.16) */
 export function PasswordPage() {
@@ -22,6 +23,7 @@ export function PasswordPage() {
         <Field label="ยืนยันรหัสผ่านใหม่" req wide><PasswordInput value={f.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} data-noenter onKeyDown={(e) => e.key === 'Enter' && go()} /></Field>
       </div>
       <div className="actions"><button className="primary" onClick={go}>เปลี่ยนรหัสผ่าน</button></div>
+      <PasskeyCard />
       <TwoFactorCard />
     </div>
   );

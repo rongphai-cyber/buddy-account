@@ -63,3 +63,4 @@ export * from './bank-statement.js';
 export * from './commission.js';
 export * from './party-identity.js';
 export * from './tax-filing.js';
+export * from './webauthn.js';

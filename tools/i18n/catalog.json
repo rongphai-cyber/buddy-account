@@ -1,7 +1,7 @@
 [
 {
 "th": "ยกเลิก",
-"n": 196,
+"n": 197,
 "files": [
 "apps/web/src/App.tsx",
 "apps/web/src/readonly.tsx",
@@ -11,6 +11,7 @@
 "apps/web/src/components/ImportMapping.tsx",
 "apps/web/src/components/LkSelect.tsx",
 "apps/web/src/components/Notes.tsx",
+"apps/web/src/components/Passkey.tsx",
 "apps/web/src/components/StarterFill.tsx",
 "apps/web/src/components/StylePicker.tsx",
 "apps/web/src/components/VatHistory.tsx",
@@ -641,7 +642,7 @@
 },
 {
 "th": "ลบ",
-"n": 69,
+"n": 72,
 "files": [
 "apps/web/src/readonly.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -649,6 +650,7 @@
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/components/ItemImages.tsx",
 "apps/web/src/components/MasterBar.tsx",
+"apps/web/src/components/Passkey.tsx",
 "apps/web/src/components/StdText.tsx",
 "apps/web/src/components/VatHistory.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
@@ -5886,6 +5888,15 @@
 ]
 },
 {
+"th": "กุญแจ",
+"n": 5,
+"files": [
+"apps/web/src/pages/settings/ApiKeys.tsx",
+"apps/web/src/pages/settings/TwoFactor.tsx",
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
 "th": "กุมภาพันธ์",
 "n": 5,
 "files": [
@@ -6947,14 +6958,6 @@
 "apps/web/src/pages/Invite.tsx",
 "apps/web/src/pages/settings/Signups.tsx",
 "apps/server/src/mail/templates.ts"
-]
-},
-{
-"th": "กุญแจ",
-"n": 4,
-"files": [
-"apps/web/src/pages/settings/ApiKeys.tsx",
-"apps/web/src/pages/settings/TwoFactor.tsx"
 ]
 },
 {
@@ -9755,12 +9758,27 @@
 ]
 },
 {
+"th": "ป้อนรหัสผ่านเพื่อยืนยันว่าเป็นคุณ",
+"n": 3,
+"files": [
+"apps/web/src/components/Passkey.tsx",
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
 "th": "ป้อนรายการสินค้าอย่างน้อย 1 บรรทัด",
 "n": 3,
 "files": [
 "apps/server/src/modules/docs/stockdocs.ts",
 "apps/server/src/modules/docs/stockopening.ts",
 "apps/server/src/modules/docs/trade.ts"
+]
+},
+{
+"th": "ผูกเครื่องนี้",
+"n": 3,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -10053,6 +10071,13 @@
 "files": [
 "apps/web/src/pages/settings/Users.tsx",
 "packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "ยกเลิกหรือหมดเวลาสแกน — กดใหม่อีกครั้ง",
+"n": 3,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -10529,6 +10554,15 @@
 "files": [
 "apps/web/src/components/Attachments.tsx",
 "apps/web/src/components/StdText.tsx",
+"apps/web/src/pages/gl/BillSnap.tsx"
+]
+},
+{
+"th": "ลบ {0} แล้ว",
+"n": 3,
+"files": [
+"apps/web/src/components/Attachments.tsx",
+"apps/web/src/components/Passkey.tsx",
 "apps/web/src/pages/gl/BillSnap.tsx"
 ]
 },
@@ -11525,6 +11559,15 @@
 "n": 3,
 "files": [
 "apps/web/src/components/ImportMapping.tsx"
+]
+},
+{
+"th": "ใช้ล่าสุด",
+"n": 3,
+"files": [
+"apps/web/src/components/Passkey.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/ApiKeys.tsx"
 ]
 },
 {
@@ -14469,6 +14512,14 @@
 ]
 },
 {
+"th": "บัญชีของท่านย้ายไปใช้ที่ {0} แล้ว — เข้าระบบที่ที่อยู่ใหม่ด้วยรหัสผู้ใช้และรหัสผ่านเดิม",
+"n": 2,
+"files": [
+"apps/server/src/modules/auth.ts",
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
 "th": "บัญชีที่โอนออก",
 "n": 2,
 "files": [
@@ -15709,6 +15760,13 @@
 ]
 },
 {
+"th": "มือถือนี้ใช้ชนิดกุญแจที่โปรแกรมไม่รองรับ — ใช้รหัสผ่านตามเดิม",
+"n": 2,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
 "th": "มูลค่า (ขอคืนไม่ได้)",
 "n": 2,
 "files": [
@@ -16903,14 +16961,6 @@
 "files": [
 "apps/server/src/modules/reports/fa.ts",
 "packages/core/src/master-import.ts"
-]
-},
-{
-"th": "ลบ {0} แล้ว",
-"n": 2,
-"files": [
-"apps/web/src/components/Attachments.tsx",
-"apps/web/src/pages/gl/BillSnap.tsx"
 ]
 },
 {
@@ -19529,14 +19579,6 @@
 ]
 },
 {
-"th": "ใช้ล่าสุด",
-"n": 2,
-"files": [
-"apps/web/src/pages/provider/ProviderConsole.tsx",
-"apps/web/src/pages/settings/ApiKeys.tsx"
-]
-},
-{
 "th": "ใช้หมดแล้ว",
 "n": 2,
 "files": [
@@ -20137,6 +20179,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
+"th": "👆 เข้าด้วยสแกนนิ้ว/ใบหน้า",
+"n": 2,
+"files": [
+"apps/web/src/components/Passkey.tsx",
+"apps/web/src/pages/Login.tsx"
 ]
 },
 {
@@ -24770,7 +24820,7 @@
 ]
 },
 {
-"th": "{0} จะถูกออกจากระบบ และต้องตั้งยืนยันตัวตนสองขั้นใหม่ด้วยมือถือเครื่องใหม่ทันทีที่เข้าระบบครั้งถัดไป — ตรวจว่าเป็นเจ้าของบัญชีจริงก่อน",
+"th": "{0} จะถูกออกจากระบบ มือถือที่ผูกเข้าด้วยสแกนนิ้ว/ใบหน้าใช้ไม่ได้อีก และต้องตั้งยืนยันตัวตนสองขั้นใหม่ด้วยมือถือเครื่องใหม่ทันทีที่เข้าระบบครั้งถัดไป — ตรวจว่าเป็นเจ้าของบัญชีจริงก่อน",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
@@ -27416,6 +27466,13 @@
 ]
 },
 {
+"th": "กด",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
 "th": "กด \"คัดลอก\" เพื่อเปลี่ยนตามตาราง — บันทึกในประวัติการใช้งานของทุกบริษัทที่เปลี่ยน",
 "n": 1,
 "files": [
@@ -29138,6 +29195,13 @@
 ]
 },
 {
+"th": "กุญแจ API ผูกมือถือไม่ได้",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
 "th": "กุญแจ API ส่งออกแฟ้มย้ายลูกค้าไม่ได้",
 "n": 1,
 "files": [
@@ -29208,6 +29272,13 @@
 ]
 },
 {
+"th": "กุญแจจากมือถือไม่ถูกต้อง — ลองใหม่อีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
 "th": "กุญแจที่ยกเลิก",
 "n": 1,
 "files": [
@@ -29222,6 +29293,20 @@
 ]
 },
 {
+"th": "กุญแจนี้ผูกกับเว็บอื่น — ลองใหม่จากที่อยู่เว็บของโปรแกรม",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
+"th": "กุญแจนี้ผูกกับเว็บอื่น — เข้าที่ที่อยู่เว็บเดิมของโปรแกรม",
+"n": 1,
+"files": [
+"packages/core/src/webauthn.ts"
+]
+},
+{
 "th": "กุญแจยืนยันตัวตนสองขั้น (เข้ารหัส)",
 "n": 1,
 "files": [
@@ -29229,10 +29314,24 @@
 ]
 },
 {
+"th": "กุญแจสแกนนิ้วผิดปกติ (อาจถูกคัดลอก)",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
 "th": "กุญแจและรุ่น AI",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
+"th": "กุญแจในมือถือนี้ผิดปกติ (อาจถูกคัดลอก) — เข้าด้วยรหัสผ่าน แล้วลบและผูกมือถือใหม่ที่ \"บัญชีของฉัน\"",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
 ]
 },
 {
@@ -30146,6 +30245,13 @@
 ]
 },
 {
+"th": "ข้อมูล{0}จากมือถือไม่ถูกต้อง — ลองใหม่อีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
 "th": "ข้อมูลกิจการ",
 "n": 1,
 "files": [
@@ -30164,6 +30270,34 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "ข้อมูลจากมือถือไม่ครบ — ลองใหม่อีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
+"th": "ข้อมูลจากมือถือไม่ตรงกัน — ลองใหม่อีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
+"th": "ข้อมูลจากมือถือไม่ถูกต้อง",
+"n": 1,
+"files": [
+"packages/core/src/webauthn.ts"
+]
+},
+{
+"th": "ข้อมูลจากเซิร์ฟเวอร์ไม่ถูกต้อง — ลองใหม่อีกครั้ง",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -30878,6 +31012,13 @@
 "n": 1,
 "files": [
 "packages/core/src/payroll-files.ts"
+]
+},
+{
+"th": "ครั้งหน้าที่หน้าเข้าระบบ แตะ",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -31711,6 +31852,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/company-move.ts"
+]
+},
+{
+"th": "คำขอหมดอายุหรือไม่ตรงกัน — ลองใหม่อีกครั้ง",
+"n": 1,
+"files": [
+"packages/core/src/webauthn.ts"
 ]
 },
 {
@@ -35337,6 +35485,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/Etax.tsx"
+]
+},
+{
+"th": "ชนิดคำขอไม่ถูกต้อง",
+"n": 1,
+"files": [
+"packages/core/src/webauthn.ts"
 ]
 },
 {
@@ -43243,10 +43398,10 @@
 ]
 },
 {
-"th": "บัญชีของท่านย้ายไปใช้ที่ {0} แล้ว — เข้าระบบที่ที่อยู่ใหม่ด้วยรหัสผู้ใช้และรหัสผ่านเดิม",
+"th": "บัญชีของฉัน",
 "n": 1,
 "files": [
-"apps/server/src/modules/auth.ts"
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -47870,10 +48025,38 @@
 ]
 },
 {
+"th": "ผูก {0} แล้ว — ครั้งหน้ากด \"เข้าด้วยสแกนนิ้ว/ใบหน้า\" ได้เลย",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
 "th": "ผูกบัญชีให้ครบ",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
+"th": "ผูกมือถือเข้าด้วยสแกนนิ้ว/ใบหน้า",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "ผูกมือถือแล้ว เข้าระบบด้วยการแตะปุ่มแล้วสแกนนิ้วหรือใบหน้า แทนรหัสผ่าน + รหัส 6 หลัก (ปลอดภัยเท่ากัน: ต้องมีมือถือเครื่องนั้น + นิ้ว/ใบหน้าเจ้าของ)",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "ผูกเมื่อ",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -51342,10 +51525,45 @@
 ]
 },
 {
+"th": "มือถือที่ผูกไว้",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
 "th": "มือถือหาย: ใช้รหัสสำรองที่เก็บไว้ (เช่น abcde-12345) หรือให้ผู้ดูแลระบบล้างยืนยันตัวตนสองขั้นให้",
 "n": 1,
 "files": [
 "apps/web/src/pages/Login.tsx"
+]
+},
+{
+"th": "มือถือเครื่องนี้ผูกไว้แล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
+"th": "มือถือเครื่องนี้ผูกไว้แล้ว — ใช้ปุ่ม \"เข้าด้วยสแกนนิ้ว/ใบหน้า\" ที่หน้าเข้าระบบได้เลย",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "มือถือไม่ได้ยืนยันตัวผู้ใช้ (นิ้ว/ใบหน้า/PIN) — ลองใหม่อีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
+"th": "มือถือไม่ได้ยืนยันตัวผู้ใช้ — ตั้งล็อกหน้าจอด้วยลายนิ้วมือ/ใบหน้า/PIN ในมือถือก่อน แล้วลองใหม่",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
 ]
 },
 {
@@ -51833,6 +52051,13 @@
 },
 {
 "th": "ยกเลิกบรรทัด",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "ยกเลิกมือถือที่ผูกเข้าด้วยสแกนนิ้ว",
 "n": 1,
 "files": [
 "packages/core/src/activity-actions.ts"
@@ -54716,6 +54941,13 @@
 ]
 },
 {
+"th": "ยังไม่ได้ผูกมือถือ",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
 "th": "ยังไม่ได้พิมพ์เอกสาร — ประเภทเอกสารนี้กำหนดให้พิมพ์ก่อนรับรอง",
 "n": 1,
 "files": [
@@ -56543,6 +56775,13 @@
 ]
 },
 {
+"th": "รหัสผ่านของคุณ",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
 "th": "รหัสผ่านของแฟ้ม (อย่างน้อย 12 ตัว)",
 "n": 1,
 "files": [
@@ -57492,6 +57731,13 @@
 "n": 1,
 "files": [
 "packages/core/src/starter-data.ts"
+]
+},
+{
+"th": "รอสแกนที่มือถือ…",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -60288,6 +60534,13 @@
 ]
 },
 {
+"th": "ลบ {0} — เครื่องนั้นเข้าด้วยสแกนนิ้วไม่ได้อีก",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
 "th": "ลบ {0}? ลบได้เฉพาะบัญชีที่ยังไม่มีเช็ค/รายการโอน และไม่ได้ผูกกับวิธีรับ-จ่ายชำระ",
 "n": 1,
 "files": [
@@ -60834,6 +61087,13 @@
 ]
 },
 {
+"th": "ลบมือถือที่ผูกไว้?",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
 "th": "ลบยอดยกมา",
 "n": 1,
 "files": [
@@ -61328,6 +61588,20 @@
 "n": 1,
 "files": [
 "packages/core/src/starter-data.ts"
+]
+},
+{
+"th": "ลายนิ้วมือ/ใบหน้าอยู่ในมือถือเท่านั้น โปรแกรมไม่ได้เก็บ · มือถือหาย: ลบเครื่องที่ \"บัญชีของฉัน\" หรือให้ผู้ดูแลระบบล้างยืนยันตัวตนสองขั้นให้",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "ลายเซ็น",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
 ]
 },
 {
@@ -66455,6 +66729,20 @@
 ]
 },
 {
+"th": "หมดเวลา — กดใหม่อีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
+"th": "หมดเวลา — กดใหม่อีกครั้ง (ต้องสแกนภายใน 5 นาที)",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
 "th": "หมดเวลายืนยันตัวตน — เข้าสู่ระบบใหม่อีกครั้ง",
 "n": 1,
 "files": [
@@ -66725,6 +67013,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/Attachments.tsx"
+]
+},
+{
+"th": "หรือเข้าด้วยรหัสผ่าน",
+"n": 1,
+"files": [
+"apps/web/src/pages/Login.tsx"
 ]
 },
 {
@@ -68772,6 +69067,34 @@
 ]
 },
 {
+"th": "เข้าครั้งหน้าด้วยสแกนนิ้ว/ใบหน้า",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "เข้าด้วยสแกนนิ้ว/ใบหน้า",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "เข้าด้วยสแกนนิ้วได้เฉพาะหน้าเว็บของโปรแกรมแบบปลอดภัย (https) — เปิดจากที่อยู่เว็บของโปรแกรม",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
+"th": "เข้าด้วยสแกนนิ้วไม่สำเร็จ — มือถือนี้อาจยังไม่ได้ผูก หรือถูกยกเลิกแล้ว · เข้าด้วยรหัสผ่านแล้วผูกมือถือใหม่ที่ \"บัญชีของฉัน\"",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
+]
+},
+{
 "th": "เข้าบัญชี / ตัดจากบัญชี",
 "n": 1,
 "files": [
@@ -69003,6 +69326,13 @@
 ]
 },
 {
+"th": "เครื่อง",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
 "th": "เครื่อง POS",
 "n": 1,
 "files": [
@@ -69059,6 +69389,13 @@
 ]
 },
 {
+"th": "เครื่องนี้",
+"n": 1,
+"files": [
+"packages/core/src/webauthn.ts"
+]
+},
+{
 "th": "เครื่องนี้บันทึกได้: {0} — งานอื่นทำที่สำนักงานใหญ่",
 "n": 1,
 "files": [
@@ -69098,6 +69435,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Sync.tsx"
+]
+},
+{
+"th": "เครื่องนี้ไม่มีตัวสแกนนิ้ว/ใบหน้า — เปิดหน้านี้จากมือถือแล้วกดผูก",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -71548,6 +71892,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/MoneyParts.tsx"
+]
+},
+{
+"th": "เบราว์เซอร์/มือถือนี้ใช้สแกนนิ้วกับโปรแกรมไม่ได้ — อัปเดตเบราว์เซอร์ (Chrome/Safari) และตั้งล็อกหน้าจอด้วยลายนิ้วมือหรือใบหน้าก่อน",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "เบราว์เซอร์นี้เก่าเกินไปสำหรับสแกนนิ้ว — อัปเดต Chrome/Safari แล้วลองใหม่",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -79104,6 +79462,13 @@
 ]
 },
 {
+"th": "แล้วสแกนลายนิ้วมือหรือใบหน้าตามที่มือถือถาม",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
 "th": "แล้วใส่ที่อยู่นี้ ({0}) กับรหัสตั้งเครื่อง",
 "n": 1,
 "files": [
@@ -80480,6 +80845,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
+"th": "ใช้ได้เฉพาะหน้าเว็บของโปรแกรมโดยตรง",
+"n": 1,
+"files": [
+"packages/core/src/webauthn.ts"
 ]
 },
 {
@@ -82275,10 +82647,24 @@
 ]
 },
 {
+"th": "ไม่ต้อง",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
 "th": "ไม่ต้องขออนุมัติ",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "ไม่ต้องพิมพ์รหัสผ่านและรหัส 6 หลักอีก — ผูกมือถือเครื่องนี้ครั้งเดียว",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -85131,6 +85517,13 @@
 ]
 },
 {
+"th": "— เครื่องนั้นต้องเข้าด้วยรหัสผ่านตามเดิม (ผูกใหม่ได้ภายหลัง)",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
 "th": "— เช่น",
 "n": 1,
 "files": [
@@ -85324,6 +85717,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Defaults.tsx"
+]
+},
+{
+"th": "— ไม่ต้องพิมพ์รหัสผ่านหรือรหัส 6 หลัก",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -86304,6 +86704,27 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/StockDocs.tsx"
+]
+},
+{
+"th": "👆 ผูกมือถือเครื่องนี้ — เข้าด้วยสแกนนิ้ว/ใบหน้า",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "👆 ผูกเครื่องนี้",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "👆 เข้าด้วยสแกนนิ้ว/ใบหน้า (มือถือ)",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {

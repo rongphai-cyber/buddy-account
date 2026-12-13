@@ -37,6 +37,7 @@ export const ACTION_LABEL: Readonly<Record<string, string>> = {
   MAIL_SKIPPED: 'ไม่ได้ส่งอีเมลเรื่องใบสมัคร', MAIL_SETTINGS: 'ตั้งค่าอีเมลของผู้ให้บริการ', ADD_PACKAGE: 'เพิ่มแพ็กเกจ', EDIT_PACKAGE: 'แก้ไขแพ็กเกจ',
   AI_PLATFORM_KEY_SET: 'ตั้งกุญแจ AI ของผู้ให้บริการ', AI_PLATFORM_KEY_REMO: 'ลบกุญแจ AI ของผู้ให้บริการ', AI_CONFIG: 'ตั้งค่า AI อ่านบิล', AI_KEY_SET: 'ตั้งกุญแจ AI ของกิจการ',
   AI_KEY_REMOVE: 'ลบกุญแจ AI ของกิจการ', AI_READ_BILL: 'อ่านบิลด้วย AI', AI_IMPORT_MAP: 'จับคู่คอลัมน์นำเข้าด้วย AI',
+  PASSKEY_ADD: 'ผูกมือถือเข้าด้วยสแกนนิ้ว/ใบหน้า', PASSKEY_REMOVE: 'ยกเลิกมือถือที่ผูกเข้าด้วยสแกนนิ้ว', PASSKEY_CLONED: 'กุญแจสแกนนิ้วผิดปกติ (อาจถูกคัดลอก)',
   BILL_IN: 'ส่งบิลเข้ากล่องบิล', BILL_DELETE: 'ลบบิลในกล่องบิล', BILL_EDIT: 'แก้บิลในกล่องบิล', BILL_POST: 'ลงบัญชีบิลจากกล่องบิล',
   ALERT_LOCKED: '⚠ แจ้งเตือน: พยายามเปิดข้อมูลของลูกค้าจริงซ้ำ ๆ', ALERT_LOGIN_FAIL: '⚠ แจ้งเตือน: ใส่รหัสผิดซ้ำ ๆ', ALERT_BURST: '⚠ แจ้งเตือน: ทำรายการถี่ผิดปกติ',
   // เอกสารและข้อมูลหลัก

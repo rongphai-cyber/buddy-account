@@ -49,6 +49,7 @@ try {
     if (!u) throw new Error(`ใช้: ${cmd} <user> (ไม่พบผู้ใช้ ${username ?? ''})`);
     const patch = cmd === 'unlock' ? { failed_logins: 0, locked_until: null } : { totp_secret_enc: null, totp_enabled: false, totp_enabled_at: null, totp_last_step: null, totp_recovery: null, failed_logins: 0, locked_until: null };
     await db.updateTable('sys_user_security').set(patch).where('user_id', '=', u.id).execute();
+    if (cmd === 'reset-2fa') await db.updateTable('sys_user_passkey').set({ deleted_at: new Date().toISOString() }).where('user_id', '=', u.id).where('deleted_at', 'is', null).execute();   // มือถือที่ผูกสแกนนิ้ว (13/12/2569)
     await logActivity(db, { companyId: null, userId: null }, { module: 'SYS', action: cmd === 'unlock' ? 'USER_UNLOCK' : 'USER_RESET_2FA', detail: { user_id: u.id, username, via: 'cli' } });
     console.log(cmd === 'unlock' ? `ปลดล็อก ${username} แล้ว` : `ล้างยืนยันตัวตนสองขั้นของ ${username} แล้ว — เข้าระบบแล้วตั้งค่าใหม่`);
   } else if (cmd === 'company-template') {

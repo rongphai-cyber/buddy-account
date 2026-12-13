@@ -588,6 +588,41 @@ export interface SysUserSecurityTable {
   /** เครื่องที่สร้างแถวนี้ */
   origin_device_id: Gen<string | null>;
 }
+/** เข้าระบบด้วยสแกนนิ้ว/ใบหน้าบนมือถือ (passkey · WebAuthn · เจ้าของ 13/12/2569 "ทำสแกนนิ้วเลย") — มือถือเก็บกุญแจลับ เซิร์ฟเวอร์เก็บเฉพาะกุญแจสาธารณะ · ต้องยืนยันตัวผู้ใช้ (นิ้ว/ใบหน้า/PIN ของเครื่อง) ทุกครั้ง = เทียบเท่ารหัสผ่าน + ยืนยันสองขั้น · ผู้ใช้ลบเองได้ ผู้ดูแลล้างได้ (มือถือหาย) — อยู่เฉพาะเซิร์ฟเวอร์ ไม่ซิงก์ลงเครื่องลูก */
+export interface SysUserPasskeyTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** ผู้ใช้เจ้าของกุญแจ */
+  user_id: string;
+  /** ชื่อเว็บที่ผูกกุญแจ (เช่น app.worktruesolution.net) — กุญแจใช้ได้เฉพาะเว็บนี้ */
+  rp_id: string;
+  /** รหัสกุญแจจากมือถือ (base64url) */
+  credential_id: string;
+  /** กุญแจสาธารณะ SPKI DER (base64url) — ใช้ตรวจลายเซ็นตอนเข้าระบบ */
+  public_key: string;
+  /** อัลกอริทึม COSE: -7 ES256 · -257 RS256 · -8 EdDSA */
+  alg: number;
+  /** ตัวนับลายเซ็นล่าสุดของกุญแจ (กันกุญแจถูกคัดลอก · มือถือที่ไม่นับส่ง 0) */
+  sign_count: Gen<number>;
+  /** ชื่อเครื่องที่ผู้ใช้เห็น (เช่น Android · Chrome) */
+  name: string;
+  /** เข้าระบบด้วยกุญแจนี้ล่าสุด */
+  last_used_at: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
 /** ลิงก์เชิญผู้ใช้ตั้งรหัสผ่านเอง (HANDOFF 184 · เจ้าของ 24/11/2569) — ผู้ดูแลของลูกค้าสร้างลิงก์ส่งทาง LINE · ใช้ได้ครั้งเดียว มีวันหมดอายุ ยกเลิก/ออกใหม่ได้ · เก็บเฉพาะ hash ของ token · ผู้ดูแลไม่เห็นรหัสผ่าน — อยู่เฉพาะเซิร์ฟเวอร์ ไม่ซิงก์ลงเครื่องลูก */
 export interface SysUserInviteTable {
   /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
@@ -5992,6 +6027,7 @@ export interface DB {
   sys_vat_registration_history: SysVatRegistrationHistoryTable;
   sys_user: SysUserTable;
   sys_user_security: SysUserSecurityTable;
+  sys_user_passkey: SysUserPasskeyTable;
   sys_user_invite: SysUserInviteTable;
   sys_session: SysSessionTable;
   sys_user_group: SysUserGroupTable;

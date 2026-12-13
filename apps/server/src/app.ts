@@ -71,6 +71,7 @@ import { etaxRoutes } from './modules/etax.js';
 import { aiRoutes } from './modules/ai.js';
 import { substituteRoutes } from './modules/docs/substitute.js';
 import { securityRoutes } from './modules/security.js';
+import { passkeyRoutes } from './modules/passkey.js';
 import { expressImportRoutes } from './modules/express-import.js';
 import { pdpaRoutes } from './modules/pdpa.js';
 import { tenantMoveRoutes } from './modules/tenant-move.js';
@@ -223,6 +224,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   aiRoutes(app, db);
   substituteRoutes(app, db);
   securityRoutes(app, db);
+  passkeyRoutes(app, db, cfg);
   expressImportRoutes(app, database);
   pdpaRoutes(app, db);
   tenantMoveRoutes(app, db);
