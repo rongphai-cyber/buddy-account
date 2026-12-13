@@ -808,3 +808,6 @@ input.ghost-hint::placeholder { color: #9a98a8; font-style: italic; opacity: 1; 
   .passkey-list .made { display: none; }
   .passkey-offer .primary { flex: 1 1 auto; justify-content: center; }
 }
+
+/* ศูนย์ผู้ให้บริการ: ปุ่มดูบริษัทของลูกค้าทั้งหมด (เจ้าของ 13/12/2569) */
+.provider-grid .company-more { margin-top: 3px; font-size: 12px; }

@@ -19,6 +19,20 @@ const ST: Record<string, [string, 'n' | 'd' | 'x']> = { A: ['ใช้งาน'
 const statusOf = (t: { status: string; purged_at: string | null; moved_to: string | null }) => (t.purged_at ? ['ลบข้อมูลแล้ว', 'x'] : t.moved_to ? ['ย้ายแล้ว', 'x'] : ST[t.status] ?? [t.status, 'x']) as [string, 'n' | 'd' | 'x'];
 const LOCK_NOTE = 'ศูนย์ผู้ให้บริการเห็นเฉพาะภาพรวมของลูกค้า (บริษัท ผู้ใช้ แพ็กเกจ การใช้งาน) — ไม่เห็นและแก้ข้อมูลบัญชีของลูกค้าไม่ได้ ยกเว้นลูกค้าข้อมูลตัวอย่าง (เจ้าของ 27/11/2569)';
 
+/** แสดงบริษัทของลูกค้ากี่แห่งก่อนมีปุ่มดูทั้งหมด */
+const COMPANY_PEEK = 2;
+/** บริษัทของลูกค้า (เจ้าของ 13/12/2569: ลูกค้าที่มีหลายบริษัททำให้รายการยาว → 2 บริษัทแรก + ปุ่มดูทั้งหมด · ค้นหาอยู่ = แสดงครบ) */
+function CompanyCell({ companies, all }: { companies: CustomerRow['companies']; all: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (!companies.length) return <span className="muted">ยังไม่มีบริษัท</span>;
+  const fold = !all && companies.length > COMPANY_PEEK + 1;
+  return <>
+    {(fold && !open ? companies.slice(0, COMPANY_PEEK) : companies).map((c) => <div key={c.id}><span className="mono">{c.code}</span> {c.name}</div>)}
+    {fold && <button type="button" className="linklike company-more" onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>
+      {open ? '▴ ย่อ' : `▾ ดูอีก ${companies.length - COMPANY_PEEK} บริษัท`}</button>}
+  </>;
+}
+
 export function ProviderCustomersPage() {
   const { me } = useSession();
   const nav = useNavigate();
@@ -38,7 +52,7 @@ export function ProviderCustomersPage() {
             return (
               <tr key={t.id} className="row-open" onClick={() => nav(`/provider/customers/${t.id}`)} title="คลิกเพื่อดูรายละเอียดลูกค้า">
                 <td><b className="mono">{t.code}</b> <span>{t.name}</span>{t.is_demo && <> <Pill tone="d">ข้อมูลตัวอย่าง</Pill></>}</td>
-                <td className="small">{t.companies.length ? t.companies.map((c) => <div key={c.id}><span className="mono">{c.code}</span> {c.name}</div>) : <span className="muted">ยังไม่มีบริษัท</span>}</td>
+                <td className="small"><CompanyCell companies={t.companies} all={!!k} /></td>
                 <td>{t.package_name ?? <span className="muted" title={t.plan}>ไม่มีแพ็กเกจ</span>}</td>
                 <td className="r">{t.user_count}</td>
                 <td>{t.last_login_at ? <DateText v={t.last_login_at.slice(0, 10)} /> : <span className="muted">—</span>}</td>

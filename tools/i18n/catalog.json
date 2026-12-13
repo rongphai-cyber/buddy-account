@@ -86071,6 +86071,20 @@
 ]
 },
 {
+"th": "▴ ย่อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/provider/ProviderConsole.tsx"
+]
+},
+{
+"th": "▾ ดูอีก {0} บริษัท",
+"n": 1,
+"files": [
+"apps/web/src/pages/provider/ProviderConsole.tsx"
+]
+},
+{
 "th": "◀ ก่อนหน้า",
 "n": 1,
 "files": [
