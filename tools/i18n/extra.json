@@ -6226,5 +6226,12 @@
  "— ไม่ต้องพิมพ์รหัสผ่านหรือรหัส 6 หลัก": "— no password or 6-digit code needed",
  "👆 ผูกมือถือเครื่องนี้ — เข้าด้วยสแกนนิ้ว/ใบหน้า": "👆 Bind This Phone — Fingerprint/Face Sign-in",
  "👆 ผูกเครื่องนี้": "👆 Bind This Device",
- "👆 เข้าด้วยสแกนนิ้ว/ใบหน้า (มือถือ)": "👆 Fingerprint/Face Sign-in (Phone)"
+ "👆 เข้าด้วยสแกนนิ้ว/ใบหน้า (มือถือ)": "👆 Fingerprint/Face Sign-in (Phone)",
+ "ป้อนรหัสผ่าน Buddy ที่ใช้เข้าโปรแกรม (ไม่ใช่รหัสปลดล็อกมือถือ)": "Enter the Buddy password you use to sign in to the program (not your phone unlock code)",
+ "ของ": "for",
+ "รหัสผ่าน Buddy": "Buddy password",
+ "รหัสผ่าน Buddy (ที่ใช้เข้าโปรแกรม)": "Buddy Password (used to sign in to the program)",
+ "รหัสผ่าน Buddy ไม่ถูกต้อง — ใช้รหัสเดียวกับที่พิมพ์ตอนเข้าโปรแกรมด้วยรหัสผู้ใช้ \"{0}\" (ไม่ใช่รหัสปลดล็อกมือถือ)": "Incorrect Buddy password — use the same password you type when signing in to the program as user \"{0}\" (not your phone unlock code)",
+ "แล้วมือถือจะขึ้นหน้าต่างของมือถือเอง — สแกนลายนิ้วมือหรือใบหน้าตรงนั้น": "and the phone shows its own prompt — scan your fingerprint or face there",
+ "— รหัสเดียวกับที่พิมพ์ตอนเข้าโปรแกรม (ไม่ใช่รหัสปลดล็อกมือถือ)": "— the same password you type when signing in to the program (not your phone unlock code)"
 }

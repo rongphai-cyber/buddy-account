@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { b64urlToBytes, bytesToB64url, formatDate } from '@buddy/core';
 import { api } from '../api';
+import { useSession } from '../session';
 import { Confirm, ErrorBox, Field, Modal, PasswordInput, toast, useYearSystem } from '../ui';
 
 /**
@@ -80,11 +81,13 @@ export async function loginWithPasskey() {
 
 /** ถามรหัสผ่าน → ผูกมือถือ */
 export function PasskeyBindDialog({ onClose, onDone }: { onClose: () => void; onDone?: () => void }) {
+  const { me } = useSession();
+  const user = me?.user.username ?? '';
   const [pw, setPw] = useState('');
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const go = async () => {
-    if (!pw) { setErr(new Error('ป้อนรหัสผ่านเพื่อยืนยันว่าเป็นคุณ')); return; }
+    if (!pw) { setErr(new Error('ป้อนรหัสผ่าน Buddy ที่ใช้เข้าโปรแกรม (ไม่ใช่รหัสปลดล็อกมือถือ)')); return; }
     setBusy(true); setErr(null);
     try { const r = await registerPasskey(pw); toast(`ผูก ${r.name} แล้ว — ครั้งหน้ากด "เข้าด้วยสแกนนิ้ว/ใบหน้า" ได้เลย`); onDone?.(); onClose(); }
     catch (e) { setErr(e); } finally { setBusy(false); }
@@ -94,11 +97,11 @@ export function PasskeyBindDialog({ onClose, onDone }: { onClose: () => void; on
       footer={<><button onClick={onClose}>ยกเลิก</button><button className="primary" disabled={busy} onClick={() => void go()}>{busy ? 'รอสแกนที่มือถือ…' : 'ผูกเครื่องนี้'}</button></>}>
       <ErrorBox error={err} />
       <ol className="passkey-howto">
-        <li>ป้อนรหัสผ่านเพื่อยืนยันว่าเป็นคุณ</li>
-        <li>กด <b>ผูกเครื่องนี้</b> แล้วสแกนลายนิ้วมือหรือใบหน้าตามที่มือถือถาม</li>
+        <li>ป้อน <b>รหัสผ่าน Buddy</b> ของ <b>{user}</b> — รหัสเดียวกับที่พิมพ์ตอนเข้าโปรแกรม (ไม่ใช่รหัสปลดล็อกมือถือ)</li>
+        <li>กด <b>ผูกเครื่องนี้</b> แล้วมือถือจะขึ้นหน้าต่างของมือถือเอง — สแกนลายนิ้วมือหรือใบหน้าตรงนั้น</li>
         <li>ครั้งหน้าที่หน้าเข้าระบบ แตะ <b>👆 เข้าด้วยสแกนนิ้ว/ใบหน้า</b> — ไม่ต้องพิมพ์รหัสผ่านหรือรหัส 6 หลัก</li>
       </ol>
-      <Field label="รหัสผ่านของคุณ" req wide><PasswordInput autoFocus autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} data-noenter onKeyDown={(e) => e.key === 'Enter' && void go()} /></Field>
+      <Field label="รหัสผ่าน Buddy (ที่ใช้เข้าโปรแกรม)" req wide><PasswordInput autoFocus autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} data-noenter onKeyDown={(e) => e.key === 'Enter' && void go()} /></Field>
       <p className="hint">ลายนิ้วมือ/ใบหน้าอยู่ในมือถือเท่านั้น โปรแกรมไม่ได้เก็บ · มือถือหาย: ลบเครื่องที่ "บัญชีของฉัน" หรือให้ผู้ดูแลระบบล้างยืนยันตัวตนสองขั้นให้</p>
     </Modal>
   );

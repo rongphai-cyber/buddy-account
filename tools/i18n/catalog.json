@@ -9758,14 +9758,6 @@
 ]
 },
 {
-"th": "ป้อนรหัสผ่านเพื่อยืนยันว่าเป็นคุณ",
-"n": 3,
-"files": [
-"apps/web/src/components/Passkey.tsx",
-"apps/server/src/modules/passkey.ts"
-]
-},
-{
 "th": "ป้อนรายการสินค้าอย่างน้อย 1 บรรทัด",
 "n": 3,
 "files": [
@@ -15025,6 +15017,14 @@
 ]
 },
 {
+"th": "ป้อน",
+"n": 2,
+"files": [
+"apps/web/src/components/Passkey.tsx",
+"apps/web/src/pages/payroll/Employees.tsx"
+]
+},
+{
 "th": "ป้อนคำอธิบาย",
 "n": 2,
 "files": [
@@ -15124,6 +15124,14 @@
 "files": [
 "apps/server/src/modules/company.ts",
 "apps/server/src/modules/express-import.ts"
+]
+},
+{
+"th": "ป้อนรหัสผ่าน Buddy ที่ใช้เข้าโปรแกรม (ไม่ใช่รหัสปลดล็อกมือถือ)",
+"n": 2,
+"files": [
+"apps/web/src/components/Passkey.tsx",
+"apps/server/src/modules/passkey.ts"
 ]
 },
 {
@@ -29514,6 +29522,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/tax.ts"
+]
+},
+{
+"th": "ของ",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {
@@ -46870,13 +46885,6 @@
 ]
 },
 {
-"th": "ป้อน",
-"n": 1,
-"files": [
-"apps/web/src/pages/payroll/Employees.tsx"
-]
-},
-{
 "th": "ป้อน OT วันทำงาน โบนัส ฯลฯ ของทุกคนจาก Excel",
 "n": 1,
 "files": [
@@ -56775,10 +56783,24 @@
 ]
 },
 {
-"th": "รหัสผ่านของคุณ",
+"th": "รหัสผ่าน Buddy",
 "n": 1,
 "files": [
 "apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "รหัสผ่าน Buddy (ที่ใช้เข้าโปรแกรม)",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "รหัสผ่าน Buddy ไม่ถูกต้อง — ใช้รหัสเดียวกับที่พิมพ์ตอนเข้าโปรแกรมด้วยรหัสผู้ใช้ \"{0}\" (ไม่ใช่รหัสปลดล็อกมือถือ)",
+"n": 1,
+"files": [
+"apps/server/src/modules/passkey.ts"
 ]
 },
 {
@@ -79462,7 +79484,7 @@
 ]
 },
 {
-"th": "แล้วสแกนลายนิ้วมือหรือใบหน้าตามที่มือถือถาม",
+"th": "แล้วมือถือจะขึ้นหน้าต่างของมือถือเอง — สแกนลายนิ้วมือหรือใบหน้าตรงนั้น",
 "n": 1,
 "files": [
 "apps/web/src/components/Passkey.tsx"
@@ -85444,6 +85466,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
+"th": "— รหัสเดียวกับที่พิมพ์ตอนเข้าโปรแกรม (ไม่ใช่รหัสปลดล็อกมือถือ)",
+"n": 1,
+"files": [
+"apps/web/src/components/Passkey.tsx"
 ]
 },
 {

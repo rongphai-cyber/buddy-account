@@ -86,8 +86,11 @@ export function passkeyRoutes(app: FastifyInstance, db: Db, cfg: Config) {
     const a = requireAuth(req);
     if (a.apiKeyId) throw badRequest('กุญแจ API ผูกมือถือไม่ได้');
     rateLimit('password-user', a.userId, reply);
-    const { password } = parse(z.object({ password: z.string().min(1, 'ป้อนรหัสผ่านเพื่อยืนยันว่าเป็นคุณ') }), req.body);
-    await checkPassword(db, a.userId, password);
+    const { password } = parse(z.object({ password: z.string().min(1, 'ป้อนรหัสผ่าน Buddy ที่ใช้เข้าโปรแกรม (ไม่ใช่รหัสปลดล็อกมือถือ)') }), req.body);
+    // เจ้าของ 13/12: สับสนกับรหัสปลดล็อกมือถือ/ผู้ใช้ไหน → บอกชื่อผู้ใช้ที่เข้าอยู่และชนิดรหัสให้ชัด
+    await checkPassword(db, a.userId, password).catch(() => {
+      throw badRequest(`รหัสผ่าน Buddy ไม่ถูกต้อง — ใช้รหัสเดียวกับที่พิมพ์ตอนเข้าโปรแกรมด้วยรหัสผู้ใช้ "${a.username}" (ไม่ใช่รหัสปลดล็อกมือถือ)`);
+    });
     const rpId = rpIdOf(req);
     const mine = await db.selectFrom('sys_user_passkey').select('credential_id').where('user_id', '=', a.userId).where('rp_id', '=', rpId).where('deleted_at', 'is', null).execute();
     return {
