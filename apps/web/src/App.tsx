@@ -22,6 +22,8 @@ import { AccountsPage } from './pages/gl/Accounts';
 import { JournalsPage } from './pages/gl/Journals';
 import { JournalImportPage } from './pages/gl/JournalImport';
 import { JournalAiReadPage } from './pages/gl/JournalAiRead';
+import { BillSnapPage } from './pages/gl/BillSnap';
+import { BillInboxPage } from './pages/gl/BillInbox';
 import { JournalFormRoute } from './pages/gl/JournalForm';
 import { BooksPage } from './pages/gl/Books';
 import { TemplatesPage } from './pages/gl/Templates';
@@ -135,6 +137,8 @@ export function App() {
   // เข้าระบบ/เปิดครั้งแรกของแท็บที่หน้าแรก "/" → หน้าเลือกโปรแกรมก่อนเสมอ (ลิงก์ตรงไปหน้าอื่นของ Buddy เปิดหน้านั้นเลย)
   if (me.company && loc.pathname === '/' && !enteredBuddy()) return <Navigate to="/hub" replace />;
   if (loc.pathname === '/hub' && me.company) return <><Presence /><HubPage /><Toasts /></>;
+  // กล่องบิล หน้ามือถือ (เจ้าของ 13/12/2569): เต็มจอ ไม่มีเมนูบัญชี — ทุกคนที่เข้าระบบถ่ายบิลส่งได้
+  if (loc.pathname === '/bills' && me.company) return <><Presence /><BillSnapPage /><Toasts /></>;
   // หน้าพิมพ์แยก (เปิดจากปุ่ม "เปิดหน้าพิมพ์ในแท็บใหม่"): เอกสารอย่างเดียว ไม่มีเมนู
   const pm = /^\/print\/(doc|journal)\/([0-9a-f-]{36})$/.exec(loc.pathname);
   if (pm) {
@@ -268,6 +272,7 @@ function Shell() {
           <Route path="/gl/journals/new" element={<JournalFormRoute />} />
           <Route path="/gl/journals/import" element={<JournalImportPage />} />
           <Route path="/gl/journals/ai-read" element={<JournalAiReadPage />} />
+          <Route path="/gl/journals/bills" element={<BillInboxPage />} />
           <Route path="/gl/journals/:id" element={<JournalFormRoute />} />
           <Route path="/gl/books" element={<BooksPage />} />
           <Route path="/gl/templates" element={<TemplatesPage />} />

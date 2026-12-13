@@ -15,6 +15,7 @@ import { branchOf } from '../docs/payments.js';
 import { createJournal, periodFor, updateJournal } from './journals.js';
 import { addManualVat } from '../vat.js';
 import { saveWht } from '../wht.js';
+import { postBillToJournal } from '../bill-inbox.js';
 
 /**
  * นำเข้าใบสำคัญจาก Excel (เจ้าของ 17/11/2569 ขั้นที่ 1) — ลงบัญชีด้วย createJournal เดียวกับหน้าจอสมุดรายวัน
@@ -40,7 +41,7 @@ type Existing = { id: string; voucher_no: string; voucher_date: string; journal_
   source_header_id: string | null; source_module: string | null; source_system: string | null; total_debit: string };
 
 export async function importJournals(db: Db, a: Ctx, vouchers: JournalImportVoucher[], parseErrors: ImportIssue[], commit: boolean,
-  opt: { actions?: Record<string, JournalImportAction>; hasTax?: boolean } = {}) {
+  opt: { actions?: Record<string, JournalImportAction>; hasTax?: boolean; inbox?: Record<string, string> } = {}) {
   const issues: ImportIssue[] = [...parseErrors];
   const actions = opt.actions ?? {};
   const up = (xs: Array<string | null>) => [...new Set(xs.filter((x): x is string => !!x).map((x) => x.toUpperCase()))];
@@ -188,6 +189,9 @@ export async function importJournals(db: Db, a: Ctx, vouchers: JournalImportVouc
         jid = j.id; jno = j.voucher_no;
       }
       if (!x.overwrite || opt.hasTax) await addTaxes(db, a, x, jid);
+      // กล่องบิล (เจ้าของ 13/12/2569): บิลของกลุ่มนี้ → ลงแล้ว + ไฟล์ย้ายไปเป็นไฟล์แนบของใบสำคัญ (ตรวจแฟ้ม = ถอยกลับพร้อมกัน)
+      const inboxId = opt.inbox?.[x.v.group];
+      if (inboxId) await postBillToJournal(db, a, inboxId, jid, jno);
       x.r.voucher_no = commit || x.overwrite || x.r.voucher_no ? jno : null;
       if (commit) x.r.status = x.overwrite ? 'overwritten' : 'created';
       await sql`RELEASE SAVEPOINT journal_import`.execute(db);
@@ -250,6 +254,8 @@ const importBody = z.object({
   actions: z.record(z.string().max(80), z.enum(['skip', 'overwrite', 'new'])).optional(),
   /** ให้ AI จัดรูปแบบ Excel (HANDOFF 168): การจับคู่คอลัมน์ที่ผู้ใช้ยืนยัน · เลขที่บัญชีที่ยอมรับจากคำแนะนำ (แถว → เลขที่บัญชี) */
   mapping: mappingBody.optional(), codes: codesBody,
+  /** กล่องบิล: เลขที่กลุ่มในแฟ้ม → บิลในกล่อง (หน้า AI อ่านบิลส่งมา) */
+  inbox: z.record(z.string().max(20), z.string().uuid()).optional(),
 });
 
 export function journalImportRoutes(app: FastifyInstance, db: Db) {
@@ -330,7 +336,7 @@ export function journalImportRoutes(app: FastifyInstance, db: Db) {
     const rows = tf.table;
     const { vouchers, errors, hasTax } = mapJournalImport(rows, co.year_system as YearSystem);
     if (Object.values(b.actions ?? {}).includes('overwrite') && !(await allowedFor(db, a, 'GL.JNL', 'edit')).allowed) throw forbidden('ไม่มีสิทธิ์แก้ไขใบสำคัญ — เลือก "สร้างเป็นเอกสารใหม่" หรือ "ไม่นำเข้า" แทน "ทับเอกสารเดิม"');
-    const r = await importJournals(db, a, vouchers, errors, b.commit, { actions: b.actions, hasTax });
+    const r = await importJournals(db, a, vouchers, errors, b.commit, { actions: b.actions, hasTax, inbox: b.inbox });
     const saved = r.vouchers.filter((x) => x.status === 'created' || x.status === 'overwritten');
     if (b.commit) await logActivity(db, a, { module: 'GL', action: 'IMPORT', docNo: saved[0]?.voucher_no ?? null, detail: { file: b.file_name, created: saved.filter((x) => x.status === 'created').length,
       overwritten: saved.filter((x) => x.status === 'overwritten').map((x) => x.voucher_no), skipped: r.vouchers.filter((x) => x.status === 'skipped').length, first: saved[0]?.voucher_no, last: saved.at(-1)?.voucher_no, mapped: tf.mapped, codes: Object.keys(b.codes ?? {}).length } });

@@ -93,6 +93,9 @@ export function HubPage() {
           </label>
         )}
         <ErrorBox error={q.error} />
+        {/* กล่องบิล (เจ้าของ 13/12/2569): ทุกคนที่เข้าบริษัทแล้วถ่ายบิลส่งให้ฝ่ายบัญชีได้ */}
+        {me?.company && <button type="button" className="landing-bills" onClick={() => nav('/bills')}>
+          <span aria-hidden="true">📷</span><span><b>ถ่ายบิลส่งเข้ากล่องบิล</b><small>ถ่ายใบเสร็จ/บิลด้วยมือถือ เก็บเข้าโฟลเดอร์ตามเดือนและหมวด ให้ฝ่ายบัญชีให้ AI ลงบัญชีต่อ</small></span></button>}
         {!me?.company && !me?.companies.length && <div className="landing-note">ยังไม่ได้รับสิทธิ์เข้าบริษัทใด — ให้ผู้ดูแลระบบกำหนด "บริษัทที่เข้าได้" ที่ อื่น ๆ › ผู้ใช้งานและสิทธิ์</div>}
         {d && <div className="landing-grid">
           {cards.map((x) => {

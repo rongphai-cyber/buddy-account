@@ -46,6 +46,7 @@ import { whtRoutes } from './modules/wht.js';
 import { vatRoutes } from './modules/vat.js';
 import { taxFilingRoutes } from './modules/tax-filing.js';
 import { stdTextRoutes } from './modules/std-text.js';
+import { billInboxRoutes } from './modules/bill-inbox.js';
 import { accountRuleRoutes } from './modules/account-rules.js';
 import { stockRoutes } from './modules/stock.js';
 import { partyMovementRoutes } from './modules/party-movements.js';
@@ -197,6 +198,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   vatRoutes(app, db);
   taxFilingRoutes(app, db);
   stdTextRoutes(app, db);
+  billInboxRoutes(app, db);
   accountRuleRoutes(app, db);
   stockRoutes(app, db);
   stockDocRoutes(app, db);

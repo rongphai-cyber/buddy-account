@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { sql } from 'kysely';
 import { z } from 'zod';
@@ -36,6 +36,46 @@ export const ATTACH_TYPES = Object.keys(TYPES);
 const KIND_TEXT = 'PDF รูป (JPG PNG WEBP) Excel Word หรือ CSV';
 const INLINE = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
 const mb = (n: number) => (n / 1024 / 1024).toFixed(1);
+
+/**
+ * ตรวจไฟล์ที่ส่งมา (ชนิด ขนาด ไบต์แรก) แล้วเตรียมเก็บ: ไฟล์ที่ยังบีบได้ (PDF ข้อความ Excel/Word รุ่นเก่า CSV) → gzip ถ้าเล็กลงอย่างน้อย 10%
+ * ใช้ร่วมกับกล่องบิล (bill-inbox.ts) — allow = ชนิดที่รับ
+ */
+export function prepareUpload(b: { name: string; mime: string; data: string }, allow: string[] = ATTACH_TYPES, kindText = KIND_TEXT) {
+  const mime = b.mime.toLowerCase();
+  const t = allow.includes(mime) ? TYPES[mime] : undefined;
+  if (!t) throw badRequest(`แนบได้เฉพาะ ${kindText}`);
+  const body = Buffer.from(b.data, 'base64');
+  if (!body.length) throw badRequest('ไฟล์ว่าง — เลือกไฟล์ใหม่');
+  if (body.length > MAX_ATTACH_BYTES) throw badRequest(`ไฟล์ใหญ่เกิน ${mb(MAX_ATTACH_BYTES)} MB (ไฟล์นี้ ${mb(body.length)} MB) — ย่อหรือแบ่งไฟล์ก่อนแนบ`);
+  if (!t.magic(body)) throw badRequest(`ไฟล์ "${b.name}" ไม่ใช่ ${t.ext.toUpperCase()} จริง — เปิดไฟล์ตรวจ แล้วบันทึกใหม่เป็น ${kindText}`);
+  let stored = body, encoding: string | null = null;
+  if (!t.packed) { const z9 = gzipSync(body, { level: 9 }); if (z9.length <= body.length * 0.9) { stored = z9; encoding = 'gzip'; } }
+  return { body, stored, encoding, mime };
+}
+
+/** อ่านไฟล์ที่เก็บไว้ (R2 หรือช่อง data) แล้วคลาย gzip */
+export async function loadStored(companyId: string, r: { encoding: string | null; data: string; storage_key: string | null }): Promise<Buffer | null> {
+  let body: Buffer;
+  if (r.storage_key) {
+    const f = await scopedStore(fileStore(), companyId).get(r.storage_key);
+    if (!f) return null;
+    body = f.body;
+  } else body = Buffer.from(r.data, 'base64');
+  return r.encoding === 'gzip' ? gunzipSync(body) : body;
+}
+
+/** หัวข้อการส่งไฟล์ให้เบราว์เซอร์: PDF/รูป เปิดในเบราว์เซอร์ อื่น ๆ ดาวน์โหลด · รูปกันสคริปต์ทุกชนิด */
+export function fileHeaders(reply: FastifyReply, r: { name: string; mime: string }, download: boolean) {
+  const how = INLINE.has(r.mime) && !download ? 'inline' : 'attachment';
+  const ascii = r.name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
+  reply.header('content-type', r.mime)
+    .header('content-disposition', `${how}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(r.name)}`)
+    .header('x-content-type-options', 'nosniff')
+    .header('cache-control', 'private, max-age=300');
+  // PDF: ใช้ตัวเปิด PDF ของเบราว์เซอร์ (sandbox ทำให้ Chrome ไม่แสดง PDF)
+  if (r.mime.startsWith('image/')) reply.header('content-security-policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
+}
 
 const params = z.object({ kind: z.enum(['doc', 'journal', 'filing']), id: z.string().uuid() });
 const fileParams = params.extend({ fileId: z.string().uuid() });
@@ -81,18 +121,9 @@ export function attachmentRoutes(app: FastifyInstance, db: Db) {
       data: z.string().min(1, 'ไฟล์ว่าง').max(Math.ceil(MAX_ATTACH_BYTES * 4 / 3) + 16, `ไฟล์ใหญ่เกิน ${mb(MAX_ATTACH_BYTES)} MB — ย่อหรือแบ่งไฟล์ก่อนแนบ`).regex(/^[A-Za-z0-9+/=]+$/, 'ข้อมูลไฟล์ไม่ถูกต้อง — เลือกไฟล์ใหม่'),
       original_bytes: z.number().int().min(0).max(200 * 1024 * 1024).optional(),
     }), req.body);
-    const t = TYPES[b.mime.toLowerCase()];
-    if (!t) throw badRequest(`แนบได้เฉพาะ ${KIND_TEXT}`);
-    const body = Buffer.from(b.data, 'base64');
-    if (!body.length) throw badRequest('ไฟล์ว่าง — เลือกไฟล์ใหม่');
-    if (body.length > MAX_ATTACH_BYTES) throw badRequest(`ไฟล์ใหญ่เกิน ${mb(MAX_ATTACH_BYTES)} MB (ไฟล์นี้ ${mb(body.length)} MB) — ย่อหรือแบ่งไฟล์ก่อนแนบ`);
-    if (!t.magic(body)) throw badRequest(`ไฟล์ "${b.name}" ไม่ใช่ ${t.ext.toUpperCase()} จริง — เปิดไฟล์ตรวจ แล้วบันทึกใหม่เป็น ${KIND_TEXT}`);
+    const { body, stored, encoding, mime } = prepareUpload(b);
     const parent = await parentOf(a.companyId, p.kind, p.id);
     editable(parent);
-    // ไฟล์ที่ยังบีบได้ (PDF ข้อความ Excel/Word รุ่นเก่า CSV) → gzip ถ้าเล็กลงอย่างน้อย 10%
-    let stored = body, encoding: string | null = null;
-    if (!t.packed) { const z9 = gzipSync(body, { level: 9 }); if (z9.length <= body.length * 0.9) { stored = z9; encoding = 'gzip'; } }
-    const mime = b.mime.toLowerCase();
     let key: string | null = null;
     if (offloadFiles()) { key = fileKey(a.companyId, 'attachment', mime); await fileStore().put(key, stored, encoding ? 'application/gzip' : mime); }
     try {
@@ -121,21 +152,9 @@ export function attachmentRoutes(app: FastifyInstance, db: Db) {
     const r = (await sql<{ name: string; mime: string; encoding: string | null; data: string; storage_key: string | null }>`SELECT name, mime, encoding, data, storage_key FROM doc_attachment
         WHERE id = ${p.fileId} AND company_id = ${a.companyId} AND ${col(p.kind)} = ${p.id} AND deleted_at IS NULL`.execute(db)).rows[0];
     if (!r) throw notFound('ไฟล์แนบ');
-    let body: Buffer;
-    if (r.storage_key) {
-      const f = await scopedStore(fileStore(), a.companyId).get(r.storage_key);
-      if (!f) throw notFound('ไฟล์แนบ');
-      body = f.body;
-    } else body = Buffer.from(r.data, 'base64');
-    if (r.encoding === 'gzip') body = gunzipSync(body);
-    const how = INLINE.has(r.mime) && q.download === undefined ? 'inline' : 'attachment';
-    const ascii = r.name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
-    reply.header('content-type', r.mime)
-      .header('content-disposition', `${how}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(r.name)}`)
-      .header('x-content-type-options', 'nosniff')
-      .header('cache-control', 'private, max-age=300');
-    // รูป: กันสคริปต์ทุกชนิด · PDF: ใช้ตัวเปิด PDF ของเบราว์เซอร์ (sandbox ทำให้ Chrome ไม่แสดง PDF)
-    if (r.mime.startsWith('image/')) reply.header('content-security-policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
+    const body = await loadStored(a.companyId, r);
+    if (!body) throw notFound('ไฟล์แนบ');
+    fileHeaders(reply, r, q.download !== undefined);
     return body;
   });
 

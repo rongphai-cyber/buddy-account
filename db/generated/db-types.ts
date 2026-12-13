@@ -1408,6 +1408,90 @@ export interface GlAccountRuleTable {
   /** เครื่องที่สร้างแถวนี้ */
   origin_device_id: Gen<string | null>;
 }
+/** หมวดของกล่องบิล (เจ้าของ 13/12/2569 "ถ่ายรูปบิลจากมือถือ … สะสมเข้า Folder แต่ละหมวด แต่ละเดือน เพื่อนำลงบัญชีโดย AI") — โฟลเดอร์ที่ผู้ถ่ายเลือก · สมุด/บัญชีที่จ่ายตั้งต้นเมื่อให้ AI ลงบัญชี */
+export interface GlBillCategoryTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** รหัสหมวด */
+  code: string;
+  /** ชื่อหมวด เช่น ค่าน้ำมัน ค่ารับรอง */
+  name_th: string;
+  /** ชื่อภาษาอังกฤษ */
+  name_en: Gen<string | null>;
+  /** ไอคอน (อีโมจิ) บนปุ่มหมวดในมือถือ */
+  icon: Gen<string | null>;
+  /** สมุดรายวันที่ลง (ตั้งต้นเมื่อให้ AI อ่าน) */
+  journal_book_id: Gen<string | null>;
+  /** บัญชีที่จ่าย (เครดิต) ตั้งต้น เช่น เงินสดย่อย */
+  credit_account_id: Gen<string | null>;
+  /** ลำดับแสดง */
+  sort: Gen<number>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** กล่องบิล: รูป/PDF บิลที่ผู้ใช้ถ่ายจากมือถือรอลงบัญชี (เจ้าของ 13/12/2569) — ทุกคนที่เข้าระบบส่งได้ เห็นเฉพาะของตัวเอง · ฝ่ายบัญชีเห็นทั้งหมดตามเดือน×หมวด แล้วให้ AI อ่านลงสมุดรายวัน · ลงแล้วไฟล์ย้ายไปเป็นไฟล์แนบของใบสำคัญ (attachment_id) */
+export interface GlBillInboxTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** หมวด (โฟลเดอร์) */
+  category_id: Gen<string | null>;
+  /** เดือนของบิล (วันที่ 1 ของเดือน) */
+  bill_month: string;
+  /** ยอดเงินที่ผู้ถ่ายใส่ (ไม่บังคับ) */
+  amount: Gen<string | null>;
+  /** หมายเหตุของผู้ถ่าย */
+  note: Gen<string | null>;
+  /** ชื่อไฟล์ */
+  name: string;
+  /** ชนิดไฟล์ image/jpeg image/png image/webp application/pdf */
+  mime: string;
+  /** ขนาดไฟล์ก่อนย่อ (ไบต์) */
+  original_bytes: number;
+  /** ขนาดที่เก็บ (ไบต์) */
+  bytes: number;
+  /** gzip = เก็บแบบบีบอัด · ว่าง = เก็บตามเดิม */
+  encoding: Gen<string | null>;
+  /** ไฟล์ (base64) — ว่างเมื่ออยู่ในที่เก็บไฟล์ หรือย้ายไปเป็นไฟล์แนบแล้ว */
+  data: Gen<string>;
+  /** ที่อยู่ไฟล์ใน R2 <company_id>/attachment/<uuid>.<ext> — ว่าง = อยู่ในช่อง data หรือย้ายไปไฟล์แนบแล้ว */
+  storage_key: Gen<string | null>;
+  /** W=รอลงบัญชี P=ลงบัญชีแล้ว X=ไม่ใช้ */
+  status: Gen<string>;
+  /** ใบสำคัญที่ลงบัญชีบิลนี้ */
+  journal_id: Gen<string | null>;
+  /** ไฟล์แนบของใบสำคัญ (ไฟล์ย้ายไปแล้ว) */
+  attachment_id: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
 /** ประเภทรายการ → สมุดรายวันที่ใช้ลงบัญชี */
 export interface GlJournalRouteTable {
   /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
@@ -5932,6 +6016,8 @@ export interface DB {
   gl_journal_book: GlJournalBookTable;
   gl_default_account: GlDefaultAccountTable;
   gl_account_rule: GlAccountRuleTable;
+  gl_bill_category: GlBillCategoryTable;
+  gl_bill_inbox: GlBillInboxTable;
   gl_journal_route: GlJournalRouteTable;
   gl_posting_rule: GlPostingRuleTable;
   gl_template: GlTemplateTable;

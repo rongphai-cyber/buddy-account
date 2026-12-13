@@ -166,7 +166,9 @@ async function copyStoredFiles(tx: Db, fromId: string, toId: string) {
 
 /** ตารางของบริษัทที่ไม่คัดลอกเมื่อคัดลอกทั้งหมด: บันทึกเหตุการณ์ (ห้ามแก้) คิวซิงก์ การเข้าระบบ สิทธิ์ผู้ใช้ (ให้แบบสร้างบริษัทใหม่) เครื่องสาขา กุญแจ/ความลับ การใช้ AI คำขอ PDPA สถานะเชื่อมต่อระบบอื่น */
 export const CLONE_SKIP = new Set(['sys_activity_log', 'sync_change_log', 'sync_inbox', 'sync_conflict', 'sys_session', 'sys_api_key', 'sys_secret', 'sys_company', 'sys_user_company', 'sys_permission',
-  'sys_device', 'sys_ai_usage', 'sys_pdpa_request', 'sys_source_status']);
+  'sys_device', 'sys_ai_usage', 'sys_pdpa_request', 'sys_source_status',
+  // กล่องบิล: รูปบิลที่รอลงบัญชีของบริษัทเดิม (งานค้าง ไม่ใช่ข้อมูลบัญชี) — หมวดคัดลอกไปด้วย
+  'gl_bill_inbox']);
 export async function cloneTables(tx: Db) {
   return (await sql<{ t: string }>`SELECT c.table_name AS t FROM information_schema.columns c JOIN information_schema.tables x ON x.table_name = c.table_name AND x.table_schema = c.table_schema
       WHERE c.table_schema = 'public' AND c.column_name = 'company_id' AND x.table_type = 'BASE TABLE' ORDER BY c.table_name`.execute(tx)).rows.map((r) => r.t).filter((t) => !CLONE_SKIP.has(t));

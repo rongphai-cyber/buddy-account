@@ -306,6 +306,8 @@ export const VIEWER_OWN_ACCOUNT_ROUTES = [
   'POST /api/v1/backup/verify', 'POST /api/v1/rpt/:code/run',
   // HANDOFF 215: ส่งออก Excel จากหน้ารายการ — อ่านอย่างเดียว (ตรวจสิทธิ์พิมพ์ของเมนูหน้าจอ + สิทธิ์อ่านของ API รายการในตัว API)
   'POST /api/v1/list-export',
+  // กล่องบิล (เจ้าของ 13/12/2569 "ใครก็ได้ที่ login"): ผู้ใช้ดูอย่างเดียวก็ถ่ายบิลส่งเข้ากล่อง/ลบบิลที่ตัวเองส่งผิดได้ — ไม่แตะบัญชี (ลงบัญชีต้องมีสิทธิ์สมุดรายวัน)
+  'POST /api/v1/bill-inbox', 'DELETE /api/v1/bill-inbox/:id',
 ];
 /** ตัวอย่างการลงบัญชีก่อนบันทึก: เรียกฟังก์ชันบันทึกจริงใน SAVEPOINT แล้วถอยกลับทั้งหมด (docs/preview.ts) — ไม่มีอะไรถูกบันทึก */
 export const POSTING_PREVIEW = /\/posting-preview$/;
@@ -379,6 +381,10 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/gl/books': LOOKUP, 'POST /api/v1/gl/books': M('GL.BOOK', 'add'), 'PUT /api/v1/gl/books/:id': M('GL.BOOK', 'edit'),
   'GET /api/v1/gl/journals': M('GL.JNL', 'read'), 'GET /api/v1/gl/journals/:id': M('GL.JNL', 'read'), 'GET /api/v1/gl/journals-next-no': M('GL.JNL', 'read'), 'GET /api/v1/gl/journal-last-description': M('GL.JNL', 'read'),
   // คำอธิบายมาตรฐานต่อหน้าจอ (เจ้าของ 10/12/2569) — ตอนนี้ใช้ในสมุดรายวัน
+  // กล่องบิล (เจ้าของ 13/12/2569 "ใครก็ได้ที่ login" ถ่ายบิลส่งเข้ากล่อง): ส่ง/ดู/ลบบิลของตัวเอง = ผู้ใช้ทุกคน · โฟลเดอร์ทั้งบริษัทและหมวด = สิทธิ์สมุดรายวัน
+  'GET /api/v1/bill-inbox/categories': LOOKUP, 'GET /api/v1/bill-inbox/mine': LOOKUP, 'POST /api/v1/bill-inbox': LOOKUP, 'DELETE /api/v1/bill-inbox/:id': LOOKUP, 'GET /api/v1/bill-inbox/:id/file': LOOKUP,
+  'GET /api/v1/bill-inbox/summary': M('GL.JNL', 'read'), 'GET /api/v1/bill-inbox': M('GL.JNL', 'read'), 'PUT /api/v1/bill-inbox/:id': M('GL.JNL', 'add'),
+  'POST /api/v1/bill-inbox/categories': M('GL.JNL', 'add'), 'PUT /api/v1/bill-inbox/categories/:id': M('GL.JNL', 'add'), 'DELETE /api/v1/bill-inbox/categories/:id': M('GL.JNL', 'add'),
   'GET /api/v1/std-texts': M('GL.JNL', 'read'), 'POST /api/v1/std-texts': M('GL.JNL', 'add'), 'DELETE /api/v1/std-texts/:id': M('GL.JNL', 'add'),
   'POST /api/v1/gl/journals': M('GL.JNL', 'add'), 'PUT /api/v1/gl/journals/:id': M('GL.JNL', 'edit'), 'POST /api/v1/gl/journals/:id/cancel': M('GL.JNL', 'cancel'),
   'GET /api/v1/gl/opening': M('GL.OB', 'read'), 'PUT /api/v1/gl/opening': M('GL.OB', 'edit'),

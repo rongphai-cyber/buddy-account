@@ -35,7 +35,7 @@ export function useAttachTab(kind: AttachKind, id: string | null | undefined) {
 }
 
 /** รูป → ย่อด้านยาวไม่เกิน 2000 px เป็น JPEG (พื้นขาว) · ใช้ไฟล์เดิมถ้าย่อแล้วไม่เล็กลง */
-async function shrinkImage(file: File): Promise<{ blob: Blob; name: string; mime: string }> {
+export async function shrinkImage(file: File): Promise<{ blob: Blob; name: string; mime: string }> {
   try {
     const bmp = await createImageBitmap(file);
     const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
@@ -50,7 +50,7 @@ async function shrinkImage(file: File): Promise<{ blob: Blob; name: string; mime
   return { blob: file, name: file.name, mime: EXT_MIME[extOf(file.name)] ?? file.type };
 }
 
-const base64Of = (b: Blob) => new Promise<string>((ok, bad) => {
+export const base64Of = (b: Blob) => new Promise<string>((ok, bad) => {
   const r = new FileReader();
   r.onload = () => ok(String(r.result).replace(/^data:[^,]*,/, ''));
   r.onerror = () => bad(new Error(READ_FAIL));

@@ -9,5 +9,8 @@
   "start_url": "/",
   "theme_color": "#2F2D77",
   "background_color": "#ffffff",
-  "display": "standalone"
+  "display": "standalone",
+  "shortcuts": [
+    { "name": "ถ่ายบิลส่งเข้ากล่องบิล", "short_name": "ถ่ายบิล", "url": "/bills", "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }] }
+  ]
 }

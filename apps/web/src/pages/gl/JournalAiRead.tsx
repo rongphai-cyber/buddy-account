@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ACCOUNT_RULE_LABEL, billToJournalRows, d, formatDate, supplierCore, todayIso, type AccountHint, type AccountRuleType, type AiJournalResult } from '@buddy/core';
 import { api, type Book } from '../../api';
@@ -8,12 +8,13 @@ import { ErrorBox, KeyHints, Modal, Money, PageHead, Pill, toast, useHotkeys, us
 import { AccountCell, useAccounts } from '../../components/AccountCell';
 import type { AiBillResult } from '../../components/AiBill';
 import { checkOllama, localOcrOn, readBillLocally } from '../../localOcr';
+import type { InboxHandoff } from './BillInbox';
 
 type Res = AiBillResult & { seller_check?: { status: string } };
 type Status = 'wait' | 'reading' | 'ok' | 'error';
 /** ที่มาของเลขที่บัญชีในบรรทัด: user = ผู้ใช้เลือกเอง (ไม่ทับ) · rule = แนวทางที่สอนไว้ · ai = รหัสที่ AI/ประวัติเอกสารซื้อแนะนำ · history = ประวัติใบสำคัญ */
 type Src = 'user' | 'rule' | 'ai' | 'history' | null;
-type Item = { key: string; file: File; url: string; status: Status; res?: Res; accounts: Array<string | null>; src: Src[]; hints: Array<AccountHint | null>; include: boolean; err?: string; vatReg?: boolean; flags: string[] };
+type Item = { key: string; file: File; url: string; inboxId?: string; status: Status; res?: Res; accounts: Array<string | null>; src: Src[]; hints: Array<AccountHint | null>; include: boolean; err?: string; vatReg?: boolean; flags: string[] };
 type Rule = { id: string; match_type: AccountRuleType; match_text: string; account_id: string; account_no: string; account_name: string; note: string | null };
 type Teach = { type: AccountRuleType; text: string; account_id: string | null; note: string; tax: string; name: string; word: string };
 
@@ -56,6 +57,29 @@ export function JournalAiReadPage() {
   const [cost, setCost] = useState(d(0));
   const stop = useRef(false);
   useEffect(() => () => items.forEach((x) => URL.revokeObjectURL(x.url)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // กล่องบิล (เจ้าของ 13/12/2569): หน้ากล่องบิลส่งบิลที่รอลงบัญชี + สมุด/บัญชีที่จ่ายของหมวดมา → ดึงไฟล์จากกล่องบิลเข้ารายการ
+  const handed = (useLocation().state as InboxHandoff | null) ?? null;
+  const tookInbox = useRef(false);
+  useEffect(() => {
+    if (!handed?.inbox?.length || tookInbox.current) return;
+    tookInbox.current = true;
+    if (handed.book) setBookId(handed.book);
+    void (async () => {
+      setStep(`กำลังดึงบิลจากกล่องบิล ${handed.inbox.length} ใบ…`);
+      const got: Item[] = [];
+      for (const [i, b] of handed.inbox.entries()) {
+        try {
+          const r = await fetch(`/api/v1/bill-inbox/${b.id}/file`, { credentials: 'same-origin' });
+          if (!r.ok) throw new Error(String(r.status));
+          const f = new File([await r.blob()], b.name, { type: b.mime });
+          got.push({ key: `inbox-${b.id}`, file: f, url: URL.createObjectURL(f), inboxId: b.id, status: 'wait', accounts: [], src: [], hints: [], include: true, flags: [] });
+        } catch { toast(`ดึงบิล ${b.name} ไม่ได้ (ใบที่ ${i + 1})`, 'bad'); }
+      }
+      setItems((xs) => [...xs, ...got.filter((g) => !xs.some((x) => x.inboxId === g.inboxId))]);
+      setStep(null);
+    })();
+  }, [handed]);
+  useEffect(() => { if (handed?.credit && book) pickCredit(handed.credit); }, [book?.code]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const noOf = (id: string | null | undefined) => (id ? accts.data?.find((a) => a.id === id)?.account_no ?? '' : '');
   const idOfNo = (no: string | null | undefined) => (no ? accts.data?.find((a) => a.account_no === no)?.id ?? null : null);
@@ -219,7 +243,9 @@ export function JournalAiReadPage() {
     setErr(null);
     try {
       const f = await makeFile();
-      nav('/gl/journals/import', { state: { file: { name: f.file_name, data: `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${f.data}` } } });
+      // บิลจากกล่องบิล: เลขที่กลุ่มในแฟ้ม → บิล (นำเข้าแล้วบิลขึ้น "ลงแล้ว" + ไฟล์ไปเป็นไฟล์แนบของใบสำคัญ)
+      const inbox = Object.fromEntries(chosen.filter((p) => p.x.inboxId && p.r.rows[0]?.group).map((p) => [p.r.rows[0]!.group!, p.x.inboxId!]));
+      nav('/gl/journals/import', { state: { file: { name: f.file_name, data: `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${f.data}` }, inbox } });
     } catch (e) { setErr(e); }
   };
   const ready = chosen.length > 0 && !running && !!creditNo;
@@ -249,6 +275,7 @@ export function JournalAiReadPage() {
         <div className="ti-actions">
           <label className="btn primary-soft">📄 เลือกแฟ้มบิล…<input type="file" multiple accept={MEDIA.join(',')} hidden aria-label="เลือกแฟ้มบิล" onChange={(e) => { add(e.target.files); e.target.value = ''; }} /></label>
           <label className="btn primary-soft">📁 เลือกทั้งโฟลเดอร์…<input type="file" hidden aria-label="เลือกโฟลเดอร์" {...{ webkitdirectory: '', directory: '' }} onChange={(e) => { add(e.target.files); e.target.value = ''; }} /></label>
+          <button onClick={() => nav('/gl/journals/bills')} title="บิลที่ทุกคนถ่ายส่งจากมือถือ แยกโฟลเดอร์ เดือน × หมวด">📥 กล่องบิล</button>
           {can('add') && <button className="primary" disabled={!waiting || running || !ai.data?.available} onClick={() => void readAll()}>🤖 อ่านด้วย AI {waiting ? `${waiting} ใบ` : ''}</button>}
           {running && <button onClick={() => { stop.current = true; }}>■ หยุด</button>}
           {!!items.length && !running && <button onClick={() => { items.forEach((x) => URL.revokeObjectURL(x.url)); setItems([]); setCost(d(0)); }}>ล้างรายการ</button>}

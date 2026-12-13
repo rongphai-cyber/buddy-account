@@ -48,9 +48,9 @@ export function JournalImportPage() {
     if (!f || busy) return;
     setBusy(true); setErr(null);
     try {
-      const r = await api.post<Result>('/api/v1/gl/journal-import', { file_name: f.name, data: f.data, commit, actions: a, ...(m ? { mapping: m } : {}), ...(Object.keys(codes).length ? { codes } : {}) });
+      const r = await api.post<Result>('/api/v1/gl/journal-import', { file_name: f.name, data: f.data, commit, actions: a, ...(m ? { mapping: m } : {}), ...(Object.keys(codes).length ? { codes } : {}), ...(inbox && f === handed ? { inbox } : {}) });
       setRes(r);
-      if (commit) { toast(`นำเข้าใบสำคัญ ${r.import_count} ใบแล้ว`); qc.invalidateQueries({ queryKey: ['journals'] }); }
+      if (commit) { toast(`นำเข้าใบสำคัญ ${r.import_count} ใบแล้ว${inbox && f === handed && Object.keys(inbox).length ? ' — บิลในกล่องบิลขึ้น "ลงแล้ว" และแนบไว้ที่ใบสำคัญ' : ''}`); qc.invalidateQueries({ queryKey: ['journals'] }); qc.invalidateQueries({ queryKey: ['bill-summary'] }); qc.invalidateQueries({ queryKey: ['bill-list'] }); }
     } catch (e) { setErr(e); } finally { setBusy(false); }
   };
   const pick = async (f: File | undefined) => {
@@ -60,7 +60,9 @@ export function JournalImportPage() {
   };
   im.bind((m, c) => run(false, file, acts, m, c));
   // AI อ่านบิลหลายใบ (เจ้าของ 12/12/2569): หน้าอ่านบิลส่งแฟ้มที่สร้างแล้วมาให้ตรวจ/นำเข้าที่นี่ (ขั้นตอนเดียวกับเลือกแฟ้มเอง)
-  const handed = (useLocation().state as { file?: { name: string; data: string } } | null)?.file;
+  const st = useLocation().state as { file?: { name: string; data: string }; inbox?: Record<string, string> } | null;
+  const handed = st?.file;
+  const inbox = st?.inbox;
   const took = useRef(false);
   useEffect(() => {
     if (!handed || took.current) return;

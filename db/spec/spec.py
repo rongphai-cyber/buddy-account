@@ -499,6 +499,33 @@ add(T('gl_account_rule', 'แนวทางลงบัญชีที่ผู
   C('note', 'str200', th='หมายเหตุ เช่น ชื่อผู้ขายตอนสอน'),
 ], uniq=[('company_id','match_type','match_text')]))
 
+add(T('gl_bill_category', 'หมวดของกล่องบิล (เจ้าของ 13/12/2569 "ถ่ายรูปบิลจากมือถือ … สะสมเข้า Folder แต่ละหมวด แต่ละเดือน เพื่อนำลงบัญชีโดย AI") — โฟลเดอร์ที่ผู้ถ่ายเลือก · สมุด/บัญชีที่จ่ายตั้งต้นเมื่อให้ AI ลงบัญชี', 'gl', sync='server', express='(ใหม่)', cols=[
+  C('code', 'code10', nn=True, th='รหัสหมวด'),
+  C('name_th', 'str100', nn=True, th='ชื่อหมวด เช่น ค่าน้ำมัน ค่ารับรอง'),
+  C('name_en', 'str100', th='ชื่อภาษาอังกฤษ'),
+  C('icon', 'str10', th='ไอคอน (อีโมจิ) บนปุ่มหมวดในมือถือ'),
+  lk('journal_book_id', 'gl_journal_book', 'สมุดรายวันที่ลง (ตั้งต้นเมื่อให้ AI อ่าน)'),
+  lk('credit_account_id', 'gl_account', 'บัญชีที่จ่าย (เครดิต) ตั้งต้น เช่น เงินสดย่อย'),
+  C('sort', 'smallint', nn=True, d='0', th='ลำดับแสดง'),
+], uniq=[('company_id','code')]))
+
+add(T('gl_bill_inbox', 'กล่องบิล: รูป/PDF บิลที่ผู้ใช้ถ่ายจากมือถือรอลงบัญชี (เจ้าของ 13/12/2569) — ทุกคนที่เข้าระบบส่งได้ เห็นเฉพาะของตัวเอง · ฝ่ายบัญชีเห็นทั้งหมดตามเดือน×หมวด แล้วให้ AI อ่านลงสมุดรายวัน · ลงแล้วไฟล์ย้ายไปเป็นไฟล์แนบของใบสำคัญ (attachment_id)', 'gl', sync='server', express='(ใหม่)', cols=[
+  lk('category_id', 'gl_bill_category', 'หมวด (โฟลเดอร์)'),
+  C('bill_month', 'date', nn=True, th='เดือนของบิล (วันที่ 1 ของเดือน)'),
+  C('amount', 'money', th='ยอดเงินที่ผู้ถ่ายใส่ (ไม่บังคับ)'),
+  C('note', 'str200', th='หมายเหตุของผู้ถ่าย'),
+  C('name', 'str200', nn=True, th='ชื่อไฟล์'),
+  C('mime', 'str100', nn=True, th='ชนิดไฟล์ image/jpeg image/png image/webp application/pdf'),
+  C('original_bytes', 'int', nn=True, th='ขนาดไฟล์ก่อนย่อ (ไบต์)'),
+  C('bytes', 'int', nn=True, th='ขนาดที่เก็บ (ไบต์)'),
+  C('encoding', 'code10', th='gzip = เก็บแบบบีบอัด · ว่าง = เก็บตามเดิม', chk="encoding IN ('gzip')"),
+  C('data', 'text', nn=True, d="''", th='ไฟล์ (base64) — ว่างเมื่ออยู่ในที่เก็บไฟล์ หรือย้ายไปเป็นไฟล์แนบแล้ว'),
+  C('storage_key', 'str200', th='ที่อยู่ไฟล์ใน R2 <company_id>/attachment/<uuid>.<ext> — ว่าง = อยู่ในช่อง data หรือย้ายไปไฟล์แนบแล้ว'),
+  C('status', 'char1', nn=True, d="'W'", th='W=รอลงบัญชี P=ลงบัญชีแล้ว X=ไม่ใช้', chk="status IN ('W','P','X')"),
+  lk('journal_id', 'gl_journal', 'ใบสำคัญที่ลงบัญชีบิลนี้'),
+  lk('attachment_id', 'doc_attachment', 'ไฟล์แนบของใบสำคัญ (ไฟล์ย้ายไปแล้ว)'),
+], idx=[('company_id','bill_month'), ('journal_id',)]))
+
 add(T('gl_journal_route', 'ประเภทรายการ → สมุดรายวันที่ใช้ลงบัญชี', 'gl', express='ISINFO.*JNL (CRESALJNL, ARRCPJNL …)', cols=[
   C('txn_kind', 'code30', nn=True, th='ประเภทรายการ เช่น CREDIT_SALE AR_RECEIPT PASS_CHEQUE_RCV'),
   lk('journal_book_id', 'gl_journal_book', 'สมุดรายวัน', nn=True),
