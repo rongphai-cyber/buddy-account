@@ -85,6 +85,8 @@ const assetBody = z.object({
   method: z.enum(['0', '1', '2']).default('1'), start_date: isoDate, useful_life_years: z.coerce.number().int().min(0).max(100).nullable().optional().transform((v) => v || null),
   rate: money.nullable().optional().transform((v) => (v && Number(v) ? v : null)), depr_monthly: z.boolean().default(true),
   accum_depr_bf: money.default('0'), accum_bf_date: optDate, manual_depr: money.default('0'), manual_depr_to: optDate,
+  // บันทึกจากหน้าต่างทะเบียนทรัพย์สินหลังบันทึกเอกสาร (เจ้าของ 14/12/2569) — ผูกใบสำคัญที่ซื้อ ใช้เฉพาะตอนเพิ่ม
+  source_journal_id: uuid.nullable().optional(),
 });
 
 /** ทรัพย์สินถาวร (คู่มือบทที่ 19 S-FA-01/02) + กลุ่มบัญชีทรัพย์สิน (บทที่ 5 S-SET-12) */
@@ -141,7 +143,8 @@ export function faRoutes(app: FastifyInstance, db: Db) {
 
   const loadAsset = async (a: Ctx, id: string) => {
     const r = (await sql<AssetRow & Record<string, unknown>>`SELECT ${ASSET_COLS}, a.name_th, a.name_en, a.category_code, a.account_group_id, a.serial_no, a.department_id, a.purchase_date::text AS purchase_date,
-        a.sold_amount, a.status, a.created_at, a.updated_at FROM fa_asset a WHERE a.id = ${id} AND a.company_id = ${a.companyId} AND a.deleted_at IS NULL`.execute(db)).rows[0];
+        a.sold_amount, a.status, a.created_at, a.updated_at, a.source_journal_id, (SELECT j.voucher_no FROM gl_journal j WHERE j.id = a.source_journal_id) AS source_voucher_no
+        FROM fa_asset a WHERE a.id = ${id} AND a.company_id = ${a.companyId} AND a.deleted_at IS NULL`.execute(db)).rows[0];
     if (!r) throw notFound('ทรัพย์สิน');
     return r;
   };
@@ -178,7 +181,9 @@ export function faRoutes(app: FastifyInstance, db: Db) {
     if (why) throw badRequest(why);
     if (d(b.accum_depr_bf).gt(d(b.cost).minus(d(b.salvage_value)))) throw badRequest('ค่าเสื่อมสะสมยกมาต้องไม่เกินราคาทุนหักราคาซาก');
     if (d(b.accum_depr_bf).gt(0) && !b.accum_bf_date) throw badRequest('ป้อนวันที่ของค่าเสื่อมสะสมยกมา (ยอดยกมาครอบคลุมถึงก่อนวันนี้)', [{ field: 'accum_bf_date', message: 'ต้องระบุวันที่' }]);
-    const row = { ...b, code, method, rate: b.rate ?? (b.useful_life_years ? faRate({ rate: null, useful_life_years: b.useful_life_years }).toFixed(2) : null),
+    const { source_journal_id: srcJ, ...rest } = b;
+    if (srcJ && !id && !(await db.selectFrom('gl_journal').select('id').where('id', '=', srcJ).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst())) throw badRequest('ไม่พบใบสำคัญที่ซื้อทรัพย์สินนี้ — ปิดหน้าต่างแล้วลงทะเบียนที่ บัญชี › รายการทรัพย์สิน');
+    const row = { ...rest, code, method, rate: b.rate ?? (b.useful_life_years ? faRate({ rate: null, useful_life_years: b.useful_life_years }).toFixed(2) : null),
       end_date: faEndDate(b.start_date, b.useful_life_years ?? (b.rate ? Math.round(100 / Number(b.rate)) : null)) };
     const dup = await db.selectFrom('fa_asset').select('id').where('company_id', '=', a.companyId).where('code', '=', code).where('deleted_at', 'is', null).executeTakeFirst();
     if (dup && dup.id !== id) throw conflict(`รหัสทรัพย์สิน ${code} มีอยู่แล้ว`);
@@ -188,8 +193,8 @@ export function faRoutes(app: FastifyInstance, db: Db) {
       if (cur.code !== code) throw badRequest('แก้รหัสทรัพย์สินที่นี่ไม่ได้ — ใช้ "เปลี่ยนรหัสทรัพย์สิน"');
       if (cur.sold_date && String(cur.sold_date) < b.start_date) throw badRequest('วันที่เริ่มใช้ต้องไม่หลังวันที่ขาย');
       await db.updateTable('fa_asset').set({ ...row, updated_by: a.userId }).where('id', '=', id).execute();
-    } else id = (await db.insertInto('fa_asset').values({ ...row, company_id: a.companyId, branch_id: a.branchId, status: 'A', created_by: a.userId }).returning('id').executeTakeFirstOrThrow()).id;
-    await logActivity(db, a, { module: 'FA', action: dup ? 'EDIT' : 'ADD', docNo: code, table: 'fa_asset', rowId: id });
+    } else id = (await db.insertInto('fa_asset').values({ ...row, source_journal_id: srcJ ?? null, company_id: a.companyId, branch_id: a.branchId, status: 'A', created_by: a.userId }).returning('id').executeTakeFirstOrThrow()).id;
+    await logActivity(db, a, { module: 'FA', action: dup ? 'EDIT' : 'ADD', docNo: code, table: 'fa_asset', rowId: id, detail: srcJ && !dup ? { source_journal_id: srcJ } : undefined });
     return { id, code };
   }
   registerMasterSaver(app, 'asset', { body: assetBody, save: saveAsset as never });   // นำเข้า Excel (HANDOFF 173)

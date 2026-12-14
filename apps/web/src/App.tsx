@@ -1,4 +1,5 @@
 import { ConflictHost, confirmLeave, UnsavedHost } from './unsaved';
+import { FaRegisterHost } from './components/FaRegister';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PrintPage } from './components/DocPrint';
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -145,7 +146,7 @@ export function App() {
     const sp = new URLSearchParams(loc.search), lg = sp.get('lang');
     return <><Presence /><PrintPage kind={pm[1] as 'doc' | 'journal'} id={pm[2]!} slot={Number(sp.get('slot')) || 1} lang={lg === 'th' || lg === 'en' ? lg : null} /><Toasts /></>;
   }
-  return <><Presence /><Shell /><AuxTools /><Toasts /><UnsavedHost /><ConflictHost /></>;
+  return <><Presence /><Shell /><AuxTools /><Toasts /><UnsavedHost /><ConflictHost /><FaRegisterHost /></>;
 }
 
 /** ผู้ใช้เฉพาะหน้าเปิดโปรแกรม: การ์ดโปรแกรมที่ได้รับสิทธิ์ + รหัสผ่าน/ยืนยันตัวตน (ที่อยู่อื่นทั้งหมด = หน้าเปิดโปรแกรม) */

@@ -13,6 +13,7 @@ import { AddWrap } from '../../components/AddWrap';
 import { ImportExcelButton } from '../../components/ImportExcelButton';
 import { confirmLeave, useUnsaved } from '../../unsaved';
 import { ListExportButton } from '../../components/ListExport';
+import { FaRegisterDialog, type RegisterLine } from '../../components/FaRegister';
 
 interface Group { id: string; code: string; name_th: string; name_en: string | null; asset_account_id: string | null; depr_expense_account_id: string | null; accum_depr_account_id: string | null; asset_count: number }
 interface Row { id: string; code: string; name_th: string; category_code: string | null; group_code: string; purchase_date: string; cost: string; method: string; rate: string | null; status: string; sold_date: string | null; is_depreciable: boolean; accumulated: string; book_value: string }
@@ -21,7 +22,7 @@ interface Detail {
   id: string; code: string; name_th: string; name_en: string | null; category_code: string | null; account_group_id: string; serial_no: string | null; department_id: string | null;
   is_depreciable: boolean; purchase_date: string; cost: string; salvage_value: string; method: string; start_date: string; useful_life_years: number | null; rate: string | null; end_date: string | null;
   depr_monthly: boolean; accum_depr_bf: string; accum_bf_date: string | null; manual_depr: string; manual_depr_to: string | null; sold_date: string | null; sold_amount: string | null; status: string;
-  annual: string; accumulated: string; book_value: string; gain_loss: string | null; schedule: Array<{ fiscal_year: string; start: string; end: string; projected?: boolean; acc_before: string; total: string; months: Month[] }>;
+  annual: string; accumulated: string; book_value: string; gain_loss: string | null; source_journal_id?: string | null; source_voucher_no?: string | null; schedule: Array<{ fiscal_year: string; start: string; end: string; projected?: boolean; acc_before: string; total: string; months: Month[] }>;
 }
 const METHOD: Record<string, string> = { '0': 'ไม่คิดค่าเสื่อม', '1': 'วิธีเส้นตรง', '2': 'วิธีลดยอด' };
 const num = (v: unknown) => (v === null || v === undefined || v === '' ? '' : d(String(v)).toString());
@@ -37,6 +38,10 @@ export function AssetsPage() {
   const [status, setStatus] = useState<'all' | 'A' | 'S'>('A');
   const list = useQuery({ queryKey: ['fa-assets', q, status], queryFn: () => api.get<Row[]>('/api/v1/fa/assets', { q, status }) });
   useHotkeys({ Insert: can('add') ? () => nav('/fa/assets/new') : undefined }, []);
+  // บรรทัดที่ลงบัญชีที่ดิน อาคารและอุปกรณ์แล้วยังไม่ลงทะเบียน (เจ้าของ 14/12/2569 — กด Esc ข้ามจากหน้าต่างหลังบันทึกเอกสาร มาลงภายหลังที่นี่)
+  const pending = useQuery({ queryKey: ['fa-register-lines', 'all'], enabled: can('add'), queryFn: () => api.get<{ lines: RegisterLine[] }>('/api/v1/fa/register-lines') });
+  const [pendOpen, setPendOpen] = useState(false);
+  const pendN = pending.data?.lines.length ?? 0;
   const rows = list.data ?? [];
   const tot = (k: 'cost' | 'accumulated' | 'book_value') => rows.reduce((s, r) => s.plus(d(r[k])), d(0)).toFixed(2);
   return (
@@ -46,6 +51,7 @@ export function AssetsPage() {
           cols={[{ key: 'code', label: 'รหัส' }, { key: 'name_th', label: 'ชื่อทรัพย์สิน' }, { key: 'category_code', label: 'หมวด', optional: true }, { key: 'group_code', label: 'กลุ่มบัญชี' }, { key: 'purchase_date', label: 'วันที่ซื้อ', type: 'date' },
             { key: 'method', label: 'วิธี' }, { key: 'rate', label: 'อัตรา %', type: 'qty', optional: true }, { key: 'cost', label: 'ราคาทุน', type: 'money' }, { key: 'accumulated', label: 'ค่าเสื่อมสะสม', type: 'money' }, { key: 'book_value', label: 'มูลค่าตามบัญชี', type: 'money' },
             { key: 'sold_date', label: 'วันที่ขาย/ตัดจำหน่าย', type: 'date', optional: true }, { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'S' ? 'ขาย/ตัดจำหน่ายแล้ว' : 'ใช้งานอยู่') }]} />
+          {pendN > 0 && <button onClick={() => setPendOpen(true)} title="บรรทัดในใบสำคัญที่ลงบัญชีที่ดิน อาคารและอุปกรณ์แล้ว แต่ยังไม่ได้ลงทะเบียนทรัพย์สิน">รอลงทะเบียน <span className="badge">{pendN.toLocaleString()}</span></button>}
           {can('add') && <button className="primary" onClick={() => nav('/fa/assets/new')}>+ เพิ่มทรัพย์สิน <kbd>Ins</kbd></button>}<ImportExcelButton master="fa-assets" menu="FA.ASSET" label="ทรัพย์สิน" /></>} />
       <div className="toolbar">
         <input type="search" autoFocus placeholder="ค้นหารหัส ชื่อ หรือเลขทะเบียน" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหา" />
@@ -69,6 +75,7 @@ export function AssetsPage() {
         </table>
       </div>
       <KeyHints keys={[['Ins', 'เพิ่ม'], ['คลิก/Enter', 'เปิด'], ['Esc', 'กลับ']]} />
+      {pendOpen && <FaRegisterDialog onClose={() => { setPendOpen(false); void pending.refetch(); void list.refetch(); }} />}
     </div>
   );
 }
@@ -98,6 +105,8 @@ export function AssetFormPage() {
       ...(date ? { purchase_date: date, start_date: date } : {}), ...(qs.get('name') ? { name_th: qs.get('name')!.slice(0, 120) } : {}) };
   };
   const fromVoucher = !id ? qs.get('from') : null;
+  // มาจากหน้าต่างทะเบียนทรัพย์สินหลังบันทึกเอกสาร: ผูกใบสำคัญที่ซื้อ (ไม่ถามซ้ำ · เจ้าของ 14/12/2569)
+  const fromJournal = !id ? qs.get('journal') : null;
   const [f, setF] = useState<Form | null>(id ? null : pre());
   const [askSave, setAskSave] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -139,7 +148,8 @@ export function AssetFormPage() {
     setErr(null);
     const body = { ...f, name_en: s('name_en') || null, category_code: s('category_code') || null, serial_no: s('serial_no') || null, department_id: s('department_id') || null,
       useful_life_years: s('useful_life_years') || null, rate: s('rate') || null, accum_bf_date: s('accum_bf_date') || null, manual_depr_to: s('manual_depr_to') || null,
-      cost: s('cost') || '0', salvage_value: s('salvage_value') || '0', accum_depr_bf: s('accum_depr_bf') || '0', manual_depr: s('manual_depr') || '0' };
+      cost: s('cost') || '0', salvage_value: s('salvage_value') || '0', accum_depr_bf: s('accum_depr_bf') || '0', manual_depr: s('manual_depr') || '0',
+      ...(fromJournal && /^[0-9a-f-]{36}$/i.test(fromJournal) ? { source_journal_id: fromJournal } : {}) };
     try {
       const r = id ? await api.put<SaveResult>(`/api/v1/fa/assets/${id}`, body) : await api.post<SaveResult>('/api/v1/fa/assets', body);
       // ลงค่าเสื่อมอัตโนมัติทั้งแฟ้มถึงงวดของวันทำการ (เจ้าของ 10/12/2569)
@@ -177,6 +187,7 @@ export function AssetFormPage() {
       </div>
       <ErrorBox error={err ?? cur.error} />
       {fromVoucher && <p className="hint">เติมจากใบสำคัญ {fromVoucher} — ตรวจกลุ่มบัญชี ราคาทุน วันที่ แล้วคีย์รหัส ชื่อ อายุการใช้งาน</p>}
+      {x?.source_voucher_no && <p className="hint">ลงทะเบียนจากใบสำคัญที่ซื้อ {x.source_journal_id ? <a href={`/gl/journals/${x.source_journal_id}`} onClick={(e) => { e.preventDefault(); nav(`/gl/journals/${x.source_journal_id}`); }}>{x.source_voucher_no}</a> : x.source_voucher_no}</p>}
       {/* Enter ช่องสุดท้าย → ถามบันทึก / ยกเลิก (เจ้าของ 10/12/2569) */}
       {f && <div onKeyDown={(e) => navKey(e, () => { if (!readOnly) setAskSave(true); })}>
         <div className="form-grid">
@@ -282,9 +293,10 @@ export function AssetAccountGroupsPage() {
   );
 }
 const GROUP_ACC: Array<[keyof Group, string, string]> = [['asset_account_id', 'บัญชีทรัพย์สิน', 'เช่น 1410-05 ยานพาหนะ'], ['depr_expense_account_id', 'บ/ช ค่าเสื่อม (Dr.)', 'เช่น 5340-05 ค่าเสื่อมราคา-ยานพาหนะ'], ['accum_depr_account_id', 'ค่าเสื่อมสะสม (Cr.)', 'เช่น 1420-05 ค่าเสื่อมราคาสะสม-ยานพาหนะ']];
-function AssetGroupForm({ g, onClose, onSaved }: { g: Group | null; onClose: () => void; onSaved: () => void }) {
+/** initial: เติมค่าเริ่มต้นตอนเพิ่ม (หน้าต่างทะเบียนทรัพย์สินหลังบันทึกเอกสาร — บัญชีทรัพย์สินจากรายการ) · onSaved(id) = รหัสกลุ่มที่บันทึก */
+export function AssetGroupForm({ g, initial, onClose, onSaved }: { g: Group | null; initial?: { asset_account_id?: string; name_th?: string }; onClose: () => void; onSaved: (id?: string) => void }) {
   const can = useCan('SET.FAG');
-  const [f, setF] = useState<Record<string, string | null>>(g ? { code: g.code, name_th: g.name_th, name_en: g.name_en, asset_account_id: g.asset_account_id, depr_expense_account_id: g.depr_expense_account_id, accum_depr_account_id: g.accum_depr_account_id } : { code: '', name_th: '', name_en: '' });
+  const [f, setF] = useState<Record<string, string | null>>(g ? { code: g.code, name_th: g.name_th, name_en: g.name_en, asset_account_id: g.asset_account_id, depr_expense_account_id: g.depr_expense_account_id, accum_depr_account_id: g.accum_depr_account_id } : { code: '', name_th: initial?.name_th ?? '', name_en: '', asset_account_id: initial?.asset_account_id ?? null });
   const [err, setErr] = useState<unknown>(null);
   const [ask, setAsk] = useState(false);
   const allowed = can(g ? 'edit' : 'add');
@@ -292,7 +304,7 @@ function AssetGroupForm({ g, onClose, onSaved }: { g: Group | null; onClose: () 
     if (!allowed) return;
     setErr(null);
     const body = { code: f.code, name_th: f.name_th, name_en: f.name_en || null, ...Object.fromEntries(GROUP_ACC.map(([k]) => [k, f[k] || null])) };
-    try { if (g) await api.put(`/api/v1/asset-account-groups/${g.id}`, body); else await api.post('/api/v1/asset-account-groups', body); toast(`บันทึกกลุ่มบัญชี ${String(f.code).toUpperCase()} แล้ว`); onSaved(); } catch (e) { setErr(e); }
+    try { const r = g ? await api.put<{ id: string }>(`/api/v1/asset-account-groups/${g.id}`, body) : await api.post<{ id: string }>('/api/v1/asset-account-groups', body); toast(`บันทึกกลุ่มบัญชี ${String(f.code).toUpperCase()} แล้ว`); onSaved(r?.id); } catch (e) { setErr(e); }
   };
   useHotkeys({ F9: save, 'Ctrl+S': save }, []);
   return (

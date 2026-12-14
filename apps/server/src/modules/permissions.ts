@@ -532,6 +532,8 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/rpt-custom': LOOKUP, 'POST /api/v1/rpt-custom': M('RP.CUSTOM', 'add'), 'PUT /api/v1/rpt-custom/:id': M('RP.CUSTOM', 'edit'), 'DELETE /api/v1/rpt-custom/:id': M('RP.CUSTOM', 'delete'),
   // ทรัพย์สินถาวร (บทที่ 19) + กลุ่มบัญชีทรัพย์สิน (S-SET-12)
   'GET /api/v1/asset-account-groups': LOOKUP, 'POST /api/v1/asset-account-groups': M('SET.FAG', 'add'), 'PUT /api/v1/asset-account-groups/:id': M('SET.FAG', 'edit'), 'DELETE /api/v1/asset-account-groups/:id': M('SET.FAG', 'delete'),
+  // หน้าต่างทะเบียนทรัพย์สินหลังบันทึกเอกสาร / รายการรอลงทะเบียน (เจ้าของ 14/12/2569)
+  'GET /api/v1/fa/register-lines': M('FA.ASSET', 'read'),
   'GET /api/v1/fa/assets': M('FA.ASSET', 'read'), 'GET /api/v1/fa/assets/:id': M('FA.ASSET', 'read'), 'POST /api/v1/fa/assets': M('FA.ASSET', 'add'), 'PUT /api/v1/fa/assets/:id': M('FA.ASSET', 'edit'),
   'POST /api/v1/fa/assets/:id/recode': M('FA.ASSET', 'edit'), 'DELETE /api/v1/fa/assets/:id': M('FA.ASSET', 'delete'),
   'POST /api/v1/fa/assets/:id/sell': M('FA.ASSET', 'edit'), 'POST /api/v1/fa/assets/:id/unsell': M('FA.ASSET', 'cancel'),

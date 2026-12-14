@@ -286,7 +286,7 @@ export function GlLinkPage() {
         <Tabs active={sec} onChange={setSec} tabs={sections.map((x) => ({ key: x, label: missing(x) ? `${x} ●` : x, badge: GL_ROLES.filter((r) => r.section === x).length }))} />
         {sections.filter((x) => x === sec).map((sec) => <fieldset key={sec} className="box"><legend>{sec}</legend>
           <div className="form-grid party-grid">{GL_ROLES.filter((r) => r.section === sec).map((r) => <Field key={r.role} label={r.label} req={r.role === 'SUSPENSE' || r.role === 'RETAINED_EARNINGS'} hint={r.hint}>
-            <AccountCell value={st.defaults[r.role] ?? null} onChange={(a) => setSt((x) => x && ({ ...x, defaults: { ...x.defaults, [r.role]: a?.id ?? null } }))} />
+            <AccountCell value={st.defaults[r.role] ?? null} postableOnly={r.role !== 'FIXED_ASSET'} onChange={(a) => setSt((x) => x && ({ ...x, defaults: { ...x.defaults, [r.role]: a?.id ?? null } }))} />
           </Field>)}</div>
         </fieldset>)}
       </div>}

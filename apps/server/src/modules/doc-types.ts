@@ -159,7 +159,9 @@ export function docTypeRoutes(app: FastifyInstance, db: Db) {
     const a = requireCompany(req);
     const b = parse(linkBody, req.body);
     for (const r of b.routes) if (r.journal_book_id && !(await db.selectFrom('gl_journal_book').select('id').where('id', '=', r.journal_book_id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst())) throw badRequest('ไม่พบสมุดรายวันที่เลือก');
-    for (const x of b.defaults) await checkAccount(db, a.companyId, x.account_id, `defaults.${x.role}`);
+    // ที่ดิน อาคารและอุปกรณ์ (หน้าต่างทะเบียนทรัพย์สิน): เลือกบัญชีคุมได้ — บัญชีย่อยทุกตัวใต้บัญชีนี้นับ (ไม่ใช้ลงบัญชีอัตโนมัติ)
+    for (const x of b.defaults) if (x.role === 'FIXED_ASSET') { if (x.account_id && !(await db.selectFrom('gl_account').select('id').where('id', '=', x.account_id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst())) throw badRequest('ไม่พบบัญชีนี้ในผังบัญชี', [{ field: 'defaults.FIXED_ASSET', message: 'ไม่พบบัญชี' }]); }
+      else await checkAccount(db, a.companyId, x.account_id, `defaults.${x.role}`);
     for (const role of ['SUSPENSE', 'RETAINED_EARNINGS']) {
       const x = b.defaults.find((d) => d.role === role);
       if (x && !x.account_id) throw badRequest(`ต้องกำหนดบัญชี${role === 'SUSPENSE' ? 'พัก' : 'กำไรสะสม'} (ใช้ในการลงบัญชีอัตโนมัติและปิดบัญชีสิ้นปี)`);

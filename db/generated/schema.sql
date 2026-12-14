@@ -5611,6 +5611,7 @@ CREATE TABLE fa_asset (
   sold_date date,
   sold_amount numeric(18,2),
   sold_header_id uuid,
+  source_journal_id uuid,
   status char(1) DEFAULT 'A' NOT NULL CHECK (status IN ('A','S','I')),
   created_at timestamptz DEFAULT now() NOT NULL,
   created_by uuid,
@@ -5649,6 +5650,7 @@ COMMENT ON COLUMN fa_asset.manual_depr_to IS 'คำนวณเองถึง�
 COMMENT ON COLUMN fa_asset.sold_date IS 'วันที่ขาย/ตัดจำหน่าย [Express: FAMAS.SALDAT]';
 COMMENT ON COLUMN fa_asset.sold_amount IS 'ราคาขาย [Express: FAMAS.SALAMT]';
 COMMENT ON COLUMN fa_asset.sold_header_id IS 'เอกสารขายทรัพย์สิน';
+COMMENT ON COLUMN fa_asset.source_journal_id IS 'ใบสำคัญที่ซื้อทรัพย์สิน — บันทึกจากหน้าต่างทะเบียนทรัพย์สินหลังบันทึกเอกสารที่ลงบัญชีที่ดิน อาคารและอุปกรณ์ (เจ้าของ 14/12/2569) ใช้หารายการที่ยังไม่ลงทะเบียน';
 COMMENT ON COLUMN fa_asset.status IS 'A=ใช้งาน S=ขาย/ตัดจำหน่าย I=เลิกใช้ [Express: FAMAS.STATUS]';
 COMMENT ON COLUMN fa_asset.created_at IS 'เวลาสร้าง';
 COMMENT ON COLUMN fa_asset.created_by IS 'ผู้สร้าง [Express: CREBY]';
@@ -7819,6 +7821,8 @@ ALTER TABLE fa_asset ADD CONSTRAINT fk_fa_asset_branch_id FOREIGN KEY (branch_id
 CREATE INDEX IF NOT EXISTS ix_fk_fa_asset_branch_id ON fa_asset (branch_id);
 ALTER TABLE fa_asset ADD CONSTRAINT fk_fa_asset_sold_header_id FOREIGN KEY (sold_header_id) REFERENCES doc_header(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_fa_asset_sold_header_id ON fa_asset (sold_header_id);
+ALTER TABLE fa_asset ADD CONSTRAINT fk_fa_asset_source_journal_id FOREIGN KEY (source_journal_id) REFERENCES gl_journal(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_fa_asset_source_journal_id ON fa_asset (source_journal_id);
 ALTER TABLE fa_asset ADD CONSTRAINT fk_fa_asset_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_fa_asset_created_by ON fa_asset (created_by);
 ALTER TABLE fa_asset ADD CONSTRAINT fk_fa_asset_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;

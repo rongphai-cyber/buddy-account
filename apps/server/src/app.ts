@@ -63,6 +63,7 @@ import { rptRoutes } from './modules/reports/index.js';
 import { dashboardRoutes } from './modules/reports/dashboard.js';
 import { printRoutes } from './modules/print.js';
 import { faPostingRoutes, faRoutes } from './modules/fa.js';
+import { faRegisterRoutes } from './modules/fa-register.js';
 import { yearEndRoutes } from './modules/gl/yearend.js';
 import { backupRoutes } from './modules/backup.js';
 import { noteRoutes } from './modules/notes.js';
@@ -142,6 +143,8 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   const rls = await rlsAvailable(database);
   if (!rls) app.log.warn('ไม่พบ role buddy_app หรือสลับเป็น buddy_app ไม่ได้ — ปิด Row-Level Security (ใช้การกรองในโค้ดอย่างเดียว · ดู docs/20 ข้อ 4)');
   attachPermissions(app, database, rls);
+  // หน้าต่างทะเบียนทรัพย์สินหลังบันทึกเอกสารที่ลงบัญชีที่ดิน อาคารและอุปกรณ์ (hook ต่อจากตรวจสิทธิ์ — ต้องลงทะเบียนก่อน API อื่น)
+  faRegisterRoutes(app, db);
   // ?db=1 = ตรวจว่าต่อฐานข้อมูลได้จริง (ตัวเฝ้าระบบ cloud/watch เรียกทุกนาที) — ต่อไม่ได้/ช้าเกิน 5 วินาที = 503
   app.get('/api/v1/health', async (req, reply) => {
     const base = { ok: true, mode: database.mode, version: appVersion() };

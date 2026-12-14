@@ -10,6 +10,7 @@ import { recostAfter } from './stockcost.js';
 import { numbering } from '../../sync-context.js';
 import { loadPostingInput, loadResolver } from '../posting.js';
 import { cancelVatEntries, syncVatEntries } from '../vat.js';
+import { noteJournal } from '../fa-register.js';
 
 type Ctx = { companyId: string; userId: string; branchId?: string | null };
 
@@ -200,6 +201,7 @@ export async function postDocument(tx: Db, ctx: Ctx, headerId: string, existingJ
     }).execute();
   }
   await tx.updateTable('doc_header').set({ gl_posted: 'Y', journal_id: j.id }).where('id', '=', h.id).execute();
+  noteJournal(j.id);   // หน้าต่างทะเบียนทรัพย์สิน (fa-register.ts)
   return { journal_id: j.id };
 }
 

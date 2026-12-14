@@ -260,6 +260,17 @@ export const COMPANY_STEPS: Step[] = [
   // 0100 เบอร์โทรแบบตัวเลขล้วนของลูกค้า (docs/23 C1): ทริกเกอร์เติมให้ตอนแทรกแถวที่นำกลับอยู่แล้ว — ขั้นนี้คำนวณซ้ำให้ชัด (แถวที่ตรงแล้วไม่แตะ)
   { n: 100, name: 'เบอร์โทรแบบตัวเลขล้วนของลูกค้า (ค้นตามเบอร์)', run: (tx, id) => sql`UPDATE md_customer SET phone_key = md_phone_key(phone)
       WHERE company_id = ${id} AND phone_key IS DISTINCT FROM md_phone_key(phone)`.execute(tx) },
+  // 0106 หน้าต่างทะเบียนทรัพย์สินหลังบันทึกเอกสาร (เจ้าของ 14/12/2569): บัญชีคุมที่ดิน อาคารและอุปกรณ์ (ถ้ายังไม่กำหนด) + รายการรอลงทะเบียนนับตั้งแต่นำกลับ
+  { n: 106, name: 'บัญชีที่ดิน อาคารและอุปกรณ์ (หน้าต่างทะเบียนทรัพย์สิน)', run: async (tx, id) => {
+    await sql`INSERT INTO gl_default_account (company_id, role, account_id)
+      SELECT g.company_id, 'FIXED_ASSET', g.id FROM gl_account g
+       WHERE g.company_id = ${id} AND g.deleted_at IS NULL AND g.status = 'A' AND g.account_group = '1' AND g.is_control
+         AND g.name_th LIKE '%ที่ดิน%' AND g.name_th LIKE '%อาคาร%' AND g.name_th NOT LIKE '%ค่าเสื่อม%'
+         AND NOT EXISTS (SELECT 1 FROM gl_default_account x WHERE x.company_id = g.company_id AND x.role = 'FIXED_ASSET' AND x.deleted_at IS NULL)
+       ORDER BY (g.name_th LIKE '%สุทธิ%'), g.level DESC, g.account_no LIMIT 1`.execute(tx);
+    await sql`INSERT INTO sys_setting (company_id, module, key, value) SELECT ${id}, 'FA', 'fa.register_since', to_jsonb(now())
+      WHERE NOT EXISTS (SELECT 1 FROM sys_setting s WHERE s.company_id = ${id} AND s.key = 'fa.register_since' AND s.branch_id IS NULL AND s.deleted_at IS NULL)`.execute(tx);
+  } },
 ];
 /** แฟ้มสำรองผู้ใช้: 0060 คัดลอกสิทธิ์ ยอดยกมาลูกหนี้ → เงินมัดจำยกมา (ทำกับบริษัทของลูกค้ารายนี้) */
 export const USER_STEPS: Step[] = [

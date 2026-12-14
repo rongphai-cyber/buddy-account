@@ -5141,6 +5141,8 @@ export interface FaAssetTable {
   sold_amount: Gen<string | null>;
   /** เอกสารขายทรัพย์สิน */
   sold_header_id: Gen<string | null>;
+  /** ใบสำคัญที่ซื้อทรัพย์สิน — บันทึกจากหน้าต่างทะเบียนทรัพย์สินหลังบันทึกเอกสารที่ลงบัญชีที่ดิน อาคารและอุปกรณ์ (เจ้าของ 14/12/2569) ใช้หารายการที่ยังไม่ลงทะเบียน */
+  source_journal_id: Gen<string | null>;
   /** A=ใช้งาน S=ขาย/ตัดจำหน่าย I=เลิกใช้ */
   status: Gen<string>;
   /** เวลาสร้าง */

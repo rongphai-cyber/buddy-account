@@ -176,6 +176,7 @@ erDiagram
 ```mermaid
 erDiagram
     md_asset_account_group ||--o{ fa_asset : "account_group_id"
+    gl_journal |o--o{ fa_asset : "source_journal_id"
     fa_asset ||--o{ fa_depreciation : "asset_id"
     gl_period ||--o{ fa_depreciation : "period_id"
     gl_journal |o--o{ fa_depreciation : "journal_id"

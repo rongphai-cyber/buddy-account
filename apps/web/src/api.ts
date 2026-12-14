@@ -41,6 +41,9 @@ async function callInner<T>(method: string, url: string, body?: unknown): Promis
     throw new ApiError(res.status, 'NOT_READY', `ระบบกำลังเริ่มทำงานหรืออัปเดต — รอสักครู่แล้วกด F5 (${res.status})`);
   }
   const rv = res.headers.get('x-row-version');
+  // บันทึกแล้วลงบัญชีที่ดิน อาคารและอุปกรณ์ที่ยังไม่ลงทะเบียน → หน้าต่างกรอกทะเบียนทรัพย์สิน (FaRegister.tsx · เจ้าของ 14/12/2569)
+  const fa = res.ok ? res.headers.get('x-fa-register') : null;
+  if (fa) setTimeout(() => window.dispatchEvent(new CustomEvent('buddy:fa-register', { detail: fa.split(',') })), 0);
   if (res.ok && rv && (method === 'PUT' || !(versions.has(url) && editing()))) versions.set(url, rv);
   if (!res.ok) {
     const e = data?.error ?? {};

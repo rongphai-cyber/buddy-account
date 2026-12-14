@@ -153,11 +153,12 @@
 },
 {
 "th": "วันที่",
-"n": 125,
+"n": 126,
 "files": [
 "apps/web/src/components/Attachments.tsx",
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/components/DocTaxTabs.tsx",
+"apps/web/src/components/FaRegister.tsx",
 "apps/web/src/components/JournalPicker.tsx",
 "apps/web/src/components/Movements.tsx",
 "apps/web/src/components/VatHistory.tsx",
@@ -493,9 +494,10 @@
 },
 {
 "th": "แผนก",
-"n": 77,
+"n": 78,
 "files": [
 "apps/web/src/components/AddWrap.tsx",
+"apps/web/src/components/FaRegister.tsx",
 "apps/web/src/components/ReportFilters.tsx",
 "apps/web/src/pages/docs/BankDocs.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
@@ -879,11 +881,12 @@
 },
 {
 "th": "เอกสาร",
-"n": 53,
+"n": 54,
 "files": [
 "apps/web/src/unsaved.tsx",
 "apps/web/src/components/Attachments.tsx",
 "apps/web/src/components/DocEdit.tsx",
+"apps/web/src/components/FaRegister.tsx",
 "apps/web/src/pages/docs/BankDocs.tsx",
 "apps/web/src/pages/docs/BankRecon.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
@@ -1712,6 +1715,40 @@
 ]
 },
 {
+"th": "วันที่ไม่ถูกต้อง",
+"n": 28,
+"files": [
+"apps/server/src/modules/bank-statements.ts",
+"apps/server/src/modules/bankrecon.ts",
+"apps/server/src/modules/cheques.ts",
+"apps/server/src/modules/commission.ts",
+"apps/server/src/modules/etax.ts",
+"apps/server/src/modules/fa-register.ts",
+"apps/server/src/modules/fa.ts",
+"apps/server/src/modules/party-movements.ts",
+"apps/server/src/modules/pdpa.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/serials.ts",
+"apps/server/src/modules/stock.ts",
+"apps/server/src/modules/tax-filing.ts",
+"apps/server/src/modules/vat.ts",
+"apps/server/src/modules/wht.ts",
+"apps/server/src/modules/docs/bankdocs.ts",
+"apps/server/src/modules/docs/bills.ts",
+"apps/server/src/modules/docs/cashdocs.ts",
+"apps/server/src/modules/docs/depositrefund.ts",
+"apps/server/src/modules/docs/opening.ts",
+"apps/server/src/modules/docs/payments.ts",
+"apps/server/src/modules/docs/pettycash.ts",
+"apps/server/src/modules/docs/settle.ts",
+"apps/server/src/modules/docs/stockcount.ts",
+"apps/server/src/modules/docs/stockdocs.ts",
+"apps/server/src/modules/docs/stockopening.ts",
+"apps/server/src/modules/docs/trade.ts",
+"apps/server/src/modules/payroll/master.ts"
+]
+},
+{
 "th": "ค่าใช้จ่าย",
 "n": 27,
 "files": [
@@ -1794,39 +1831,6 @@
 "packages/core/src/doc-calc.ts",
 "packages/core/src/gl-link.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "วันที่ไม่ถูกต้อง",
-"n": 27,
-"files": [
-"apps/server/src/modules/bank-statements.ts",
-"apps/server/src/modules/bankrecon.ts",
-"apps/server/src/modules/cheques.ts",
-"apps/server/src/modules/commission.ts",
-"apps/server/src/modules/etax.ts",
-"apps/server/src/modules/fa.ts",
-"apps/server/src/modules/party-movements.ts",
-"apps/server/src/modules/pdpa.ts",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/serials.ts",
-"apps/server/src/modules/stock.ts",
-"apps/server/src/modules/tax-filing.ts",
-"apps/server/src/modules/vat.ts",
-"apps/server/src/modules/wht.ts",
-"apps/server/src/modules/docs/bankdocs.ts",
-"apps/server/src/modules/docs/bills.ts",
-"apps/server/src/modules/docs/cashdocs.ts",
-"apps/server/src/modules/docs/depositrefund.ts",
-"apps/server/src/modules/docs/opening.ts",
-"apps/server/src/modules/docs/payments.ts",
-"apps/server/src/modules/docs/pettycash.ts",
-"apps/server/src/modules/docs/settle.ts",
-"apps/server/src/modules/docs/stockcount.ts",
-"apps/server/src/modules/docs/stockdocs.ts",
-"apps/server/src/modules/docs/stockopening.ts",
-"apps/server/src/modules/docs/trade.ts",
-"apps/server/src/modules/payroll/master.ts"
 ]
 },
 {
@@ -2302,6 +2306,24 @@
 ]
 },
 {
+"th": "อัตรา",
+"n": 19,
+"files": [
+"apps/web/src/components/DocTaxTabs.tsx",
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/settings/DataTables.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"packages/core/src/journal-import.ts"
+]
+},
+{
 "th": "อ้างอิง",
 "n": 19,
 "files": [
@@ -2416,23 +2438,6 @@
 ]
 },
 {
-"th": "อัตรา",
-"n": 18,
-"files": [
-"apps/web/src/components/DocTaxTabs.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/settings/DataTables.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"packages/core/src/journal-import.ts"
-]
-},
-{
 "th": "งวด",
 "n": 17,
 "files": [
@@ -2470,6 +2475,17 @@
 "apps/server/src/modules/reports/stock.ts",
 "packages/core/src/activity-actions.ts",
 "packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "สินทรัพย์",
+"n": 17,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/gl/reports.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/gl-link.ts"
 ]
 },
 {
@@ -2655,17 +2671,6 @@
 "apps/web/src/pages/settings/Tenants.tsx",
 "packages/core/src/reports.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "สินทรัพย์",
-"n": 16,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/server/src/modules/gl/prior-year-import.ts",
-"apps/server/src/modules/gl/reports.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/gl-link.ts"
 ]
 },
 {
@@ -3018,6 +3023,20 @@
 ]
 },
 {
+"th": "ราคาทุน",
+"n": 13,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/server/src/modules/items.ts",
+"apps/server/src/modules/reports/fa.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/master-import.ts"
+]
+},
+{
 "th": "ส่วนลด",
 "n": 13,
 "files": [
@@ -3165,19 +3184,6 @@
 "apps/web/src/pages/settings/Tenants.tsx",
 "apps/web/src/pages/settings/Users.tsx",
 "apps/server/src/mail/templates.ts"
-]
-},
-{
-"th": "ราคาทุน",
-"n": 12,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/server/src/modules/items.ts",
-"apps/server/src/modules/reports/fa.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/master-import.ts"
 ]
 },
 {
@@ -4593,6 +4599,16 @@
 ]
 },
 {
+"th": "กลุ่มบัญชี",
+"n": 7,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/server/src/modules/reports/stock.ts"
+]
+},
+{
 "th": "การยื่น",
 "n": 7,
 "files": [
@@ -5127,15 +5143,6 @@
 ]
 },
 {
-"th": "กลุ่มบัญชี",
-"n": 6,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/server/src/modules/reports/stock.ts"
-]
-},
-{
 "th": "ข้อมูล",
 "n": 6,
 "files": [
@@ -5175,6 +5182,18 @@
 "apps/web/src/pages/parties/Parties.tsx",
 "apps/server/src/import/express/migrate.ts",
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "คิดค่าเสื่อม",
+"n": 6,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"packages/core/src/activity-actions.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/settings.ts"
 ]
 },
 {
@@ -5539,6 +5558,16 @@
 ]
 },
 {
+"th": "วันที่ซื้อ",
+"n": 6,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/server/src/modules/reports/fa.ts",
+"packages/core/src/master-import.ts"
+]
+},
+{
 "th": "สาขาที่ {0}",
 "n": 6,
 "files": [
@@ -5756,6 +5785,18 @@
 ]
 },
 {
+"th": "— เลือก —",
+"n": 6,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/docs/MoneyParts.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
 "th": "+ เพิ่มรายการ",
 "n": 5,
 "files": [
@@ -5919,17 +5960,6 @@
 ]
 },
 {
-"th": "คิดค่าเสื่อม",
-"n": 5,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"packages/core/src/activity-actions.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "คืน",
 "n": 5,
 "files": [
@@ -5974,6 +6004,16 @@
 "apps/server/src/modules/import-map.ts",
 "apps/server/src/modules/trade-import.ts",
 "apps/server/src/modules/gl/journal-import.ts"
+]
+},
+{
+"th": "ชื่อทรัพย์สิน",
+"n": 5,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/server/src/modules/reports/fa.ts",
+"packages/core/src/master-import.ts"
 ]
 },
 {
@@ -6430,15 +6470,6 @@
 ]
 },
 {
-"th": "วันที่ซื้อ",
-"n": 5,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/server/src/modules/reports/fa.ts",
-"packages/core/src/master-import.ts"
-]
-},
-{
 "th": "วันที่ใบกำกับ",
 "n": 5,
 "files": [
@@ -6849,6 +6880,17 @@
 ]
 },
 {
+"th": "ไม่พบบัญชีนี้ในผังบัญชี",
+"n": 5,
+"files": [
+"apps/server/src/modules/doc-types.ts",
+"apps/server/src/modules/parties.ts",
+"apps/server/src/modules/gl/budget.ts",
+"apps/server/src/modules/gl/journals.ts",
+"apps/server/src/modules/gl/prior-year.ts"
+]
+},
+{
 "th": "ไม่มีรายการใต้หัวตาราง",
 "n": 5,
 "files": [
@@ -6884,17 +6926,6 @@
 "apps/web/src/pages/gl/BillInbox.tsx",
 "apps/web/src/pages/gl/BillSnap.tsx",
 "apps/server/src/modules/bill-inbox.ts"
-]
-},
-{
-"th": "— เลือก —",
-"n": 5,
-"files": [
-"apps/web/src/pages/docs/MoneyParts.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/NewCompany.tsx"
 ]
 },
 {
@@ -7171,15 +7202,6 @@
 "apps/web/src/pages/settings/Pdpa.tsx",
 "packages/core/src/journal-import.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "ชื่อทรัพย์สิน",
-"n": 4,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/server/src/modules/reports/fa.ts",
-"packages/core/src/master-import.ts"
 ]
 },
 {
@@ -8491,16 +8513,6 @@
 "apps/web/src/pages/settings/Packages.tsx",
 "apps/web/src/pages/settings/Usage.tsx",
 "apps/web/src/pages/tax/TaxFilings.tsx"
-]
-},
-{
-"th": "ไม่พบบัญชีนี้ในผังบัญชี",
-"n": 4,
-"files": [
-"apps/server/src/modules/parties.ts",
-"apps/server/src/modules/gl/budget.ts",
-"apps/server/src/modules/gl/journals.ts",
-"apps/server/src/modules/gl/prior-year.ts"
 ]
 },
 {
@@ -10395,6 +10407,15 @@
 ]
 },
 {
+"th": "ราคาซาก",
+"n": 3,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"packages/core/src/master-import.ts"
+]
+},
+{
 "th": "ราคาที่ {0}",
 "n": 3,
 "files": [
@@ -10700,6 +10721,15 @@
 ]
 },
 {
+"th": "วันที่เริ่มใช้",
+"n": 3,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"packages/core/src/master-import.ts"
+]
+},
+{
 "th": "วันที่เอกสาร",
 "n": 3,
 "files": [
@@ -10977,6 +11007,15 @@
 ]
 },
 {
+"th": "อายุการใช้งาน",
+"n": 3,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"packages/core/src/master-import.ts"
+]
+},
+{
 "th": "อำเภอ",
 "n": 3,
 "files": [
@@ -11187,6 +11226,14 @@
 "apps/web/src/components/AddWrap.tsx",
 "apps/web/src/components/LkSelect.tsx",
 "apps/web/src/pages/tools/MasterImport.tsx"
+]
+},
+{
+"th": "เพิ่มกลุ่มบัญชีทรัพย์สิน",
+"n": 3,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -11732,6 +11779,15 @@
 "files": [
 "apps/server/src/modules/doc-import.ts",
 "apps/server/src/modules/trade-import.ts"
+]
+},
+{
+"th": "ไม่พบบัญชี",
+"n": 3,
+"files": [
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/server/src/modules/doc-types.ts",
+"apps/server/src/modules/parties.ts"
 ]
 },
 {
@@ -12472,6 +12528,14 @@
 "files": [
 "apps/web/src/pages/items/ItemTables.tsx",
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "กำหนดบัญชีค่าเสื่อม/ค่าเสื่อมสะสม",
+"n": 2,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -16197,6 +16261,14 @@
 ]
 },
 {
+"th": "ยังไม่ได้ลงค่าเสื่อม: {0}",
+"n": 2,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
 "th": "ยังไม่ได้ใส่กุญแจ",
 "n": 2,
 "files": [
@@ -16418,6 +16490,14 @@
 "files": [
 "packages/core/src/import-mapping.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "รหัสทรัพย์สิน",
+"n": 2,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"packages/core/src/master-import.ts"
 ]
 },
 {
@@ -16662,14 +16742,6 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/items/Items.tsx"
-]
-},
-{
-"th": "ราคาซาก",
-"n": 2,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"packages/core/src/master-import.ts"
 ]
 },
 {
@@ -17330,14 +17402,6 @@
 "files": [
 "apps/web/src/pages/settings/NewCompany.tsx",
 "apps/web/src/pages/settings/Periods.tsx"
-]
-},
-{
-"th": "วันที่เริ่มใช้",
-"n": 2,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"packages/core/src/master-import.ts"
 ]
 },
 {
@@ -18075,11 +18139,11 @@
 ]
 },
 {
-"th": "อายุการใช้งาน",
+"th": "อายุการใช้งาน (ปี) / อัตรา (%)",
 "n": 2,
 "files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"packages/core/src/master-import.ts"
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -18748,6 +18812,14 @@
 "n": 2,
 "files": [
 "packages/core/src/geo-th.ts"
+]
+},
+{
+"th": "เริ่มคิดค่าเสื่อมตั้งแต่วันนี้",
+"n": 2,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -19904,14 +19976,6 @@
 ]
 },
 {
-"th": "ไม่พบบัญชี",
-"n": 2,
-"files": [
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/server/src/modules/parties.ts"
-]
-},
-{
 "th": "ไม่พบบัญชีเงินฝากที่เลือก",
 "n": 2,
 "files": [
@@ -20310,6 +20374,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/JobCost.tsx"
+]
+},
+{
+"th": "%ค่าเสื่อม%",
+"n": 1,
+"files": [
+"apps/server/src/modules/fa-register.ts"
 ]
 },
 {
@@ -20957,6 +21028,13 @@
 ]
 },
 {
+"th": "(ลงทะเบียนแล้ว {0})",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "(ลงบัญชีในสมุดรายวันโดยตรง ไม่ตั้งเจ้าหนี้) ·",
 "n": 1,
 "files": [
@@ -21538,6 +21616,13 @@
 ]
 },
 {
+"th": "+ เพิ่มกลุ่มบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "+ เพิ่มขั้น",
 "n": 1,
 "files": [
@@ -21976,13 +22061,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/MoneyParts.tsx"
-]
-},
-{
-"th": "1 ? ' · หลายรายการ: บันทึกทีละรายการ แล้วกลับมาที่ใบสำคัญนี้เพื่อทำรายการถัดไป' : ''}",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JournalForm.tsx"
 ]
 },
 {
@@ -26564,13 +26642,6 @@
 ]
 },
 {
-"th": "· {0} · ราคาทุน",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JournalForm.tsx"
-]
-},
-{
 "th": "· {0} ของรายได้",
 "n": 1,
 "files": [
@@ -26921,6 +26992,13 @@
 ]
 },
 {
+"th": "· ผู้ขาย {0}",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "· ผู้ใช้",
 "n": 1,
 "files": [
@@ -26960,6 +27038,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/trade-import.ts"
+]
+},
+{
+"th": "· ยอด {0}",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {
@@ -27170,13 +27255,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/YearFix.tsx"
-]
-},
-{
-"th": "· หลายรายการ: บันทึกทีละรายการ แล้วกลับมาที่ใบสำคัญนี้เพื่อทำรายการถัดไป",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JournalForm.tsx"
 ]
 },
 {
@@ -28559,6 +28637,13 @@
 ]
 },
 {
+"th": "กำลังกรอก",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "กำลังคัดลอก…",
 "n": 1,
 "files": [
@@ -28832,6 +28917,13 @@
 ]
 },
 {
+"th": "กำลังโหลดรายการ…",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "กำหนดกลุ่มบัญชีทรัพย์สิน",
 "n": 1,
 "files": [
@@ -28885,13 +28977,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/wts.ts"
-]
-},
-{
-"th": "กำหนดบัญชีค่าเสื่อม/ค่าเสื่อมสะสม",
-"n": 1,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -30785,10 +30870,31 @@
 ]
 },
 {
+"th": "ข้ามรายการนี้ →",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "ข้ามสินค้าที่นับไปแล้วตั้งแต่วันนี้",
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Counts.tsx"
+]
+},
+{
+"th": "ข้ามแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
+"th": "ข้ามไปก่อน",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {
@@ -32241,6 +32347,13 @@
 ]
 },
 {
+"th": "คิด — วิธีเส้นตรง",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "คิดค่าเสื่อม (ไม่ติ๊ก = ที่ดิน หรือยังไม่ต้องการคิด)",
 "n": 1,
 "files": [
@@ -32567,6 +32680,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/permissions.ts"
+]
+},
+{
+"th": "คุณไม่มีสิทธิ์เพิ่มทะเบียนทรัพย์สิน — ข้ามไปก่อน แล้วแจ้งผู้มีสิทธิ์ลงทะเบียนที่ บัญชี › รายการทรัพย์สิน",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {
@@ -39290,6 +39410,13 @@
 ]
 },
 {
+"th": "ต่อจากรหัสล่าสุด — แก้ได้",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "ต่อจากระบบเดิมได้ เช่น 101",
 "n": 1,
 "files": [
@@ -40701,6 +40828,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/PettyCash.tsx"
+]
+},
+{
+"th": "ที่ดิน อาคารและอุปกรณ์ (ราคาทุน) — เปิดหน้าต่างทะเบียนทรัพย์สิน",
+"n": 1,
+"files": [
+"packages/core/src/gl-link.ts"
 ]
 },
 {
@@ -42664,6 +42798,13 @@
 ]
 },
 {
+"th": "บรรทัดที่ลงบัญชีที่ดิน อาคารและอุปกรณ์แล้วยังไม่ได้ลงทะเบียน {0} รายการ — กรอกทะเบียนเพื่อให้ระบบคิดค่าเสื่อมให้ (ไม่บังคับ)",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "บรรทัดบัญชีที่ยังไม่กระทบก่อนวันที่ รายการค้างตั้งแต่ (ย้อนหลัง 90 วัน) — เช่น เช็คจ่ายปลายเดือนก่อนที่ธนาคารเพิ่งตัด",
 "n": 1,
 "files": [
@@ -42696,6 +42837,13 @@
 "n": 1,
 "files": [
 "apps/server/src/owned.ts"
+]
+},
+{
+"th": "บรรทัดในใบสำคัญที่ลงบัญชีที่ดิน อาคารและอุปกรณ์แล้ว แต่ยังไม่ได้ลงทะเบียนทรัพย์สิน",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -43123,6 +43271,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "บัญชี / รายการ",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {
@@ -43606,6 +43761,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
+"th": "บัญชีที่นับ: บัญชีย่อยใต้ \"ที่ดิน อาคารและอุปกรณ์\" ที่ เริ่มระบบ › การเชื่อมต่อบัญชี และบัญชีทรัพย์สินของกลุ่มบัญชีทรัพย์สิน (ไม่นับค่าเสื่อมราคาสะสม) · กรอกหรือกด Esc ข้ามได้ ลงทะเบียนภายหลังที่ บัญชี › รายการทรัพย์สิน",
+"n": 1,
+"files": [
+"packages/core/src/settings.ts"
 ]
 },
 {
@@ -44424,14 +44586,7 @@
 "th": "บันทึกทะเบียน",
 "n": 1,
 "files": [
-"apps/web/src/pages/gl/JournalForm.tsx"
-]
-},
-{
-"th": "บันทึกทะเบียนทรัพย์สิน",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JournalForm.tsx"
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {
@@ -50119,13 +50274,6 @@
 ]
 },
 {
-"th": "ภายหลัง",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JournalForm.tsx"
-]
-},
-{
 "th": "ภาระภาษี \"{0}\" ใช้ \"เกณฑ์สิทธิ\" หรือ \"เกณฑ์เงินสด\"",
 "n": 1,
 "files": [
@@ -53087,6 +53235,13 @@
 ]
 },
 {
+"th": "ยอดที่ลงบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "ยอดที่ลูกค้าหัก ณ ที่จ่ายไว้ (ต่อเอกสาร — ใส่แถวใดแถวหนึ่ง)",
 "n": 1,
 "files": [
@@ -53920,10 +54075,24 @@
 ]
 },
 {
+"th": "ยังไม่มีกลุ่มบัญชีทรัพย์สิน (กำหนดบัญชีค่าเสื่อมราคา/ค่าเสื่อมราคาสะสม) —",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "ยังไม่มีกลุ่มบัญชีทรัพย์สิน — กด Ins เพื่อเพิ่ม",
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "ยังไม่มีกลุ่มบัญชีทรัพย์สิน — ให้ผู้มีสิทธิ์เพิ่มที่ เริ่มระบบ › กลุ่มบัญชีทรัพย์สิน",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {
@@ -54620,6 +54789,13 @@
 ]
 },
 {
+"th": "ยังไม่ลงทะเบียน",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "ยังไม่ลงบัญชี {0}",
 "n": 1,
 "files": [
@@ -54981,13 +55157,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/Hub.tsx"
-]
-},
-{
-"th": "ยังไม่ได้ลงค่าเสื่อม: {0}",
-"n": 1,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -56538,13 +56707,6 @@
 ]
 },
 {
-"th": "รหัสทรัพย์สิน",
-"n": 1,
-"files": [
-"packages/core/src/master-import.ts"
-]
-},
-{
 "th": "รหัสทั้งหมดที่เลือกได้ (expense_codes): {0}",
 "n": 1,
 "files": [
@@ -57560,6 +57722,13 @@
 ]
 },
 {
+"th": "รหัสใบสำคัญไม่ถูกต้อง",
+"n": 1,
+"files": [
+"apps/server/src/modules/fa-register.ts"
+]
+},
+{
 "th": "รหัสใหม่ซ้ำกับรหัสเดิม",
 "n": 1,
 "files": [
@@ -57739,6 +57908,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/cheques.ts"
+]
+},
+{
+"th": "รอลงทะเบียน",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -58666,6 +58842,13 @@
 ]
 },
 {
+"th": "ราคาทุนน้อยกว่ายอดของรายการ (เช่น ซื้อ 3 เครื่องในบรรทัดเดียว) = ลงทะเบียนทีละเครื่อง ระบบถามยอดที่เหลือต่อ · บันทึกแล้วระบบลงค่าเสื่อมให้อัตโนมัติ · ข้ามไปก่อน (Esc) ไม่สร้างอะไร — ลงทะเบียนภายหลังที่ บัญชี › รายการทรัพย์สิน › รอลงทะเบียน",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "ราคาทุนมาตรฐานต่อหน่วยย่อย",
 "n": 1,
 "files": [
@@ -58782,6 +58965,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/ApiKeys.tsx"
+]
+},
+{
+"th": "รายการ {0} {1} · เอกสาร {2} ใบสำคัญ {3} · วันที่ {4}",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {
@@ -59202,6 +59392,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/Ledger.tsx"
+]
+},
+{
+"th": "รายการรอลงทะเบียนทรัพย์สิน",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {
@@ -60157,6 +60354,27 @@
 ]
 },
 {
+"th": "ลงทะเบียนจากใบสำคัญที่ซื้อ {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "ลงทะเบียนทรัพย์สิน {0} แล้ว{1}",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
+"th": "ลงทะเบียนทรัพย์สินครบทุกรายการแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "ลงนาม DPA",
 "n": 1,
 "files": [
@@ -60227,10 +60445,10 @@
 ]
 },
 {
-"th": "ลงบัญชีทรัพย์สินถาวร — บันทึกทะเบียนทรัพย์สิน?",
+"th": "ลงบัญชีที่ดิน อาคารและอุปกรณ์ — กรอกทะเบียนทรัพย์สิน",
 "n": 1,
 "files": [
-"apps/web/src/pages/gl/JournalForm.tsx"
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {
@@ -67087,6 +67305,13 @@
 ]
 },
 {
+"th": "หลังบันทึกเอกสารที่ลงบัญชีที่ดิน อาคารและอุปกรณ์ เปิดหน้าต่างกรอกทะเบียนทรัพย์สิน",
+"n": 1,
+"files": [
+"packages/core/src/settings.ts"
+]
+},
+{
 "th": "หลังย้าย ลูกค้า {0} มีบริษัท",
 "n": 1,
 "files": [
@@ -67738,6 +67963,13 @@
 ]
 },
 {
+"th": "อย่างน้อย 1 บาท",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "อย่างน้อย 1 บาท · ส่วนที่เกินเพดานกฎหมาย (เช่น รถยนต์นั่งเกิน 1 ล้าน) ใส่ที่นี่",
 "n": 1,
 "files": [
@@ -68344,13 +68576,6 @@
 "n": 1,
 "files": [
 "packages/core/src/master-import.ts"
-]
-},
-{
-"th": "อายุการใช้งาน (ปี) / อัตรา (%)",
-"n": 1,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -71007,6 +71232,13 @@
 ]
 },
 {
+"th": "เช่น F-69-0001",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "เช่น GL AR FA SYS",
 "n": 1,
 "files": [
@@ -72680,6 +72912,20 @@
 ]
 },
 {
+"th": "เปิดหน้าทะเบียนทรัพย์สินเต็ม (ช่องครบ เช่น ค่าเสื่อมสะสมยกมา ชื่ออังกฤษ)",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
+"th": "เปิดหน้าทะเบียนเต็ม",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "เปิดหน้ายอดคงเหลือ / สต๊อกการ์ด เฉพาะสินค้านี้",
 "n": 1,
 "files": [
@@ -73118,13 +73364,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
-]
-},
-{
-"th": "เพิ่มกลุ่มบัญชีทรัพย์สิน",
-"n": 1,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx"
 ]
 },
 {
@@ -73912,13 +74151,6 @@
 ]
 },
 {
-"th": "เริ่มคิดค่าเสื่อมตั้งแต่วันนี้",
-"n": 1,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx"
-]
-},
-{
 "th": "เริ่มงานที่ใช้บ่อย",
 "n": 1,
 "files": [
@@ -74217,6 +74449,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "เลขทะเบียน/หมายเลขเครื่อง",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {
@@ -75851,6 +76090,13 @@
 ]
 },
 {
+"th": "เลือกบัญชีคุมได้ เช่น 1410-00 — บันทึกเอกสารที่เดบิตบัญชีย่อยใต้บัญชีนี้ (และบัญชีทรัพย์สินของกลุ่มบัญชีทรัพย์สิน) ระบบเปิดหน้าต่างให้กรอกทะเบียนทรัพย์สิน · บัญชีค่าเสื่อมราคาสะสมไม่นับ",
+"n": 1,
+"files": [
+"packages/core/src/gl-link.ts"
+]
+},
+{
 "th": "เลือกบัญชีคู่",
 "n": 1,
 "files": [
@@ -76919,6 +77165,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/engine.ts"
+]
+},
+{
+"th": "เอกสาร {0} ลงบัญชีที่ดิน อาคารและอุปกรณ์ {1} รายการ — กรอกทะเบียนเพื่อให้ระบบคิดค่าเสื่อมให้ (ไม่บังคับ)",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {
@@ -81577,13 +81830,6 @@
 ]
 },
 {
-"th": "ใบสำคัญ {0} ลงบัญชีทรัพย์สินถาวร — บันทึกทะเบียนทรัพย์สินเพื่อให้ระบบคิดค่าเสื่อมให้ (เติมกลุ่มบัญชี ราคาทุน วันที่ จากรายการนี้)",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JournalForm.tsx"
-]
-},
-{
 "th": "ใบสำคัญ {0} เกิดจากเอกสาร/ระบบอื่น — ลบที่เอกสารต้นทาง",
 "n": 1,
 "files": [
@@ -82550,6 +82796,13 @@
 ]
 },
 {
+"th": "ไม่คิด (ที่ดิน)",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
 "th": "ไม่คิดค่าเสื่อม",
 "n": 1,
 "files": [
@@ -83513,6 +83766,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/JournalPicker.tsx"
+]
+},
+{
+"th": "ไม่พบใบสำคัญที่ซื้อทรัพย์สินนี้ — ปิดหน้าต่างแล้วลงทะเบียนที่ บัญชี › รายการทรัพย์สิน",
+"n": 1,
+"files": [
+"apps/server/src/modules/fa.ts"
 ]
 },
 {

@@ -6,6 +6,7 @@ import { checkOwned } from '../../owned.js';
 import { logActivity } from '../../audit.js';
 import { fillPostedDesc } from './posted-desc.js';
 import { checkJobs, jobsOfJournal } from '../projects.js';
+import { noteJournal } from '../fa-register.js';
 
 export interface JournalInput {
   journal_book_id: string;
@@ -106,6 +107,7 @@ export async function createJournal(db: Db, ctx: { companyId: string; userId: st
 }
 
 async function insertLines(tx: Db, companyId: string, journalId: string, lines: JournalInput['lines'], userId: string) {
+  noteJournal(journalId);   // หน้าต่างทะเบียนทรัพย์สิน (fa-register.ts)
   let n = 0;
   for (const l of lines) {
     n++;

@@ -1736,6 +1736,7 @@ add(T('fa_asset', 'ทะเบียนทรัพย์สินถาวร'
   C('sold_date', 'date', th='วันที่ขาย/ตัดจำหน่าย', src='FAMAS.SALDAT'),
   C('sold_amount', 'money', th='ราคาขาย', src='FAMAS.SALAMT'),
   lk('sold_header_id', 'doc_header', 'เอกสารขายทรัพย์สิน'),
+  lk('source_journal_id', 'gl_journal', 'ใบสำคัญที่ซื้อทรัพย์สิน — บันทึกจากหน้าต่างทะเบียนทรัพย์สินหลังบันทึกเอกสารที่ลงบัญชีที่ดิน อาคารและอุปกรณ์ (เจ้าของ 14/12/2569) ใช้หารายการที่ยังไม่ลงทะเบียน'),
   C('status', 'char1', nn=True, d="'A'", th='A=ใช้งาน S=ขาย/ตัดจำหน่าย I=เลิกใช้', src='FAMAS.STATUS', chk="status IN ('A','S','I')"),
 ], uniq=[('company_id','code')]))
 

@@ -25,7 +25,9 @@ def rows(path):
         yield out
 
 # บทบาทบัญชีสำหรับลงบัญชีอัตโนมัติ (gl_default_account) — เลขในผังตัวอย่างนี้
+CONTROL_OK = {'FIXED_ASSET'}
 ROLES = {
+  'FIXED_ASSET': '1410-00',   # บัญชีคุมที่ดิน อาคารและอุปกรณ์ (ราคาทุน) — หน้าต่างทะเบียนทรัพย์สิน (เจ้าของ 14/12/2569) บทบาทเดียวที่เป็นบัญชีคุมได้
   'CASH': '1111-01', 'PETTY_CASH': '1111-02', 'AR': '1130-01', 'CHEQUE_RECEIVED': '1130-02', 'INVENTORY': '1140-02',
   'INPUT_VAT': '1154-00', 'INPUT_VAT_PENDING': '1155-00', 'PREPAID_TAX': '1158-00', 'DEPOSIT_PAID': '1151-01',
   'AP': '2120-01', 'CHEQUE_PAID': '2120-02', 'WHT_PAYABLE': '2132-03', 'VAT_PAYABLE': '2137-00', 'VAT_REFUND': '1156-00', 'OUTPUT_VAT': '2135-00', 'OUTPUT_VAT_PENDING': '2136-00', 'DEPOSIT_RECEIVED': '2133-01',
@@ -71,7 +73,7 @@ def build():
         if a['control'] and a['no'] not in parents: a['control'] = False
     dup = [n for n in by if sum(1 for a in accs if a['no'] == n) > 1]
     if dup: sys.exit(f'เลขบัญชีซ้ำ: {dup}')
-    roles = {k: v for k, v in ROLES.items() if v in by and not by[v]['control']}
+    roles = {k: v for k, v in ROLES.items() if v in by and (k in CONTROL_OK or not by[v]['control'])}
     missing = sorted(set(ROLES) - set(roles))
     return accs, roles, missing
 

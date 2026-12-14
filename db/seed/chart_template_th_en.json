@@ -3160,6 +3160,7 @@
   }
  ],
  "default_roles": {
+  "FIXED_ASSET": "1410-00",
   "COMMISSION_EXPENSE": "5300-01",
   "COMMISSION_PAYABLE": "2131-03",
   "CASH": "1111-01",

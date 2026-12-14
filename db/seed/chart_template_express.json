@@ -3215,6 +3215,7 @@
   }
  ],
  "default_roles": {
+  "FIXED_ASSET": "1410-00",
   "COMMISSION_EXPENSE": "5200-02",
   "COMMISSION_PAYABLE": "2131-03",
   "AP": "2120-01",
