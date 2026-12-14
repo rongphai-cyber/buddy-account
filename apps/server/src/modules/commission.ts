@@ -191,7 +191,7 @@ async function commissionBook(db: Db, companyId: string) {
 async function nextRunNo(tx: Db, companyId: string, date: string) {
   const co = await tx.selectFrom('sys_company').select('year_system').where('id', '=', companyId).executeTakeFirstOrThrow();
   const prefix = commissionRunPrefix(date, co.year_system ?? 'B');
-  const max = (await sql<{ v: string | null }>`SELECT max(v) AS v FROM (SELECT doc_no AS v FROM doc_commission_run WHERE company_id = ${companyId} AND doc_no LIKE ${prefix + '%'}
+  const max = (await sql<{ v: string | null }>`SELECT max(v) AS v FROM (SELECT doc_no AS v FROM doc_commission_run WHERE company_id = ${companyId} AND deleted_at IS NULL AND doc_no LIKE ${prefix + '%'}
       UNION ALL SELECT voucher_no FROM gl_journal WHERE company_id = ${companyId} AND voucher_no LIKE ${prefix + '%'} AND deleted_at IS NULL) x WHERE length(v) = ${prefix.length + 4}`.execute(tx)).rows[0]?.v;
   return prefix + String((max ? Number(max.slice(-4)) || 0 : 0) + 1).padStart(4, '0');
 }

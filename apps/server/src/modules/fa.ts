@@ -276,7 +276,7 @@ async function postedMap(db: Db, companyId: string) {
 async function faVoucherNo(tx: Db, companyId: string, periodEnd: string, yearSystem: string) {
   const y = Number(periodEnd.slice(0, 4)) + (yearSystem === 'B' ? 543 : 0);
   const prefix = `FA${String(y).slice(-2)}${periodEnd.slice(5, 7)}`;
-  const last = (await sql<{ v: string | null }>`SELECT max(voucher_no) AS v FROM gl_journal WHERE company_id = ${companyId} AND voucher_no LIKE ${prefix + '%'} AND length(voucher_no) = ${prefix.length + 4}`.execute(tx)).rows[0]?.v;
+  const last = (await sql<{ v: string | null }>`SELECT max(voucher_no) AS v FROM gl_journal WHERE company_id = ${companyId} AND deleted_at IS NULL AND voucher_no LIKE ${prefix + '%'} AND length(voucher_no) = ${prefix.length + 4}`.execute(tx)).rows[0]?.v;
   return prefix + String((last ? Number(last.slice(-4)) || 0 : 0) + 1).padStart(4, '0');
 }
 

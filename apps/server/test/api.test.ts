@@ -1930,6 +1930,39 @@ describe('Buddy Account API (PGlite)', () => {
     expect((await call('GET', `/api/v1/gl/journals/${jv.id}`)).status).toBe(404);
   });
 
+  // เจ้าของ 15/12/2569 (ลบ PV261214001 แล้วใบถัดไปได้ 002): "ใบที่ลบแล้วสามารถนำกลับมาออกเลขอัตโนมัติได้ต่อ หรือคีย์เข้าไปโดยตรงก็ได้ถ้าเลขนั้นถูกลบไปแล้ว"
+  it('journal auto number reuses a deleted voucher number; typing a deleted number works; a cancelled (not deleted) number stays taken', async () => {
+    const date = '2027-08-23';
+    const body = (voucher_no?: string) => ({ journal_book_id: bookId, voucher_date: date, ...(voucher_no ? { voucher_no } : {}), lines: [{ account_id: cash, debit: '7' }, { account_id: capital, credit: '7' }] });
+    const next = async () => (await call('GET', `/api/v1/gl/journals-next-no?book_id=${bookId}&date=${date}`)).body.voucher_no as string;
+    const gone = async (id: string) => {
+      expect((await call('POST', `/api/v1/gl/journals/${id}/cancel`, { reason: 'ทดสอบเลขที่' })).status).toBe(200);
+      expect((await call('POST', `/api/v1/docs/journal/${id}/delete`, { reason: 'ทดสอบเลขที่' })).status).toBe(200);
+    };
+    const first = await next();
+    expect(first).toMatch(/001$/);
+    const a = (await call('POST', '/api/v1/gl/journals', body())).body;
+    expect(a.voucher_no).toBe(first);
+    await gone(a.id);
+    // ลบแล้ว = เลขว่าง: เลขอัตโนมัติ (ทั้งที่แสดงบนจอและตอนบันทึก) ได้เลขเดิม
+    expect(await next()).toBe(first);
+    const b = (await call('POST', '/api/v1/gl/journals', body())).body;
+    expect(b.voucher_no).toBe(first);
+    // ยกเลิกแต่ไม่ลบ = ยังถือเลขไว้ ใบถัดไปข้ามไป 002
+    expect((await call('POST', `/api/v1/gl/journals/${b.id}/cancel`, { reason: 'ทดสอบเลขที่' })).status).toBe(200);
+    const second = await next();
+    expect(second).toBe(first.replace(/001$/, '002'));
+    const c = (await call('POST', '/api/v1/gl/journals', body())).body;
+    expect(c.voucher_no).toBe(second);
+    await gone(c.id);
+    // คีย์เลขที่ถูกลบไปแล้วเองได้ · เลขของใบที่ยกเลิกแต่ยังไม่ลบ คีย์ซ้ำไม่ได้
+    const typed = (await call('POST', '/api/v1/gl/journals', body(second))).body;
+    expect(typed.voucher_no).toBe(second);
+    expect((await call('POST', '/api/v1/gl/journals', body(first))).body.error.message).toMatch(/มีอยู่แล้ว/);
+    expect(await next()).toBe(first.replace(/001$/, '003'));
+    expect((await call('POST', `/api/v1/gl/journals/${typed.id}/cancel`, { reason: 'ล้างข้อมูลทดสอบ' })).status).toBe(200);
+  });
+
   it('per-line VAT type (ข้อกำหนดเจ้าของ): 0 = exempt overrides the item, base shown, blank branch = head office, branch list', async () => {
     const t = (await call('GET', '/api/v1/trade-defaults/IV')).body.types[0] as { id: string };
     const cus = (await call('GET', '/api/v1/customers?q=C200')).body.rows[0].id;

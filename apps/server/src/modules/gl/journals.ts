@@ -41,8 +41,9 @@ export async function nextVoucherNo(db: Db, companyId: string, bookId: string, d
   const co = await db.selectFrom('sys_company').select('year_system').where('id', '=', companyId).executeTakeFirst();
   const pat = voucherNoPattern(style, book.prefix, date, (co?.year_system as 'B' | 'C') ?? 'B');
   if (!pat) return '';
+  // ใบที่ลบแล้ว (deleted_at) คืนเลข — เลขอัตโนมัติออกเลขนั้นได้อีก (เจ้าของ 15/12/2569 "ใบที่ลบแล้วสามารถนำกลับมาออกเลขอัตโนมัติได้ต่อ") · ใบที่ยกเลิก (C) ยังถือเลขไว้
   const last = await db.selectFrom('gl_journal').select('voucher_no')
-    .where('company_id', '=', companyId).where('voucher_no', 'like', `${pat.base}%`)
+    .where('company_id', '=', companyId).where('deleted_at', 'is', null).where('voucher_no', 'like', `${pat.base}%`)
     .where(sql<boolean>`length(voucher_no) = ${pat.base.length + pat.width}`)
     .orderBy('voucher_no', 'desc').limit(1).executeTakeFirst();
   const n = last ? Number(last.voucher_no.slice(pat.base.length)) + 1 : 1;

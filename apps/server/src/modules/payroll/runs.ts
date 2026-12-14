@@ -161,8 +161,8 @@ export async function nextPayNo(tx: Db, companyId: string, lead: string, payDate
   const co = await tx.selectFrom('sys_company').select('year_system').where('id', '=', companyId).executeTakeFirstOrThrow();
   const y = Number(payDate.slice(0, 4)) + (co.year_system === 'B' ? 543 : 0);
   const prefix = `${lead}${String(y).slice(-2)}${payDate.slice(5, 7)}`;
-  const max = (await sql<{ v: string | null }>`SELECT max(v) AS v FROM (SELECT doc_no AS v FROM pay_run WHERE company_id = ${companyId} AND doc_no LIKE ${prefix + '%'}
-      UNION ALL SELECT voucher_no FROM gl_journal WHERE company_id = ${companyId} AND voucher_no LIKE ${prefix + '%'}) x WHERE length(v) = ${prefix.length + 4}`.execute(tx)).rows[0]?.v;
+  const max = (await sql<{ v: string | null }>`SELECT max(v) AS v FROM (SELECT doc_no AS v FROM pay_run WHERE company_id = ${companyId} AND deleted_at IS NULL AND doc_no LIKE ${prefix + '%'}
+      UNION ALL SELECT voucher_no FROM gl_journal WHERE company_id = ${companyId} AND deleted_at IS NULL AND voucher_no LIKE ${prefix + '%'}) x WHERE length(v) = ${prefix.length + 4}`.execute(tx)).rows[0]?.v;
   return prefix + String((max ? Number(max.slice(-4)) || 0 : 0) + 1).padStart(4, '0');
 }
 export async function bookFor(db: Db, companyId: string, kind: 'PAYROLL' | 'PAYROLL_PAY') {
