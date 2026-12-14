@@ -90,6 +90,11 @@ function StyleDialog({ onClose }: { onClose: () => void }) {
           {UI_LOOKS.map((l) => <Opt key={l.key} name="sty-look" on={v.look === l.key} pick={() => set('look', l.key)}>
             <span className="sty-name">{l.label} <span className="muted small">({l.hint})</span></span></Opt>)}
         </Group>
+        {/* ผู้ช่วย Buddy (เจ้าของ 15/12/2569): คำอธิบายยาวซ่อนหลัง ⓘ — ไม่ต้องการ ⓘ ปิดได้ (เปิด/ปิดที่แผงผู้ช่วย F1 ได้ด้วย) */}
+        <Group label="คำแนะนำ ⓘ บนหน้าจอ" name="sty-hints">
+          <Opt name="sty-hints" on={v.hints !== 'off'} pick={() => set('hints', 'on')}><span className="sty-name">แสดง ⓘ — ชี้หรือคลิกอ่านคำอธิบาย</span></Opt>
+          <Opt name="sty-hints" on={v.hints === 'off'} pick={() => set('hints', 'off')}><span className="sty-name">ซ่อน ⓘ (คำอธิบายสั้นยังแสดง)</span></Opt>
+        </Group>
       </div>
       {dirty && <p className="muted small">กำลังแสดงตัวอย่าง — ยังไม่บันทึก</p>}
     </Modal>

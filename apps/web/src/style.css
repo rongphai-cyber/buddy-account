@@ -1460,3 +1460,44 @@ td.row-actions button { margin-right: 4px; }
 .export-form .wide-row { grid-column: 1 / -1; margin: -4px 0 0; }
 .export-form select, .export-form input { width: 100%; }
 .export-count { margin: 10px 0 0; min-height: 1.4em; }
+
+/* ===== ผู้ช่วย Buddy (เจ้าของ 15/12/2569): แผงขวาไม่บังฟอร์ม · มือถือ = แผ่นล่าง · ⓘ คำอธิบาย ===== */
+.shell { --help-w: 360px; }
+.help-btn { position: relative; }
+.help-btn.on { background: var(--tone); color: #fff; border-color: var(--tone); }
+.help-dot { position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2px var(--surface); }
+.help-panel { position: fixed; top: var(--top-h, 52px); right: 0; bottom: 0; width: var(--help-w); z-index: 55; display: flex; flex-direction: column;
+  background: var(--surface); border-left: 1px solid var(--line); border-top: 4px solid var(--tone); box-shadow: -8px 0 24px rgba(43, 40, 64, 0.10); }
+.shell.help-open .main { margin-right: var(--help-w); }
+.help-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.help-head h2 { margin: 0; font-size: 1.05rem; outline: none; }
+.help-close { white-space: nowrap; }
+.help-body { flex: 1; overflow-y: auto; padding: 12px 16px 16px; line-height: 1.55; }
+.help-title { margin: 0 0 8px; font-size: 1.1rem; color: var(--tone); }
+.help-body section { margin: 0 0 14px; }
+.help-body h4 { margin: 0 0 4px; font-size: 0.92rem; color: var(--muted); text-transform: none; }
+.help-body p { margin: 0; }
+.help-body ol { margin: 0; padding-left: 20px; }
+.help-body ol li { margin: 2px 0; }
+.help-dl { margin: 0; }
+.help-dl > div { padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.help-dl dt { font-weight: 600; }
+.help-dl dd { margin: 0; color: var(--muted); }
+#help-fixes { background: var(--warn-soft); border-radius: 8px; padding: 8px 10px; scroll-margin-top: 8px; }
+.help-keys, .help-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.help-keys kbd { min-width: 3.2em; display: inline-block; text-align: center; }
+.help-links a { color: var(--tone); }
+.help-foot { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--surface-2); font-size: 0.92rem; cursor: pointer; }
+.errbox .errbox-help { margin-left: 10px; color: var(--bad); font-weight: 600; white-space: nowrap; }
+.info-tip { display: inline; }
+.info-tip-btn { display: inline-block; margin-left: 4px; color: var(--tone); cursor: pointer; font-weight: 600; border-radius: 50%; line-height: 1; }
+.info-tip-btn:hover, .info-tip-btn[aria-expanded=true] { color: var(--ink); }
+.info-tip-btn:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+.info-tip-pop { display: block; margin: 4px 0 2px; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); border-left: 3px solid var(--tone); color: var(--ink); font-size: 0.92em; line-height: 1.5; }
+.fa-reg-help { margin-right: auto; }
+@media (max-width: 1100px) { .shell { --help-w: 320px; } }
+@media (max-width: 760px) {
+  .help-panel { top: auto; left: 0; width: auto; max-height: 62vh; max-height: 62dvh; border-left: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -10px 30px rgba(43, 40, 64, 0.18); }
+  .shell.help-open .main { margin-right: 0; padding-bottom: 62vh; }
+  .help-btn .lbl { display: none; }
+}

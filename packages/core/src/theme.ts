@@ -93,8 +93,10 @@ export interface UserStyle {
   font: string;
   /** '' = ตามบริษัท */
   look: UiLook | '';
+  /** คำแนะนำ ⓘ บนหน้าจอ (ผู้ช่วย Buddy · เจ้าของ 15/12/2569): on = แสดง ⓘ ให้ชี้/คลิกอ่าน · off = ซ่อน ⓘ (คำอธิบายสั้นบรรทัดเดียวยังแสดง) */
+  hints: 'on' | 'off';
 }
-export const DEFAULT_USER_STYLE: UserStyle = { tone: '', bar: '', ink: 'default', head: '', size: 'md', font: '', look: '' };
+export const DEFAULT_USER_STYLE: UserStyle = { tone: '', bar: '', ink: 'default', head: '', size: 'md', font: '', look: '', hints: 'on' };
 
 export function normalizeUserStyle(v: unknown): UserStyle {
   const o = (v && typeof v === 'object' ? v : {}) as Partial<UserStyle>;
@@ -105,6 +107,7 @@ export function normalizeUserStyle(v: unknown): UserStyle {
     size: UI_SIZES.some((z) => z.key === o.size) ? o.size! : 'md',
     font: THEME_FONTS.some((f) => f.key === o.font) ? o.font! : '',
     look: UI_LOOKS.some((l) => l.key === o.look) ? o.look! : '',
+    hints: o.hints === 'off' ? 'off' : 'on',
   };
 }
 export const isDefaultUserStyle = (v: UserStyle) => (Object.keys(DEFAULT_USER_STYLE) as (keyof UserStyle)[]).every((k) => v[k] === DEFAULT_USER_STYLE[k]);

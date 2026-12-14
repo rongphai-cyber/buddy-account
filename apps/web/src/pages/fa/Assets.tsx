@@ -184,7 +184,7 @@ export function AssetFormPage() {
         <button onClick={() => nav('/fa/assets')}>รายการ <kbd>Esc</kbd></button>
         <ImportExcelButton master="fa-assets" menu="FA.ASSET" label="ทรัพย์สิน" />
       </div>
-      <ErrorBox error={err ?? cur.error} />
+      <ErrorBox error={err ?? cur.error} help="fa.assets.form" />
       {fromVoucher && <p className="hint">เติมจากใบสำคัญ {fromVoucher} — ตรวจกลุ่มบัญชี ราคาทุน วันที่ แล้วคีย์รหัส ชื่อ อายุการใช้งาน</p>}
       {x?.source_voucher_no && <p className="hint">ลงทะเบียนจากใบสำคัญที่ซื้อ {x.source_journal_id ? <a href={`/gl/journals/${x.source_journal_id}`} onClick={(e) => { e.preventDefault(); nav(`/gl/journals/${x.source_journal_id}`); }}>{x.source_voucher_no}</a> : x.source_voucher_no}</p>}
       {/* Enter ช่องสุดท้าย → ถามบันทึก / ยกเลิก (เจ้าของ 10/12/2569) */}

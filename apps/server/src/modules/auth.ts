@@ -295,7 +295,7 @@ export function authRoutes(app: FastifyInstance, db: Db, cfg: Config) {
   app.put('/api/v1/auth/ui-style', async (req) => {
     const a = requireAuth(req);
     const k = z.string().max(20).optional();
-    const b = parse(z.object({ tone: k, bar: k, ink: k, head: k, size: k, font: k, look: k }), req.body);
+    const b = parse(z.object({ tone: k, bar: k, ink: k, head: k, size: k, font: k, look: k, hints: k }), req.body);
     const v = normalizeUserStyle(b);
     await db.updateTable('sys_user').set({ ui_style: isDefaultUserStyle(v) ? null : (JSON.stringify(v) as never), updated_by: a.userId }).where('id', '=', a.userId).execute();
     await logActivity(db, { companyId: a.companyId, userId: a.userId }, { module: 'SYS', action: 'UI_STYLE', table: 'sys_user', rowId: a.userId, detail: v });

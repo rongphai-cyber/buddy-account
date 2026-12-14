@@ -87,7 +87,7 @@
 },
 {
 "th": "สถานะ",
-"n": 129,
+"n": 130,
 "files": [
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -148,7 +148,8 @@
 "apps/server/src/modules/reports/stock.ts",
 "packages/core/src/list-export.ts",
 "packages/core/src/master-import.ts",
-"packages/core/src/reports.ts"
+"packages/core/src/reports.ts",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -214,7 +215,7 @@
 },
 {
 "th": "บันทึก",
-"n": 122,
+"n": 124,
 "files": [
 "apps/web/src/unsaved.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -280,12 +281,13 @@
 "apps/web/src/pages/settings/Users.tsx",
 "apps/web/src/pages/tax/TaxFilings.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx"
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
 "th": "ลูกค้า",
-"n": 108,
+"n": 110,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/ListExport.tsx",
@@ -343,7 +345,8 @@
 "packages/core/src/pdpa.ts",
 "packages/core/src/printforms.ts",
 "packages/core/src/reports.ts",
-"packages/core/src/trade-import.ts"
+"packages/core/src/trade-import.ts",
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -394,7 +397,7 @@
 },
 {
 "th": "รายการ",
-"n": 92,
+"n": 93,
 "files": [
 "apps/web/src/components/ListExport.tsx",
 "apps/web/src/components/LkSelect.tsx",
@@ -438,7 +441,8 @@
 "apps/server/src/modules/reports/settle-detail.ts",
 "apps/server/src/modules/reports/stock.ts",
 "apps/server/src/modules/reports/tax.ts",
-"packages/core/src/printforms.ts"
+"packages/core/src/printforms.ts",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -494,7 +498,7 @@
 },
 {
 "th": "แผนก",
-"n": 77,
+"n": 78,
 "files": [
 "apps/web/src/components/AddWrap.tsx",
 "apps/web/src/components/AssetForm.tsx",
@@ -543,12 +547,13 @@
 "packages/core/src/printforms.ts",
 "packages/core/src/prior-year-import.ts",
 "packages/core/src/starter-data.ts",
-"packages/core/src/trade-import.ts"
+"packages/core/src/trade-import.ts",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
 "th": "ผู้จำหน่าย",
-"n": 75,
+"n": 77,
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -593,7 +598,8 @@
 "packages/core/src/master-import.ts",
 "packages/core/src/printforms.ts",
 "packages/core/src/reports.ts",
-"packages/core/src/trade-import.ts"
+"packages/core/src/trade-import.ts",
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -1216,6 +1222,39 @@
 ]
 },
 {
+"th": "คำอธิบาย",
+"n": 39,
+"files": [
+"apps/web/src/help.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/reports/FsLayouts.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/master-import.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/payroll/files.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/doc-line-rules.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "ถึง",
 "n": 39,
 "files": [
@@ -1250,38 +1289,6 @@
 "apps/web/src/pages/tax/Etax.tsx",
 "apps/web/src/pages/tax/TaxReconcile.tsx",
 "packages/core/src/payroll.ts"
-]
-},
-{
-"th": "คำอธิบาย",
-"n": 38,
-"files": [
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/reports/FsLayouts.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/master-import.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/gl/journal-import.ts",
-"apps/server/src/modules/gl/prior-year-import.ts",
-"apps/server/src/modules/payroll/files.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/doc-line-rules.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -1351,6 +1358,36 @@
 ]
 },
 {
+"th": "ภาษีหัก ณ ที่จ่าย",
+"n": 37,
+"files": [
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/docs/settle.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/bank-statement.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/payroll.ts",
+"packages/core/src/posting-desc.ts",
+"packages/core/src/settle-report.ts",
+"packages/core/src/source-totals.ts",
+"packages/core/src/trade-import.ts",
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "รวม",
 "n": 37,
 "files": [
@@ -1384,36 +1421,8 @@
 ]
 },
 {
-"th": "บริษัท",
-"n": 36,
-"files": [
-"apps/web/src/App.tsx",
-"apps/web/src/pages/Hub.tsx",
-"apps/web/src/pages/Invite.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/provider/OnlineUsers.tsx",
-"apps/web/src/pages/provider/ProviderActions.tsx",
-"apps/web/src/pages/provider/ProviderConsole.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/Backup.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/web/src/pages/settings/Permissions.tsx",
-"apps/web/src/pages/settings/Tenants.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"apps/server/src/modules/company.ts",
-"apps/server/src/modules/permissions.ts",
-"apps/server/src/modules/tenant-move.ts",
-"apps/server/src/modules/wht.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/usage.ts"
-]
-},
-{
 "th": "แก้ไข",
-"n": 36,
+"n": 37,
 "files": [
 "apps/web/src/readonly.tsx",
 "apps/web/src/ui.tsx",
@@ -1447,7 +1456,36 @@
 "apps/server/src/modules/payroll/files.ts",
 "apps/server/src/modules/payroll/runs.ts",
 "apps/server/src/modules/reports/gl.ts",
-"packages/core/src/activity-actions.ts"
+"packages/core/src/activity-actions.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "บริษัท",
+"n": 36,
+"files": [
+"apps/web/src/App.tsx",
+"apps/web/src/pages/Hub.tsx",
+"apps/web/src/pages/Invite.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/provider/OnlineUsers.tsx",
+"apps/web/src/pages/provider/ProviderActions.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/Backup.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/settings/Permissions.tsx",
+"apps/web/src/pages/settings/Tenants.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"apps/server/src/modules/company.ts",
+"apps/server/src/modules/permissions.ts",
+"apps/server/src/modules/tenant-move.ts",
+"apps/server/src/modules/wht.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/usage.ts"
 ]
 },
 {
@@ -1476,35 +1514,6 @@
 "apps/server/src/modules/reports/stock.ts",
 "apps/server/src/modules/reports/tax.ts",
 "packages/core/src/reports.ts"
-]
-},
-{
-"th": "ภาษีหัก ณ ที่จ่าย",
-"n": 35,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/docs/settle.ts",
-"apps/server/src/modules/gl/fiscal-years.ts",
-"apps/server/src/modules/gl/journal-import.ts",
-"apps/server/src/modules/reports/settle-detail.ts",
-"packages/core/src/bank-statement.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/payroll.ts",
-"packages/core/src/posting-desc.ts",
-"packages/core/src/settle-report.ts",
-"packages/core/src/source-totals.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -1673,6 +1682,27 @@
 ]
 },
 {
+"th": "ประเภท",
+"n": 30,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/Permissions.tsx",
+"apps/server/src/modules/reports/commission.ts",
+"apps/server/src/modules/reports/parties.ts",
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ธนาคาร",
 "n": 29,
 "files": [
@@ -1691,26 +1721,6 @@
 "apps/server/src/modules/payroll/files.ts",
 "packages/core/src/menu.ts",
 "packages/core/src/payroll-import.ts"
-]
-},
-{
-"th": "ประเภท",
-"n": 29,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/ChartTemplate.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/settings/Permissions.tsx",
-"apps/server/src/modules/reports/commission.ts",
-"apps/server/src/modules/reports/parties.ts"
 ]
 },
 {
@@ -2242,6 +2252,26 @@
 ]
 },
 {
+"th": "เลขประจำตัวผู้เสียภาษี",
+"n": 20,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/Signup.tsx",
+"apps/web/src/pages/gl/JvLinks.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/settings/NewCompany.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/payroll-import.ts",
+"packages/core/src/trade-import.ts",
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ชนิด",
 "n": 19,
 "files": [
@@ -2344,25 +2374,6 @@
 "apps/server/src/modules/tenant-modules.ts",
 "apps/server/src/modules/tenant-move.ts",
 "apps/server/src/modules/usage.ts"
-]
-},
-{
-"th": "เลขประจำตัวผู้เสียภาษี",
-"n": 19,
-"files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/Signup.tsx",
-"apps/web/src/pages/gl/JvLinks.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/settings/NewCompany.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/payroll-import.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -2474,6 +2485,26 @@
 "apps/server/src/modules/reports/stock.ts",
 "packages/core/src/activity-actions.ts",
 "packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "รหัส{0}",
+"n": 17,
+"files": [
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/settings/TwoFactor.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/doc-import.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/trade-import.ts",
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -2634,25 +2665,6 @@
 "apps/web/src/pages/inventory/StockOpening.tsx",
 "apps/web/src/pages/payroll/Employees.tsx",
 "apps/web/src/pages/settings/PrintForms.tsx"
-]
-},
-{
-"th": "รหัส{0}",
-"n": 16,
-"files": [
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/settings/TwoFactor.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/doc-import.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -3049,6 +3061,19 @@
 ]
 },
 {
+"th": "หักเงินมัดจำ",
+"n": 13,
+"files": [
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/server/src/modules/print.ts",
+"packages/core/src/etax.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/settle-report.ts",
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "เขตการขาย",
 "n": 13,
 "files": [
@@ -3219,18 +3244,6 @@
 ]
 },
 {
-"th": "หักเงินมัดจำ",
-"n": 12,
-"files": [
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/server/src/modules/print.ts",
-"packages/core/src/etax.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/settle-report.ts"
-]
-},
-{
 "th": "เจ้าหนี้",
 "n": 12,
 "files": [
@@ -3380,6 +3393,20 @@
 "apps/web/src/pages/reports/TrialBalance.tsx",
 "apps/server/src/modules/payroll/forms.ts",
 "apps/server/src/modules/reports/index.ts"
+]
+},
+{
+"th": "ประเภทราคา",
+"n": 11,
+"files": [
+"apps/web/src/components/AiBill.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
+"packages/core/src/master-import.ts",
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -3618,6 +3645,18 @@
 ]
 },
 {
+"th": "ค้างชำระ",
+"n": 10,
+"files": [
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/server/src/modules/reports/register.ts",
+"packages/core/src/pdpa.ts",
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ชื่อลูกค้า",
 "n": 10,
 "files": [
@@ -3642,19 +3681,6 @@
 "apps/web/src/pages/docs/SettleDocs.tsx",
 "apps/web/src/pages/docs/StockDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx"
-]
-},
-{
-"th": "ประเภทราคา",
-"n": 10,
-"files": [
-"apps/web/src/components/AiBill.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx",
-"packages/core/src/master-import.ts"
 ]
 },
 {
@@ -3856,6 +3882,18 @@
 ]
 },
 {
+"th": "ขายเงินสด",
+"n": 9,
+"files": [
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/doc-calc.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/sync.ts",
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "คลังสินค้า",
 "n": 9,
 "files": [
@@ -3891,6 +3929,19 @@
 "apps/web/src/pages/settings/DocTypes.tsx",
 "packages/core/src/bank-statement.ts",
 "packages/core/src/doc-import.ts"
+]
+},
+{
+"th": "จ่ายชำระหนี้",
+"n": 9,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/modules/vat.ts",
+"packages/core/src/doc-calc.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -4028,6 +4079,19 @@
 ]
 },
 {
+"th": "รับชำระหนี้",
+"n": 9,
+"files": [
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/doc-calc.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/sync.ts",
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "วว/ดด/ปปปป",
 "n": 9,
 "files": [
@@ -4058,6 +4122,19 @@
 "apps/web/src/pages/settings/Tenants.tsx",
 "apps/web/src/pages/settings/Users.tsx",
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "สาขา#",
+"n": 9,
+"files": [
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/Wht50.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -4213,17 +4290,6 @@
 ]
 },
 {
-"th": "ขายเงินสด",
-"n": 8,
-"files": [
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/doc-calc.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/sync.ts"
-]
-},
-{
 "th": "ขายเงินเชื่อ",
 "n": 8,
 "files": [
@@ -4282,17 +4348,6 @@
 ]
 },
 {
-"th": "ค้างชำระ",
-"n": 8,
-"files": [
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/server/src/modules/reports/register.ts",
-"packages/core/src/pdpa.ts"
-]
-},
-{
 "th": "จ่ายชำระ",
 "n": 8,
 "files": [
@@ -4303,18 +4358,6 @@
 "apps/server/src/modules/trade-import.ts",
 "apps/server/src/modules/reports/parties.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "จ่ายชำระหนี้",
-"n": 8,
-"files": [
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/server/src/modules/vat.ts",
-"packages/core/src/doc-calc.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/reports.ts"
 ]
 },
 {
@@ -4342,6 +4385,27 @@
 "apps/web/src/pages/payroll/PaySetup.tsx",
 "apps/web/src/pages/settings/DataTables.tsx",
 "apps/web/src/pages/tax/Wht50.tsx"
+]
+},
+{
+"th": "ซื้อเงินสด",
+"n": 8,
+"files": [
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/doc-calc.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "บัญชีคุม",
+"n": 8,
+"files": [
+"apps/web/src/components/AccountCell.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -4382,6 +4446,18 @@
 ]
 },
 {
+"th": "ผังบัญชี",
+"n": 8,
+"files": [
+"apps/web/src/components/CopyChoices.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/server/src/import/express/migrate.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "พนักงาน",
 "n": 8,
 "files": [
@@ -4416,18 +4492,6 @@
 ]
 },
 {
-"th": "รับชำระหนี้",
-"n": 8,
-"files": [
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/doc-calc.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/sync.ts"
-]
-},
-{
 "th": "วันที่นำฝาก",
 "n": 8,
 "files": [
@@ -4454,18 +4518,6 @@
 "apps/web/src/pages/gl/Journals.tsx",
 "packages/core/src/journal-import.ts",
 "packages/core/src/list-export.ts"
-]
-},
-{
-"th": "สาขา#",
-"n": 8,
-"files": [
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/Wht50.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx"
 ]
 },
 {
@@ -4611,6 +4663,17 @@
 ]
 },
 {
+"th": "กลุ่มบัญชี",
+"n": 7,
+"files": [
+"apps/web/src/components/AssetForm.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "การยื่น",
 "n": 7,
 "files": [
@@ -4688,17 +4751,6 @@
 ]
 },
 {
-"th": "ซื้อเงินสด",
-"n": 7,
-"files": [
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/doc-calc.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/reports.ts"
-]
-},
-{
 "th": "ซื้อเงินเชื่อ",
 "n": 7,
 "files": [
@@ -4763,14 +4815,6 @@
 ]
 },
 {
-"th": "บัญชีคุม",
-"n": 7,
-"files": [
-"apps/web/src/components/AccountCell.tsx",
-"apps/web/src/pages/gl/Accounts.tsx"
-]
-},
-{
 "th": "บิล",
 "n": 7,
 "files": [
@@ -4803,17 +4847,6 @@
 "apps/server/src/modules/commission.ts",
 "apps/server/src/modules/payroll/files.ts",
 "apps/server/src/modules/payroll/runs.ts"
-]
-},
-{
-"th": "ผังบัญชี",
-"n": 7,
-"files": [
-"apps/web/src/components/CopyChoices.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/server/src/import/express/migrate.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/reports.ts"
 ]
 },
 {
@@ -4920,6 +4953,17 @@
 "apps/web/src/pages/items/Items.tsx",
 "apps/server/src/modules/items.ts",
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "รายการทรัพย์สิน",
+"n": 7,
+"files": [
+"apps/web/src/components/CopyChoices.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"packages/core/src/menu.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -5127,16 +5171,6 @@
 ]
 },
 {
-"th": "กลุ่มบัญชี",
-"n": 6,
-"files": [
-"apps/web/src/components/AssetForm.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/server/src/modules/reports/stock.ts"
-]
-},
-{
 "th": "ข้อมูล",
 "n": 6,
 "files": [
@@ -5176,6 +5210,18 @@
 "apps/web/src/pages/parties/Parties.tsx",
 "apps/server/src/import/express/migrate.ts",
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "คิดค่าเสื่อม",
+"n": 6,
+"files": [
+"apps/web/src/components/AssetForm.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"packages/core/src/activity-actions.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/settings.ts",
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -5446,16 +5492,6 @@
 "apps/web/src/pages/gl/Accounts.tsx",
 "apps/web/src/pages/reports/ReportCenter.tsx",
 "apps/web/src/pages/settings/Permissions.tsx"
-]
-},
-{
-"th": "รายการทรัพย์สิน",
-"n": 6,
-"files": [
-"apps/web/src/components/CopyChoices.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"packages/core/src/menu.ts",
-"packages/core/src/reports.ts"
 ]
 },
 {
@@ -5863,6 +5899,17 @@
 ]
 },
 {
+"th": "กองทุนสำรองเลี้ยงชีพ",
+"n": 5,
+"files": [
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/web/src/pages/tax/Wht50.tsx",
+"packages/core/src/payroll.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "กันยายน",
 "n": 5,
 "files": [
@@ -5930,17 +5977,6 @@
 "apps/web/src/pages/provider/OnlineUsers.tsx",
 "apps/web/src/pages/settings/Usage.tsx",
 "packages/core/src/usage.ts"
-]
-},
-{
-"th": "คิดค่าเสื่อม",
-"n": 5,
-"files": [
-"apps/web/src/components/AssetForm.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"packages/core/src/activity-actions.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/settings.ts"
 ]
 },
 {
@@ -6358,12 +6394,32 @@
 ]
 },
 {
+"th": "รหัสไปรษณีย์ 5 หลัก",
+"n": 5,
+"files": [
+"apps/server/src/modules/company-address.ts",
+"apps/server/src/modules/company.ts",
+"apps/server/src/modules/payroll/master.ts",
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ระงับการขาย",
 "n": 5,
 "files": [
 "apps/web/src/pages/parties/Parties.tsx",
 "packages/core/src/doc-calc.ts",
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "ระบบเงินเดือน",
+"n": 5,
+"files": [
+"apps/web/src/components/ModuleSwitches.tsx",
+"packages/core/src/menu.ts",
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -6384,6 +6440,16 @@
 "apps/web/src/pages/items/Items.tsx",
 "packages/core/src/list-export.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "รายละเอียดกิจการ",
+"n": 5,
+"files": [
+"apps/web/src/pages/settings/Company.tsx",
+"apps/server/src/versions.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -6547,6 +6613,17 @@
 "apps/server/src/modules/docs/settle.ts",
 "packages/core/src/posting-desc.ts",
 "packages/core/src/settle-report.ts"
+]
+},
+{
+"th": "หน้าแรก",
+"n": 5,
+"files": [
+"apps/web/src/App.tsx",
+"apps/web/src/help.tsx",
+"apps/web/src/components/MenuSearch.tsx",
+"apps/web/src/pages/provider/ProviderActions.tsx",
+"packages/core/src/presence.ts"
 ]
 },
 {
@@ -6824,6 +6901,16 @@
 ]
 },
 {
+"th": "ใบลดหนี้",
+"n": 5,
+"files": [
+"apps/server/src/modules/reports/settle-detail.ts",
+"packages/core/src/etax.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ใบเสร็จรับเงิน",
 "n": 5,
 "files": [
@@ -6941,6 +7028,15 @@
 ]
 },
 {
+"th": "Bill to (สาขา)",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"packages/core/src/trade-import.ts",
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "S จอ",
 "n": 4,
 "files": [
@@ -6957,13 +7053,22 @@
 ]
 },
 {
-"th": "กองทุนสำรองเลี้ยงชีพ",
+"th": "กด F9 บันทึก",
 "n": 4,
 "files": [
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/web/src/pages/tax/Wht50.tsx",
-"packages/core/src/payroll.ts"
+"packages/core/src/help/fa.ts",
+"packages/core/src/help/gl.ts",
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "การเชื่อมต่อบัญชี",
+"n": 4,
+"files": [
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/server/src/modules/doc-types.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -7100,6 +7205,25 @@
 ]
 },
 {
+"th": "ค้นหาลูกค้า",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "ค้นหาเมนู",
+"n": 4,
+"files": [
+"apps/web/src/App.tsx",
+"apps/web/src/help.tsx",
+"apps/web/src/components/MenuSearch.tsx"
+]
+},
+{
 "th": "งบทดลอง",
 "n": 4,
 "files": [
@@ -7115,6 +7239,14 @@
 "apps/web/src/pages/gl/InventoryAccount.tsx",
 "apps/server/src/modules/gl/period-close.ts",
 "apps/server/src/modules/gl/routes.ts"
+]
+},
+{
+"th": "จดทะเบียน VAT",
+"n": 4,
+"files": [
+"apps/web/src/components/VatHistory.tsx",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -7655,6 +7787,15 @@
 ]
 },
 {
+"th": "มูลค่าตามบัญชี",
+"n": 4,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/server/src/modules/reports/fa.ts",
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "มูลค่ายกเว้น VAT",
 "n": 4,
 "files": [
@@ -7838,15 +7979,6 @@
 ]
 },
 {
-"th": "รหัสไปรษณีย์ 5 หลัก",
-"n": 4,
-"files": [
-"apps/server/src/modules/company-address.ts",
-"apps/server/src/modules/company.ts",
-"apps/server/src/modules/payroll/master.ts"
-]
-},
-{
 "th": "รอบค่าคอมมิชชั่น",
 "n": 4,
 "files": [
@@ -7882,15 +8014,6 @@
 ]
 },
 {
-"th": "ระบบเงินเดือน",
-"n": 4,
-"files": [
-"apps/web/src/components/ModuleSwitches.tsx",
-"packages/core/src/menu.ts",
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "ราย",
 "n": 4,
 "files": [
@@ -7914,15 +8037,6 @@
 "files": [
 "apps/web/src/pages/payroll/PaySetup.tsx",
 "apps/server/src/modules/payroll/master.ts",
-"packages/core/src/menu.ts"
-]
-},
-{
-"th": "รายละเอียดกิจการ",
-"n": 4,
-"files": [
-"apps/web/src/pages/settings/Company.tsx",
-"apps/server/src/versions.ts",
 "packages/core/src/menu.ts"
 ]
 },
@@ -8114,16 +8228,6 @@
 "files": [
 "apps/web/src/pages/inventory/Counts.tsx",
 "apps/web/src/pages/items/Items.tsx"
-]
-},
-{
-"th": "หน้าแรก",
-"n": 4,
-"files": [
-"apps/web/src/App.tsx",
-"apps/web/src/components/MenuSearch.tsx",
-"apps/web/src/pages/provider/ProviderActions.tsx",
-"packages/core/src/presence.ts"
 ]
 },
 {
@@ -8475,15 +8579,6 @@
 ]
 },
 {
-"th": "ใบลดหนี้",
-"n": 4,
-"files": [
-"apps/server/src/modules/reports/settle-detail.ts",
-"packages/core/src/etax.ts",
-"packages/core/src/printforms.ts"
-]
-},
-{
 "th": "ใบเบิกชดเชย",
 "n": 4,
 "files": [
@@ -8654,14 +8749,6 @@
 ]
 },
 {
-"th": "Bill to (สาขา)",
-"n": 3,
-"files": [
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "Bill to (สาขาลูกค้า)",
 "n": 3,
 "files": [
@@ -8795,15 +8882,6 @@
 "apps/web/src/pages/gl/JournalForm.tsx",
 "apps/web/src/pages/settings/ApiKeys.tsx",
 "apps/server/src/modules/reports/gl.ts"
-]
-},
-{
-"th": "การเชื่อมต่อบัญชี",
-"n": 3,
-"files": [
-"apps/web/src/pages/tax/TaxReconcile.tsx",
-"apps/server/src/modules/doc-types.ts",
-"packages/core/src/menu.ts"
 ]
 },
 {
@@ -9076,20 +9154,12 @@
 ]
 },
 {
-"th": "ค้นหาลูกค้า",
+"th": "ค้นหาผู้จำหน่าย",
 "n": 3,
 "files": [
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/provider/ProviderConsole.tsx",
-"packages/core/src/settings.ts"
-]
-},
-{
-"th": "ค้นหาเมนู",
-"n": 3,
-"files": [
-"apps/web/src/App.tsx",
-"apps/web/src/components/MenuSearch.tsx"
+"apps/web/src/pages/tax/Wht50.tsx",
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -9125,13 +9195,6 @@
 "apps/web/src/pages/Home.tsx",
 "apps/web/src/pages/reports/Statements.tsx",
 "packages/core/src/menu.ts"
-]
-},
-{
-"th": "จดทะเบียน VAT",
-"n": 3,
-"files": [
-"apps/web/src/components/VatHistory.tsx"
 ]
 },
 {
@@ -9772,10 +9835,35 @@
 ]
 },
 {
+"th": "ป้อนเลขที่ใบสำคัญ",
+"n": 3,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/server/src/modules/gl/journals.ts",
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ผูกเครื่องนี้",
 "n": 3,
 "files": [
 "apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "ผู้จ่ายเงิน (พนักงาน)",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ผู้ช่วย",
+"n": 3,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {
@@ -9992,14 +10080,6 @@
 ]
 },
 {
-"th": "มูลค่าตามบัญชี",
-"n": 3,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/server/src/modules/reports/fa.ts"
-]
-},
-{
 "th": "มูลค่าต้นทุน",
 "n": 3,
 "files": [
@@ -10142,6 +10222,15 @@
 "apps/server/src/modules/print.ts",
 "packages/core/src/printforms.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "ยอดเงินไม่เรียบร้อย",
+"n": 3,
+"files": [
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -10340,12 +10429,39 @@
 ]
 },
 {
+"th": "ระบบขายและลูกหนี้",
+"n": 3,
+"files": [
+"packages/core/src/menu.ts",
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "ระบบซื้อและเจ้าหนี้",
+"n": 3,
+"files": [
+"packages/core/src/menu.ts",
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ระบบที่ใช้กุญแจ",
 "n": 3,
 "files": [
 "apps/server/src/modules/ar-settlements.ts",
 "apps/server/src/modules/print.ts",
 "apps/server/src/modules/source.ts"
+]
+},
+{
+"th": "ระบบที่ใช้งาน",
+"n": 3,
+"files": [
+"apps/web/src/components/ModuleSwitches.tsx",
+"apps/web/src/pages/settings/Company.tsx",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -10397,6 +10513,15 @@
 "files": [
 "apps/web/src/pages/items/Items.tsx",
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "ราคาซาก",
+"n": 3,
+"files": [
+"apps/web/src/components/AssetForm.tsx",
+"packages/core/src/master-import.ts",
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -10702,6 +10827,15 @@
 "apps/web/src/pages/docs/MoneyParts.tsx",
 "apps/web/src/pages/payroll/Employees.tsx",
 "apps/web/src/pages/payroll/Forms.tsx"
+]
+},
+{
+"th": "วันที่เริ่มใช้",
+"n": 3,
+"files": [
+"apps/web/src/components/AssetForm.tsx",
+"packages/core/src/master-import.ts",
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -11297,6 +11431,15 @@
 ]
 },
 {
+"th": "เรื่องทั่วไป",
+"n": 3,
+"files": [
+"apps/web/src/pages/settings/Company.tsx",
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "เลขที่กลุ่ม",
 "n": 3,
 "files": [
@@ -11489,6 +11632,14 @@
 "files": [
 "apps/web/src/pages/docs/DepositPick.tsx",
 "apps/server/src/modules/docs/deposits.ts"
+]
+},
+{
+"th": "แยกแผนก",
+"n": 3,
+"files": [
+"apps/web/src/pages/gl/Accounts.tsx",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -11847,6 +11998,14 @@
 "n": 2,
 "files": [
 "apps/server/src/modules/import-masters.ts"
+]
+},
+{
+"th": "% ปรับปรุง VAT ประจำเดือน",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -12796,6 +12955,14 @@
 ]
 },
 {
+"th": "คิดค่าเสื่อมขณะบันทึกทรัพย์สิน",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "คิดค่าเสื่อมสินทรัพย์ถาวร",
 "n": 2,
 "files": [
@@ -13004,6 +13171,14 @@
 ]
 },
 {
+"th": "ค่าเริ่มต้น — {0}",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/Defaults.tsx",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ค่าเริ่มต้นของทุกบรรทัด — แก้รายบรรทัดได้",
 "n": 2,
 "files": [
@@ -13017,6 +13192,14 @@
 "files": [
 "packages/core/src/menu.ts",
 "packages/core/src/starter-data.ts"
+]
+},
+{
+"th": "ค่าเสื่อมที่คำนวณเอง",
+"n": 2,
+"files": [
+"apps/web/src/components/AssetForm.tsx",
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -13056,14 +13239,6 @@
 "files": [
 "apps/web/src/pages/items/Items.tsx",
 "apps/web/src/pages/parties/Parties.tsx"
-]
-},
-{
-"th": "ค้นหาผู้จำหน่าย",
-"n": 2,
-"files": [
-"apps/web/src/pages/tax/Wht50.tsx",
-"packages/core/src/settings.ts"
 ]
 },
 {
@@ -13613,6 +13788,13 @@
 ]
 },
 {
+"th": "ช่องค้นหาเรียงตามรหัสหรือชื่อ",
+"n": 2,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ช่องถัดไป · ช่องรหัสว่าง = เลือกสินค้า",
 "n": 2,
 "files": [
@@ -13968,6 +14150,14 @@
 ]
 },
 {
+"th": "ติ๊กแล้วกำหนดอัตราสะสม/สมทบรายคนที่ทะเบียนพนักงาน",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ต่างกัน {0}",
 "n": 2,
 "files": [
@@ -14101,6 +14291,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/settings/Pdpa.tsx"
+]
+},
+{
+"th": "ทะเบียนทรัพย์สิน",
+"n": 2,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx",
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -14542,6 +14740,14 @@
 ]
 },
 {
+"th": "บัญชีกำไรสะสม",
+"n": 2,
+"files": [
+"packages/core/src/gl-link.ts",
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "บัญชีของท่านย้ายไปใช้ที่ {0} แล้ว — เข้าระบบที่ที่อยู่ใหม่ด้วยรหัสผู้ใช้และรหัสผ่านเดิม",
 "n": 2,
 "files": [
@@ -14569,6 +14775,14 @@
 "n": 2,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
+]
+},
+{
+"th": "บัญชีพัก",
+"n": 2,
+"files": [
+"packages/core/src/gl-link.ts",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -14679,6 +14893,22 @@
 "files": [
 "apps/web/src/pages/fa/Assets.tsx",
 "apps/server/src/modules/fa.ts"
+]
+},
+{
+"th": "บันทึกทะเบียน",
+"n": 2,
+"files": [
+"apps/web/src/components/FaRegister.tsx",
+"packages/core/src/help/fa.ts"
+]
+},
+{
+"th": "บันทึกบัญชีสินค้าแบบ",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -14880,6 +15110,14 @@
 ]
 },
 {
+"th": "ประเภทราคาขาย",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ประเภทราคาในแฟ้ม",
 "n": 2,
 "files": [
@@ -14963,6 +15201,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/payroll/Employees.tsx"
+]
+},
+{
+"th": "ปิด (Esc)",
+"n": 2,
+"files": [
+"apps/web/src/help.tsx",
+"apps/web/src/ui.tsx"
 ]
 },
 {
@@ -15228,14 +15474,6 @@
 ]
 },
 {
-"th": "ป้อนเลขที่ใบสำคัญ",
-"n": 2,
-"files": [
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/server/src/modules/gl/journals.ts"
-]
-},
-{
 "th": "ป้อนเอง",
 "n": 2,
 "files": [
@@ -15270,14 +15508,6 @@
 "n": 2,
 "files": [
 "apps/web/src/components/PackageFields.tsx"
-]
-},
-{
-"th": "ผู้จ่ายเงิน (พนักงาน)",
-"n": 2,
-"files": [
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx"
 ]
 },
 {
@@ -15375,6 +15605,14 @@
 "files": [
 "apps/web/src/pages/tools/DocImport.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
+"th": "ผ่านเช็คจ่ายทันที",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -15484,6 +15722,14 @@
 "files": [
 "apps/web/src/components/DocPrint.tsx",
 "packages/core/src/bank-statement.ts"
+]
+},
+{
+"th": "พร้อมเพย์รับเงิน",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/PrintForms.tsx",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -16030,6 +16276,13 @@
 ]
 },
 {
+"th": "ยอดชำระตามใบกำกับไม่เท่ากับยอดชำระจริง",
+"n": 2,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ยอดซื้อ",
 "n": 2,
 "files": [
@@ -16138,14 +16391,6 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/reports/AccountDetail.tsx"
-]
-},
-{
-"th": "ยอดเงินไม่เรียบร้อย",
-"n": 2,
-"files": [
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx"
 ]
 },
 {
@@ -16451,6 +16696,14 @@
 ]
 },
 {
+"th": "รหัสคลังสินค้าหลัก",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "รหัสค่าใช้จ่ายหนึ่งบรรทัด",
 "n": 2,
 "files": [
@@ -16666,27 +16919,27 @@
 ]
 },
 {
-"th": "ระบบขายและลูกหนี้",
+"th": "ระบบการเงินและเงินฝากธนาคาร",
 "n": 2,
 "files": [
-"packages/core/src/menu.ts",
-"packages/core/src/settings.ts"
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
-"th": "ระบบซื้อและเจ้าหนี้",
+"th": "ระบบทรัพย์สินถาวร",
 "n": 2,
 "files": [
-"packages/core/src/menu.ts",
-"packages/core/src/settings.ts"
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
-"th": "ระบบที่ใช้งาน",
+"th": "ระบบบัญชี",
 "n": 2,
 "files": [
-"apps/web/src/components/ModuleSwitches.tsx",
-"apps/web/src/pages/settings/Company.tsx"
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -16698,10 +16951,26 @@
 ]
 },
 {
+"th": "ระบบปีที่ใช้",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ระบบยืนยันให้",
 "n": 2,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ระบบสินค้าคงเหลือ",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -16716,14 +16985,6 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/items/Items.tsx"
-]
-},
-{
-"th": "ราคาซาก",
-"n": 2,
-"files": [
-"apps/web/src/components/AssetForm.tsx",
-"packages/core/src/master-import.ts"
 ]
 },
 {
@@ -16995,6 +17256,22 @@
 ]
 },
 {
+"th": "รูปแบบของรหัสทรัพย์สิน",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "รูปแบบของรหัสบัญชี",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "รูปแบบปุ่มและแท็บ",
 "n": 2,
 "files": [
@@ -17015,6 +17292,14 @@
 "files": [
 "apps/web/src/components/ImportMapping.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "รูปแบบเลขที่ใบสำคัญ",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/Company.tsx",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -17154,6 +17439,14 @@
 "files": [
 "apps/web/src/components/Attachments.tsx",
 "packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "ลบไม่ได้",
+"n": 2,
+"files": [
+"packages/core/src/help/fa.ts",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -17387,14 +17680,6 @@
 ]
 },
 {
-"th": "วันที่เริ่มใช้",
-"n": 2,
-"files": [
-"apps/web/src/components/AssetForm.tsx",
-"packages/core/src/master-import.ts"
-]
-},
-{
 "th": "วันที่เอกสารอยู่ก่อนวันจดทะเบียน VAT ({0}) — {1}",
 "n": 2,
 "files": [
@@ -17465,6 +17750,14 @@
 "files": [
 "apps/web/src/components/AssetForm.tsx",
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "วิธีคิดค่าเสื่อมเริ่มต้น",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -17651,6 +17944,14 @@
 "files": [
 "apps/web/src/pages/docs/Cheques.tsx",
 "apps/web/src/pages/docs/MoneyParts.tsx"
+]
+},
+{
+"th": "สำนักงานใหญ่ = 0",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/Company.tsx",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -18236,6 +18537,22 @@
 ]
 },
 {
+"th": "อ้างใบรับวางบิล",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "อ้างใบวางบิล",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "เกษียณ",
 "n": 2,
 "files": [
@@ -18424,6 +18741,14 @@
 ]
 },
 {
+"th": "เชื่อมต่อระบบบัญชี",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/DocTypes.tsx",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "เช็ค {0}",
 "n": 2,
 "files": [
@@ -18565,6 +18890,14 @@
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx",
 "apps/web/src/pages/settings/PlatformAiKey.tsx"
+]
+},
+{
+"th": "เปลี่ยนชื่อสินค้าในบิลซื้อได้",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -18827,14 +19160,6 @@
 "n": 2,
 "files": [
 "apps/server/src/modules/provider.ts"
-]
-},
-{
-"th": "เรื่องทั่วไป",
-"n": 2,
-"files": [
-"apps/web/src/pages/settings/Company.tsx",
-"packages/core/src/settings.ts"
 ]
 },
 {
@@ -19253,6 +19578,14 @@
 ]
 },
 {
+"th": "แก้ไขราคาต่อหน่วยขายได้",
+"n": 2,
+"files": [
+"packages/core/src/settings.ts",
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "แก้ไขลูกค้า {0}",
 "n": 2,
 "files": [
@@ -19547,13 +19880,6 @@
 ]
 },
 {
-"th": "แยกแผนก",
-"n": 2,
-"files": [
-"apps/web/src/pages/gl/Accounts.tsx"
-]
-},
-{
 "th": "แสดงบัญชีที่ไม่มียอด",
 "n": 2,
 "files": [
@@ -19581,6 +19907,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "แหล่งที่มา",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/Journals.tsx",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -20346,13 +20680,6 @@
 "n": 1,
 "files": [
 "packages/core/src/commission.ts"
-]
-},
-{
-"th": "% ปรับปรุง VAT ประจำเดือน",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JournalForm.tsx"
 ]
 },
 {
@@ -21994,6 +22321,13 @@
 ]
 },
 {
+"th": "0 ยกเว้นภาษี · 1 ราคารวมภาษีแล้ว · 2 แยก VAT (ระบบคิด VAT เพิ่ม)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "0 ยอดยกมา",
 "n": 1,
 "files": [
@@ -22057,6 +22391,13 @@
 ]
 },
 {
+"th": "1 = 7% · 0 = ยกเว้น · 2 = อัตรา 0%",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "1 = มี VAT · 0 = ยกเว้น VAT · 2 = อัตรา 0%",
 "n": 1,
 "files": [
@@ -22075,6 +22416,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/MoneyParts.tsx"
+]
+},
+{
+"th": "1 = เส้นตรง · 2 = ลดยอด — ใส่ให้ก่อนตอนเพิ่มทรัพย์สิน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -22320,6 +22668,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/Signup.tsx"
+]
+},
+{
+"th": "13 หลัก ระบบตรวจหลักสุดท้ายให้",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -22817,6 +23172,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Defaults.tsx"
+]
+},
+{
+"th": "9 = ตัวเลข · ! = ตัวอักษรหรือตัวเลข (ตัวพิมพ์ใหญ่) · X = ตัวอักษรหรือตัวเลข · ตัวอื่นเป็นตัวคงที่ ระบบใส่ให้ระหว่างพิมพ์ — กด ⓘ ใต้ช่องดูตารางเต็ม",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -23653,6 +24015,13 @@
 ]
 },
 {
+"th": "F4 ค้นหา · เลือกแล้วระบบใส่เครดิต ราคา และบัญชีตามทะเบียนให้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "F9 บันทึกแล้วไปต่อ · Esc หรือ Enter กลับไปคีย์ต่อ · ← → หรือ Tab เลือกปุ่ม",
 "n": 1,
 "files": [
@@ -24003,6 +24372,13 @@
 ]
 },
 {
+"th": "VAT ในบรรทัด",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "WTS จ่าย · ${0}{1}",
 "n": 1,
 "files": [
@@ -24094,6 +24470,13 @@
 ]
 },
 {
+"th": "Y ยอม · N ไม่ยอม · A ยอมเมื่อผู้มีระดับอนุมัติตามข้อ 10 อนุมัติ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "Y ยอมให้ติดลบ",
 "n": 1,
 "files": [
@@ -24119,6 +24502,13 @@
 "n": 1,
 "files": [
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "Y ได้ · N ไม่ได้ · ตัวเลข = ต้องมีระดับอนุมัติถึงจึงแก้ได้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -25631,6 +26021,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/AiBill.tsx"
+]
+},
+{
+"th": "{0} … (คลิกอ่านทั้งหมด)",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {
@@ -27608,6 +28005,13 @@
 ]
 },
 {
+"th": "กด + บันทึกใบสำคัญ (Insert) เพื่อคีย์ใบใหม่ในสมุดที่เลือก",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "กด Enter = บันทึก · Esc = กลับไปแก้",
 "n": 1,
 "files": [
@@ -27619,6 +28023,34 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Cheques.tsx"
+]
+},
+{
+"th": "กด F9 บันทึก (Ctrl+Enter = บันทึกแล้วเปิดใบใหม่)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "กด F9 บันทึก แล้วตรวจรายการภาษีซื้อ (ค่าบริการเกณฑ์เงินสด)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "กด F9 บันทึก แล้วตรวจรายการภาษีซื้อที่ขึ้นมา",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "กด F9 บันทึก — ลงบัญชีและตัดสต๊อกทันที",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -27636,6 +28068,27 @@
 ]
 },
 {
+"th": "กด Insert หรือ + ใหม่ เพื่อ{0}",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "กด บันทึก (F9) หรือ ยกเลิก",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "กด บันทึก (F9) — มีผลกับเอกสารที่ทำหลังจากนี้ · ไม่บันทึก กด Esc",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "กด บันทึก ด้านบน เพื่อบันทึกทั้งกุญแจ รุ่น เพดาน และข้อมูลสำหรับแนะนำการลงบัญชี",
 "n": 1,
 "files": [
@@ -27647,6 +28100,27 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
+"th": "กด บันทึกทะเบียน (F9) แล้วไปรายการถัดไป · ข้ามรายการได้",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
+"th": "กด แก้ไข (Alt+E)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "กด แก้ไข (Alt+E) — ช่องทั้งหมดของหมวดนี้แก้ได้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -27713,6 +28187,13 @@
 ]
 },
 {
+"th": "กรอกแท็บ ข้อมูลกิจการ → ภาษีและทะเบียน → เรื่องทั่วไป (Enter ช่องสุดท้ายไปแท็บถัดไป)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "กรอกแล้วเข้าระบบได้ทันที บริษัทแรกพร้อมผังบัญชีมาตรฐานรออยู่แล้ว",
 "n": 1,
 "files": [
@@ -27724,6 +28205,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/FsLayouts.tsx"
+]
+},
+{
+"th": "กรองช่วงวันที่ คำค้น และสถานะ (ปกติ / ยกเลิก)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "กรองช่วงวันที่ คำค้น แหล่งที่มา และสถานะตามต้องการ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -29001,6 +29496,13 @@
 ]
 },
 {
+"th": "กำหนดตามช่วงวันที่ในประวัติการจดทะเบียน VAT ด้านล่าง",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "กำหนดที่ เริ่มระบบ › การเชื่อมต่อบัญชี บทบาท \"บัญชีกำไรสะสม\"",
 "n": 1,
 "files": [
@@ -29026,6 +29528,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/AssetForm.tsx"
+]
+},
+{
+"th": "กำหนดบัญชีทรัพย์สิน ค่าเสื่อมสะสม และค่าใช้จ่ายค่าเสื่อมที่ใช้ลงบัญชี",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -29057,6 +29566,20 @@
 ]
 },
 {
+"th": "กำหนดรอบบัญชีของปี หรือปลดล็อกงวดที่ เริ่มระบบ › รอบบัญชี (ต้องมีสิทธิ์)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "กำหนดรูปแบบรหัสสินค้า ทศนิยม วิธีบันทึกบัญชีสินค้า และการยอมให้สต๊อกติดลบ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "กำหนดวิธีคิดค่าคอมฯ: % ของยอดขาย/กำไรขั้นต้น หรือบาทต่อหน่วย · คิดเมื่อออกบิลหรือเมื่อเก็บเงินได้ · ขั้นบันไดตามยอดหรือ % ของเป้า · อัตราพิเศษตามสินค้า หมวดสินค้า ลูกค้า — แล้วเลือกแบบให้พนักงานขายที่ รายละเอียดพนักงานขาย",
 "n": 1,
 "files": [
@@ -29068,6 +29591,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/items/ItemTables.tsx"
+]
+},
+{
+"th": "กำหนดว่าเอกสารซื้อ ขาย การเงิน สินค้า ลงใบสำคัญที่สมุดรายวันใด และใช้บัญชีใดเมื่อเอกสารหรือทะเบียนไม่ได้ระบุ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -29222,6 +29752,13 @@
 "n": 1,
 "files": [
 "packages/core/src/pdpa.ts"
+]
+},
+{
+"th": "กิจการที่มีทั้งรายได้ยกเว้น VAT และเสีย VAT แบ่งภาษีซื้อเป็นส่วนที่ขอคืนได้/ไม่ได้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -29967,6 +30504,20 @@
 ]
 },
 {
+"th": "ขายต่ำกว่าทุน",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ขายต่ำกว่าทุนให้เตือน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ขายต่ำกว่าทุนให้เตือนด้วย",
 "n": 1,
 "files": [
@@ -29978,6 +30529,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "ขายบริการเกิดภาษีตอนออกบิล (เกณฑ์สิทธิ) หรือตอนรับเงิน (เกณฑ์เงินสด)",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -30023,10 +30581,24 @@
 ]
 },
 {
+"th": "ขายสินค้า/บริการให้ลูกค้าแบบให้เครดิต ออกใบกำกับภาษีและตั้งลูกหนี้ · บันทึกแล้วตัดสต๊อกและลงบัญชีทันที",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ขายอาหาร",
 "n": 1,
 "files": [
 "apps/server/src/modules/wts.ts"
+]
+},
+{
+"th": "ขายเกินวงเงิน",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -30093,6 +30665,27 @@
 ]
 },
 {
+"th": "ขายเงินเชื่อ — บิลขาย",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ขายเงินเชื่อ — รายการ",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ขายเงินเชื่อใส่ตอนรับชำระ ไม่ใส่ในบิล",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ขายเชื่อ/สั่งขาย/เพิ่มหนี้ ต้องให้ผู้มีระดับอนุมัติบันทึก · ใบเสนอราคา/ขายเงินสด เตือน",
 "n": 1,
 "files": [
@@ -30128,6 +30721,13 @@
 ]
 },
 {
+"th": "ขายแล้วรับเงินครบในบิลเดียว ไม่ตั้งลูกหนี้ · รับเป็นเงินสด เงินโอน บัตร หรือเช็คได้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ขายให้ลูกค้าที่ถูกระงับต้องระดับ {0}",
 "n": 1,
 "files": [
@@ -30146,6 +30746,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Packages.tsx"
+]
+},
+{
+"th": "ขึ้นหลังบันทึกเอกสารที่ลงบัญชีที่ดิน อาคารและอุปกรณ์ ให้กรอกทะเบียนต่อทันทีโดยไม่ต้องออกจากเอกสาร",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -30289,6 +30896,20 @@
 ]
 },
 {
+"th": "ข้อความบอกข้อที่ผิดและช่วงค่าที่รับได้ — แก้ข้อนั้นแล้วกด F9 อีกครั้ง",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "ข้อความบอกเลขที่เอกสารที่อ้างอยู่ — แก้หรือยกเลิกเอกสารนั้นก่อน",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ข้อความภาษาไทยบอกวิธีแก้ · 401 กุญแจไม่ถูกต้อง/หมดอายุ · 403 ไม่มีสิทธิ์ · 429 เกิน {0} ครั้ง/นาที",
 "n": 1,
 "files": [
@@ -30366,6 +30987,13 @@
 ]
 },
 {
+"th": "ข้อความใต้ช่องรหัสบอกรูปแบบและตัวอย่าง (9 = ตัวเลข) · กำหนดที่ค่าเริ่มต้น ระบบทรัพย์สินถาวร",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "ข้อความในรายการ",
 "n": 1,
 "files": [
@@ -30377,6 +31005,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "ข้อนี้บริษัทเคยเปลี่ยนเอง · \"ใช้ค่าเริ่มต้น\" = ยังไม่เคยแก้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -30412,6 +31047,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/signup-mail.ts"
+]
+},
+{
+"th": "ข้อมูลของทรัพย์สินหนึ่งรายการ: รหัส ชื่อ กลุ่มบัญชี ราคาทุน และวิธีคิดค่าเสื่อม",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -30594,6 +31236,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "ข้อมูลนายจ้างที่ใช้ในแบบประกันสังคมและแฟ้มยื่นภาษี และตัวหารที่ใช้คิดค่าจ้างรายวัน/ชั่วโมง",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -31241,6 +31890,13 @@
 ]
 },
 {
+"th": "คลังที่ใส่ให้ก่อนในเอกสารรับ-จ่ายสินค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "คลังระหว่างทาง",
 "n": 1,
 "files": [
@@ -31465,10 +32121,31 @@
 ]
 },
 {
+"th": "คลิกแถวหรือ Enter เพื่อเปิดเอกสาร · ยอดรวมท้ายตารางไม่นับใบที่ยกเลิก",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "คลิกแท่งเพื่อเจาะดูช่วงนั้น · เส้นจาง = ช่วงเดียวกันปีที่แล้ว",
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/Dashboard.tsx"
+]
+},
+{
+"th": "ควบคุมการออกเอกสารขาย: การแก้ราคา เตือนขายต่ำกว่าทุน วงเงินลูกค้า และช่วงอายุลูกหนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "ควบคุมเอกสารซื้อ: การแก้ชื่อ/หน่วยสินค้า การหักใบลดหนี้ และช่วงอายุเจ้าหนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -31518,6 +32195,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ความถี่ที่ลงใบสำคัญค่าเสื่อม",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -32389,6 +33073,13 @@
 ]
 },
 {
+"th": "คำแนะนำ ⓘ บนหน้าจอ",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
+]
+},
+{
 "th": "คำแนะนำมาจากประวัติการลงบัญชีของกิจการนี้ แฟ้มรหัส และแนวทางที่ตั้งไว้ (เริ่มระบบ › AI อ่านบิล) — พนักงานบัญชีตรวจและยืนยันทุกบรรทัด · เมื่อบันทึกเอกสารแล้ว ครั้งต่อไปจะแนะนำตามที่บันทึกนี้",
 "n": 1,
 "files": [
@@ -32407,6 +33098,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/AssetForm.tsx"
+]
+},
+{
+"th": "คิดค่าเสื่อม รายเดือน/รายปี",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -32438,17 +33136,17 @@
 ]
 },
 {
-"th": "คิดค่าเสื่อมขณะบันทึกทรัพย์สิน",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "คิดค่าเสื่อมราคา",
 "n": 1,
 "files": [
 "packages/core/src/gl-link.ts"
+]
+},
+{
+"th": "คิดค่าเสื่อมและลงบัญชีที่เมนู คิดค่าเสื่อม-ลงบัญชี",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -32463,6 +33161,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "คิดทันที = ลงค่าเสื่อมถึงเดือนปัจจุบันตอนบันทึก · ยังไม่คิด = ไปคิดทีเดียวที่หน้าคิดค่าเสื่อม",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -32578,10 +33283,24 @@
 ]
 },
 {
+"th": "คีย์รายการ หรือกด F6 ดึงจากใบสั่งซื้อ · ตรวจประเภทราคาและภาระภาษีซื้อ",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "คีย์รายการครบแล้ว — บันทึกเอกสาร หรือกลับไปคีย์{0}ต่อ",
 "n": 1,
 "files": [
 "apps/web/src/components/LineEndPrompt.tsx"
+]
+},
+{
+"th": "คีย์รายการสินค้า หรือกด F6 ดึงจากใบสั่งขาย",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -32984,6 +33703,13 @@
 ]
 },
 {
+"th": "ค่าตั้งต้นของเช็ค ภาษีหัก ณ ที่จ่าย และข้อมูลรับเงินที่พิมพ์ในเอกสาร (พร้อมเพย์ บัญชีรับโอน)",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ค่าตั้งระบบเอาไปเสมอ: ค่าเริ่มต้นแต่ละระบบ ประเภทเอกสาร/เลขที่ สมุดรายวัน การเชื่อมต่อบัญชี แบบฟอร์มพิมพ์ แบบงบการเงิน หน่วยนับ คลัง แผนก โลโก้ ที่อยู่กิจการ · บริษัทเดิมไม่ถูกลบหรือแก้ไข",
 "n": 1,
 "files": [
@@ -33040,10 +33766,24 @@
 ]
 },
 {
+"th": "ค่าที่ใช้ทุกระบบ: ระบบปี อัตรา VAT ประเภทราคา การรับรองเอกสาร และการลงบัญชีอัตโนมัติจากเอกสาร",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ค่าธรรมเนียม (ต่อใบ)",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Cheques.tsx"
+]
+},
+{
+"th": "ค่าธรรมเนียม/GP ที่แพลตฟอร์มหักก่อนโอน",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -33184,6 +33924,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "ค่าบริการเลือกให้ภาษีเกิดตอนชำระเงิน (เกณฑ์เงินสด) ได้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -33530,13 +34277,6 @@
 ]
 },
 {
-"th": "ค่าเริ่มต้น — {0}",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Defaults.tsx"
-]
-},
-{
 "th": "ค่าเริ่มต้นของทุกบรรทัด — ต้นทุน Job เกิดตอนเบิก",
 "n": 1,
 "files": [
@@ -33618,13 +34358,6 @@
 "n": 1,
 "files": [
 "packages/core/src/reports.ts"
-]
-},
-{
-"th": "ค่าเสื่อมที่คำนวณเอง",
-"n": 1,
-"files": [
-"apps/web/src/components/AssetForm.tsx"
 ]
 },
 {
@@ -33950,6 +34683,13 @@
 ]
 },
 {
+"th": "ค้นหารหัส ชื่อ หรือเลขทะเบียน · เลือกสถานะ ใช้งานอยู่ / ขาย/ตัดจำหน่ายแล้ว",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "ค้นหารหัส ชื่อ เลขผู้เสียภาษี โทรศัพท์ ผู้ติดต่อ",
 "n": 1,
 "files": [
@@ -33989,6 +34729,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/inventory/Serials.tsx"
+]
+},
+{
+"th": "ค้นหาหรือกรองตามหมวด 1–5 (สินทรัพย์ หนี้สิน ทุน รายได้ ค่าใช้จ่าย)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -34367,6 +35114,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "งวดที่ล็อกหรือปิดงวดแล้ว",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -34888,6 +35642,13 @@
 ]
 },
 {
+"th": "จำนวนบรรทัดที่ลงบัญชีนี้ — คลิกเปิดบัญชีแยกประเภท",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "จำนวนบริษัทสูงสุด",
 "n": 1,
 "files": [
@@ -35004,6 +35765,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
+"th": "จำนวนหลักหลังจุดที่รับและแสดงในเอกสารสินค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -35490,10 +36258,24 @@
 ]
 },
 {
+"th": "จ่ายด้วยวิธีอื่น (โอน เช็ค): แท็บ ชำระด้วยวิธีอื่น (F7)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "จ่ายด้วยวิธีอื่นรวม {0} มากกว่ายอดเบิกชดเชย {1}",
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/pettycash.ts"
+]
+},
+{
+"th": "จ่ายด้วยเช็ค/โอน: แท็บ ชำระโดยอื่น (F7)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -35945,6 +36727,13 @@
 ]
 },
 {
+"th": "ชื่อ ที่อยู่ เลขผู้เสียภาษีที่พิมพ์บนหัวรายงานและเอกสาร และค่าทั่วไปของบริษัท",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ชื่อ ที่อยู่ เลขผู้เสียภาษีบนเอกสาร",
 "n": 1,
 "files": [
@@ -36040,6 +36829,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/ai.ts"
+]
+},
+{
+"th": "ชื่อคอลัมน์ค่าใช้จ่ายในรายงานเงินสดย่อย",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -36208,6 +37004,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "ชื่อฟิลด์เพิ่มเติม",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -36547,6 +37350,20 @@
 ]
 },
 {
+"th": "ช่วงวันที่ใช้แบ่งคอลัมน์ในรายงานอายุลูกหนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "ช่วงวันที่ใช้แบ่งคอลัมน์ในรายงานอายุเจ้าหนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ช่วงวันที่ในช่องยังไม่ได้คำนวณ — ด้านล่างเป็นผลของงวดเดิม",
 "n": 1,
 "files": [
@@ -36558,6 +37375,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ListExport.tsx"
+]
+},
+{
+"th": "ช่วงวิเคราะห์อายุลูกหนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -36579,6 +37403,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "ช่วงวิเคราะห์อายุเจ้าหนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -36663,6 +37494,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Pdpa.tsx"
+]
+},
+{
+"th": "ช่องถัดไป (ช่องสุดท้ายแท็บ 1 → แท็บ 2)",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -36778,6 +37616,13 @@
 ]
 },
 {
+"th": "ช่องและการตั้งค่าที่สำคัญ",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
+]
+},
+{
 "th": "ซองจดหมาย DL (220 × 110 มม.)",
 "n": 1,
 "files": [
@@ -36859,6 +37704,13 @@
 "n": 1,
 "files": [
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "ซื้อจากร้านที่ไม่มีใบกำกับ ระบุพนักงานที่จ่ายและพิมพ์ใบรับรองแทนใบเสร็จ",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -36946,6 +37798,20 @@
 ]
 },
 {
+"th": "ซื้อเงินเชื่อ — บิลซื้อ",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ซื้อเงินเชื่อ — รายการ",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ซื้อเงินเชื่อ/เงินสด (ใช้ได้ทั้งรหัสสินค้าและรหัสค่าใช้จ่าย)",
 "n": 1,
 "files": [
@@ -36971,6 +37837,20 @@
 "n": 1,
 "files": [
 "packages/core/src/gl-link.ts"
+]
+},
+{
+"th": "ซื้อแล้วจ่ายเงินในบิลเดียว ไม่ตั้งเจ้าหนี้ · หักภาษี ณ ที่จ่ายในบิลได้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ซ่อน ⓘ (คำอธิบายสั้นยังแสดง)",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
 ]
 },
 {
@@ -37422,6 +38302,13 @@
 ]
 },
 {
+"th": "ดูตัวเลข \"ต่าง\" ท้ายตาราง แล้วกด F2 ที่บรรทัดที่ต้องการให้รับยอดที่ขาด",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ดูทางจอภาพ (ไม่นับครั้งที่พิมพ์)",
 "n": 1,
 "files": [
@@ -37492,10 +38379,24 @@
 ]
 },
 {
+"th": "ดูรูปแบบใต้ช่องรหัส เช่น F-99-9-999 = F-69-4-007 · หรือใช้รหัสที่ระบบเสนอ",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "ดูว่ากลุ่ม/ผู้ใช้ใดได้สิทธิ์อะไรในแต่ละเมนู",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "ดูว่าเอกสารนี้ลงบัญชีอะไรบ้าง (ก่อนบันทึกเป็นตัวอย่าง)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -37615,6 +38516,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/YearFix.tsx"
+]
+},
+{
+"th": "ตรวจ Bill to วันที่ เครดิต (วัน) และประเภทราคา",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -37765,6 +38673,13 @@
 ]
 },
 {
+"th": "ตรวจเลข 13 หลักอีกครั้ง — หลักสุดท้ายคำนวณจาก 12 หลักแรก",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ตรวจเลขผู้ซื้อ",
 "n": 1,
 "files": [
@@ -37846,6 +38761,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "ตัดต้นทุนแยกตามคลัง",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -38021,6 +38943,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Company.tsx"
+]
+},
+{
+"th": "ตัวนำ+ปีเดือนวัน+ลำดับ หรือ ตัวนำ+ปีเดือน+ลำดับ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -38465,6 +39394,13 @@
 ]
 },
 {
+"th": "ตั้งชื่อช่องเสริมในรายละเอียดสินค้า เช่น วันหมดอายุ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ตั้งชื่อรหัสให้ชัด",
 "n": 1,
 "files": [
@@ -38686,6 +39622,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PlatformAiKey.tsx"
+]
+},
+{
+"th": "ตั้งเวลาพักหน้าจอ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -39109,6 +40052,13 @@
 ]
 },
 {
+"th": "ตารางด้านบนคือบรรทัดที่ยังไม่ลงทะเบียน — คลิกเลือกรายการที่จะกรอก",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "ตารางรหัสทั่วไป",
 "n": 1,
 "files": [
@@ -39375,10 +40325,45 @@
 ]
 },
 {
+"th": "ติ๊ก = จ่ายเช็คแล้วถือว่าเงินออกจากธนาคารเลย ไม่ต้องทำรายการผ่านเช็ค",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "ติ๊ก = ต้นทุนเฉลี่ยคิดแยกแต่ละคลัง",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "ติ๊ก = ทุกครั้งที่ลงบัญชีนี้ต้องระบุแผนก",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "ติ๊ก = บันทึกเอกสารที่เดบิตบัญชีที่ดิน อาคารและอุปกรณ์แล้ว ระบบเปิดหน้าต่างให้กรอกทะเบียนทันที",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ติ๊ก = บันทึกเอกสารแล้วลงบัญชีให้อัตโนมัติ",
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "ติ๊ก = บันทึกเอกสารแล้วลงใบสำคัญให้ทันที (ปกติควรติ๊ก)",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -39417,6 +40402,20 @@
 ]
 },
 {
+"th": "ติ๊กทุกบิลในใบรับวางบิลนั้นให้ทีเดียว",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ติ๊กทุกบิลในใบวางบิลนั้นให้ทีเดียว",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ติ๊กบริษัทที่เข้าได้ก่อน รายการจะเหลือเฉพาะกลุ่มของลูกค้ารายนั้น",
 "n": 1,
 "files": [
@@ -39438,10 +40437,24 @@
 ]
 },
 {
+"th": "ติ๊กบิลก่อน แล้วใส่ยอดเงินได้และอัตราในแถวภาษี",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ติ๊กบิลที่จะชำระ (ค่าเริ่มต้น = ยอดคงค้างเต็ม แก้ยอดได้) แล้วกด ตกลง/F5 · ⚠ = บิลลงวันที่หลังวันที่{0}เงิน เลือกไม่ได้ — เปลี่ยนวันที่ที่หัวเอกสารก่อน",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/SettleDocs.tsx"
+]
+},
+{
+"th": "ติ๊กมาหักยอดได้ (เป็นยอดลบ)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -39456,13 +40469,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankRecon.tsx"
-]
-},
-{
-"th": "ติ๊กแล้วกำหนดอัตราสะสม/สมทบรายคนที่ทะเบียนพนักงาน",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
 ]
 },
 {
@@ -39561,6 +40567,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "ต่อเนื่อง = ตัดต้นทุนทุกครั้งที่ขาย · สิ้นงวด = ตรวจนับแล้วปรับยอดตอนปิดงวด",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -39788,6 +40801,13 @@
 ]
 },
 {
+"th": "ต้องกำหนดบัญชีพัก / กำไรสะสม",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ต้องก่อนวันเริ่มใช้โปรแกรม",
 "n": 1,
 "files": [
@@ -39921,6 +40941,13 @@
 ]
 },
 {
+"th": "ต้องมีสิทธิ์แก้ค่าเริ่มต้น (ระดับอนุมัติ 5 ขึ้นไป) หรือรอให้ค่าโหลดเสร็จก่อน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ต้องมีสิทธิ์แก้ไขการเชื่อมต่อบัญชี",
 "n": 1,
 "files": [
@@ -39995,6 +41022,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/fa.ts"
+]
+},
+{
+"th": "ต้องระบุแผนก",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -40488,6 +41522,13 @@
 ]
 },
 {
+"th": "ทรัพย์สินที่ยกมาจากระบบเดิม ใส่ค่าเสื่อมสะสมยกมา",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "ทรัพย์สินนี้ยังไม่ได้บันทึกขาย",
 "n": 1,
 "files": [
@@ -40530,6 +41571,13 @@
 ]
 },
 {
+"th": "ทศนิยมราคา / จำนวน / ตัวคูณ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ทะเบียนคำขอ",
 "n": 1,
 "files": [
@@ -40537,17 +41585,17 @@
 ]
 },
 {
-"th": "ทะเบียนทรัพย์สิน",
-"n": 1,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx"
-]
-},
-{
 "th": "ทะเบียนทรัพย์สิน คิดค่าเสื่อม",
 "n": 1,
 "files": [
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "ทะเบียนทรัพย์สินถาวรทั้งหมด พร้อมราคาทุน ค่าเสื่อมสะสม และมูลค่าตามบัญชี",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -40824,6 +41872,13 @@
 ]
 },
 {
+"th": "ทำอย่างไร",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
+]
+},
+{
 "th": "ทำอะไรได้",
 "n": 1,
 "files": [
@@ -40919,6 +41974,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/PettyCash.tsx"
+]
+},
+{
+"th": "ที่ดิน อาคารและอุปกรณ์",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -41314,6 +42376,13 @@
 ]
 },
 {
+"th": "ทุกตำแหน่งเป็น ! = ไม่บังคับ (ระบบเรียนรูปแบบจากรหัสที่มีอยู่) · ใส่รูปแบบ เช่น F-99-9-999 = รหัสใหม่ต้องตรงและระบบใส่ตัวคั่นให้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ทุกตำแหน่งเป็น ! = ไม่บังคับรูปแบบ (ทะเบียนทรัพย์สินใช้รูปแบบจากรหัสที่มีอยู่แทน)",
 "n": 1,
 "files": [
@@ -41612,6 +42681,13 @@
 "n": 1,
 "files": [
 "packages/core/src/starter-data.ts"
+]
+},
+{
+"th": "ธนาคารที่นำเช็คฝาก / สั่งจ่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -42903,6 +43979,20 @@
 ]
 },
 {
+"th": "บรรทัดที่เป็นเช็ค กรอกเลขที่ ธนาคาร วันที่เช็ค เพื่อไปทะเบียนเช็ค",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "บรรทัดที่ใช้บัญชีภาษีจะเปิดแท็บนี้ให้กรอกรายละเอียดภาษีก่อนบันทึก (ข้ามได้)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "บรรทัดบัญชีที่ยังไม่กระทบก่อนวันที่ รายการค้างตั้งแต่ (ย้อนหลัง 90 วัน) — เช่น เช็คจ่ายปลายเดือนก่อนที่ธนาคารเพิ่งตัด",
 "n": 1,
 "files": [
@@ -42917,10 +44007,24 @@
 ]
 },
 {
+"th": "บรรทัดสุดท้ายกด F2 ใส่ยอดที่ขาดให้ดุล — ท้ายตารางต้องขึ้น \"ดุล ✓\"",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "บรรทัดอื่นดุลกันแล้ว — ไม่มียอดส่วนต่างให้ใส่",
 "n": 1,
 "files": [
 "apps/web/src/components/BalanceFill.tsx"
+]
+},
+{
+"th": "บรรทัดเดียวซื้อหลายชิ้น แบ่งเป็นหลายทะเบียนได้ — ยอดคงเหลือลดลงทุกครั้งที่บันทึก",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -43096,6 +44200,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "บริษัทตั้งให้ป้อนเลขเอง — พิมพ์เลขที่ก่อนบันทึก หรือเปลี่ยนวิธีออกเลขที่ค่าเริ่มต้นระบบบัญชี",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -43652,13 +44763,6 @@
 ]
 },
 {
-"th": "บัญชีกำไรสะสม",
-"n": 1,
-"files": [
-"packages/core/src/gl-link.ts"
-]
-},
-{
 "th": "บัญชีของกิจการย้ายไปใช้ที่ {0} แล้ว — ขอลิงก์ใหม่จากผู้ดูแลระบบของกิจการ",
 "n": 1,
 "files": [
@@ -43694,10 +44798,24 @@
 ]
 },
 {
+"th": "บัญชีคุม = รวมยอดบัญชีย่อย ลงรายการไม่ได้ · บัญชีย่อย = ใช้ในใบสำคัญและเอกสาร",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "บัญชีคุม {0} ในผังของบริษัทเป็นบัญชีย่อย — เพิ่ม {1} ใต้บัญชีนี้ไม่ได้",
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/chart-templates.ts"
+]
+},
+{
+"th": "บัญชีคุมต้องอยู่สูงกว่า 1 ระดับ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -43726,6 +44844,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/Accounts.tsx"
+]
+},
+{
+"th": "บัญชีคุมใช้รวมยอดเท่านั้น — เลือกบัญชีย่อยใต้บัญชีนั้นแทน",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -43862,6 +44987,13 @@
 ]
 },
 {
+"th": "บัญชีที่ตั้งให้แยกแผนก ต้องเลือกแผนกทุกบรรทัด",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "บัญชีที่ต้องระบุแผนก: {0} · แผนกของบริษัท: {1}",
 "n": 1,
 "files": [
@@ -43876,6 +45008,20 @@
 ]
 },
 {
+"th": "บัญชีที่ประเภทเอกสาร → บัญชีในทะเบียน (ลูกค้า ผู้จำหน่าย กลุ่มบัญชีสินค้า บัญชีเงินฝาก) → บัญชีในหน้านี้",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "บัญชีที่มีรายการ ยอดยกมา บัญชีย่อย หรือถูกใช้ในการเชื่อมต่อบัญชี ให้เปลี่ยนสถานะเป็นเลิกใช้แทน",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "บัญชีที่เสนอ",
 "n": 1,
 "files": [
@@ -43887,6 +45033,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "บัญชีที่แจ้งลูกค้าโอนเงิน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -43929,6 +45082,13 @@
 "n": 1,
 "files": [
 "packages/core/src/pdpa.ts"
+]
+},
+{
+"th": "บัญชีนี้ตั้งให้แยกแผนก — เลือกแผนกในบรรทัดนั้น",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -44016,13 +45176,6 @@
 ]
 },
 {
-"th": "บัญชีพัก",
-"n": 1,
-"files": [
-"packages/core/src/gl-link.ts"
-]
-},
-{
 "th": "บัญชีพัก ⚠",
 "n": 1,
 "files": [
@@ -44097,6 +45250,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/TrialBalance.tsx"
+]
+},
+{
+"th": "บัญชีย่อยใต้บัญชีนี้ = บัญชีทรัพย์สิน (ลงแล้วเปิดหน้าต่างกรอกทะเบียน)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -44237,6 +45397,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/gl.ts"
+]
+},
+{
+"th": "บัญชีแม่ที่สูงกว่า 1 ระดับ · ระดับและหมวดตั้งตามบัญชีคุมให้",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -44391,6 +45558,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
+"th": "บันทึกการซื้อสินค้า/บริการแบบเครดิต ตั้งเจ้าหนี้และภาษีซื้อ · บันทึกแล้วรับสินค้าเข้าสต๊อกและลงบัญชีทันที",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -44688,13 +45862,6 @@
 ]
 },
 {
-"th": "บันทึกทะเบียน",
-"n": 1,
-"files": [
-"apps/web/src/components/FaRegister.tsx"
-]
-},
-{
 "th": "บันทึกทับ {0}",
 "n": 1,
 "files": [
@@ -44758,17 +45925,17 @@
 ]
 },
 {
-"th": "บันทึกบัญชีสินค้าแบบ",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "บันทึกบัญชีเงินฝาก {0} แล้ว",
 "n": 1,
 "files": [
 "apps/web/src/pages/finance/Banking.tsx"
+]
+},
+{
+"th": "บันทึกบิลซื้อใหม่",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -44951,6 +46118,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/PaySetup.tsx"
+]
+},
+{
+"th": "บันทึกรายการบัญชีคู่ (เดบิต = เครดิต) ลงสมุดรายวันที่เลือก · บันทึกแล้วยอดบัญชีเปลี่ยนทันที",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -45290,6 +46464,13 @@
 ]
 },
 {
+"th": "บันทึกเองใน GL = คีย์ที่หน้านี้ · จากระบบอื่น = ระบบลงให้จากเอกสาร (แก้ที่เอกสารต้นทาง)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "บันทึกแบบค่าคอมฯ {0} แล้ว",
 "n": 1,
 "files": [
@@ -45500,6 +46681,13 @@
 ]
 },
 {
+"th": "บันทึกไม่ผ่าน มีข้อความสีแดง",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "บันทึกไม่สำเร็จ ({0})",
 "n": 1,
 "files": [
@@ -45633,6 +46821,13 @@
 ]
 },
 {
+"th": "บิลขายเงินเชื่อ (ใบกำกับภาษี) ทั้งหมด พร้อมยอดค้างชำระ · ปุ่มด้านบนสลับไปขายเงินสดได้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "บิลค้าง",
 "n": 1,
 "files": [
@@ -45651,6 +46846,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "บิลซื้อเงินเชื่อทั้งหมด พร้อมเลขที่บิลผู้จำหน่ายและยอดค้างจ่าย · ปุ่มด้านบนสลับไปซื้อเงินสดได้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -45875,6 +47077,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Signups.tsx"
+]
+},
+{
+"th": "ปกติ = นับยอด · ยกเลิก = เก็บไว้ดูแต่ไม่นับยอด",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -46235,6 +47444,13 @@
 ]
 },
 {
+"th": "ประเภทราคาของใบมัดจำต้องเหมือนกับบิล",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ประเภทราคาของใบมัดจำไม่ตรงกับบิล",
 "n": 1,
 "files": [
@@ -46246,13 +47462,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/TradeDocs.tsx"
-]
-},
-{
-"th": "ประเภทราคาขาย",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
 ]
 },
 {
@@ -46452,6 +47661,13 @@
 ]
 },
 {
+"th": "ปรับยอดจ่ายจริงต่างจากยอดบิล",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ปรับยอดตอนย้ายข้อมูล — แก้ไขไม่ได้ (ยกเลิก/ลบได้)",
 "n": 1,
 "files": [
@@ -46508,6 +47724,20 @@
 ]
 },
 {
+"th": "ปรับเงินสด ส่วนลด ดอกเบี้ย ภาษีถูกหัก หรือยอดเช็ค/โอนให้รวมเท่ากัน",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ปรับเงินสด ส่วนลด ดอกเบี้ย ภาษีหัก ณ ที่จ่าย หรือยอดเช็ค/โอนให้รวมเท่ากัน",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ปริมาณขั้นต่ำ",
 "n": 1,
 "files": [
@@ -46543,10 +47773,17 @@
 ]
 },
 {
-"th": "ปิด (Esc)",
+"th": "ปัญหาที่พบบ่อยและวิธีแก้",
 "n": 1,
 "files": [
-"apps/web/src/ui.tsx"
+"apps/web/src/help.tsx"
+]
+},
+{
+"th": "ปิด (กรอกภายหลังได้)",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -46718,6 +47955,13 @@
 ]
 },
 {
+"th": "ปิดผู้ช่วย",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
+]
+},
+{
 "th": "ปิดภาษีขาย",
 "n": 1,
 "files": [
@@ -46743,6 +47987,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/TwoFactor.tsx"
+]
+},
+{
+"th": "ปิดระบบที่ไม่ใช้ให้เมนูหายทั้งบริษัท ข้อมูลเดิมไม่ถูกลบ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -46778,6 +48029,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "ปิดหน้าต่างนี้ถาวร",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -47103,6 +48361,13 @@
 ]
 },
 {
+"th": "ปุ่ม รอลงทะเบียน: บรรทัดในใบสำคัญที่ลงบัญชีทรัพย์สินแล้วแต่ยังไม่ได้กรอกทะเบียน — กดเพื่อกรอกต่อ",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "ปุ่มพิมพ์ (Alt+P) ของเอกสารชนิดนี้ใช้แบบฟอร์ม {0} แล้ว",
 "n": 1,
 "files": [
@@ -47131,10 +48396,24 @@
 ]
 },
 {
+"th": "ปุ่มลัดของหน้านี้",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
+]
+},
+{
 "th": "ปุ่มเลือกเร็วในหน้าต่างยกเลิก/ลบเอกสาร (พิมพ์รายละเอียดต่อได้)",
 "n": 1,
 "files": [
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "ปุ่มแก้ไขกดไม่ได้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -48041,6 +49320,13 @@
 ]
 },
 {
+"th": "ป้อนเลขเอง หรือให้ระบบออกเลขตามปี/เดือน/วัน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ป้อนเหตุผลที่ลดหนี้",
 "n": 1,
 "files": [
@@ -48094,6 +49380,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
+"th": "ป้าย \"กำหนดแล้ว\"",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -48276,6 +49569,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "ผังบัญชีมาตรฐานใช้ 9999-99 — เปลี่ยนหลังมีบัญชีแล้ว รหัสเดิมไม่เปลี่ยนตาม",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -48468,6 +49768,13 @@
 ]
 },
 {
+"th": "ผู้จำหน่ายถูกระงับจ่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ผู้จำหน่ายถูกระงับจ่าย — จ่ายชำระหนี้/จ่ายมัดจำ ขออนุมัติระดับ",
 "n": 1,
 "files": [
@@ -48542,6 +49849,27 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/MoveCompanies.tsx"
+]
+},
+{
+"th": "ผู้ช่วย — มีคำแนะนำของหน้านี้ (F1)",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
+]
+},
+{
+"th": "ผู้ช่วย — วิธีใช้หน้าต่างนี้",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
+]
+},
+{
+"th": "ผู้ช่วย — หน้านี้ใช้ทำอะไร ใช้อย่างไร (F1)",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {
@@ -49245,13 +50573,6 @@
 ]
 },
 {
-"th": "ผ่านเช็คจ่ายทันที",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "ผ่านเช็คจ่ายทันที (ค่าเริ่มต้นระบบการเงิน)",
 "n": 1,
 "files": [
@@ -49378,6 +50699,13 @@
 ]
 },
 {
+"th": "พ.ศ. หรือ ค.ศ. — วันที่ทุกหน้าแสดงและรับตามระบบนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "พนักงาน (ระบบเงินเดือน)",
 "n": 1,
 "files": [
@@ -49480,6 +50808,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/SettleDocs.tsx"
+]
+},
+{
+"th": "พนักงานเข้า/ออกกลางเดือน ได้เงินเดือน ÷ จำนวนวันนี้ × วันที่ทำงาน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -49644,13 +50979,6 @@
 ]
 },
 {
-"th": "พร้อมเพย์รับเงิน",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/PrintForms.tsx"
-]
-},
-{
 "th": "พร้อมเพย์รับเงิน (พิมพ์ QR สแกนจ่ายในเอกสาร)",
 "n": 1,
 "files": [
@@ -49697,6 +51025,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx"
+]
+},
+{
+"th": "พิมพ์ Alt+P · แก้ Alt+E · ยกเลิก Alt+C (ต้องใส่เหตุผล)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -49756,10 +51091,24 @@
 ]
 },
 {
+"th": "พิมพ์ชื่อตามบิลของผู้จำหน่ายแทนชื่อในทะเบียนได้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "พิมพ์ชื่อธนาคาร สาขา เลขที่บัญชี ในกล่องรายละเอียดการชำระเงิน (ทะเบียนบัญชีเงินฝาก) · ว่าง = ไม่พิมพ์บัญชีธนาคาร",
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "พิมพ์ชื่อธนาคารและเลขบัญชีในกล่องการชำระเงินของเอกสาร",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -50383,6 +51732,20 @@
 "n": 1,
 "files": [
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "ภาระภาษี เกณฑ์สิทธิ / เกณฑ์เงินสด",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ภาระภาษีขาย (บริการ)",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -51037,6 +52400,13 @@
 ]
 },
 {
+"th": "ภาษีหัก ณ ที่จ่าย: ป้อนจำนวนเงินที่จ่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ภาษีหัก ณ ที่จ่ายกลุ่ม {0}: ป้อนจำนวนเงินที่จ่าย",
 "n": 1,
 "files": [
@@ -51303,6 +52673,13 @@
 ]
 },
 {
+"th": "มาจาก … — แก้ที่เอกสารต้นทาง",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "มาจากระบบอื่น — แก้ไขไม่ได้",
 "n": 1,
 "files": [
@@ -51436,6 +52813,13 @@
 ]
 },
 {
+"th": "มีการรับ/จ่ายชำระแล้ว แก้ไขไม่ได้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "มีการเพิ่มราคาค่าสินค้า (สินค้าเกินกว่าจำนวนที่ตกลงกัน)",
 "n": 1,
 "files": [
@@ -51496,6 +52880,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tools/MasterImport.tsx"
+]
+},
+{
+"th": "มีคำแนะนำใหม่",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {
@@ -51573,6 +52964,13 @@
 "n": 1,
 "files": [
 "apps/server/src/mail/templates.ts"
+]
+},
+{
+"th": "มีมัดจำค้าง ระบบถามให้เลือกใบที่จะหักตอนเลือกคู่ค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -51968,6 +53366,13 @@
 ]
 },
 {
+"th": "มูลค่าที่เหลือเมื่อหมดอายุ ค่าเสื่อมคิดไม่ต่ำกว่านี้",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "มูลค่าภาษีของเอกสารราคารวม VAT",
 "n": 1,
 "files": [
@@ -52311,6 +53716,13 @@
 ]
 },
 {
+"th": "ยกเลิกที่แก้ / กลับหน้าแรก",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ยกเลิกบรรทัด",
 "n": 1,
 "files": [
@@ -52392,6 +53804,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
+"th": "ยกเลิกรายการนำฝากหรือผ่านเช็คที่ทะเบียนเช็คก่อน แล้วจึงแก้หรือยกเลิกใบเสร็จ",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ยกเลิกรายการผ่านเช็คจ่ายก่อน แล้วจึงแก้หรือยกเลิกใบสำคัญจ่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -52570,6 +53996,13 @@
 ]
 },
 {
+"th": "ยกเลิกใบเสร็จหรือใบสำคัญจ่ายที่ตัดบิลนี้ก่อน แล้วจึงแก้หรือยกเลิกบิล",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ยกเลิกได้เฉพาะเอกสารที่สำนักงานใหญ่ไม่รับ",
 "n": 1,
 "files": [
@@ -52581,6 +54014,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/trade.ts"
+]
+},
+{
+"th": "ยกเลิกไม่ได้ — มีเอกสารอื่นอ้างถึง",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -52745,6 +54185,13 @@
 ]
 },
 {
+"th": "ยอดขั้นต่ำและอัตราหัก ณ ที่จ่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ยอดขาย (ก่อน VAT)",
 "n": 1,
 "files": [
@@ -52854,6 +54301,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ยอดคงเหลือติดลบได้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -53088,6 +54542,13 @@
 ]
 },
 {
+"th": "ยอดชำระด้วยวิธีอื่นมากกว่ายอดรวม",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ยอดชำระด้วยวิธีอื่นรวมภาษีหัก ณ ที่จ่าย มากกว่ายอดเงินรวมทั้งสิ้น",
 "n": 1,
 "files": [
@@ -53120,6 +54581,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/SettleDocs.tsx"
+]
+},
+{
+"th": "ยอดชำระมากกว่ายอดคงค้าง",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -53172,6 +54640,13 @@
 ]
 },
 {
+"th": "ยอดตั้งแต่เท่านี้ระบบเสนอหักภาษีตามอัตราเริ่มต้น",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ยอดตามธนาคาร",
 "n": 1,
 "files": [
@@ -53204,6 +54679,13 @@
 "n": 1,
 "files": [
 "packages/core/src/printforms.ts"
+]
+},
+{
+"th": "ยอดตามใบกำกับไม่เท่ายอดรับจริง — ดูตัวเลขในกล่องยอดเงิน",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -53319,6 +54801,13 @@
 ]
 },
 {
+"th": "ยอดที่ยังไม่จ่ายผู้จำหน่าย — จ่ายที่ การเงิน › เจ้าหนี้ › จ่ายชำระหนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ยอดที่ยื่น {0}",
 "n": 1,
 "files": [
@@ -53344,6 +54833,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/FaRegister.tsx"
+]
+},
+{
+"th": "ยอดที่ลูกค้ายังไม่จ่าย — รับเงินที่ การเงิน › ลูกหนี้ › รับชำระหนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -53676,6 +55172,20 @@
 ]
 },
 {
+"th": "ยอดรวมทั้งสิ้น หักภาษีที่ถูกหัก ณ ที่จ่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ยอดรวมท้ายตาราง",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ยอดรวมท้ายเอกสาร",
 "n": 1,
 "files": [
@@ -53687,6 +55197,13 @@
 "n": 1,
 "files": [
 "packages/core/src/source-totals.ts"
+]
+},
+{
+"th": "ยอดรับจริง",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -53928,6 +55445,13 @@
 ]
 },
 {
+"th": "ยอดเดบิตไม่เท่ากับเครดิต",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ยอดเต็มของบิล",
 "n": 1,
 "files": [
@@ -54002,6 +55526,13 @@
 "n": 1,
 "files": [
 "packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "ยอมให้ออกเอกสารไปก่อนหรือไม่ · ระดับวงเงินกำหนดผู้อนุมัติตามยอด",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -54142,6 +55673,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/yearend.ts"
+]
+},
+{
+"th": "ยังไม่พร้อมกรอก กด Esc ปิด — กรอกภายหลังที่ รายการทรัพย์สิน › รอลงทะเบียน",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -54289,6 +55827,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Pdpa.tsx"
+]
+},
+{
+"th": "ยังไม่มีคำแนะนำละเอียดของหน้านี้ — ด้านล่างคือปุ่มลัดของหน้าและเมนูที่เกี่ยวข้อง",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {
@@ -55699,6 +57244,13 @@
 ]
 },
 {
+"th": "ย้ายที่ตั้งบริษัท: กด เพิ่มที่อยู่ใหม่ — เอกสารเก่ายังพิมพ์ที่อยู่เดิม",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ย้ายบริษัท",
 "n": 1,
 "files": [
@@ -56385,6 +57937,13 @@
 ]
 },
 {
+"th": "รวมเฉพาะใบที่สถานะปกติ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "รวมเอกสาร ใบสำคัญ ยอดยกมา ปีบัญชีของบริษัทต้นแบบ (วันเริ่มรอบบัญชีด้านบนไม่ใช้) · ตรวจยอดให้เท่าเดิม ไม่เท่า = ยกเลิก",
 "n": 1,
 "files": [
@@ -56424,6 +57983,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/PettyCash.tsx"
+]
+},
+{
+"th": "รวมใบสำคัญทุกใบ ทั้งที่คีย์เองและที่ระบบลงให้จากเอกสารซื้อ ขาย การเงิน · คลิกแถวเพื่อเปิดดูหรือแก้",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -56595,6 +58161,13 @@
 ]
 },
 {
+"th": "รหัส: ใช้รหัสที่ระบบเสนอ หรือพิมพ์เอง — ตัวคั่นและอักษรนำหน้าใส่ให้ตามรูปแบบรหัส",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "รหัสjob",
 "n": 1,
 "files": [
@@ -56690,13 +58263,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
-]
-},
-{
-"th": "รหัสคลังสินค้าหลัก",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
 ]
 },
 {
@@ -56963,6 +58529,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "รหัสบัญชีเงินฝากที่ใส่ให้ก่อนในเอกสารเช็ค",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -57862,6 +59435,13 @@
 ]
 },
 {
+"th": "รหัสไม่ตรงรูปแบบ",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "รหัสไม่ตรงรูปแบบ {0} ที่ตัวที่ {1} ({2})",
 "n": 1,
 "files": [
@@ -58261,17 +59841,17 @@
 ]
 },
 {
+"th": "ระดับอนุมัติที่ต้องใช้เมื่อจ่ายให้ผู้จำหน่ายที่ถูกระงับ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ระบบ · พิมพ์เอกสาร",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/ApiKeys.tsx"
-]
-},
-{
-"th": "ระบบการเงินและเงินฝากธนาคาร",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
 ]
 },
 {
@@ -58317,13 +59897,6 @@
 ]
 },
 {
-"th": "ระบบทรัพย์สินถาวร",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "ระบบที่จะใช้ เช่น เว็บขายของ ระบบหน้าร้านสาขา 1",
 "n": 1,
 "files": [
@@ -58366,13 +59939,6 @@
 ]
 },
 {
-"th": "ระบบบัญชี",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "ระบบบุคคล (HR) ทั้งระบบ และเงินเดือน",
 "n": 1,
 "files": [
@@ -58401,13 +59967,6 @@
 ]
 },
 {
-"th": "ระบบปีที่ใช้",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "ระบบสินค้า",
 "n": 1,
 "files": [
@@ -58419,13 +59978,6 @@
 "n": 1,
 "files": [
 "packages/core/src/menu.ts"
-]
-},
-{
-"th": "ระบบสินค้าคงเหลือ",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
 ]
 },
 {
@@ -58461,6 +60013,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ระบบใช้เมื่อหาบัญชีไม่ได้ — ถ้ามียอดแปลว่ามีเอกสารที่ลงบัญชีไม่ครบ ห้ามใช้คีย์เอง",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -58604,6 +60163,13 @@
 ]
 },
 {
+"th": "รับชำระก่อนวันที่บิลไม่ได้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "รับชำระบิลนี้",
 "n": 1,
 "files": [
@@ -58653,6 +60219,20 @@
 ]
 },
 {
+"th": "รับด้วยวิธีอื่นที่ไม่ใช่เงินสด: แท็บ ชำระด้วยวิธีอื่น (F7) — ยอดที่เหลือถือเป็นเงินสด",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "รับด้วยเช็ค/โอน: แท็บ ชำระโดยอื่น (F7) — เช็คเข้าทะเบียนเช็ครับให้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "รับประกัน/บริการหลังการขาย",
 "n": 1,
 "files": [
@@ -58671,6 +60251,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DocPrint.tsx"
+]
+},
+{
+"th": "รับรองเอกสาร / พิมพ์ซ้ำ ขออนุมัติระดับ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -58769,6 +60356,13 @@
 "n": 1,
 "files": [
 "packages/core/src/living-setup.ts"
+]
+},
+{
+"th": "รับเงินภายหลังที่แท็บ รายการรับชำระ → ＋ รับชำระบิลนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -58961,6 +60555,13 @@
 ]
 },
 {
+"th": "ราคาทุน หัก ค่าเสื่อมราคาสะสม",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "ราคาทุนน้อยกว่ายอดของรายการ (เช่น ซื้อ 3 เครื่องในบรรทัดเดียว) = ลงทะเบียนทีละเครื่อง ระบบถามยอดที่เหลือต่อ · บันทึกแล้วระบบลงค่าเสื่อมให้อัตโนมัติ · ข้ามไปก่อน (Esc) ไม่สร้างอะไร — ลงทะเบียนภายหลังที่ บัญชี › รายการทรัพย์สิน › รอลงทะเบียน",
 "n": 1,
 "files": [
@@ -58972,6 +60573,13 @@
 "n": 1,
 "files": [
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "ราคาทุนหลายรายการ",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -59056,6 +60664,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/AssetForm.tsx"
+]
+},
+{
+"th": "ราคาในบิลรวม VAT แล้ว หรือยังไม่รวม (ระบบคิด VAT เพิ่ม)",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -59196,6 +60811,13 @@
 "n": 1,
 "files": [
 "packages/core/src/doc-import.ts"
+]
+},
+{
+"th": "รายการจ่ายเงินสดย่อย",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -60284,20 +61906,6 @@
 ]
 },
 {
-"th": "รูปแบบของรหัสทรัพย์สิน",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
-]
-},
-{
-"th": "รูปแบบของรหัสบัญชี",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "รูปแบบของรหัสสินค้า",
 "n": 1,
 "files": [
@@ -60326,10 +61934,38 @@
 ]
 },
 {
+"th": "รูปแบบรหัส",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
+"th": "รูปแบบรหัส (9 ! X)",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "รูปแบบรหัส {0}{1} เช่น {2}{3} · {4}",
 "n": 1,
 "files": [
 "apps/web/src/components/AssetForm.tsx"
+]
+},
+{
+"th": "รูปแบบรหัสทรัพย์สิน การคิดค่าเสื่อม และหน้าต่างกรอกทะเบียนหลังบันทึกเอกสารที่ซื้อทรัพย์สิน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "รูปแบบรหัสบัญชี การออกเลขที่ใบสำคัญ และหัวคอลัมน์รายงานเงินสดย่อย",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -60358,13 +61994,6 @@
 "n": 1,
 "files": [
 "packages/core/src/gl-link.ts"
-]
-},
-{
-"th": "รูปแบบเลขที่ใบสำคัญ",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Company.tsx"
 ]
 },
 {
@@ -60449,6 +62078,13 @@
 "n": 1,
 "files": [
 "apps/server/src/import/express/migrate.ts"
+]
+},
+{
+"th": "ลงค่าเสื่อมในงวดที่ปิดแล้ว = ใช้ บันทึกขายทรัพย์สิน แทน · ลงค่าเสื่อมแล้วต้องมีสิทธิ์ คิดค่าเสื่อม-ลงบัญชี จึงลบได้",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
 ]
 },
 {
@@ -60757,6 +62393,20 @@
 "n": 1,
 "files": [
 "apps/web/src/components/Movements.tsx"
+]
+},
+{
+"th": "ลดยอดชำระของบิลนั้นให้ไม่เกินยอดคงค้าง",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ลดยอดในแท็บชำระด้วยวิธีอื่น (รวมภาษีที่ถูกหัก) ให้ไม่เกินยอดรวมทั้งสิ้น",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -62027,6 +63677,13 @@
 ]
 },
 {
+"th": "ลำดับการหาบัญชี",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ลำดับการหาเลขที่บัญชีเมื่อลงรายวันอัตโนมัติ: 1 บัญชีที่ประเภทเอกสาร (เลขที่เอกสาร) → 2 แฟ้มหลัก (ลูกค้า ผู้จำหน่าย สินค้า→กลุ่มบัญชี บัญชีเงินฝาก) → 3 บัญชีเพื่อลงรายวันในหน้านี้",
 "n": 1,
 "files": [
@@ -62066,6 +63723,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DocPrint.tsx"
+]
+},
+{
+"th": "ลำดับเลขที่ใบสำคัญ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -62531,10 +64195,24 @@
 ]
 },
 {
+"th": "ลูกค้าหักภาษี ณ ที่จ่าย: ใส่ยอดที่ถูกหักและเลขที่หนังสือรับรอง",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ลูกค้าอนุมัติ (ได้งาน)",
 "n": 1,
 "files": [
 "packages/core/src/starter-data.ts"
+]
+},
+{
+"th": "ลูกค้าเกินวงเงิน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -62934,6 +64612,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx"
+]
+},
+{
+"th": "วันต่อเดือน / ชั่วโมงต่อวัน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -63378,6 +65063,13 @@
 ]
 },
 {
+"th": "วันที่เริ่มคิดค่าเสื่อม ปกติวันที่ซื้อหรือวันที่พร้อมใช้งาน",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "วันที่เริ่มใช้ค่านี้ในแต่ละปี — ก่อนวันนี้ไม่เตือน",
 "n": 1,
 "files": [
@@ -63522,6 +65214,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/journals.ts"
+]
+},
+{
+"th": "วันที่ไม่อยู่ในรอบบัญชี / งวดล็อกแล้ว",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -63770,13 +65469,6 @@
 ]
 },
 {
-"th": "วิธีคิดค่าเสื่อมเริ่มต้น",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "วิธีคิดต้นทุน",
 "n": 1,
 "files": [
@@ -63844,6 +65536,20 @@
 "n": 1,
 "files": [
 "apps/web/src/components/StarterFill.tsx"
+]
+},
+{
+"th": "วิธีหักยอดใบลดหนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "วิธีหักยอดใบลดหนี้/ส่งคืน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -64057,6 +65763,13 @@
 ]
 },
 {
+"th": "ว่าง = ใช้เลขที่และวันที่ของเอกสารนี้แทน",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ว่าง = ใช้แผนกของคอลัมน์",
 "n": 1,
 "files": [
@@ -64075,6 +65788,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/PackageFields.tsx"
+]
+},
+{
+"th": "ว่าง = ไม่ต้องขอ · ใส่ระดับ = ผู้ที่ระดับอนุมัติถึงเท่านั้นทำได้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -64316,6 +66036,13 @@
 ]
 },
 {
+"th": "สถานะ เลิกใช้",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "สถานะตอนนี้:",
 "n": 1,
 "files": [
@@ -64474,6 +66201,20 @@
 "n": 1,
 "files": [
 "packages/core/src/living-setup.ts"
+]
+},
+{
+"th": "สมุดรายวัน — บันทึกใบสำคัญ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "สมุดรายวัน — รายการใบสำคัญ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -65107,6 +66848,13 @@
 ]
 },
 {
+"th": "สาขาของลูกค้าที่ออกใบกำกับให้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "สาขาของลูกค้ารายนี้ (บริษัทเดียวกัน) — เอกสารขายเลือก \"Bill to\" เป็นสาขาได้ ใบกำกับภาษีและรายงานภาษีขายใช้ชื่อลูกค้า + ที่อยู่และเลขที่สาขานั้น · ลูกหนี้ยังอยู่ที่รหัสลูกค้านี้ · สาขา {0} = ที่อยู่ในแท็บที่อยู่/ติดต่อ",
 "n": 1,
 "files": [
@@ -65251,13 +66999,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/TaxReconcile.tsx"
-]
-},
-{
-"th": "สำนักงานใหญ่ = 0",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/Company.tsx"
 ]
 },
 {
@@ -66682,6 +68423,13 @@
 ]
 },
 {
+"th": "ส่วนลดเงินสดรับ / ดอกเบี้ยจ่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ส่วนหัวบริษัท (ชื่อ ที่อยู่ โลโก้)",
 "n": 1,
 "files": [
@@ -67025,10 +68773,31 @@
 ]
 },
 {
+"th": "หน้าต่างกรอกทะเบียนทรัพย์สิน",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
+"th": "หน้าต่างบิลค้าง (F5) ขึ้นเอง: ติ๊กบิลที่รับ แก้ยอดได้ถ้ารับบางส่วน แล้วกด ตกลง",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "หน้าถัดไป (PageDown)",
 "n": 1,
 "files": [
 "apps/web/src/pages/provider/ProviderActions.tsx"
+]
+},
+{
+"th": "หน้านี้",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {
@@ -67043,6 +68812,13 @@
 "n": 1,
 "files": [
 "apps/web/src/App.tsx"
+]
+},
+{
+"th": "หน้านี้ใช้ทำอะไร",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {
@@ -67599,6 +69375,20 @@
 ]
 },
 {
+"th": "หักจากใบกำกับที่อ้างถึงทันที หรือเก็บไว้หักตอนรับชำระ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "หักจากใบรับที่อ้างถึงทันที หรือเก็บไว้หักตอนจ่ายชำระ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "หักบัญชี",
 "n": 1,
 "files": [
@@ -67624,6 +69414,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
+"th": "หักภาษี ณ ที่จ่าย: แท็บภาษีหัก ณ ที่จ่าย (Ctrl+F10) — ค่าตั้งต้นมาจากทะเบียนผู้จำหน่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "หักภาษี ณ ที่จ่าย: แท็บภาษีหัก ณ ที่จ่าย (Ctrl+F10) — ยอดเงินที่จ่ายใส่ให้จากบิลที่ติ๊ก",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -67669,6 +69473,13 @@
 ]
 },
 {
+"th": "หักเงินมัดจำ (F6)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "หักเงินมัดจำ (คงค้าง = มัดจำคงเหลือ)",
 "n": 1,
 "files": [
@@ -67708,6 +69519,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/settle.ts"
+]
+},
+{
+"th": "หักโดยแพลตฟอร์ม (F8)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -67911,6 +69729,13 @@
 "n": 1,
 "files": [
 "apps/server/src/cli.ts"
+]
+},
+{
+"th": "หารเงินเดือนเมื่อทำงานไม่เต็มเดือน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -68138,6 +69963,13 @@
 ]
 },
 {
+"th": "ออกบิลขายใหม่",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ออกบิลถึงสาขา",
 "n": 1,
 "files": [
@@ -68275,6 +70107,13 @@
 "n": 1,
 "files": [
 "packages/core/src/pdpa.ts"
+]
+},
+{
+"th": "ออกใบเสร็จรับเงินตัดบิลค้างของลูกค้าได้หลายใบในใบเดียว · รับเป็นเงินสด เช็ค เงินโอน ผสมกันได้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -68460,6 +70299,13 @@
 ]
 },
 {
+"th": "อัตราที่ใส่ให้ตอนเปิดบิล แก้ในบิลได้",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "อัตราประกันสังคมของบริษัท",
 "n": 1,
 "files": [
@@ -68541,6 +70387,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/PaySetup.tsx"
+]
+},
+{
+"th": "อัตราภาษีมูลค่าเพิ่ม",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -69216,20 +71069,6 @@
 ]
 },
 {
-"th": "อ้างใบรับวางบิล",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/SettleDocs.tsx"
-]
-},
-{
-"th": "อ้างใบวางบิล",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/SettleDocs.tsx"
-]
-},
-{
 "th": "฿",
 "n": 1,
 "files": [
@@ -69325,6 +71164,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Packages.tsx"
+]
+},
+{
+"th": "เกี่ยวข้อง",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {
@@ -70777,6 +72623,13 @@
 ]
 },
 {
+"th": "เฉลี่ยภาษีซื้อ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "เฉลี่ยภาษีซื้อหรือไม่",
 "n": 1,
 "files": [
@@ -70816,13 +72669,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Company.tsx"
-]
-},
-{
-"th": "เชื่อมต่อระบบบัญชี",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/DocTypes.tsx"
 ]
 },
 {
@@ -71064,6 +72910,13 @@
 ]
 },
 {
+"th": "เช็คนำฝาก/ผ่านแล้ว",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "เช็คนำฝาก/ผ่านแล้ว ลบไม่ได้",
 "n": 1,
 "files": [
@@ -71131,6 +72984,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/cheques.ts"
+]
+},
+{
+"th": "เช็คผ่านแล้ว",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -72198,6 +74058,13 @@
 ]
 },
 {
+"th": "เติมรายการปิดภาษีขาย/ภาษีซื้อสิ้นเดือนให้ ตรวจแล้วกดบันทึก",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เติมรายการปิดภาษีขาย/ภาษีซื้อเข้าภาษีค้างจ่าย (หรือขอคืน) ของเดือนที่เลือก",
 "n": 1,
 "files": [
@@ -72209,6 +74076,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/backup.ts"
+]
+},
+{
+"th": "เตือนตอนคีย์ราคาที่ต่ำกว่าต้นทุนสินค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -72300,6 +74174,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "เบอร์มือถือหรือเลขผู้เสียภาษีที่ผูกพร้อมเพย์ — พิมพ์ QR สแกนจ่ายในเอกสารขาย",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -72464,6 +74345,13 @@
 ]
 },
 {
+"th": "เปลี่ยนค่าที่ต้องการ ข้อที่ไม่แตะยังใช้ค่าเริ่มต้นของโปรแกรมเหมือนเดิม",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "เปลี่ยนงวดแล้ว — กำลังคำนวณใหม่",
 "n": 1,
 "files": [
@@ -72486,13 +74374,6 @@
 },
 {
 "th": "เปลี่ยนชื่อสินค้าในบิลขายได้",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
-]
-},
-{
-"th": "เปลี่ยนชื่อสินค้าในบิลซื้อได้",
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
@@ -72611,10 +74492,24 @@
 ]
 },
 {
+"th": "เปลี่ยนวันที่ หรือให้ผู้มีสิทธิ์ปลดล็อกงวดที่ เริ่มระบบ › รอบบัญชี",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "เปลี่ยนวันที่จ่าย/หมายเหตุ",
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
+"th": "เปลี่ยนวันที่รับเงินให้ไม่ก่อนวันที่บิล หรือเอาบิลนั้นออก",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -72702,6 +74597,13 @@
 ]
 },
 {
+"th": "เปลี่ยนเลขที่บัญชี: Ctrl+G — รายการเดิมทั้งหมดย้ายตามเลขใหม่ให้",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เปลี่ยนเลขที่บัญชีใช้ Ctrl+G ที่หน้ารายการ",
 "n": 1,
 "files": [
@@ -72758,6 +74660,13 @@
 ]
 },
 {
+"th": "เปิด/ปิดผู้ช่วย",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
+]
+},
+{
 "th": "เปิด/ปิดระบบได้เฉพาะผู้มีสิทธิ์แก้รายละเอียดกิจการ",
 "n": 1,
 "files": [
@@ -72807,6 +74716,13 @@
 ]
 },
 {
+"th": "เปิดคอลัมน์ Job ในเอกสารและใบสำคัญ เพื่อดูต้นทุนรายโครงการ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เปิดงวดกลับ",
 "n": 1,
 "files": [
@@ -72846,6 +74762,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
+"th": "เปิดช่องแผนกหรือโครงการในเอกสารและใบสำคัญ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -72968,6 +74891,13 @@
 ]
 },
 {
+"th": "เปิดผู้ช่วยที่ ปัญหาที่พบบ่อยและวิธีแก้ (F1)",
+"n": 1,
+"files": [
+"apps/web/src/ui.tsx"
+]
+},
+{
 "th": "เปิดภาพรวมลูกค้า",
 "n": 1,
 "files": [
@@ -73028,6 +74958,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Periods.tsx"
+]
+},
+{
+"th": "เปิดหน้าต่างกรอกทะเบียน",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -73269,10 +75206,31 @@
 ]
 },
 {
+"th": "เป็นคำเตือน บันทึกได้ — ตรวจราคาอีกครั้ง",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "เป็นบริษัทของ {0} — ผู้ใช้นี้อยู่กับ {1}",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "เป็นบัญชีคุม ลงรายการไม่ได้",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "เป็นบัญชีคุม ให้ใช้บัญชีย่อย",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -73563,6 +75521,13 @@
 ]
 },
 {
+"th": "เพิ่มทรัพย์สิน: Insert หรือ + เพิ่มทรัพย์สิน — ระบบเสนอรหัสถัดไปให้",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "เพิ่มที่อยู่ใหม่ (ย้ายที่อยู่)",
 "n": 1,
 "files": [
@@ -73609,6 +75574,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/Accounts.tsx"
+]
+},
+{
+"th": "เพิ่มบัญชี: Insert → ใส่เลขที่ ชื่อ บัญชีคุม ประเภท → F9",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -74718,6 +76690,13 @@
 ]
 },
 {
+"th": "เลขที่ต้องตรงรูปแบบรหัสบัญชีของบริษัท (เช่น 9999-99)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เลขที่ถัดไป",
 "n": 1,
 "files": [
@@ -74816,6 +76795,13 @@
 ]
 },
 {
+"th": "เลขที่บัญชีต้องเป็นรูปแบบ …",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เลขที่บัญชีที่อ้างถึงแต่ไม่มีในผังบัญชี (สร้างให้ สถานะเลิกใช้)",
 "n": 1,
 "files": [
@@ -74834,6 +76820,13 @@
 "n": 1,
 "files": [
 "packages/core/src/payroll-files.ts"
+]
+},
+{
+"th": "เลขที่บัญชีนายจ้าง / ลำดับสาขา",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -74925,6 +76918,13 @@
 "n": 1,
 "files": [
 "packages/core/src/doc-import.ts"
+]
+},
+{
+"th": "เลขที่มีอยู่แล้ว",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -75236,6 +77236,13 @@
 ]
 },
 {
+"th": "เลขที่และชื่อบัญชีทั้งหมดของบริษัท · บัญชีคุมใช้รวมยอด บัญชีย่อยใช้ลงรายการ · ยอดคงเหลือ ณ วันทำการ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เลขที่ใบ",
 "n": 1,
 "files": [
@@ -75247,6 +77254,13 @@
 "n": 1,
 "files": [
 "packages/core/src/journal-import.ts"
+]
+},
+{
+"th": "เลขที่ใบกำกับ/บิลผู้จำหน่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -75334,6 +77348,13 @@
 ]
 },
 {
+"th": "เลขที่ใบสำคัญ: เว้นว่างให้ระบบออกเลขตอนบันทึก · กด F4 ที่ช่องนี้เพื่อใช้ต้นแบบวิธีการบันทึก",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เลขที่ใบสำคัญของช่วงนี้เต็มแล้ว ({0}{1}) — เปลี่ยนลำดับเลขที่ที่ เริ่มระบบ › ค่าเริ่มต้นแต่ละระบบ › ระบบบัญชี",
 "n": 1,
 "files": [
@@ -75359,6 +77380,13 @@
 "n": 1,
 "files": [
 "apps/server/src/http.ts"
+]
+},
+{
+"th": "เลขที่ใบสำคัญมีอยู่แล้ว",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -75534,6 +77562,13 @@
 "n": 1,
 "files": [
 "packages/core/src/etax.ts"
+]
+},
+{
+"th": "เลขประจำตัวผู้เสียภาษีไม่ถูกต้อง",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -76041,6 +78076,13 @@
 ]
 },
 {
+"th": "เลือกคลังสินค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "เลือกคอลัมน์ \"จำนวนเงิน\"",
 "n": 1,
 "files": [
@@ -76202,6 +78244,13 @@
 ]
 },
 {
+"th": "เลือกบัญชีคุมที่ระดับต่ำกว่าบัญชีนี้หนึ่งขั้น หรือแก้ระดับบัญชี",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เลือกบัญชีคุมได้ เช่น 1410-00 — บันทึกเอกสารที่เดบิตบัญชีย่อยใต้บัญชีนี้ (และบัญชีทรัพย์สินของกลุ่มบัญชีทรัพย์สิน) ระบบเปิดหน้าต่างให้กรอกทะเบียนทรัพย์สิน · บัญชีค่าเสื่อมราคาสะสมไม่นับ",
 "n": 1,
 "files": [
@@ -76244,6 +78293,13 @@
 ]
 },
 {
+"th": "เลือกบัญชีทั้งสองในแท็บ 2 หมวดทั่วไปก่อนบันทึก",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เลือกบัญชีที่จ่าย",
 "n": 1,
 "files": [
@@ -76272,10 +78328,24 @@
 ]
 },
 {
+"th": "เลือกบัญชีนี้ในเอกสารใหม่ไม่ได้ แต่ยอดเดิมยังอยู่",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เลือกบัญชีย่อยที่ต้องการ บัญชีคุมที่ยังไม่มีจะเพิ่มให้อัตโนมัติ · เพิ่มแล้วแก้ชื่อ/เลขที่/บัญชีคุมได้ที่หน้าผังบัญชีตามปกติ{0}",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/ChartTemplate.tsx"
+]
+},
+{
+"th": "เลือกบัญชีย่อยแทน (ยกเว้นที่ดิน อาคารและอุปกรณ์ เลือกบัญชีคุมได้)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -76419,10 +78489,31 @@
 ]
 },
 {
+"th": "เลือกผู้จำหน่าย (F4) แล้วติ๊กบิลค้างที่จะจ่าย (F5)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "เลือกผู้จำหน่าย (F4) — มีเงินมัดจำจ่ายค้าง ระบบถามว่าจะหักใบไหน",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "เลือกผู้จำหน่ายจากทะเบียน",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JvLinks.tsx"
+]
+},
+{
+"th": "เลือกผู้จำหน่ายและคีย์รายการเหมือนซื้อเงินเชื่อ",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -76545,6 +78636,27 @@
 ]
 },
 {
+"th": "เลือกลูกค้า (F4) และคีย์รายการเหมือนขายเงินเชื่อ",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "เลือกลูกค้า (F4) — มีเงินมัดจำค้าง ระบบถามว่าจะหักใบไหน",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "เลือกลูกค้า (F4) — รายชื่อแสดงเฉพาะลูกค้าที่มีบิลค้าง",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "เลือกลูกค้า (ช่องรหัสลูกค้า กด F4 ค้นหา)",
 "n": 1,
 "files": [
@@ -76608,6 +78720,13 @@
 ]
 },
 {
+"th": "เลือกสมุดรายวัน (แถบด้านบน) แล้วใส่วันที่",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เลือกสินค้า (พิมพ์รหัสหรือชื่อ)",
 "n": 1,
 "files": [
@@ -76640,6 +78759,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/items.ts"
+]
+},
+{
+"th": "เลือกหมวดทางซ้าย (เปลี่ยนหมวดได้เมื่อยังไม่ได้กดแก้ไข)",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -76766,6 +78892,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DocPrint.tsx"
+]
+},
+{
+"th": "เลือกแถบสมุดรายวันด้านบน (หรือ ทุกสมุดรายวัน)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -77056,6 +79189,20 @@
 ]
 },
 {
+"th": "เว้นช่องเลขที่ว่างให้ระบบออกเลขเอง หรือเปลี่ยนเลขที่",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "เว้นช่องเลขที่ให้ระบบออกเลขเอง หรือพิมพ์เลขที่ยังไม่ใช้",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "เว้นว่าง",
 "n": 1,
 "files": [
@@ -77326,6 +79473,13 @@
 "n": 1,
 "files": [
 "packages/core/src/ai-bill.ts"
+]
+},
+{
+"th": "เอกสารจะไม่ลงบัญชี และติ๊กกลับแล้วไม่ลงย้อนหลังให้เอง",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -77714,6 +79868,13 @@
 ]
 },
 {
+"th": "เอาติ๊กออกที่ค่าเริ่มต้น ระบบทรัพย์สินถาวร ข้อ 4",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "เอาบิลนี้ออก",
 "n": 1,
 "files": [
@@ -77837,6 +79998,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Branches.tsx"
+]
+},
+{
+"th": "แก้บัญชี: คลิกแถวหรือ Enter",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -78190,13 +80358,6 @@
 ]
 },
 {
-"th": "แก้ไขราคาต่อหน่วยขายได้",
-"n": 1,
-"files": [
-"packages/core/src/settings.ts"
-]
-},
-{
 "th": "แก้ไขรายการ",
 "n": 1,
 "files": [
@@ -78411,6 +80572,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
+"th": "แต่ละบรรทัด: เลือกเลขที่บัญชีก่อน (F4 ค้นหา) แล้วใส่เดบิตหรือเครดิตอย่างใดอย่างหนึ่ง",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -78645,6 +80813,62 @@
 ]
 },
 {
+"th": "แท็บ 1 ทรัพย์สินและราคา: รหัส ชื่อ กลุ่มบัญชี ราคาทุน (ใส่ให้จากยอดในเอกสาร)",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
+"th": "แท็บ 1: ติ๊ก เชื่อมต่อระบบบัญชี แล้วเลือกสมุดรายวันของแต่ละประเภทรายการ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "แท็บ 2 การคิดค่าเสื่อม: วิธี อายุ ค่าเสื่อมสะสมยกมา — Enter ช่องสุดท้ายแท็บ 1 พาไปแท็บ 2",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
+"th": "แท็บ 2: เลือกบัญชีของแต่ละหน้าที่ (F4 ค้นหา) ครบทุกหมวดย่อย — จุด ● = หมวดที่ยังขาดบัญชีที่ต้องมี",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "แท็บ 3: ลงบัญชีใหม่ให้เอกสารเก่าเมื่อเปลี่ยนการตั้งค่า (ข้ามใบที่ยอดไม่ตรงหรืออยู่ในงวดที่ล็อก)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "แท็บภาษีซื้อ / ภาษีขาย / หัก ณ ที่จ่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "แท็บเช็คจ่าย / เช็ครับ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "แท็บใบสำคัญที่ลงบัญชี",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "แนบแฟ้ม",
 "n": 1,
 "files": [
@@ -78789,6 +81013,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx"
+]
+},
+{
+"th": "แบบ ภ.ง.ด.3/53 ประเภทเงินได้ อัตรา — ไปที่รายงานภาษีหัก ณ ที่จ่ายและพิมพ์ 50 ทวิ",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -79919,10 +82150,24 @@
 ]
 },
 {
+"th": "แสดง ⓘ — ชี้หรือคลิกอ่านคำอธิบาย",
+"n": 1,
+"files": [
+"apps/web/src/components/StylePicker.tsx"
+]
+},
+{
 "th": "แสดงครั้งเดียว",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Sync.tsx"
+]
+},
+{
+"th": "แสดงคำแนะนำ ⓘ ในหน้าจอ",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {
@@ -80112,13 +82357,6 @@
 "n": 1,
 "files": [
 "packages/core/src/baht.ts"
-]
-},
-{
-"th": "แหล่งที่มา",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/Journals.tsx"
 ]
 },
 {
@@ -80598,6 +82836,13 @@
 ]
 },
 {
+"th": "ใช้ Job/โครงการ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ใช้ Job/โครงการ (คิดต้นทุนรายงาน)",
 "n": 1,
 "files": [
@@ -80829,6 +83074,13 @@
 ]
 },
 {
+"th": "ใช้ตอนปิดบัญชีสิ้นปี (ต้องมี)",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ใช้ตอนโอนจ่ายชำระหนี้ · รายชื่อธนาคารจากตารางธนาคาร",
 "n": 1,
 "files": [
@@ -81025,10 +83277,24 @@
 ]
 },
 {
+"th": "ใช้หาค่าจ้างต่อวันและต่อชั่วโมงของพนักงานรายเดือน (คิดโอที ขาดงาน)",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ใช้ออกหนังสือรับรองหัก ณ ที่จ่าย",
 "n": 1,
 "files": [
 "apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "ใช้เงินมัดจำของลูกค้ารับชำระ",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -81172,6 +83438,13 @@
 ]
 },
 {
+"th": "ใช้แผนก / ใช้โครงการ",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ใช้แล้ว (ใบเสร็จหัก/ใบคืนเงิน)",
 "n": 1,
 "files": [
@@ -81197,6 +83470,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/MasterBar.tsx"
+]
+},
+{
+"th": "ใช้ในแบบประกันสังคม · สำนักงานใหญ่ = 000000",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
 ]
 },
 {
@@ -81613,6 +83893,27 @@
 ]
 },
 {
+"th": "ใบที่บันทึกแล้วจะแก้ต้องกด แก้ไข (Alt+E) ก่อน · ยกเลิกใบ = Alt+C พร้อมเหตุผล",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "ใบที่มาจากเอกสารอื่น กดลิงก์ในคอลัมน์อ้างอิงเพื่อเปิดเอกสารต้นทาง",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "ใบที่ระบบลงให้จากเอกสาร แก้หรือยกเลิกที่เอกสารนั้น ไม่ใช่ที่นี่",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
+]
+},
+{
 "th": "ใบที่เดบิตไม่เท่าเครดิตนำเข้าไม่ได้ — ดูคอลัมน์ผลต่าง",
 "n": 1,
 "files": [
@@ -81722,6 +84023,13 @@
 "n": 1,
 "files": [
 "packages/core/src/printforms.ts"
+]
+},
+{
+"th": "ใบมัดจำรวมภาษีหักได้กับบิลรวมภาษีเท่านั้น (และกลับกัน) — เปลี่ยนประเภทราคาหรือไม่หักใบนั้น",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -81988,6 +84296,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/payroll/runs.ts"
+]
+},
+{
+"th": "ใบสำคัญจ่ายตัดบิลค้างของผู้จำหน่ายได้หลายใบ บันทึกวิธีจ่ายและภาษีหัก ณ ที่จ่าย (พิมพ์หนังสือรับรอง 50 ทวิ)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -82383,6 +84698,13 @@
 ]
 },
 {
+"th": "ใส่คลังในบรรทัดนั้น หรือกำหนดคลังหลักที่ค่าเริ่มต้นระบบสินค้าคงเหลือ",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ใส่จำนวนชั่วโมง/วัน/นาที ในคอลัมน์ที่มีหน่วย · ใส่จำนวนเงินในคอลัมน์อื่น · ช่องว่าง/ศูนย์ = ไม่มี",
 "n": 1,
 "files": [
@@ -82422,6 +84744,20 @@
 "n": 1,
 "files": [
 "apps/web/src/components/AiBill.tsx"
+]
+},
+{
+"th": "ใส่ชื่อไทย (ชื่ออังกฤษถ้ามี) และเลือกกลุ่มบัญชี (ไม่มีกลุ่มที่ต้องการ กด Insert เพิ่มได้)",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
+"th": "ใส่ตัวเลข 5 หลักให้ครบ",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -82523,10 +84859,52 @@
 ]
 },
 {
+"th": "ใส่วันที่จ่ายเงินจริง",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ใส่วันที่ซื้อ ราคาทุน วิธีคิด (เส้นตรง/ลดยอด) อายุการใช้งานหรืออัตรา %",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
+"th": "ใส่วันที่รับเงินจริง (ต่างจากวันที่ใบเสร็จได้)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "ใส่วิธีชำระทั้งในแผ่นนำเข้าและแผ่น \"{0}\" — ใช้อย่างใดอย่างหนึ่ง (แบ่งหลายวิธี = แผ่น \"{1}\")",
 "n": 1,
 "files": [
 "apps/server/src/modules/import-fields.ts"
+]
+},
+{
+"th": "ใส่ส่วนลดท้ายบิลและตรวจ VAT แล้วกด F9 บันทึก",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ใส่ส่วนลดเงินสด ภาษีถูกหัก ณ ที่จ่าย หรือดอกเบี้ย ถ้ามี — ช่องเงินสดคำนวณให้",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ใส่อ้างอิงและคำอธิบาย — คำอธิบายจะเป็นคำอธิบายของทุกบรรทัด",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -82551,6 +84929,13 @@
 ]
 },
 {
+"th": "ใส่เมื่อต้องการกำหนดค่าเสื่อมเองแทนที่ระบบคำนวณ",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "ใส่เมื่อมีภาษี (เฉพาะแถวบัญชีภาษี)",
 "n": 1,
 "files": [
@@ -82569,6 +84954,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/doc-import.ts"
+]
+},
+{
+"th": "ใส่เลขที่และวันที่ใบกำกับของผู้จำหน่าย (ใช้ในรายงานภาษีซื้อ)",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -82681,6 +85073,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ให้ผู้มีระดับอนุมัติตามที่กำหนดบันทึก หรือเพิ่มวงเงินที่รายละเอียดลูกค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/trade.ts"
 ]
 },
 {
@@ -83020,6 +85419,13 @@
 ]
 },
 {
+"th": "ไม่ติ๊ก = ไม่คิดค่าเสื่อม (เช่น ที่ดิน)",
+"n": 1,
+"files": [
+"packages/core/src/help/fa.ts"
+]
+},
+{
 "th": "ไม่ติ๊ก = ไม่มีกรอบสี่เหลี่ยม เหลือเส้นลงชื่อ ชื่อ และวันที่",
 "n": 1,
 "files": [
@@ -83031,6 +85437,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "ไม่ติ๊ก เชื่อมต่อระบบบัญชี",
+"n": 1,
+"files": [
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -85498,6 +87911,13 @@
 ]
 },
 {
+"th": "ไม่ได้ใช้ครบกี่นาทีให้ล็อกหน้าจอ · 0 = ไม่ล็อก",
+"n": 1,
+"files": [
+"packages/core/src/help/defaults.ts"
+]
+},
+{
 "th": "ไม่ได้ใช้งานครบเวลานี้ = ล็อกหน้าจอ · 0 = ไม่ล็อก",
 "n": 1,
 "files": [
@@ -87161,6 +89581,20 @@
 "n": 1,
 "files": [
 "apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "💡 วิธีแก้",
+"n": 1,
+"files": [
+"apps/web/src/ui.tsx"
+]
+},
+{
+"th": "💡 วิธีใช้",
+"n": 1,
+"files": [
+"apps/web/src/components/FaRegister.tsx"
 ]
 },
 {

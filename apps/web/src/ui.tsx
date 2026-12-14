@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type InputHTMLAttributes, type ReactNode, type KeyboardEvent as RKE, type FocusEvent as RFE } from 'react';
-import { d, fmt, formatDate, parseDateInput, parseInput, type YearSystem } from '@buddy/core';
+import { d, findHelp, fmt, formatDate, helpTopic, parseDateInput, parseInput, type YearSystem } from '@buddy/core';
 import { ApiError, net } from './api';
 import { confirmLeave, useUnsaved } from './unsaved';
 import { isReadOnlyNow } from './roflag';
@@ -669,13 +669,19 @@ export function TabPanels({ tabs, label, storageKey, active, onChange, className
 
 export function Pill({ tone, children }: { tone?: 'n' | 'm' | 'c' | 'd' | 'x'; children: ReactNode }) { return <span className={cx('pill', tone && 'st-' + tone)}>{children}</span>; }
 
-export function ErrorBox({ error }: { error: unknown }) {
+/**
+ * ข้อความผิดพลาด · help = ปุ่ม "วิธีแก้" เปิดแผงผู้ช่วยที่ ปัญหาที่พบบ่อยและวิธีแก้ (ผู้ช่วย Buddy · เจ้าของ 15/12/2569)
+ * help: รหัสหัวข้อ หรือ true = หัวข้อของหน้าที่เปิดอยู่ — แสดงปุ่มเฉพาะเมื่อหัวข้อนั้นมีวิธีแก้
+ */
+export function ErrorBox({ error, help }: { error: unknown; help?: string | true }) {
   if (!error) return null;
   const e = error as ApiError;
   const issues = e.issues?.filter((i) => i.message !== e.message) ?? [];
+  const topic = help === true ? findHelp(window.location.pathname, window.location.search) : helpTopic(help);
   return (
     <div className="errbox" role="alert">
       <b>{e.message ?? String(error)}</b>
+      {topic?.fixes?.length ? <button type="button" className="link errbox-help" onClick={() => window.dispatchEvent(new CustomEvent('buddy:help', { detail: { topic: topic.id, section: 'fixes' } }))} title="เปิดผู้ช่วยที่ ปัญหาที่พบบ่อยและวิธีแก้ (F1)">💡 วิธีแก้</button> : null}
       {issues.length > 0 && <ul>{issues.slice(0, 12).map((i, k) => <li key={k}>{i.message}</li>)}</ul>}
     </div>
   );

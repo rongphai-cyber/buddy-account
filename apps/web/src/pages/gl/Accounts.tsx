@@ -106,7 +106,7 @@ export function AccountForm({ acct, all, onClose, onSaved, initialNo }: { acct: 
   return (
     <Modal title={acct ? `แก้ไขบัญชี ${acct.account_no}` : 'เพิ่มบัญชี'} onClose={onClose}
       footer={<><button onClick={onClose}>ยกเลิก <kbd>Esc</kbd></button><button className="primary" onClick={save}>บันทึก <kbd>F9</kbd></button></>}>
-      <ErrorBox error={err} />
+      <ErrorBox error={err} help="gl.accounts" />
       <div className="form-grid">
         <Field label="เลขที่บัญชี" req error={issue('account_no')} hint={acct ? 'เปลี่ยนเลขที่บัญชีใช้ Ctrl+G ที่หน้ารายการ' : undefined}><input value={f.account_no} readOnly={!!acct} onChange={(e) => setF({ ...f, account_no: e.target.value })} autoFocus={!acct} /></Field>
         <Field label="สถานะ"><select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="A">ใช้งาน</option><option value="I">เลิกใช้</option></select></Field>

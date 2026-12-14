@@ -265,7 +265,7 @@ export function GlLinkPage() {
       <PageHead eyebrow="เริ่มระบบ › การเชื่อมต่อบัญชี" title="กำหนดการเชื่อมต่อบัญชี"
         lead="ลำดับการหาเลขที่บัญชีเมื่อลงรายวันอัตโนมัติ: 1 บัญชีที่ประเภทเอกสาร (เลขที่เอกสาร) → 2 แฟ้มหลัก (ลูกค้า ผู้จำหน่าย สินค้า→กลุ่มบัญชี บัญชีเงินฝาก) → 3 บัญชีเพื่อลงรายวันในหน้านี้"
         actions={can('edit') && <button className="primary" onClick={save}>บันทึก <kbd>F9</kbd></button>} />
-      <ErrorBox error={err ?? cur.error} />
+      <ErrorBox error={err ?? cur.error} help />
       <Tabs active={tab} onChange={setTab} tabs={[{ key: 'routes', label: '1. การผ่านรายการไปสมุดบัญชี' }, { key: 'defaults', label: '2. บัญชีเพื่อลงรายวัน' }, { key: 'repost', label: '3. ลงบัญชีใหม่' }]} />
       {tab === 'repost' && <RepostPanel />}
       {st && tab === 'routes' && <div onKeyDown={navKey}>

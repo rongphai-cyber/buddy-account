@@ -358,7 +358,7 @@ export function SettleFormPage({ path }: { path: string }) {
       <div className="type-row"><DocTypeTabs types={defs.data?.types} value={h?.doc_type_id ?? ''} locked={!!id} onChange={pickType} /><TypeNotice show={!id && !!h && !h.doc_type_id} /></div>
       </div>
       {ed.dialog}
-      <ErrorBox error={err ?? cur.error ?? open.error} />
+      <ErrorBox error={err ?? cur.error ?? open.error} help />
       {h && <div className="doc-body" onKeyDown={(e) => navKey(e, ed.end)}>
         <div className="head-grid trade-head">
           <div className="col">

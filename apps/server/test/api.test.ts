@@ -4876,13 +4876,17 @@ describe('ความปลอดภัยการเข้าระบบ (T0
     cookie = '';
     expect((await call('PUT', '/api/v1/auth/ui-style', { size: 'lg' })).status).toBe(401);
     cookie = admin;
-    expect((await call('GET', '/api/v1/auth/me')).body.ui_style).toEqual({ tone: '', bar: '', ink: 'default', head: '', size: 'md', font: '', look: '' });
+    expect((await call('GET', '/api/v1/auth/me')).body.ui_style).toEqual({ tone: '', bar: '', ink: 'default', head: '', size: 'md', font: '', look: '', hints: 'on' });
     const u = await call('POST', '/api/v1/users', { username: 'sec.style', display_name: 'สไตล์', password: 'styleMe123', companies: [demo] });
     expect(u.status).toBe(200);
     // ค่าแปลก/สีอิสระ = ไม่รับ (กลับเป็นค่าเริ่มต้น) · รหัสผู้ใช้ที่หน้าจอส่งมาไม่มีผล
     const r = await call('PUT', '/api/v1/auth/ui-style', { tone: 'rose', bar: 'mint', ink: 'navy', head: 'sky', size: 'xl', font: 'system', look: 'raised', id: u.body.id, user_id: u.body.id });
     expect(r.status).toBe(200);
-    expect(r.body).toEqual({ tone: 'rose', bar: 'mint', ink: 'navy', head: 'sky', size: 'xl', font: 'system', look: 'raised' });
+    expect(r.body).toEqual({ tone: 'rose', bar: 'mint', ink: 'navy', head: 'sky', size: 'xl', font: 'system', look: 'raised', hints: 'on' });
+    // ผู้ช่วย Buddy: ปิดคำแนะนำ ⓘ เก็บกับผู้ใช้ · ค่าแปลก = แสดง (on)
+    expect((await call('PUT', '/api/v1/auth/ui-style', { ...r.body, hints: 'off' })).body.hints).toBe('off');
+    expect((await call('GET', '/api/v1/auth/me')).body.ui_style.hints).toBe('off');
+    expect((await call('PUT', '/api/v1/auth/ui-style', { ...r.body, hints: 'maybe' })).body.hints).toBe('on');
     expect((await call('PUT', '/api/v1/auth/ui-style', { tone: 'rose', ink: '#ff0000', size: 'huge', bar: 'mint', head: 'sky', font: 'system', look: 'raised' })).body).toMatchObject({ ink: 'default', size: 'md', tone: 'rose' });
     expect((await call('PUT', '/api/v1/auth/ui-style', { tone: 'x'.repeat(21) })).status).toBe(400);
     await call('PUT', '/api/v1/auth/ui-style', { tone: 'rose', bar: 'mint', ink: 'navy', head: 'sky', size: 'xl', font: 'system', look: 'raised' });

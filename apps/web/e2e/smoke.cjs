@@ -354,6 +354,28 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.waitForSelector('.set-row', { timeout: 15000 });
     await shot('15k-defaults');
   });
+  await step('Buddy assistant: F1 opens the help panel for this page, ⓘ opens on click, Esc closes the panel and stays on the page (owner 15/12/2569)', async () => {
+    await page.goto(BASE + '/settings/defaults?s=FA');
+    await page.waitForSelector('.set-row', { timeout: 15000 });
+    await page.locator('h1').click();
+    await page.keyboard.press('F1');
+    await page.waitForSelector('.help-panel[data-topic="settings.defaults.FA"]', { timeout: 5000 });
+    if (!(await page.locator('.help-panel').innerText()).includes('ทำอย่างไร')) throw new Error('panel has no steps');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.help-panel', { state: 'detached', timeout: 5000 });
+    if (!page.url().includes('/settings/defaults')) throw new Error('Esc left the page: ' + page.url());
+    // คำอธิบายยาวซ่อนหลัง ⓘ — คลิกแล้วเห็นข้อความเต็ม
+    const tip = page.locator('.set-row .info-tip-btn').first();
+    await tip.click();
+    await page.waitForSelector('.set-row .info-tip-pop', { timeout: 5000 });
+    // หน้าที่ยังไม่มีคำแนะนำ = แผงทั่วไป (ไม่ว่าง)
+    await page.goto(BASE + '/gl/budget');
+    await page.waitForSelector('.page h1', { timeout: 15000 });
+    await page.locator('.help-btn').click();
+    await page.waitForSelector('.help-panel[data-topic=""] .help-keys li', { timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.help-panel', { state: 'detached', timeout: 5000 });
+  });
   await step('customers / suppliers / salespersons (S-AR-01 / S-AP-01 / S-SO-01)', async () => {
     // ดูอย่างเดียว ไม่บันทึก: รายการ → เปิดรายแรก → ทุกแท็บ → Esc
     for (const [url, tabs] of [['/ar/customers', ['ผู้ติดต่อ', 'บิลที่ค้างชำระ', 'เช็คที่ยังไม่ผ่านบัญชี', 'ยอดรายงวด', 'สถานที่ส่งสินค้า', 'การขายและเครดิต', 'ภาษีและบัญชี', 'ที่อยู่/ติดต่อ']], ['/ap/suppliers', ['ผู้ติดต่อ', 'บัญชีธนาคาร', 'บิลที่ค้างชำระ', 'เช็คจ่ายที่ยังไม่ผ่านบัญชี', 'ยอดรายงวด', 'การซื้อและเครดิต', 'ภาษีและบัญชี', 'ที่อยู่/ติดต่อ']], ['/ar/salespersons', ['กำหนดเป้าการขาย', 'รายละเอียดทั่วไป']]]) {

@@ -394,7 +394,7 @@ export function JournalFormPage() {
         onPick={(k) => { setH((x) => ({ ...x, journal_book_id: k })); setTimeout(() => document.querySelector<HTMLInputElement>('.jv-head .date-in input')?.focus(), 80); }}
         onCancel={() => nav('/gl/journals')} />}
       {ed.dialog}
-      <ErrorBox error={err ?? doc.error} />
+      <ErrorBox error={err ?? doc.error} help="gl.journals.form" />
       {/* Enter ช่องสุดท้ายของหัว (คำอธิบาย) → ไปคีย์รายการบัญชี — ถามบันทึกเมื่อคีย์รายการครบและดุลแล้ว (ข้อกำหนดเจ้าของ 01/11/2569) */}
       {/* หัวใบสำคัญแถวเดียว (เจ้าของ 17/11/2569: ให้ตารางรายการเห็นได้หลายบรรทัด) · ยอดเดบิต/เครดิต/ต่าง อยู่ท้ายตารางรายการ */}
       <fieldset disabled={!editable} onKeyDown={(e) => navKey(e, toLines)}>

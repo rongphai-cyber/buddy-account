@@ -16,6 +16,7 @@ import { api } from '../api';
 import { useCan } from '../session';
 import { DateText, ErrorBox, Modal, Money, navKey, Pill, Tabs, toast, useHotkeys, useYearSystem } from '../ui';
 import { AssetGroupForm } from '../pages/fa/Assets';
+import { openHelp } from '../help';
 import { ASSET_EMPTY, AssetCodeField, AssetDeprBox, AssetMainBoxes, AssetNameFields, assetBody, type AssetForm, type AssetGroupOpt } from './AssetForm';
 
 export interface RegisterLine {
@@ -106,6 +107,7 @@ export function FaRegisterDialog({ journals, onClose }: { journals?: string[]; o
   return (
     <Modal title={title} size="wide" onClose={onClose} footer={<>
       <button onClick={onClose}>ข้ามไปก่อน <kbd>Esc</kbd></button>
+      <button type="button" className="link fa-reg-help" onClick={() => openHelp('fa.register-popup')} title="ผู้ช่วย — วิธีใช้หน้าต่างนี้">💡 วิธีใช้</button>
       {open.length > 1 && <button onClick={skipOne} disabled={!cur}>ข้ามรายการนี้ →</button>}
       <button className="primary" disabled={!cur || !f || busy || !can('add')} onClick={save}>บันทึกทะเบียน <kbd>F9</kbd></button>
     </>}>
@@ -133,7 +135,7 @@ export function FaRegisterDialog({ journals, onClose }: { journals?: string[]; o
         {noGroups && (canGroup('add')
           ? <p className="hint">ยังไม่มีกลุ่มบัญชีทรัพย์สิน (กำหนดบัญชีค่าเสื่อมราคา/ค่าเสื่อมราคาสะสม) — <button type="button" className="link-btn" onClick={() => setNewGroup(true)}>+ เพิ่มกลุ่มบัญชี</button></p>
           : <p className="hint">ยังไม่มีกลุ่มบัญชีทรัพย์สิน — ให้ผู้มีสิทธิ์เพิ่มที่ เริ่มระบบ › กลุ่มบัญชีทรัพย์สิน</p>)}
-        <ErrorBox error={err} />
+        <ErrorBox error={err} help="fa.register-popup" />
         {cur && f && <>
           <Tabs className="fa-reg-tabs" active={tab} onChange={(k) => setTab(k as 'main')} tabs={[{ key: 'main', label: '1 ทรัพย์สินและราคา' }, { key: 'depr', label: '2 การคิดค่าเสื่อม', title: 'ค่าเสื่อมรายเดือน/รายปี · ค่าเสื่อมสะสมยกมา · ค่าเสื่อมที่คำนวณเอง' }]} />
           {/* แท็บ 1: Enter ช่องสุดท้าย → แท็บ 2 · แท็บ 2: Enter ช่องสุดท้าย → ปุ่มบันทึกทะเบียน (Modal navend) แล้ว Enter = บันทึก */}

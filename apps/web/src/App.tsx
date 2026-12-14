@@ -16,6 +16,7 @@ import { LoginPage, SetupPage } from './pages/Login';
 import { SignupPage } from './pages/Signup';
 import { LangSwitch } from './components/LangSwitch';
 import { StyleButton } from './components/StylePicker';
+import { HelpButton, HelpPanel, useHelpOpen } from './help';
 import { HomePage } from './pages/Home';
 import { ProviderCustomerPage, ProviderCustomersPage } from './pages/provider/ProviderConsole';
 import { MyProviderActionsPage, ProviderActionsPage } from './pages/provider/ProviderActions';
@@ -199,6 +200,8 @@ function Shell() {
   }, [me?.company?.id]);
   // ไม่มีปุ่มลัด Alt+ตัวเลขของเมนูหลักแล้ว (เมนูเพิ่มได้ไม่จำกัด) — ใช้ค้นหาเมนู Ctrl+K แทน
   const [search, setSearch] = useState(false);
+  const helpOpen = useHelpOpen();
+  // F1 = ผู้ช่วย Buddy (เจ้าของ 15/12/2569) — ตัวฟังปุ่มอยู่ใน help.tsx (ใช้ได้ในหน้าต่างด้วย)
   useHotkeys({ 'Alt+H': () => nav('/'), 'Ctrl+K': () => setSearch(true),
     // Alt+A = เพิ่ม (แบบ Express): กดปุ่ม "+ ใหม่" / "+ เพิ่ม…" ของหน้าจอนั้น (หน้าที่กำหนด Alt+A เองใช้ของหน้านั้น)
     'Alt+A': () => {
@@ -223,7 +226,7 @@ function Shell() {
     );
   }
   return (
-    <div className={cx('shell', mini && 'mini', mobileMenu && 'menu-open')}>
+    <div className={cx('shell', mini && 'mini', mobileMenu && 'menu-open', helpOpen && 'help-open')}>
       <header className="topbar">
         <button className="burger" onClick={() => setMobileMenu((x) => !x)} aria-label="เมนู">☰</button>
         <button className="brand" onClick={() => nav('/')} title="หน้าแรก (Alt+H)" aria-label="Buddy Account — หน้าแรก"><picture><source media="(max-width: 480px)" srcSet="/brand/wts-icon-64.png" /><img src="/brand/buddy-logo-40.png" srcSet="/brand/buddy-logo-80.png 2x, /brand/buddy-logo-160.png 4x" alt="Buddy Account" /></picture></button>
@@ -241,6 +244,7 @@ function Shell() {
           <button className="hub-btn" onClick={() => nav('/hub')} title="กลับหน้าเลือกโปรแกรม (WTS Solutions) — เปิดโปรแกรมอื่นด้วยล็อกอินเดียว">▦<span className="lbl"> WTS</span></button>
           <WorkYearChip ys={ys} workDate={me.work_date} onOpen={() => setWorkDateOpen(true)} />
           <button className="user link" title={`${me.user.username} — รหัสผ่านและยืนยันตัวตนสองขั้น`} onClick={() => nav('/account/password')}>{me.user.display_name}</button>
+          <HelpButton />
           <StyleButton />
           <LangSwitch />
           <button onClick={() => void confirmLeave().then((ok) => { if (ok) void logout(); })} title="ออกจากระบบ">ออก</button>
@@ -261,6 +265,7 @@ function Shell() {
         <div className="app-version side-version lbl" title="รุ่นของโปรแกรม — ใช้เทียบว่าเป็นรุ่นล่าสุด">รุ่น <span data-no-i18n>{APP_VERSION}</span></div>
       </nav>
       {search && <MenuSearch me={me} onClose={() => setSearch(false)} />}
+      <HelpPanel />
       <main className="main" id="main">
         <ReadOnlyGuard />
         {/* HANDOFF 204 N1: บริษัทของลูกค้าข้อมูลตัวอย่าง — เห็นชัดทุกหน้า ห้ามใส่ข้อมูลจริง */}

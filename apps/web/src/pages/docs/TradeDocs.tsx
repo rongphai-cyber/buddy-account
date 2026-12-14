@@ -578,7 +578,7 @@ export function TradeFormPage({ path }: { path: string }) {
       </div>
       {ed.dialog}
       {le.dialog}
-      <ErrorBox error={err ?? cur.error} />
+      <ErrorBox error={err ?? cur.error} help />
       {K.cls === 'QT' && !!cur.data?.converted.length && <p className="hint">แปลงเป็นใบสั่งขายแล้ว: {cur.data.converted.map((x) => <span key={x.id}><DocLink id={x.id} no={x.doc_no} cls="SO" /> </span>)}</p>}
       {h && <div className="doc-body" data-navorder=".head-grid|.trade-foot|.table-wrap.lines" onKeyDown={(e) => navKey(e, ed.end)}>
         <div className="head-grid trade-head">

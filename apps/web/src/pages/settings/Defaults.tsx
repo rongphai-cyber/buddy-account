@@ -7,6 +7,7 @@ import { useCan } from '../../session';
 import { AccountCell, useAccounts } from '../../components/AccountCell';
 import { cx, ErrorBox, KeyHints, MoneyInput, PageHead, Pill, toast, useHotkeys } from '../../ui';
 import { useUnsaved } from '../../unsaved';
+import { HintLine, useHintsOn } from '../../help';
 
 type Vals = Record<string, unknown>;
 type Tier = { amount: number; level: number };
@@ -58,7 +59,7 @@ export function DefaultsPage() {
         actions={editing
           ? <><button onClick={cancel}>ยกเลิก <kbd>Esc</kbd></button><button className="primary" disabled={busy} onClick={save}>บันทึก <kbd>F9</kbd></button></>
           : <button className="primary" disabled={!can('edit') || !ready} title={can('edit') ? (ready ? 'แก้ไข (Alt+E)' : 'กำลังโหลดค่าเริ่มต้น…') : 'ไม่มีสิทธิ์แก้ค่าเริ่มต้น (ต้องระดับอนุมัติ 5 ขึ้นไป)'} onClick={startEdit}>แก้ไข <kbd>Alt+E</kbd></button>} />
-      <ErrorBox error={err ?? q.error} />
+      <ErrorBox error={err ?? q.error} help />
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="ระบบงาน">
           {SETTING_SECTIONS.map((s, i) => (
@@ -72,7 +73,7 @@ export function DefaultsPage() {
             <div key={d.key} className="set-row">
               <div className="set-label">
                 <b>{d.no}</b> {d.label}
-                {d.hint && <div className="hint">{d.hint}</div>}
+                <HintLine text={d.hint} />
               </div>
               <div className="set-input"><Input d={d} v={(editing ? vals : q.data!.values)[d.key]} onChange={(v) => set(d.key, v)} /></div>
               <div className="set-meta small muted">{own.has(d.key) ? <Pill tone="n">กำหนดแล้ว</Pill> : 'ใช้ค่าเริ่มต้น'}</div>
@@ -147,6 +148,7 @@ function Input({ d, v, onChange }: { d: SettingDef; v: unknown; onChange: (v: un
  */
 function MaskHelp({ k, mask }: { k: string; mask: string }) {
   const [open, setOpen] = useState(false);
+  const hintsOn = useHintsOn();
   const assets = useQuery({ enabled: k === 'fa.asset_code_mask', queryKey: ['fa-assets', '', 'all'], queryFn: () => api.get<Array<{ code: string }>>('/api/v1/fa/assets', { q: '', status: 'all' }), retry: false });
   const accts = useAccounts();
   const samples = k === 'fa.asset_code_mask' ? (assets.data ?? []).map((a) => a.code) : k === 'gl.account_mask' ? (accts.data ?? []).map((a) => a.account_no) : [];
@@ -156,8 +158,8 @@ function MaskHelp({ k, mask }: { k: string; mask: string }) {
   return (
     <div className="mask-help">
       <span>{free ? `ไม่บังคับรูปแบบ — ใช้ตัวอักษรหรือตัวเลขใดก็ได้ ไม่เกิน ${mask.length || 20} ตัว` : `ตัวอย่าง: ${maskExample(mask, samples)}`}</span>
-      <span className="mask-help-btn" role="button" tabIndex={0} title={legend} aria-expanded={open} onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}>ⓘ สัญลักษณ์หมายถึงอะไร</span>
-      {open && <table className="grid mini mask-legend"><tbody>
+      {hintsOn && <span className="mask-help-btn" role="button" tabIndex={0} title={legend} aria-expanded={open} onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}>ⓘ สัญลักษณ์หมายถึงอะไร</span>}
+      {open && hintsOn && <table className="grid mini mask-legend"><tbody>
         <tr><td className="mono c">9</td><td>ตัวเลข 1 หลัก (0–9)</td></tr>
         <tr><td className="mono c">!</td><td>ตัวอักษรหรือตัวเลข 1 ตัว — ระบบเปลี่ยนเป็นตัวพิมพ์ใหญ่ให้</td></tr>
         <tr><td className="mono c">X</td><td>ตัวอักษรหรือตัวเลข 1 ตัว</td></tr>

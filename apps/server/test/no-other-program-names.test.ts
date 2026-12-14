@@ -7,6 +7,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { HELP_TOPICS } from '@buddy/core';
 
 const ROOT = join(__dirname, '../../..');
 const DIRS = ['apps/web/src', 'packages/core/src', 'apps/server/src'];
@@ -74,5 +75,17 @@ describe('HANDOFF 227: no other program names shown to users (except the data-im
       }
     }
     expect(hits, 'ห้ามแสดงที่มา (หน้า/บทของคู่มือ ชื่อฟิลด์ต้นทาง) บนหน้าจอ — เขียนคำอธิบายด้วยคำของเราเอง (ดู docs/18 ข้อ 5)').toEqual([]);
+  });
+
+  // ผู้ช่วย Buddy (เจ้าของ 15/12/2569): เนื้อหาคำแนะนำ (packages/core/src/help) อยู่ในชุดที่ตรวจ และตรวจตัวข้อความทุกหัวข้อตรง ๆ ด้วย
+  it('help content (Buddy assistant) names no other program and cites no manual or source field', () => {
+    const scanned = DIRS.flatMap((dir) => files(join(ROOT, dir))).map((p) => relative(ROOT, p).split(sep).join('/'));
+    expect(scanned.filter((f) => f.startsWith('packages/core/src/help/')).length).toBeGreaterThanOrEqual(4);
+    expect(HELP_TOPICS.length).toBeGreaterThan(10);
+    const bad = HELP_TOPICS.flatMap((t) => {
+      const text = JSON.stringify({ ...t, id: '', route: '', related: [] });
+      return NAMES.test(text.replace(NOT_PROGRAM, '')) || /คู่มือ|บทที่\s*\d|ISINFO|สันนิษฐาน|S-[A-Z]{2,3}-\d/.test(text) ? [t.id] : [];
+    });
+    expect(bad, 'คำแนะนำต้องเขียนด้วยคำของเราเอง — ห้ามชื่อโปรแกรมอื่น คู่มือ บทที่ ชื่อฟิลด์/รหัสหน้าจอต้นทาง').toEqual([]);
   });
 });
