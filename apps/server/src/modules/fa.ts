@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { d, faAnnual, faEndDate, faRate, faValidate, faYearSchedule, type Decimal, type FaAssetInput } from '@buddy/core';
+import { d, faAnnual, faEndDate, faRate, faValidate, faYearSchedule, fitsMask, isFreeMask, type Decimal, type FaAssetInput } from '@buddy/core';
 import type { Db } from '../db.js';
 import { badRequest, conflict, notFound, parse, requireCompany, type AuthContext } from '../http.js';
 import { logActivity } from '../audit.js';
@@ -10,6 +10,7 @@ import { checkAccount } from './parties.js';
 import { voidJournal } from './cheques.js';
 import { createJournal } from './gl/journals.js';
 import { allowedFor } from './permissions.js';
+import { companySettings } from '../company-template.js';
 
 type Ctx = AuthContext & { companyId: string };
 const uuid = z.string().uuid();
@@ -171,6 +172,13 @@ export function faRoutes(app: FastifyInstance, db: Db) {
       schedule: show.map((y) => ({ fiscal_year: y.fy.code, start: y.fy.start, end: y.fy.end, projected: y.fy.id.startsWith('proj-'), acc_before: y.accBefore, total: y.months.reduce((t, m) => t.plus(m.amount), d(0)).toFixed(2), months: y.months })) };
   });
 
+  /** รหัสใหม่ต้องตรงรูปแบบของรหัสทรัพย์สิน (ค่าตั้งต้นระบบทรัพย์สินข้อ 1) — ค่าเริ่มต้น !!!! = ไม่บังคับ (เจ้าของ 15/12/2569) */
+  async function checkAssetCode(companyId: string, code: string) {
+    const mk = (await companySettings(db, companyId))['fa.asset_code_mask'];
+    if (typeof mk !== 'string' || isFreeMask(mk)) return;
+    const f = fitsMask(mk, code);
+    if (!f.ok) throw badRequest(`${f.error} — แก้รหัสให้ตรงรูปแบบ (ดูตัวอย่างใต้ช่องรหัส) หรือเปลี่ยนรูปแบบที่ เริ่มระบบ › ค่าตั้งต้นระบบทรัพย์สิน`, [{ field: 'code', message: f.error! }]);
+  }
   async function saveAsset(a: Ctx, id: string | null, b: z.infer<typeof assetBody>) {
     const code = b.code.toUpperCase();
     const g = await db.selectFrom('md_asset_account_group').select('id').where('id', '=', b.account_group_id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst();
@@ -187,6 +195,7 @@ export function faRoutes(app: FastifyInstance, db: Db) {
       end_date: faEndDate(b.start_date, b.useful_life_years ?? (b.rate ? Math.round(100 / Number(b.rate)) : null)) };
     const dup = await db.selectFrom('fa_asset').select('id').where('company_id', '=', a.companyId).where('code', '=', code).where('deleted_at', 'is', null).executeTakeFirst();
     if (dup && dup.id !== id) throw conflict(`รหัสทรัพย์สิน ${code} มีอยู่แล้ว`);
+    if (!id) await checkAssetCode(a.companyId, code);
     if (id) {
       const cur = await db.selectFrom('fa_asset').select(['code', 'sold_date']).where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst();
       if (!cur) throw notFound('ทรัพย์สิน');
@@ -224,6 +233,7 @@ export function faRoutes(app: FastifyInstance, db: Db) {
     if (!cur) throw notFound('ทรัพย์สิน');
     if (cur.code === nc) throw badRequest('รหัสใหม่ซ้ำกับรหัสเดิม');
     if (await db.selectFrom('fa_asset').select('id').where('company_id', '=', a.companyId).where('code', '=', nc).where('deleted_at', 'is', null).executeTakeFirst()) throw conflict(`รหัสทรัพย์สิน ${nc} มีอยู่แล้ว`);
+    await checkAssetCode(a.companyId, nc);
     await db.updateTable('fa_asset').set({ code: nc, updated_by: a.userId }).where('id', '=', id).execute();
     await logActivity(db, a, { module: 'FA', action: 'RECODE', docNo: nc, table: 'fa_asset', rowId: id, detail: { from: cur.code, to: nc } });
     return { id, code: nc };
@@ -239,7 +249,7 @@ export function faRoutes(app: FastifyInstance, db: Db) {
         WHERE d.asset_id = ${id} AND d.company_id = ${a.companyId} AND d.deleted_at IS NULL`.execute(db)).rows;
     const lockedN = dep.filter((r) => r.locked).length;
     if (lockedN) throw badRequest(`ทรัพย์สิน ${cur.code} ลงค่าเสื่อมในงวดที่ปิดแล้ว ${lockedN} งวด ลบไม่ได้ — ถ้าขาย/ตัดจำหน่ายให้ใช้ "บันทึกขายทรัพย์สิน" (หรือเปิดงวดก่อน)`);
-    if (dep.length && !(await allowedFor(db, a, 'FA.DEPR', 'add'))) throw badRequest(`ทรัพย์สิน ${cur.code} ลงค่าเสื่อมแล้ว ${dep.length} งวด — ต้องมีสิทธิ์ "คิดค่าเสื่อม-ลงบัญชี" จึงลบได้ (ระบบต้องคิดค่าเสื่อมงวดนั้นใหม่)`);
+    if (dep.length && !(await allowedFor(db, a, 'FA.DEPR', 'add')).allowed) throw badRequest(`ทรัพย์สิน ${cur.code} ลงค่าเสื่อมแล้ว ${dep.length} งวด — ต้องมีสิทธิ์ "คิดค่าเสื่อม-ลงบัญชี" จึงลบได้ (ระบบต้องคิดค่าเสื่อมงวดนั้นใหม่)`);
     await db.updateTable('fa_asset').set({ deleted_at: sql`now()` as never, updated_by: a.userId }).where('id', '=', id).execute();
     await logActivity(db, a, { module: 'FA', action: 'DELETE', docNo: cur.code, table: 'fa_asset', rowId: id, detail: dep.length ? { reposted_periods: dep.length } : undefined });
     const periods = dep.length ? await postDepreciation(db, a, dep.map((r) => r.period_id), 'recalc') : [];
@@ -351,7 +361,7 @@ export async function autoDepreciate(db: Db, a: Ctx, from: string) {
   const until = a.workDate ?? new Date().toISOString().slice(0, 10);
   const out = { periods: [] as Array<{ period: string; voucher_no: string | null; total: string }>, until_period: null as string | null, skipped_locked: 0, error: null as string | null };
   if (from > until) return out;
-  if (!(await allowedFor(db, a, 'FA.DEPR', 'add'))) { out.error = 'ไม่มีสิทธิ์ "คิดค่าเสื่อม-ลงบัญชี" — ค่าเสื่อมยังไม่ลงบัญชี ให้ผู้มีสิทธิ์คิดที่หน้าคิดค่าเสื่อม'; return out; }
+  if (!(await allowedFor(db, a, 'FA.DEPR', 'add')).allowed) { out.error = 'ไม่มีสิทธิ์ "คิดค่าเสื่อม-ลงบัญชี" — ค่าเสื่อมยังไม่ลงบัญชี ให้ผู้มีสิทธิ์คิดที่หน้าคิดค่าเสื่อม'; return out; }
   const fys = await fiscalYears(db, a.companyId);
   const range = fys.flatMap((y) => y.periods.map((p) => ({ ...p, fy: y.code }))).filter((p) => p.end >= from && p.start <= until);
   out.skipped_locked = range.filter((p) => p.locked).length;

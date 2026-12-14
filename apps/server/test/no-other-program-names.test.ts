@@ -59,4 +59,20 @@ describe('HANDOFF 227: no other program names shown to users (except the data-im
     }
     expect(hits, 'ห้ามแสดงชื่อโปรแกรมอื่น — ใช้คำกลาง เช่น "ระบบเดิม" "ข้อมูลที่ย้ายมา" (ดู docs/18 · HANDOFF 227)').toEqual([]);
   });
+
+  // เจ้าของ 15/12/2569: "การอ้างอิงไม่ควรจะระบุให้บุคคลอื่นเห็นว่าอ้างอิงมาจากไหน หรือตามคู่มือของโปรแกรมอื่น ๆ ... จะทำให้ดูเหมือนเรา copy ข้อมูลมา"
+  it('no manual page/chapter references or source field names in user-facing strings', () => {
+    const SOURCE = /คู่มือ\s*(หน้า|บทที่)|ค่าตามคู่มือ|บทที่\s*\d|ISINFO|สันนิษฐาน/;
+    const hits: string[] = [];
+    for (const dir of DIRS) {
+      for (const p of files(join(ROOT, dir))) {
+        const rel = relative(ROOT, p).split(sep).join('/');
+        if (ALLOW_FILES.some((a) => (a.endsWith('/') ? rel.startsWith(a) : rel === a))) continue;
+        stripComments(readFileSync(p, 'utf8')).split('\n').forEach((line, i) => {
+          if (SOURCE.test(line)) hits.push(`${rel}:${i + 1}: ${line.trim().slice(0, 160)}`);
+        });
+      }
+    }
+    expect(hits, 'ห้ามแสดงที่มา (หน้า/บทของคู่มือ ชื่อฟิลด์ต้นทาง) บนหน้าจอ — เขียนคำอธิบายด้วยคำของเราเอง (ดู docs/18 ข้อ 5)').toEqual([]);
+  });
 });

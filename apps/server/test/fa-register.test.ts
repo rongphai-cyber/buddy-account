@@ -115,6 +115,40 @@ describe('หน้าต่างทะเบียนทรัพย์สิ�
     expect([bad.status, bad.fa]).toEqual([400, null]);
   });
 
+  it('รูปแบบรหัสทรัพย์สิน: เรียนจากรหัสที่มี · ค่าตั้งต้นกำหนดรูปแบบ = รหัสใหม่ต้องตรง และรหัสถัดไปออกตามรูปแบบ (เจ้าของ 15/12/2569)', async () => {
+    const info = (await call('GET', '/api/v1/fa/asset-code')).body;
+    expect(info.code_format).toMatchObject({ pattern: '!!-9999', source: 'codes' });
+    expect(info.next_code).toMatch(/^[A-Z]{2}-\d{4}$/);
+    expect((await call('PUT', '/api/v1/settings', { values: { 'fa.asset_code_mask': 'F-99-999' } })).status).toBe(200);
+    const m = (await call('GET', '/api/v1/fa/asset-code')).body;
+    expect(m).toEqual({ next_code: 'F-99-001', code_format: { pattern: 'F-99-999', example: 'F-99-001', source: 'setting' } });
+    const base = { name_th: 'เครื่องพิมพ์', account_group_id: ids.g, purchase_date: '2026-03-10', start_date: '2026-03-10', cost: '100', salvage_value: '1', method: '1', useful_life_years: 3 };
+    const bad = await call('POST', '/api/v1/fa/assets', { ...base, code: 'PC-0009' });
+    expect([bad.status, bad.body.error.message]).toEqual([400, expect.stringMatching(/ไม่ตรงรูปแบบ F-99-999/)]);
+    expect((await call('POST', '/api/v1/fa/assets', { ...base, code: 'F-69-001' })).status).toBe(200);
+    expect((await call('GET', '/api/v1/fa/asset-code')).body.next_code).toBe('F-69-002');
+    expect((await call('PUT', '/api/v1/settings', { values: { 'fa.asset_code_mask': '!!!!!!!!!!!!!!' } })).status).toBe(200);
+  });
+
+  it('ไม่มีสิทธิ์ "คิดค่าเสื่อม-ลงบัญชี" เพิ่ม: บันทึกทะเบียนได้แต่ไม่ลงค่าเสื่อม · ลบทรัพย์สินที่ลงค่าเสื่อมแล้วไม่ได้ (allowedFor(...).allowed)', async () => {
+    const u = await call('POST', '/api/v1/users', { username: 'fa.clerk', display_name: 'พนักงานทะเบียนทรัพย์สิน', password: 'faClerk1234', approval_level: 8, companies: [ids.co] });
+    expect([u.status, u.body?.error?.message]).toEqual([200, undefined]);
+    const menu = await database.db.selectFrom('sys_menu').select('id').where('code', '=', 'FA.DEPR').where('deleted_at', 'is', null).executeTakeFirstOrThrow();
+    await database.db.insertInto('sys_permission').values({ company_id: ids.co!, subject_type: 'U', subject_id: u.body.id, menu_id: menu.id, can_read: 'Y', can_add: 'N', can_edit: 'N', can_cancel: 'N', can_delete: 'N', can_print: 'Y', can_approve: 'N' } as never).execute();
+    const pc1 = ((await call('GET', '/api/v1/fa/assets?status=all')).body as Array<{ id: string; code: string }>).find((x) => x.code === 'PC-0001')!.id;
+    const deps = await database.db.selectFrom('fa_depreciation').select('id').where('asset_id', '=', pc1).execute();
+    expect(deps.length).toBeGreaterThan(0);
+    await as('fa.clerk', 'faClerk1234');
+    expect((await call('POST', '/api/v1/auth/select', { company_id: ids.co })).status).toBe(200);
+    const r = await call('POST', '/api/v1/fa/assets', { code: 'PC-0101', name_th: 'จอภาพ', account_group_id: ids.g, purchase_date: '2026-03-10', start_date: '2026-03-10', cost: '5000', salvage_value: '1', method: '1', useful_life_years: 3 });
+    expect([r.status, r.body.depreciation?.error, r.body.depreciation?.periods]).toEqual([200, expect.stringMatching(/ไม่มีสิทธิ์ "คิดค่าเสื่อม-ลงบัญชี"/), []]);
+    const del = await call('DELETE', `/api/v1/fa/assets/${pc1}`);
+    expect([del.status, del.body.error?.message]).toEqual([400, expect.stringMatching(/ต้องมีสิทธิ์ "คิดค่าเสื่อม-ลงบัญชี" จึงลบได้/)]);
+    expect((await call('GET', `/api/v1/fa/assets/${pc1}`)).status).toBe(200);
+    await as('admin', 'secret123');
+    expect((await call('POST', '/api/v1/auth/select', { company_id: ids.co })).status).toBe(200);
+  });
+
   it('ข้ามบริษัท/ข้ามลูกค้าไม่ได้: ไม่เห็นรายการ และผูกใบสำคัญของบริษัทอื่นไม่ได้', async () => {
     const co2 = (await call('POST', '/api/v1/companies', { code: 'FA2', name_th: 'บริษัท สอง จำกัด', fiscal_start: '2026-01-01', chart: 'express' })).body.id;
     expect((await call('POST', '/api/v1/auth/select', { company_id: co2 })).status).toBe(200);

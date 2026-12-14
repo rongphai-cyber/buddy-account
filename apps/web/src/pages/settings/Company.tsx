@@ -95,7 +95,7 @@ export function CompanyPage() {
       {tab === 'pos' && <WtsPosSetup />}
       {tab === 'living' && living && <WtsLivingSetup />}
       {tab === 'theme' && <ThemePicker />}
-      <p className="hint">ค่าเริ่มต้นของระบบซื้อ ขาย สินค้า การเงิน และทรัพย์สิน (คู่มือบทที่ 5 ข้อ 1.2–1.12) อยู่ในแผนเฟส P2</p>
+      <p className="hint">ค่าเริ่มต้นของระบบซื้อ ขาย สินค้า การเงิน และทรัพย์สิน อยู่ที่ เริ่มระบบ › กำหนดค่าเริ่มต้นต่าง ๆ</p>
     </div>
   );
 }

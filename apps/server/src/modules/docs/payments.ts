@@ -96,7 +96,7 @@ export async function releaseCheques(db: Db, a: Ctx, headerId: string, docNo: st
   }
   const used = await db.selectFrom('fin_cheque').select('cheque_no').where('company_id', '=', a.companyId).where('source_header_id', '=', headerId).where('deleted_at', 'is', null)
     .where((e) => e.or([e('status', 'not in', ['00', '05']), e('deposit_header_id', 'is not', null), e('pass_journal_id', 'is not', null), e('writeoff_journal_id', 'is not', null)])).executeTakeFirst();
-  if (used) throw badRequest(`เช็ค ${used.cheque_no} ของ ${docNo} นำฝาก/ผ่านแล้ว — ยกเลิกรายการเช็คก่อน (บทที่ 13)`);
+  if (used) throw badRequest(`เช็ค ${used.cheque_no} ของ ${docNo} นำฝาก/ผ่านแล้ว — ยกเลิกรายการเช็คก่อน`);
   await db.updateTable('fin_cheque').set({ deleted_at: sql`now()` as never, updated_by: a.userId }).where('company_id', '=', a.companyId).where('source_header_id', '=', headerId).where('deleted_at', 'is', null).execute();
 }
 

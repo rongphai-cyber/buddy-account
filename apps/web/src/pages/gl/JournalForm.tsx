@@ -550,7 +550,7 @@ function VatClosingModal({ workDate, onClose, onOk }: { workDate: string; onClos
   const [m, setM] = useState(Number(workDate.slice(5, 7)));
   return (
     <Modal title="ปรับปรุงภาษีมูลค่าเพิ่มประจำเดือน" size="confirm" onClose={onClose} footer={<><button onClick={onClose}>ยกเลิก</button><button className="primary" autoFocus onClick={() => onOk(`${y}-${String(m).padStart(2, '0')}`)}>เติมรายการ</button></>}>
-      <p>เติมรายการ Dr ภาษีขาย / Cr ภาษีซื้อ / ผลต่างเข้าเจ้าหนี้ (หรือลูกหนี้) กรมสรรพากร จากยอดคงเหลือ ณ สิ้นเดือน — ตรวจแล้วกดบันทึก (คู่มือหน้า 315)</p>
+      <p>เติมรายการ Dr ภาษีขาย / Cr ภาษีซื้อ / ผลต่างเข้าเจ้าหนี้ (หรือลูกหนี้) กรมสรรพากร จากยอดคงเหลือ ณ สิ้นเดือน — ตรวจแล้วกดบันทึก</p>
       <div className="form-grid">
         <Field label="เดือน"><select value={m} onChange={(e) => setM(Number(e.target.value))}>{MONTHS.map((x, i) => <option key={x} value={i + 1}>{x}</option>)}</select></Field>
         <Field label="ปี"><select value={y} onChange={(e) => setY(Number(e.target.value))}>{[y0 - 2, y0 - 1, y0, y0 + 1].map((v) => <option key={v} value={v}>{ys === 'B' ? v + 543 : v}</option>)}</select></Field>

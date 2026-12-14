@@ -177,7 +177,7 @@ export async function saveTrade(db: Db, a: Ctx, K: TradeKind, id: string | null,
   const depositTotal = b.deposits.reduce((sum, x, i) => {
     const o = depById.get(x.header_id);
     if (!o || o.party !== party.id) throw badRequest(`หักมัดจำบรรทัดที่ ${i + 1}: ไม่พบใบมัดจำของ${party.code}`);
-    if (o.price_type !== b.price_type) throw badRequest(`${o.doc_no}: ประเภทราคาของใบมัดจำต้องเหมือนกับบิล (คู่มือหน้า 210)`);
+    if (o.price_type !== b.price_type) throw badRequest(`${o.doc_no}: ประเภทราคาของใบมัดจำต้องเหมือนกับบิล (รวมภาษี/ไม่รวมภาษี)`);
     if (d(x.amount).lte(0) || d(x.amount).gt(d(o.outstanding))) throw badRequest(`${o.doc_no}: หักมัดจำได้ไม่เกินยอดคงเหลือ ${d(o.outstanding).toFixed(2)}`);
     return sum.plus(d(x.amount));
   }, d(0));

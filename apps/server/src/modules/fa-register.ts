@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { d } from '@buddy/core';
+import { codeFormat, d, fitsMask, isFreeMask, newCode, type CodeFormat } from '@buddy/core';
 import type { Db } from '../db.js';
 import { parse, requireCompany } from '../http.js';
 import { companySettings } from '../company-template.js';
@@ -113,6 +113,24 @@ export async function nextAssetCode(db: Db, companyId: string) {
   return '';
 }
 
+/**
+ * รหัสถัดไป + รูปแบบรหัสทรัพย์สิน (เจ้าของ 15/12/2569: บอกผู้ใช้ว่ารหัสต้องเป็นอย่างไร ใส่ตัวคั่นให้เอง)
+ * รูปแบบ = ค่าตั้งต้นระบบทรัพย์สินข้อ 1 "รูปแบบของรหัสทรัพย์สิน" ถ้ากำหนดไว้ (ไม่ใช่ !!!! ค่าเริ่มต้น) · ไม่งั้นเรียนจากรหัสที่มี
+ * รหัสถัดไปไม่ตรงรูปแบบที่กำหนด = ออกรหัสจากรูปแบบเอง
+ */
+export async function assetCodeInfo(db: Db, companyId: string): Promise<{ next_code: string; code_format: CodeFormat | null }> {
+  const mask = (await companySettings(db, companyId))['fa.asset_code_mask'];
+  const m = typeof mask === 'string' && !isFreeMask(mask) ? mask : null;
+  const codes = (await sql<{ code: string }>`SELECT code FROM fa_asset WHERE company_id = ${companyId} AND deleted_at IS NULL
+      ORDER BY created_at DESC, code DESC LIMIT 500`.execute(db)).rows.map((r) => r.code);
+  let next = await nextAssetCode(db, companyId);
+  if (m && (!next || !fitsMask(m, next).ok)) {
+    const all = (await sql<{ code: string }>`SELECT upper(code) AS code FROM fa_asset WHERE company_id = ${companyId} AND deleted_at IS NULL`.execute(db)).rows.map((r) => r.code);
+    next = newCode(m, codes, new Set(all), '', 'FA') ?? '';
+  }
+  return { next_code: next, code_format: codeFormat(m, codes, next) };
+}
+
 type Req = FastifyRequest & { faJournals?: Set<string> };
 const uuidList = z.string().max(40 * 37).optional().transform((v) => (v ? v.split(',').filter(Boolean) : undefined))
   .refine((v) => !v || (v.length <= MAX_JOURNALS && v.every((x) => /^[0-9a-f-]{36}$/i.test(x))), 'รหัสใบสำคัญไม่ถูกต้อง');
@@ -148,6 +166,8 @@ export function faRegisterRoutes(app: FastifyInstance, db: Db) {
     // รายการรอลงทะเบียน: เฉพาะใบสำคัญที่บันทึกหลังติดตั้งหน้าต่างนี้ (migration 0106 ตั้ง fa.register_since ให้บริษัทเดิม)
     const since = q.journals ? null : (await companySettings(db, a.companyId))['fa.register_since'];
     const lines = await registerLines(db, a.companyId, { journalIds: q.journals, from: q.from, to: q.to, since: typeof since === 'string' ? since : null, pendingOnly: q.all !== '1', limit: q.journals ? 500 : 2000 });
-    return { lines, next_code: await nextAssetCode(db, a.companyId) };
+    return { lines, ...(await assetCodeInfo(db, a.companyId)) };
   });
+  /** รหัสถัดไป + รูปแบบรหัส (หน้าทะเบียนทรัพย์สินใหม่) */
+  app.get('/api/v1/fa/asset-code', async (req) => assetCodeInfo(db, requireCompany(req).companyId));
 }

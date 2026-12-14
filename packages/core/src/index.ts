@@ -17,6 +17,7 @@ export * from './settings.js';
 export * from './baht.js';
 export * from './forms/wht50.js';
 export * from './items.js';
+export * from './code-format.js';
 export * from './gl-link.js';
 export * from './posting.js';
 export * from './posting-desc.js';

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { SETTING_SECTIONS, UDF_LABELS, validateSetting, type SettingDef } from '@buddy/core';
+import { isFreeMask, maskExample, SETTING_SECTIONS, UDF_LABELS, validateSetting, type SettingDef } from '@buddy/core';
 import { api } from '../../api';
 import { useCan } from '../../session';
 import { AccountCell, useAccounts } from '../../components/AccountCell';
@@ -32,8 +32,11 @@ export function DefaultsPage() {
   useEffect(() => { if (q.data && !editing) setVals(q.data.values); }, [q.data, editing]);
   const set = (k: string, v: unknown) => setVals((x) => ({ ...x, [k]: v }));
   const cancel = () => { setEditing(false); setErr(null); if (q.data) setVals(q.data.values); };
+  // เริ่มแก้ได้หลังโหลดค่าแล้วเท่านั้น — กดแก้ไขก่อนค่ามาถึงเคยได้ฟอร์มว่าง (ติ๊กหาย ตัวเลือกกลับเป็นข้อแรก) และบันทึกทับค่าเดิมทั้งหมวด
+  const ready = !!q.data;
+  const startEdit = () => { if (!q.data || !can('edit')) return; setVals(q.data.values); setErr(null); setEditing(true); };
   const save = async () => {
-    if (!editing || busy) return;
+    if (!editing || busy || !q.data) return;
     const changed = Object.fromEntries(sec.defs.map((d) => [d.key, clean(d, vals[d.key])]).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(q.data?.values[k as string])));
     const bad = sec.defs.map((d) => (d.key in changed ? validateSetting(d, changed[d.key]) : null)).find(Boolean);
     if (bad) { setErr(new Error(bad)); return; }
@@ -45,16 +48,16 @@ export function DefaultsPage() {
       qc.invalidateQueries({ queryKey: ['settings'] }); qc.invalidateQueries({ queryKey: ['me'] });
     } catch (e) { setErr(e); } finally { setBusy(false); }
   };
-  useHotkeys({ 'Alt+E': () => can('edit') && setEditing(true), F9: save, 'Ctrl+S': save, Escape: () => (editing ? cancel() : nav('/')) }, [editing, vals, busy, sec]);
+  useHotkeys({ 'Alt+E': startEdit, F9: save, 'Ctrl+S': save, Escape: () => (editing ? cancel() : nav('/')) }, [editing, vals, busy, sec, q.data]);
   // ถามก่อนออกจากหน้าเมื่อยังไม่บันทึก (HANDOFF 149)
   useUnsaved(editing && !!q.data && JSON.stringify(vals) !== JSON.stringify(q.data.values), { word: 'ค่าเริ่มต้น', save: () => void save() });
   const own = new Set(q.data?.customized ?? []);
   return (
     <div className="page" data-tone="setup">
-      <PageHead eyebrow="เริ่มระบบ › กำหนดค่าเริ่มต้นต่าง ๆ" title={`ค่าเริ่มต้น — ${sec.title}`} lead={sec.screen.startsWith('S-') ? <>หน้าจอ {sec.screen} · ค่าที่ยังไม่เคยแก้ใช้ค่าเริ่มต้นของโปรแกรม</> : <>ค่าเพิ่มเติมของ Buddy · ค่าที่ยังไม่เคยแก้ใช้ค่าเริ่มต้นของโปรแกรม</>}
+      <PageHead eyebrow="เริ่มระบบ › กำหนดค่าเริ่มต้นต่าง ๆ" title={`ค่าเริ่มต้น — ${sec.title}`} lead="ค่าที่ยังไม่เคยแก้ใช้ค่าเริ่มต้นของโปรแกรม · กด แก้ไข (Alt+E) แล้วบันทึก (F9)"
         actions={editing
           ? <><button onClick={cancel}>ยกเลิก <kbd>Esc</kbd></button><button className="primary" disabled={busy} onClick={save}>บันทึก <kbd>F9</kbd></button></>
-          : <button className="primary" disabled={!can('edit')} title={can('edit') ? 'แก้ไข (Alt+E)' : 'ไม่มีสิทธิ์แก้ค่าเริ่มต้น (ต้องระดับอนุมัติ 5 ขึ้นไป)'} onClick={() => setEditing(true)}>แก้ไข <kbd>Alt+E</kbd></button>} />
+          : <button className="primary" disabled={!can('edit') || !ready} title={can('edit') ? (ready ? 'แก้ไข (Alt+E)' : 'กำลังโหลดค่าเริ่มต้น…') : 'ไม่มีสิทธิ์แก้ค่าเริ่มต้น (ต้องระดับอนุมัติ 5 ขึ้นไป)'} onClick={startEdit}>แก้ไข <kbd>Alt+E</kbd></button>} />
       <ErrorBox error={err ?? q.error} />
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="ระบบงาน">
@@ -65,14 +68,14 @@ export function DefaultsPage() {
           ))}
         </nav>
         <fieldset className="settings-form" disabled={!editing}>
-          {sec.defs.map((d) => (
+          {!ready ? <p className="muted">กำลังโหลด…</p> : sec.defs.map((d) => (
             <div key={d.key} className="set-row">
               <div className="set-label">
-                <b>{d.no}</b> {d.label}{d.assumed && <span className="muted small"> [สันนิษฐาน]</span>}
+                <b>{d.no}</b> {d.label}
                 {d.hint && <div className="hint">{d.hint}</div>}
               </div>
-              <div className="set-input"><Input d={d} v={vals[d.key]} onChange={(v) => set(d.key, v)} /></div>
-              <div className="set-meta small muted">{own.has(d.key) ? <Pill tone="n">กำหนดแล้ว</Pill> : 'ค่าตามคู่มือ'}{d.from && <div className="mono">{d.from.split(':')[0]}</div>}</div>
+              <div className="set-input"><Input d={d} v={(editing ? vals : q.data!.values)[d.key]} onChange={(v) => set(d.key, v)} /></div>
+              <div className="set-meta small muted">{own.has(d.key) ? <Pill tone="n">กำหนดแล้ว</Pill> : 'ใช้ค่าเริ่มต้น'}</div>
             </div>
           ))}
         </fieldset>
@@ -101,7 +104,9 @@ function Input({ d, v, onChange }: { d: SettingDef; v: unknown; onChange: (v: un
     case 'bool': return <label className="inline chk"><input type="checkbox" checked={!!v} onChange={(e) => onChange(e.target.checked)} /> {v ? 'ใช่' : 'ไม่ใช่'}</label>;
     case 'int': case 'decimal': return <input className="num" inputMode="decimal" style={{ width: 140 }} value={v === null || v === undefined ? '' : String(v)} onChange={(e) => onChange(e.target.value)} />;
     case 'select': return <select value={String(v ?? '')} onChange={(e) => onChange(e.target.value)}>{ty.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>;
-    case 'text': case 'mask': return <input className={cx(ty.t === 'mask' && 'mono')} maxLength={ty.max} style={{ width: ty.t === 'mask' ? 220 : 260 }} value={String(v ?? '')} onChange={(e) => onChange(e.target.value)} />;
+    case 'text': return <input maxLength={ty.max} style={{ width: 260 }} value={String(v ?? '')} onChange={(e) => onChange(e.target.value)} />;
+    case 'mask': return <><input className="mono" maxLength={ty.max} style={{ width: 220 }} value={String(v ?? '')} onChange={(e) => onChange(e.target.value)} aria-label={d.label} />
+      <MaskHelp k={d.key} mask={String(v ?? '')} /></>;
     case 'level': return <select value={v === null || v === undefined ? '' : String(v)} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}><option value="">— ไม่ต้องขออนุมัติ —</option>{Array.from({ length: 10 }, (_, i) => <option key={i} value={i}>ระดับ {i}</option>)}</select>;
     case 'days': {
       const a = (v as number[]) ?? [];
@@ -134,3 +139,33 @@ function Input({ d, v, onChange }: { d: SettingDef; v: unknown; onChange: (v: un
     }
   }
 }
+
+/**
+ * คำอธิบายรูปแบบรหัส + ตัวอย่างจากรูปแบบที่กำลังแก้ (เจ้าของ 15/12/2569 "ควรจะมีคำอธิบายการตั้งรหัสหมายถึงอะไรบ้าง ให้คลิกหรือเม้าส์ over หรืออธิบายด้านล่างได้")
+ * ความหมายตรงกับตัวตรวจรหัส fitsMask / maskTyping ใน packages/core · ตัวอย่าง = รหัสที่มีอยู่ที่ตรงรูปแบบ ไม่มีก็สร้างจากรูปแบบ
+ * ⓘ เป็น span (ไม่ใช่ปุ่ม) ให้กดดูได้แม้ยังไม่ได้กด แก้ไข (fieldset ปิดปุ่มทั้งหมด)
+ */
+function MaskHelp({ k, mask }: { k: string; mask: string }) {
+  const [open, setOpen] = useState(false);
+  const assets = useQuery({ enabled: k === 'fa.asset_code_mask', queryKey: ['fa-assets', '', 'all'], queryFn: () => api.get<Array<{ code: string }>>('/api/v1/fa/assets', { q: '', status: 'all' }), retry: false });
+  const accts = useAccounts();
+  const samples = k === 'fa.asset_code_mask' ? (assets.data ?? []).map((a) => a.code) : k === 'gl.account_mask' ? (accts.data ?? []).map((a) => a.account_no) : [];
+  const free = isFreeMask(mask);
+  const legend = '9 = ตัวเลข 1 หลัก · ! = ตัวอักษรหรือตัวเลข 1 ตัว (เป็นตัวพิมพ์ใหญ่) · X = ตัวอักษรหรือตัวเลข 1 ตัว · ตัวอื่น เช่น - / หรืออักษรนำหน้า = ตัวคงที่ ระบบใส่ให้เองตอนพิมพ์รหัส';
+  const toggle = () => setOpen((x) => !x);
+  return (
+    <div className="mask-help">
+      <span>{free ? `ไม่บังคับรูปแบบ — ใช้ตัวอักษรหรือตัวเลขใดก็ได้ ไม่เกิน ${mask.length || 20} ตัว` : `ตัวอย่าง: ${maskExample(mask, samples)}`}</span>
+      <span className="mask-help-btn" role="button" tabIndex={0} title={legend} aria-expanded={open} onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}>ⓘ สัญลักษณ์หมายถึงอะไร</span>
+      {open && <table className="grid mini mask-legend"><tbody>
+        <tr><td className="mono c">9</td><td>ตัวเลข 1 หลัก (0–9)</td></tr>
+        <tr><td className="mono c">!</td><td>ตัวอักษรหรือตัวเลข 1 ตัว — ระบบเปลี่ยนเป็นตัวพิมพ์ใหญ่ให้</td></tr>
+        <tr><td className="mono c">X</td><td>ตัวอักษรหรือตัวเลข 1 ตัว</td></tr>
+        <tr><td className="mono c">- / . อื่น ๆ</td><td>ตัวคงที่ — ต้องตรงตัว ระบบใส่ให้เองระหว่างพิมพ์รหัส (เช่น !-99-!-999 พิมพ์ F694007 ได้ F-69-4-007)</td></tr>
+        <tr><td className="mono c">!!!!…</td><td>ทุกตำแหน่งเป็น ! = ไม่บังคับรูปแบบ (ทะเบียนทรัพย์สินใช้รูปแบบจากรหัสที่มีอยู่แทน)</td></tr>
+        <tr><td className="c">ความยาว</td><td>รหัสยาวได้ไม่เกินรูปแบบ</td></tr>
+      </tbody></table>}
+    </div>
+  );
+}
+

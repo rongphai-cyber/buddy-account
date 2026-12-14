@@ -12,7 +12,7 @@ import { loadConfig } from '../src/config.js';
 import { API_RULES, POSTING_PREVIEW, REGISTERED_ROUTES, VIEWER_OWN_ACCOUNT_ROUTES, syncMenus } from '../src/modules/permissions.js';
 import { setAiClientFactory } from '../src/modules/ai.js';
 import { base32Decode, stepOf, totpAt } from '../src/modules/security.js';
-import { d, fsDrillTarget, PLATFORM_MENUS, taxIdCheckDigit } from '@buddy/core';
+import { d, fsDrillTarget, PLATFORM_MENUS, SETTING_DEFS, taxIdCheckDigit } from '@buddy/core';
 import { createZip } from '../src/zip.js';
 import { readSheets, readTable } from '../src/modules/trade-import.js';
 import { buildXlsx } from '../src/xlsx.js';
@@ -505,6 +505,11 @@ describe('Buddy Account API (PGlite)', () => {
   it('company defaults per system (ค่าเริ่มต้นแต่ละระบบ บทที่ 5) and voucher numbering styles', async () => {
     let g = (await call('GET', '/api/v1/settings')).body;
     expect([g.values['gen.vat_rate'], g.values['ic.allow_negative'], g.values['ar.aging_overdue'], g.values['gl.voucher_numbering']]).toEqual([7, 'Y', [7, 15, 30], '4']);
+    // ข้อที่ยังไม่เคยแก้ (ไม่มีค่าเก็บไว้) ต้องได้ค่าเริ่มต้นของข้อนั้น — ทุกข้อแบบติ๊ก (เช่น fa.prompt_register = true)
+    const bools = SETTING_DEFS.filter((x) => x.type.t === 'bool' && !(g.customized as string[]).includes(x.key));
+    expect(bools.length).toBeGreaterThan(10);
+    expect(bools.filter((x) => g.values[x.key] !== x.default).map((x) => `${x.key}=${JSON.stringify(g.values[x.key])} (ค่าเริ่มต้น ${JSON.stringify(x.default)})`)).toEqual([]);
+    expect(g.values['fa.prompt_register']).toBe(true);
     // ตรวจค่าก่อนบันทึก
     let r = await call('PUT', '/api/v1/settings', { values: { 'gen.vat_rate': 50, 'ar.aging_overdue': [30, 15, 7] } });
     expect(r.status).toBe(400); expect(r.body.error.issues).toHaveLength(2); expect(r.body.error.message).toMatch(/ระหว่าง 0 ถึง 30/);

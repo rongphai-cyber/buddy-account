@@ -1,19 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { d, faAnnual, faRate, fmt, formatDate } from '@buddy/core';
-import { api, type Department } from '../../api';
+import { d, fmt, formatDate } from '@buddy/core';
+import { api } from '../../api';
 import { useCan } from '../../session';
 import { AccountCell } from '../../components/AccountCell';
-import { LkSelect, useLookups } from '../../components/LkSelect';
 import { NumInput, Confirm, DateInput, DateText, ErrorBox, Field, KeyHints, Modal, Money, navKey, PageHead, Pill, Tabs, toast, toastError, useHotkeys, useYearSystem, cx } from '../../ui';
 import { MasterBar, useRowSelect } from '../../components/MasterBar';
 import { DocLink } from '../../components/DocLink';
-import { AddWrap } from '../../components/AddWrap';
 import { ImportExcelButton } from '../../components/ImportExcelButton';
 import { confirmLeave, useUnsaved } from '../../unsaved';
 import { ListExportButton } from '../../components/ListExport';
 import { FaRegisterDialog, type RegisterLine } from '../../components/FaRegister';
+import { ASSET_EMPTY, AssetCodeField, AssetDeprBox, AssetMainBoxes, AssetNameFields, assetBody, useAssetCodeInfo, type AssetForm } from '../../components/AssetForm';
 
 interface Group { id: string; code: string; name_th: string; name_en: string | null; asset_account_id: string | null; depr_expense_account_id: string | null; accum_depr_account_id: string | null; asset_count: number }
 interface Row { id: string; code: string; name_th: string; category_code: string | null; group_code: string; purchase_date: string; cost: string; method: string; rate: string | null; status: string; sold_date: string | null; is_depreciable: boolean; accumulated: string; book_value: string }
@@ -80,10 +79,9 @@ export function AssetsPage() {
   );
 }
 
-type Form = Record<string, string | boolean>;
+type Form = AssetForm;
 type SaveResult = { id: string; code: string; depreciation?: { periods: Array<{ period: string; voucher_no: string | null; total: string }>; until_period: string | null; skipped_locked: number; error: string | null } };
-const EMPTY: Form = { code: '', name_th: '', name_en: '', category_code: '', account_group_id: '', serial_no: '', department_id: '', is_depreciable: true, purchase_date: '', cost: '', salvage_value: '1',
-  method: '1', start_date: '', useful_life_years: '5', rate: '20', depr_monthly: true, accum_depr_bf: '0', accum_bf_date: '', manual_depr: '0', manual_depr_to: '' };
+const EMPTY: Form = ASSET_EMPTY;
 
 /** รายละเอียดทรัพย์สิน: แท็บรายละเอียด + ค่าเสื่อมรายเดือน (ปีปัจจุบัน/ปีถัดไป) · เปลี่ยนรหัส (S-FA-02) */
 export function AssetFormPage() {
@@ -94,14 +92,14 @@ export function AssetFormPage() {
   const can = useCan('FA.ASSET');
   const ys = useYearSystem();
   const groups = useGroups();
-  const lk = useLookups('52');
-  const depts = useQuery({ queryKey: ['departments'], queryFn: () => api.get<Department[]>('/api/v1/departments') });
+  // รหัสถัดไป + รูปแบบรหัส (เจ้าของ 15/12/2569)
+  const codeInfo = useAssetCodeInfo(!id && can('add'));
   const cur = useQuery({ enabled: !!id, queryKey: ['fa-asset', id], queryFn: () => api.get<Detail>(`/api/v1/fa/assets/${id}`), staleTime: 0 });
   // เปิดจากสมุดรายวันที่ลงบัญชีทรัพย์สินถาวร (เจ้าของ 10/12/2569): เติมกลุ่มบัญชี ราคาทุน วันที่ซื้อ/เริ่มใช้ ชื่อ จากรายการในใบสำคัญ
   const [qs] = useSearchParams();
   const pre = (): Form => {
     const date = qs.get('date') ?? '';
-    return { ...EMPTY, ...(qs.get('group') ? { account_group_id: qs.get('group')! } : {}), ...(qs.get('cost') ? { cost: qs.get('cost')! } : {}),
+    return { ...EMPTY, ...(qs.get('code') ? { code: qs.get('code')!.toUpperCase().slice(0, 30) } : {}), ...(qs.get('group') ? { account_group_id: qs.get('group')! } : {}), ...(qs.get('cost') ? { cost: qs.get('cost')! } : {}),
       ...(date ? { purchase_date: date, start_date: date } : {}), ...(qs.get('name') ? { name_th: qs.get('name')!.slice(0, 120) } : {}) };
   };
   const fromVoucher = !id ? qs.get('from') : null;
@@ -116,7 +114,11 @@ export function AssetFormPage() {
   const [askDel, setAskDel] = useState(false);
   const [sell, setSell] = useState<{ sold_date: string; sold_amount: string } | null>(null);
   const [askUnsell, setAskUnsell] = useState(false);
+  const [newGroup, setNewGroup] = useState(false);
   const x = cur.data;
+  // ทรัพย์สินใหม่: เติมรหัสถัดไปให้ (ยังไม่นับว่าแก้)
+  const nextCode = codeInfo.data?.next_code ?? '';
+  useEffect(() => { if (!id && nextCode) setF((v) => (v && !v.code ? { ...v, code: nextCode } : v)); }, [id, nextCode]);
   const doSell = async () => {
     if (!sell) return;
     try {
@@ -141,14 +143,10 @@ export function AssetFormPage() {
   const set = (p: Form) => { setF((v) => ({ ...v!, ...p })); setDirty(true); };
   const readOnly = !!id && !can('edit');
   const s = (k: string) => String(f?.[k] ?? '');
-  const annual = f ? faAnnual({ method: s('method'), is_depreciable: !!f.is_depreciable, cost: s('cost') || 0, salvage_value: s('salvage_value') || 0, rate: s('rate') || null, useful_life_years: Number(s('useful_life_years')) || null,
-    start_date: s('start_date'), depr_monthly: !!f.depr_monthly, manual_depr: s('manual_depr') || 0 }, s('accum_depr_bf') || 0).toFixed(2) : '';
   const save = async () => {
     if (!f || readOnly || !can(id ? 'edit' : 'add')) return;
     setErr(null);
-    const body = { ...f, name_en: s('name_en') || null, category_code: s('category_code') || null, serial_no: s('serial_no') || null, department_id: s('department_id') || null,
-      useful_life_years: s('useful_life_years') || null, rate: s('rate') || null, accum_bf_date: s('accum_bf_date') || null, manual_depr_to: s('manual_depr_to') || null,
-      cost: s('cost') || '0', salvage_value: s('salvage_value') || '0', accum_depr_bf: s('accum_depr_bf') || '0', manual_depr: s('manual_depr') || '0',
+    const body = { ...assetBody(f),
       ...(fromJournal && /^[0-9a-f-]{36}$/i.test(fromJournal) ? { source_journal_id: fromJournal } : {}) };
     try {
       const r = id ? await api.put<SaveResult>(`/api/v1/fa/assets/${id}`, body) : await api.post<SaveResult>('/api/v1/fa/assets', body);
@@ -159,6 +157,7 @@ export function AssetFormPage() {
       if (dp?.error) toast(`ยังไม่ได้ลงค่าเสื่อม: ${dp.error}`, 'bad');
       else if (dp?.skipped_locked) toast(`งวดที่ปิดแล้ว ${dp.skipped_locked} งวด ไม่ได้คิดค่าเสื่อมใหม่ — ถ้าต้องแก้ ให้เปิดงวดแล้วคิดที่หน้า "คิดค่าเสื่อม-ลงบัญชี"`, 'warn');
       qc.invalidateQueries({ queryKey: ['fa-assets'] }); qc.invalidateQueries({ queryKey: ['fa-asset', r.id] }); qc.invalidateQueries({ queryKey: ['fa-dep-periods'] }); qc.invalidateQueries({ queryKey: ['journals'] });
+      qc.invalidateQueries({ queryKey: ['fa-asset-code'] }); qc.invalidateQueries({ queryKey: ['fa-register-lines'] });
       if (!id) nav(`/fa/assets/${r.id}`, { replace: true });
     } catch (e) { setErr(e); }
   };
@@ -191,42 +190,16 @@ export function AssetFormPage() {
       {/* Enter ช่องสุดท้าย → ถามบันทึก / ยกเลิก (เจ้าของ 10/12/2569) */}
       {f && <div onKeyDown={(e) => navKey(e, () => { if (!readOnly) setAskSave(true); })}>
         <div className="form-grid">
-          <Field label="รหัส" req hint={id ? 'แก้รหัสด้วยปุ่ม "เปลี่ยนรหัส"' : undefined}><input className="mono" autoFocus={!id} value={s('code')} maxLength={30} disabled={!!id} onChange={(e) => set({ code: e.target.value.toUpperCase() })} /></Field>
-          <Field label="ชื่อไทย" req wide><input value={s('name_th')} maxLength={120} disabled={readOnly} onChange={(e) => set({ name_th: e.target.value })} /></Field>
-          <Field label="ชื่ออังกฤษ" wide><input value={s('name_en')} maxLength={120} disabled={readOnly} onChange={(e) => set({ name_en: e.target.value })} /></Field>
+          <AssetCodeField value={s('code')} onChange={(v) => set({ code: v })} info={id ? undefined : codeInfo.data} disabled={!!id} autoFocus={!id} lockedHint={id ? 'แก้รหัสด้วยปุ่ม "เปลี่ยนรหัส"' : undefined} />
+          <AssetNameFields f={f} set={set} readOnly={readOnly} />
         </div>
         <Tabs active={tab} onChange={setTab} tabs={[{ key: 'detail', label: 'รายละเอียด' }, ...(id ? [{ key: 'depr', label: 'ค่าเสื่อมรายเดือน' }] : [])]} />
         {tab === 'detail' && <div className="fa-grid">
-          <fieldset className="box"><legend>ทรัพย์สิน</legend>
-            <Field label="หมวด"><LkSelect table="52" rows={lk.data?.['52']} value={s('category_code')} disabled={readOnly} onChange={(v) => set({ category_code: v })} /></Field>
-            <Field label="กลุ่มบัญชี" req hint="กำหนดบัญชีค่าเสื่อม/ค่าเสื่อมสะสม"><select value={s('account_group_id')} disabled={readOnly} onChange={(e) => set({ account_group_id: e.target.value })}><option value="">—</option>
-              {groups.data?.map((g) => <option key={g.id} value={g.id}>{g.code} {g.name_th}</option>)}</select></Field>
-            <Field label="เลขทะเบียน"><input value={s('serial_no')} maxLength={40} disabled={readOnly} onChange={(e) => set({ serial_no: e.target.value })} /></Field>
-            <Field label="แผนก"><AddWrap kind="dept"><select value={s('department_id')} disabled={readOnly} onChange={(e) => set({ department_id: e.target.value })}><option value="">—</option>{depts.data?.map((x2) => <option key={x2.id} value={x2.id}>{x2.code} {x2.name_th}</option>)}</select></AddWrap></Field>
-          </fieldset>
-          <fieldset className="box"><legend>ราคาและวิธีคิดค่าเสื่อม</legend>
-            <label className="check"><input type="checkbox" checked={!!f.is_depreciable} disabled={readOnly} onChange={(e) => set({ is_depreciable: e.target.checked })} /> คิดค่าเสื่อม (ไม่ติ๊ก = ที่ดิน หรือยังไม่ต้องการคิด)</label>
-            <Field label="วันที่ซื้อ" req><DateInput value={s('purchase_date')} disabled={readOnly} onChange={(v) => set({ purchase_date: v, ...(!s('start_date') ? { start_date: v } : {}) })} /></Field>
-            <Field label="ราคาทุน" req><Dec value={s('cost')} disabled={readOnly} onChange={(v) => set({ cost: v })} /></Field>
-            <Field label="ราคาซาก" req hint="อย่างน้อย 1 บาท · ส่วนที่เกินเพดานกฎหมาย (เช่น รถยนต์นั่งเกิน 1 ล้าน) ใส่ที่นี่"><Dec value={s('salvage_value')} disabled={readOnly} onChange={(v) => set({ salvage_value: v })} /></Field>
-            <Field label="วิธีคิดค่าเสื่อม"><select value={s('method')} disabled={readOnly || !f.is_depreciable} onChange={(e) => set({ method: e.target.value })}><option value="1">วิธีเส้นตรง</option><option value="2">วิธีลดยอด</option></select></Field>
-            <Field label="วันที่เริ่มใช้" req hint="เริ่มคิดค่าเสื่อมตั้งแต่วันนี้"><DateInput value={s('start_date')} disabled={readOnly} onChange={(v) => set({ start_date: v })} /></Field>
-            <Field label="อายุการใช้งาน (ปี) / อัตรา (%)"><div className="pair"><input type="number" min={0} max={100} value={s('useful_life_years')} disabled={readOnly} aria-label="อายุการใช้งาน"
-              onChange={(e) => set({ useful_life_years: e.target.value, ...(Number(e.target.value) ? { rate: faRate({ rate: null, useful_life_years: Number(e.target.value) }).toString() } : {}) })} />
-              <Dec value={s('rate')} disabled={readOnly} onChange={(v) => set({ rate: v })} aria-label="อัตรา" /></div></Field>
-          </fieldset>
-          <fieldset className="box"><legend>การคิดค่าเสื่อม</legend>
-            <Field label="คิดค่าเสื่อม"><select value={f.depr_monthly ? 'M' : 'Y'} disabled={readOnly} onChange={(e) => set({ depr_monthly: e.target.value === 'M' })}><option value="M">รายเดือน</option><option value="Y">รายปี (ลงงวดสุดท้าย)</option></select></Field>
-            <Field label="ค่าเสื่อมสะสมยกมา / ณ วันที่" hint="ใช้เมื่อไม่ได้เริ่มใช้โปรแกรมในปีแรกของทรัพย์สิน — ยอดสะสมถึงก่อนวันที่นี้"><div className="pair"><Dec value={s('accum_depr_bf')} disabled={readOnly} onChange={(v) => set({ accum_depr_bf: v })} aria-label="ค่าเสื่อมสะสมยกมา" />
-              <DateInput value={s('accum_bf_date')} disabled={readOnly} onChange={(v) => set({ accum_bf_date: v })} /></div></Field>
-            <Field label="ค่าเสื่อมที่คำนวณเอง / ถึงวันที่" hint="เริ่มใช้โปรแกรมระหว่างปี: ค่าเสื่อมตั้งแต่ต้นปีถึงวันที่นี้ (ว่าง = ลงงวดที่เริ่มใช้)"><div className="pair"><Dec value={s('manual_depr')} disabled={readOnly} onChange={(v) => set({ manual_depr: v })} aria-label="ค่าเสื่อมที่คำนวณเอง" />
-              <DateInput value={s('manual_depr_to')} disabled={readOnly} onChange={(v) => set({ manual_depr_to: v })} /></div></Field>
-            <Field label="ค่าเสื่อมเบื้องต้น (ต่อปี)"><input className="r" readOnly value={fmt(annual)} tabIndex={-1} /></Field>
-            {id && x && <>
-              <Field label="ค่าเสื่อมสะสม (ลงบัญชีแล้ว) / มูลค่าตามบัญชี"><div className="pair"><input className="r" readOnly tabIndex={-1} value={fmt(x.accumulated)} /><input className="r" readOnly tabIndex={-1} value={fmt(x.book_value)} /></div></Field>
-              {x.sold_date && <Field label="วันที่ขาย / ราคาขาย / กำไร(ขาดทุน)"><div className="pair three"><input readOnly tabIndex={-1} value={formatDate(x.sold_date, ys)} /><input className="r" readOnly tabIndex={-1} value={x.sold_amount ? fmt(x.sold_amount) : ''} /><input className="r" readOnly tabIndex={-1} value={x.gain_loss ? fmt(x.gain_loss) : ''} /></div></Field>}
-            </>}
-          </fieldset>
+          <AssetMainBoxes f={f} set={set} readOnly={readOnly} groups={groups.data} onAddGroup={() => setNewGroup(true)} />
+          <AssetDeprBox f={f} set={set} readOnly={readOnly} extra={id && x && <>
+            <Field label="ค่าเสื่อมสะสม (ลงบัญชีแล้ว) / มูลค่าตามบัญชี"><div className="pair"><input className="r" readOnly tabIndex={-1} value={fmt(x.accumulated)} /><input className="r" readOnly tabIndex={-1} value={fmt(x.book_value)} /></div></Field>
+            {x.sold_date && <Field label="วันที่ขาย / ราคาขาย / กำไร(ขาดทุน)"><div className="pair three"><input readOnly tabIndex={-1} value={formatDate(x.sold_date, ys)} /><input className="r" readOnly tabIndex={-1} value={x.sold_amount ? fmt(x.sold_amount) : ''} /><input className="r" readOnly tabIndex={-1} value={x.gain_loss ? fmt(x.gain_loss) : ''} /></div></Field>}
+          </>} />
         </div>}
         {tab === 'depr' && x && <div className="table-wrap">
           <p className="hint">{METHOD[x.method]} {x.rate ? `อัตรา ${d(x.rate).toString()}%` : ''} · ค่าเสื่อมต่อปี {fmt(x.annual)} · งวดที่ลงบัญชีแล้วแสดงยอดที่ลงจริง งวดที่ยังไม่ลงแสดงยอดที่คำนวณ (ลงบัญชีที่ "คิดค่าเสื่อม-ลงบัญชี")</p>
@@ -252,6 +225,8 @@ export function AssetFormPage() {
       {askUnsell && <Confirm title="ยกเลิกการขาย" text={`ยกเลิกการขายทรัพย์สิน ${x?.code}? งวดที่ลงค่าเสื่อมแล้วหลังวันขายจะคิดใหม่`} onClose={() => setAskUnsell(false)} onOk={doUnsell} />}
       {askDel && <Confirm danger title="ลบทรัพย์สิน" text={`ลบทรัพย์สิน ${x?.code}? ค่าเสื่อมที่ลงไว้ในงวดที่ยังไม่ปิดจะคิดใหม่ทั้งแฟ้ม (ใบสำคัญเดิมยกเลิก ออกใบใหม่) · ลงค่าเสื่อมในงวดที่ปิดแล้ว = ลบไม่ได้`} okText="ลบ" onClose={() => setAskDel(false)}
         onOk={() => api.del<{ reposted?: unknown[] }>(`/api/v1/fa/assets/${id}`).then((r) => { toast(`ลบทรัพย์สินแล้ว${r.reposted?.length ? ` — คิดค่าเสื่อมใหม่ ${r.reposted.length} งวด` : ''}`); qc.invalidateQueries({ queryKey: ['fa-assets'] }); qc.invalidateQueries({ queryKey: ['fa-dep-periods'] }); nav('/fa/assets'); }).catch((e) => { setAskDel(false); toastError(e); })} />}
+      {newGroup && <AssetGroupForm g={null} onClose={() => setNewGroup(false)}
+        onSaved={(gid) => { setNewGroup(false); void qc.invalidateQueries({ queryKey: ['asset-groups'] }).then(() => { if (gid) set({ account_group_id: gid }); }); }} />}
       {askSave && <Modal title="คีย์ครบแล้ว — บันทึกทะเบียนทรัพย์สิน?" size="confirm" onClose={() => setAskSave(false)} footer={<>
         <button onClick={() => setAskSave(false)}>กลับไปแก้ <kbd>Esc</kbd></button>
         <button onClick={() => { setAskSave(false); void confirmLeave().then((ok) => { if (ok) nav('/fa/assets'); }); }}>ยกเลิก ไม่บันทึก</button>
