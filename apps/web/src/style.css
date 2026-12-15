@@ -1537,6 +1537,10 @@ td.row-actions button { margin-right: 4px; }
 .qa-list { margin-top: 6px; padding-top: 4px; border-top: 1px dashed var(--line); }
 .qa-list-title { font-size: 0.86rem; color: var(--muted); margin-bottom: 2px; }
 .qa-note { margin-top: 4px; }
+.qa-periods { align-items: center; }
+.qa-todata { display: block; margin-top: 6px; text-align: left; }
+@keyframes rptFlash { 0%, 60% { background: var(--surface-2); box-shadow: 0 0 0 3px var(--tone); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.rpt-flash { animation: rptFlash 1.6s ease-out; border-radius: 6px; }
 @media (max-width: 760px) { .help-qa { max-height: 26vh; } }
 @media (max-width: 1100px) { .shell { --help-w: 320px; } }
 @media (max-width: 760px) {

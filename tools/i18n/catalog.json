@@ -3918,6 +3918,20 @@
 ]
 },
 {
+"th": "ปีที่แล้ว",
+"n": 10,
+"files": [
+"apps/web/src/pages/gl/Budget.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/reports/Dashboard.tsx",
+"apps/web/src/pages/reports/Statements.tsx",
+"apps/server/src/modules/gl/reports.ts",
+"packages/core/src/fs-layout.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ปีภาษี",
 "n": 10,
 "files": [
@@ -4197,19 +4211,6 @@
 "apps/web/src/pages/tax/TaxFilings.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx"
-]
-},
-{
-"th": "ปีที่แล้ว",
-"n": 9,
-"files": [
-"apps/web/src/pages/gl/Budget.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/reports/Dashboard.tsx",
-"apps/web/src/pages/reports/Statements.tsx",
-"apps/server/src/modules/gl/reports.ts",
-"packages/core/src/fs-layout.ts",
-"packages/core/src/list-export.ts"
 ]
 },
 {
@@ -7228,6 +7229,16 @@
 "files": [
 "apps/web/src/pages/docs/Cheques.tsx",
 "apps/server/src/modules/cheques.ts"
+]
+},
+{
+"th": "เดือนนี้",
+"n": 5,
+"files": [
+"apps/web/src/pages/gl/BillInbox.tsx",
+"apps/web/src/pages/reports/Dashboard.tsx",
+"packages/core/src/list-export.ts",
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -10845,6 +10856,15 @@
 ]
 },
 {
+"th": "ปีนี้",
+"n": 3,
+"files": [
+"apps/web/src/pages/reports/Dashboard.tsx",
+"packages/core/src/list-export.ts",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ป้อนชื่อบริษัท",
 "n": 3,
 "files": [
@@ -12510,12 +12530,11 @@
 ]
 },
 {
-"th": "เดือนนี้",
+"th": "เดือนที่แล้ว",
 "n": 3,
 "files": [
-"apps/web/src/pages/gl/BillInbox.tsx",
-"apps/web/src/pages/reports/Dashboard.tsx",
-"packages/core/src/list-export.ts"
+"packages/core/src/list-export.ts",
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -17280,14 +17299,6 @@
 "files": [
 "apps/web/src/pages/gl/PriorYear.tsx",
 "packages/core/src/help/gl-more.ts"
-]
-},
-{
-"th": "ปีนี้",
-"n": 2,
-"files": [
-"apps/web/src/pages/reports/Dashboard.tsx",
-"packages/core/src/list-export.ts"
 ]
 },
 {
@@ -28361,6 +28372,20 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/tax-filing.ts"
+]
+},
+{
+"th": "{0} (แยกตามลูกค้า)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
+"th": "{0} (แยกตามสินค้า)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -42896,6 +42921,13 @@
 ]
 },
 {
+"th": "ช่วงนี้ยังไม่มีรายการ (ไม่นับเอกสารที่ยกเลิก) — กดดูช่วงอื่นด้านล่าง",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "ช่วงนี้ยังไม่มีรายการรายได้/ค่าใช้จ่ายในบัญชี",
 "n": 1,
 "files": [
@@ -44020,6 +44052,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Pdpa.tsx"
+]
+},
+{
+"th": "ดูช่วงอื่น:",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {
@@ -85701,13 +85740,6 @@
 ]
 },
 {
-"th": "เดือนที่แล้ว",
-"n": 1,
-"files": [
-"packages/core/src/list-export.ts"
-]
-},
-{
 "th": "เดือนนี้คีย์ขายไปกี่ใบ",
 "n": 1,
 "files": [
@@ -105522,6 +105554,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/TaxReconcile.tsx"
+]
+},
+{
+"th": "📊 ดูตัวเลขจริงในแท็บ ข้อมูลบริษัท: {0} ›",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {

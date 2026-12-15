@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { findReport, flattenReport, fmt, formatDate, REPORT_TREE, todayIso, type ReportDef, type ReportFilter, type ReportNode, type ReportResult, type ReportRow, type ReportSubTable, type XlsxCell, type YearSystem } from '@buddy/core';
 import { api } from '../../api';
@@ -31,12 +31,20 @@ function defaults(def: ReportDef, work: string, range: { from: string; to: strin
   return v;
 }
 
+/** ไฮไลต์สั้น ๆ ให้เห็นว่าลิงก์พามาที่นี่ */
+function flash(el: HTMLElement | null) {
+  if (!el) return;
+  el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  el.classList.remove('rpt-flash'); void el.offsetWidth; el.classList.add('rpt-flash');
+  setTimeout(() => el.classList.remove('rpt-flash'), 1800);
+}
+
 function Tree({ nodes, sel, open, toggle, pick, avail }: { nodes: ReportNode[]; sel: string | null; open: Set<string>; toggle: (c: string) => void; pick: (d: ReportDef) => void; avail: Set<string> }) {
   return (
     <ul className="rpt-tree">
       {nodes.map((n) => (
         <li key={n.code}>
-          {n.children ? <button type="button" className="rpt-node" onClick={() => toggle(n.code)}>{open.has(n.code) ? '⊟' : '⊞'} {n.code} {n.title}</button>
+          {n.children ? <button type="button" className="rpt-node" data-code={n.code} onClick={() => toggle(n.code)}>{open.has(n.code) ? '⊟' : '⊞'} {n.code} {n.title}</button>
             : <button type="button" className={cx('rpt-leaf', sel === n.code && 'on', !avail.has(n.code) && 'muted')} disabled={!avail.has(n.code)} title={avail.has(n.code) ? '' : 'ยังไม่เปิดใช้ (อยู่ระหว่างพัฒนา P5)'} onClick={() => n.def && pick(n.def)}>{n.code} {n.title}</button>}
           {n.children && open.has(n.code) && <Tree nodes={n.children} sel={sel} open={open} toggle={toggle} pick={pick} avail={avail} />}
         </li>
@@ -117,6 +125,7 @@ export function ReportCenterPage() {
   const { me } = useSession();
   const nav = useNavigate();
   const [sp] = useSearchParams();
+  const loc = useLocation();
   const work = me?.work_date ?? todayIso();
   const wy = useWorkYear();
   const ys: YearSystem = me?.company?.year_system ?? 'B';
@@ -124,7 +133,15 @@ export function ReportCenterPage() {
   const codes = useMemo(() => new Set(avail.data?.codes ?? []), [avail.data]);
   // ?g=5 หรือ ?g=5,5.A (เปิดหลายกลุ่ม เช่น เมนูตรวจสอบข้อมูล)
   const [open, setOpen] = useState<Set<string>>(() => new Set((sp.get('g') ?? '1').split(',')));
-  useEffect(() => { const g = sp.get('g'); if (g) setOpen((o) => new Set([...o, ...g.split(',')])); }, [sp]);
+  // ลิงก์ ?g= (จากเมนู/ผู้ช่วย) แม้กลุ่มเปิดอยู่แล้ว = เลื่อนไปกลุ่มนั้นและไฮไลต์ ให้เห็นว่าลิงก์ทำงาน (เจ้าของ 15/12/2569)
+  useEffect(() => {
+    const g = sp.get('g');
+    if (!g) return;
+    const gs = g.split(',');
+    setOpen((o) => new Set([...o, ...gs]));
+    const t = setTimeout(() => flash(document.querySelector<HTMLElement>(`.rpt-side .rpt-node[data-code="${CSS.escape(gs[0]!)}"]`)), 60);
+    return () => clearTimeout(t);
+  }, [sp, loc.key]);
   const [def, setDef] = useState<ReportDef | null>(null);
   const [vals, setVals] = useState<Vals>({});
   const [res, setRes] = useState<ReportResult | null>(null);
@@ -162,19 +179,23 @@ export function ReportCenterPage() {
   const valsRef = useRef(vals);
   valsRef.current = vals;
   // ลิงก์จากผู้ช่วยข้อมูลบริษัท (15/12/2569): ?r=รหัสรายงาน&ขอบเขต… = เปิดรายงานนั้นพร้อมขอบเขต แล้วดูให้ทันที
+  // กดลิงก์เดิมซ้ำ = ดูใหม่ (ใช้ key ของการเปิดลิงก์ ไม่ใช่ข้อความ URL)
   const linked = useRef<string | null>(null);
+  const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const code = sp.get('r');
     const x = code ? findReport(code) : null;
-    if (!x || !codes.has(x.code) || linked.current === sp.toString()) return;
-    linked.current = sp.toString();
+    if (!x || !codes.has(x.code) || linked.current === loc.key) return;
+    linked.current = loc.key;
     const v = defaults(x, work, wy);
     for (const k of Object.keys(v)) { const s = sp.get(k); if (s !== null) v[k] = typeof v[k] === 'boolean' ? s === 'true' : s; }
     setDef(x); setVals(v); setRes(null); setErr(null); setCustom(null); setHidden(new Set());
     setOpen((o) => new Set([...o, ...x.code.split('.').slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join('.'))]));
     setBusy(true);
     api.post<ReportResult>(`/api/v1/rpt/${x.code}/run`, { params: v }).then(setRes, setErr).finally(() => setBusy(false));
-  }, [sp, codes, work, wy]);
+    // จอแคบ (ต้นไม้อยู่บน รายงานอยู่ล่าง) = เลื่อนลงไปที่รายงาน
+    setTimeout(() => { if (window.matchMedia('(max-width: 900px)').matches) mainRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); flash(mainRef.current?.querySelector<HTMLElement>('.rpt-scope h2') ?? null); }, 60);
+  }, [sp, codes, work, wy, loc.key]);
   // กด F5 ขณะอยู่ในช่องวันที่: ออกจากช่องก่อนให้ค่าที่พิมพ์ถูกบันทึก แล้วจึงอ่านขอบเขตล่าสุด
   const run = () => {
     if (!def || busy) return;
@@ -210,7 +231,7 @@ export function ReportCenterPage() {
             </li>
           </ul>
         </aside>
-        <section className="rpt-main">
+        <section className="rpt-main" ref={mainRef}>
           {!def && <p className="empty no-print">เลือกรายงานจากต้นไม้ด้านซ้าย</p>}
           {def && <div className="rpt-scope no-print">
             <h2>{custom ? <>{custom.code}. {custom.name} <span className="muted small">(จากรายงาน {def.code} {def.title})</span></> : <>{def.code}. {def.title}</>}</h2>

@@ -143,6 +143,23 @@ export function askRangeFor(kind: AskKind, r: AskRange | null, today: string): A
   return { from: r.from < min ? min : r.from, to: r.to };
 }
 
+/**
+ * ปุ่ม "ดูช่วงอื่น" ใต้คำตอบ (เจ้าของ 15/12/2569 คำตอบเดือนนี้เป็น 0 แล้วไม่รู้จะถามต่ออย่างไร)
+ * ช่วง = เดือนนี้ เดือนที่แล้ว ปีนี้ ปีที่แล้ว (ปีบัญชี) · ภาษีรายเดือน = เดือนนี้ เดือนที่แล้ว · ณ วันที่ = ไม่มี · ไม่แสดงช่วงที่ตอบไปแล้ว
+ * ข้อความที่ส่ง = ชื่อคำถาม + ช่วง (เซิร์ฟเวอร์อ่านช่วงจากข้อความ ไม่เรียก AI)
+ */
+export function askOtherPeriods(q: AskQuestion, current: AskRange, today: string, fy: FiscalYear | null): Array<{ id: string; label: string; example: string }> {
+  if (q.kind === 'asof') return [];
+  const words = q.kind === 'month' ? ['เดือนนี้', 'เดือนที่แล้ว'] : ['เดือนนี้', 'เดือนที่แล้ว', 'ปีนี้', 'ปีที่แล้ว'];
+  const out: Array<{ id: string; label: string; example: string }> = [];
+  for (const w of words) {
+    const r = askRangeFor(q.kind, readAskPeriod(w, today, fy), today);
+    if (r.from === current.from && r.to === current.to) continue;
+    out.push({ id: q.id, label: w, example: `${q.title} ${w}` });
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------------ AI (เข้าใจคำถามเท่านั้น) */
 export const ASK_SYSTEM = [
   'คุณช่วยโปรแกรมบัญชี Buddy Account เข้าใจคำถามของผู้ใช้ที่ถามข้อมูลบริษัทของตัวเอง',
@@ -229,6 +246,11 @@ export function answerFromDashboard(id: string, D: AskDashboard): AskAnswer {
   }
 }
 
+/** ตัวเลขทุกตัวในคำตอบเป็นศูนย์/ว่าง (ช่วงนี้ยังไม่มีรายการ) */
+export function askAllZero(a: Pick<AskAnswer, 'figures' | 'lists'>): boolean {
+  const vals = [...a.figures, ...a.lists.flatMap((l) => l.rows)].filter((f) => f.kind !== 'text');
+  return vals.length > 0 && vals.every((f) => f.value === null || f.value === '' || d(f.value).isZero());
+}
 /** แถวเอกสาร/รายการของรายงาน (ไม่นับหัวกลุ่ม ยอดรวม บรรทัดต่อ รายละเอียด และเอกสารที่ยกเลิก) */
 export const reportItemRows = (r: Pick<ReportResult, 'rows'>): ReportRow[] => r.rows.filter((x) => (!x.t || x.t === 'row') && !x.muted);
 /** ยอดรวมทั้งรายงาน (แถว total สุดท้าย) ของคอลัมน์ key */

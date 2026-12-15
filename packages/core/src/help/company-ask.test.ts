@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ASK_QUESTIONS, ASK_SCHEMA, ASK_SYSTEM, answerFromDashboard, answerFromList, answerFromRegisters, answerFromVat, askFromAi, askPrompt, askRangeFor, matchAskQuestions, readAskPeriod, scrubAskQuestion, type AskDashboard } from './company-ask.js';
+import { ASK_QUESTIONS, ASK_SCHEMA, ASK_SYSTEM, answerFromDashboard, answerFromList, answerFromRegisters, answerFromVat, askAllZero, askFromAi, askOtherPeriods, askPrompt, askRangeFor, matchAskQuestions, readAskPeriod, scrubAskQuestion, type AskDashboard } from './company-ask.js';
 import type { ReportResult } from '../reports.js';
 
 const FY = { start: '2026-01-01', end: '2026-12-31' };
@@ -106,5 +106,17 @@ describe('ผู้ช่วยข้อมูลบริษัท (แบบ �
       rows: [{ c: { no: 'CH1', party: 'ก', amount: '10.10' } }, { c: { no: 'CH2', party: 'ข', amount: '20.20' } }] }, null);
     expect(list).toMatchObject({ count: 2, total: '30.30' });
     expect(list.rows[0]).toMatchObject({ label: 'CH1 ก', value: '10.10' });
+  });
+  it('ดูช่วงอื่น: ไม่ซ้ำช่วงที่ตอบไปแล้ว · ณ วันที่ไม่มี · คำตอบเป็นศูนย์ทั้งหมดรู้ได้', () => {
+    const sales = ASK_QUESTIONS.find((q) => q.id === 'sales')!;
+    const p = askOtherPeriods(sales, { from: '2026-12-01', to: TODAY }, TODAY, FY);
+    expect(p.map((x) => x.label)).toEqual(['เดือนที่แล้ว', 'ปีนี้', 'ปีที่แล้ว']);
+    expect(p[1]).toEqual({ id: 'sales', label: 'ปีนี้', example: 'ยอดขาย ปีนี้' });
+    expect(readAskPeriod(p[1]!.example, TODAY, FY)).toEqual({ from: '2026-01-01', to: TODAY });
+    expect(askOtherPeriods(ASK_QUESTIONS.find((q) => q.id === 'vat')!, { from: '2026-12-01', to: '2026-12-31' }, TODAY, FY).map((x) => x.label)).toEqual(['เดือนที่แล้ว']);
+    expect(askOtherPeriods(ASK_QUESTIONS.find((q) => q.id === 'ar')!, { from: TODAY, to: TODAY }, TODAY, FY)).toEqual([]);
+    expect(askAllZero({ figures: [{ label: 'ยอดขาย', value: '0.00', kind: 'money' }, { label: 'ใบ', value: '0', kind: 'int' }], lists: [] })).toBe(true);
+    expect(askAllZero({ figures: [{ label: 'ยอดขาย', value: null, kind: 'money' }, { label: 'ใบ', value: '1', kind: 'int' }], lists: [] })).toBe(false);
+    expect(askAllZero({ figures: [], lists: [] })).toBe(false);
   });
 });

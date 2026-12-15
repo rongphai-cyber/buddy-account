@@ -151,6 +151,11 @@ describe('ผู้ช่วยข้อมูลบริษัท (แบบ �
     const vat = await ask({ question_id: 'vat', from: '2026-11-01', to: '2026-11-30' });
     expect(vat.body.figures[1].value).toBe('1000.50');
     expect(vat.body.links[0].route).toBe('/reports/center?r=6.1&period=2026-11');
+    // ช่วงที่ไม่มีรายการ = บอกตรง ๆ + ปุ่มดูช่วงอื่น (ไม่เรียก AI)
+    const none = await ask({ question_id: 'sales', from: '2025-03-01', to: '2025-03-31' });
+    expect(String(none.body.note), JSON.stringify(none.body)).toMatch(/ช่วงนี้ยังไม่มีรายการ/);
+    expect(none.body.periods.map((p: { label: string }) => p.label)).toContain('ปีนี้');
+    expect(none.body.links.map((l: { label: string }) => l.label).join('|')).toMatch(/แยกตามสินค้า/);
   });
 
   it('ตัวเลขตามสิทธิ์ของผู้ใช้: ไม่มีสิทธิ์รายงาน = ตอบว่าไม่มีสิทธิ์ (ไม่ใช่ error)', async () => {

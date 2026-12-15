@@ -8856,5 +8856,10 @@
  "ไม่รู้จักคำถามนี้": "Unknown question",
  "ไม่รู้จักคำถามนี้ — เลือกจากคำถามตัวอย่าง": "Unknown question — choose from the example questions",
  "ถามตัวเลขแบบพิมพ์คำถาม": "Ask for figures by typing a question",
- "กด 💡 ผู้ช่วย › แท็บ ข้อมูลบริษัท แล้วพิมพ์ เช่น \"เดือนนี้คีย์ขายไปกี่ใบ\" \"ลูกหนี้ค้างเท่าไร\" — ตัวเลขคำนวณในโปรแกรมตามสิทธิ์ของผู้ถาม พร้อมลิงก์เปิดรายงานช่วงเดียวกัน · AI (ถ้าเปิดใช้) ช่วยเข้าใจคำถามเท่านั้น ไม่เห็นข้อมูลบัญชี": "Press 💡 Assistant › Company data tab and type, e.g. \"How many sales documents this month?\" or \"How much is receivable?\" — figures are calculated in the program under the asker's rights, with links that open the report for the same period · AI (if enabled) only helps understand the question and never sees accounting data"
+ "กด 💡 ผู้ช่วย › แท็บ ข้อมูลบริษัท แล้วพิมพ์ เช่น \"เดือนนี้คีย์ขายไปกี่ใบ\" \"ลูกหนี้ค้างเท่าไร\" — ตัวเลขคำนวณในโปรแกรมตามสิทธิ์ของผู้ถาม พร้อมลิงก์เปิดรายงานช่วงเดียวกัน · AI (ถ้าเปิดใช้) ช่วยเข้าใจคำถามเท่านั้น ไม่เห็นข้อมูลบัญชี": "Press 💡 Assistant › Company data tab and type, e.g. \"How many sales documents this month?\" or \"How much is receivable?\" — figures are calculated in the program under the asker's rights, with links that open the report for the same period · AI (if enabled) only helps understand the question and never sees accounting data",
+ "{0} (แยกตามลูกค้า)": "{0} (by customer)",
+ "{0} (แยกตามสินค้า)": "{0} (by item)",
+ "ช่วงนี้ยังไม่มีรายการ (ไม่นับเอกสารที่ยกเลิก) — กดดูช่วงอื่นด้านล่าง": "No transactions in this period (cancelled documents not counted) — pick another period below",
+ "ดูช่วงอื่น:": "Other periods:",
+ "📊 ดูตัวเลขจริงในแท็บ ข้อมูลบริษัท: {0} ›": "📊 See the actual figures in the Company data tab: {0} ›"
 }

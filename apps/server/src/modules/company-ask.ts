@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
 import {
-  ASK_MAX, ASK_QUESTIONS, ASK_SCHEMA, ASK_SYSTEM, REGISTER_GROUPS, answerFromDashboard, answerFromList, answerFromRegisters, answerFromVat, askFromAi, askPrompt, askQuestion, askRangeFor,
+  ASK_MAX, ASK_QUESTIONS, ASK_SCHEMA, ASK_SYSTEM, REGISTER_GROUPS, answerFromDashboard, answerFromList, answerFromRegisters, answerFromVat, askAllZero, askFromAi, askOtherPeriods, askPrompt, askQuestion, askRangeFor,
   d, findReport, matchAskQuestions, REPORT_TREE, readAskPeriod, scrubAskQuestion, ZERO,
   type AskAnswer, type AskDashboard, type AskQuestion, type AskRange, type FiscalYear, type ReportNode, type ReportResult,
 } from '@buddy/core';
@@ -79,7 +79,10 @@ export function companyAskRoutes(app: FastifyInstance, db: Db) {
     const head = { id: q!.id, title: q!.title, kind: q!.kind, from: r.from, to: r.to, via, note, ...(cost ? { usage: { cost_usd: cost } } : {}) };
     try {
       const out = await compute(app, req, a, q!, r);
-      return { ok: true, ...head, ...out };
+      // ช่วงนี้ไม่มีรายการ = บอกตรง ๆ แล้วให้กดดูช่วงอื่น (เจ้าของ 15/12/2569)
+      const empty = q!.kind !== 'asof' && askAllZero(out) ? 'ช่วงนี้ยังไม่มีรายการ (ไม่นับเอกสารที่ยกเลิก) — กดดูช่วงอื่นด้านล่าง' : null;
+      const notes = [note, out.note, empty].filter(Boolean).join(' · ') || null;
+      return { ok: true, ...head, ...out, note: notes, periods: askOtherPeriods(q!, r, today, fy) };
     } catch (e) {
       // ไม่มีสิทธิ์รายงาน / ยังไม่ได้ตั้งค่า = บอกเหตุผล (ข้อความเดียวกับตอนเปิดรายงานเอง)
       if (e instanceof AppError && e.status < 500) return { ok: false, ...head, code: e.code, message: e.message, figures: [], lists: [], links: [] };
@@ -143,7 +146,7 @@ async function compute(app: FastifyInstance, req: FastifyRequest, a: Ctx, q: Ask
   };
 
   switch (q.id) {
-    case 'sales': return { ...answerFromDashboard(q.id, await dash()), links: [dashLink(r), rptLink('7.6', { ...dates, by: 'customer' })] };
+    case 'sales': return { ...answerFromDashboard(q.id, await dash()), links: [dashLink(r), rptLink('7.6', { ...dates, by: 'customer' }, `${reportName('7.6')} (แยกตามลูกค้า)`), rptLink('7.6', { ...dates, by: 'item' }, `${reportName('7.6')} (แยกตามสินค้า)`)] };
     case 'purchases': return { ...answerFromDashboard(q.id, await dash()), links: [dashLink(r), rptLink('8.2', { ...dates, by: 'supplier' })] };
     case 'profit': return { ...answerFromDashboard(q.id, await dash()), links: [dashLink(r), { route: '/fs/statements', label: 'งบการเงิน' }] };
     case 'cash': return { ...answerFromDashboard(q.id, await dash()), links: [dashLink(r)] };

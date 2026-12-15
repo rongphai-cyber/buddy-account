@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent as RME } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ASK_QUESTIONS, findHelp, helpScreen, helpTopic, normalizeUserStyle, routeLabel, siblingRoutes, type AskFigure, type HelpTopic } from '@buddy/core';
+import { ASK_QUESTIONS, findHelp, matchAskQuestions, helpScreen, helpTopic, normalizeUserStyle, routeLabel, siblingRoutes, type AskFigure, type HelpTopic } from '@buddy/core';
 import { api } from './api';
 import { getLang } from './i18n';
 import { useSession } from './session';
@@ -36,6 +36,21 @@ window.addEventListener('buddy:help', (e) => { const x = (e as CustomEvent<{ top
 export function closeHelp() { if (state.open) set({ open: false, topic: null, section: null }); }
 export function toggleHelp() { if (state.open) closeHelp(); else openHelp(); }
 export const useHelpOpen = () => useHelpState().open;
+
+/**
+ * เปิดลิงก์จากแผงผู้ช่วย (เจ้าของ 15/12/2569 "มี Link ให้กด ก็ไม่ไปไหน"):
+ * ลิงก์ไปหน้าที่เปิดอยู่แล้ว หรือจอแคบที่แผงบังหน้า = ปิดแผงให้เห็นหน้าที่เปิด · หน้าจอปลายทางรับลิงก์ซ้ำได้ (เช่น ศูนย์รายงานเลื่อนไปกลุ่ม/รายงานนั้น)
+ */
+function useFollow() {
+  const nav = useNavigate();
+  const loc = useLocation();
+  return (route: string) => (e: RME) => {
+    e.preventDefault();
+    const same = route === loc.pathname + loc.search || route === loc.pathname;
+    nav(route);
+    if (same || window.matchMedia('(max-width: 760px)').matches) closeHelp();
+  };
+}
 
 
 // ---- หัวข้อที่เคยเห็น (จุดบนปุ่มผู้ช่วย แสดงครั้งเดียว) — รายผู้ใช้ในเครื่องนี้ ----
@@ -89,7 +104,6 @@ export function HelpPanel() {
 
 function HelpPanelBody({ st }: { st: HelpState }) {
   const loc = useLocation();
-  const nav = useNavigate();
   const { me, refresh } = useSession();
   // หัวข้อที่สั่งเปิด (เช่น จากข้อความผิดพลาด) ใช้เฉพาะหน้าที่สั่ง · เปลี่ยนหน้า = หัวข้อของหน้าใหม่
   const pinned = st.topic && st.path === loc.pathname ? helpTopic(st.topic) : null;
@@ -115,7 +129,7 @@ function HelpPanelBody({ st }: { st: HelpState }) {
     setHintsOn(on);
     try { await api.put('/api/v1/auth/ui-style', { ...normalizeUserStyle(me?.ui_style), hints: on ? 'on' : 'off' }); await refresh(); } catch (e) { setHintsOn(!on); toastError(e); }
   };
-  const go = (r: string) => (e: RME) => { e.preventDefault(); nav(r); };
+  const go = useFollow();
   return (
     <aside className="help-panel" aria-label="ผู้ช่วย" data-topic={topic?.id ?? ''}>
       <div className="help-head">
@@ -159,20 +173,22 @@ const modeKey = (uid: string) => `buddy.help.mode.${uid}`;
 function AskBox({ uid }: { uid: string }) {
   const [mode, setMode] = useState<'help' | 'data'>(() => { try { return sessionStorage.getItem(modeKey(uid)) === 'data' ? 'data' : 'help'; } catch { return 'help'; } });
   const pick = (m: 'help' | 'data') => { setMode(m); try { sessionStorage.setItem(modeKey(uid), m); } catch { /* ไม่มีที่เก็บ */ } };
+  const [pending, setPending] = useState<{ text: string; id: string } | null>(null);
   return (
     <section className="help-ask" aria-label="ถามผู้ช่วย">
       <div className="help-ask-tabs" role="tablist" aria-label="เรื่องที่ถาม">
         <button type="button" role="tab" aria-selected={mode === 'help'} className={cx(mode === 'help' && 'on')} onClick={() => pick('help')}>วิธีใช้โปรแกรม</button>
         <button type="button" role="tab" aria-selected={mode === 'data'} className={cx(mode === 'data' && 'on')} onClick={() => pick('data')} data-testid="ask-data-tab">ข้อมูลบริษัท</button>
       </div>
-      {mode === 'help' ? <HelpAsk uid={uid} /> : <DataAsk uid={uid} />}
+      {mode === 'help' ? <HelpAsk uid={uid} toData={(text, id) => { setPending({ text, id }); pick('data'); }} />
+        : <DataAsk uid={uid} pending={pending} done={() => setPending(null)} />}
     </section>
   );
 }
 
-function HelpAsk({ uid }: { uid: string }) {
+function HelpAsk({ uid, toData }: { uid: string; toData: (text: string, id: string) => void }) {
   const loc = useLocation();
-  const nav = useNavigate();
+  const follow = useFollow();
   const [items, setItems] = useState<QA[]>(() => readQa(uid));
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
@@ -197,7 +213,8 @@ function HelpAsk({ uid }: { uid: string }) {
         {items.map((x, i) => <div key={i} className={cx('qa', !x.ok && 'off', x.ok && x.found === false && 'notfound')}>
           <div className="qa-q">{x.q}</div>
           <div className="qa-a">{x.a}</div>
-          {x.links.length > 0 && <div className="qa-links">{x.links.map((l) => <a key={l.route} href={l.route} onClick={(e) => { e.preventDefault(); nav(l.route); }}>{l.label} ›</a>)}</div>}
+          {x.links.length > 0 && <div className="qa-links">{x.links.map((l) => <a key={l.route} href={l.route} onClick={follow(l.route)}>{l.label} ›</a>)}</div>}
+          <AskAsData q={x.q} toData={toData} />
         </div>)}
         {busy && <div className="qa busy">กำลังหาคำตอบ…</div>}
       </div>}
@@ -211,6 +228,13 @@ function HelpAsk({ uid }: { uid: string }) {
   );
 }
 
+/** คำถามในแท็บวิธีใช้ที่เป็นคำถามตัวเลข (เช่น ปีนี้มียอดขายเท่าไร) = ปุ่มถามในแท็บข้อมูลบริษัท (ไม่เรียก AI) */
+function AskAsData({ q, toData }: { q: string; toData: (text: string, id: string) => void }) {
+  const m = matchAskQuestions(q, 1)[0];
+  if (!m) return null;
+  return <button type="button" className="qa-chip qa-todata" onClick={() => toData(q, m.question.id)} data-testid="ask-to-data">📊 ดูตัวเลขจริงในแท็บ ข้อมูลบริษัท: {m.question.title} ›</button>;
+}
+
 /**
  * ถามข้อมูลบริษัท (แบบ ข · เจ้าของ 15/12/2569): AI ช่วยเข้าใจคำถามเท่านั้น — ตัวเลขคำนวณในโปรแกรมจากรายงานเดิม ด้วยสิทธิ์ของผู้ใช้
  * ยังไม่มีคำถาม = ตัวอย่างคำถามให้กด · ตอบไม่ได้ = คำถามที่ใกล้เคียงให้กด · คำถาม-คำตอบล่าสุดเก็บในแท็บนี้เท่านั้น
@@ -219,6 +243,7 @@ type AskLink = { route: string; label: string };
 type DataAnswer = {
   ok: boolean; id?: string; title?: string; kind?: 'range' | 'asof' | 'month'; from?: string; to?: string; via?: 'pick' | 'ai' | 'words'; note?: string | null; message?: string; code?: string;
   figures: AskFigure[]; lists: Array<{ title: string; rows: AskFigure[] }>; links: AskLink[]; suggestions?: Array<{ id: string; title: string; example: string }>;
+  periods?: Array<{ id: string; label: string; example: string }>;
 };
 type DA = { q: string; r: DataAnswer };
 const daKey = (uid: string) => `buddy.help.data.${uid}`;
@@ -241,8 +266,8 @@ function AskPeriod({ r }: { r: DataAnswer }) {
   return <span className="qa-period"><DateText v={r.from} /> – <DateText v={r.to} /></span>;
 }
 
-function DataAsk({ uid }: { uid: string }) {
-  const nav = useNavigate();
+function DataAsk({ uid, pending, done }: { uid: string; pending: { text: string; id: string } | null; done: () => void }) {
+  const follow = useFollow();
   const [items, setItems] = useState<DA[]>(() => readDa(uid));
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
@@ -261,6 +286,8 @@ function DataAsk({ uid }: { uid: string }) {
       setItems((x) => [...x, { q: question, r: { ok: false, message: (e as Error).message, figures: [], lists: [], links: [] } }].slice(-QA_MAX));
     } finally { setBusy(false); }
   };
+  // คำถามที่ส่งมาจากแท็บวิธีใช้
+  useEffect(() => { if (pending) { done(); void send(pending.text, pending.id); } }, [pending]);   // eslint-disable-line react-hooks/exhaustive-deps
   const chip = (x: { id: string; example: string }) => <button key={x.id} type="button" className="qa-chip" onClick={() => void send(x.example, x.id)} disabled={busy}>{x.example}</button>;
   return (
     <div data-testid="ask-data">
@@ -277,8 +304,9 @@ function DataAsk({ uid }: { uid: string }) {
             {x.r.lists.map((l, j) => <div key={j} className="qa-list"><div className="qa-list-title">{l.title}</div><Figs rows={l.rows} /></div>)}
           </> : <div className="qa-a">{x.r.message}</div>}
           {!!x.r.suggestions?.length && <div className="qa-chips">{x.r.suggestions.map(chip)}</div>}
-          {x.r.links.length > 0 && <div className="qa-links">{x.r.links.map((l) => <a key={l.route} href={l.route} onClick={(e) => { e.preventDefault(); nav(l.route); }}>{l.label} ›</a>)}</div>}
           {!!x.r.note && <div className="qa-note muted small">{x.r.note}</div>}
+          {!!x.r.periods?.length && <div className="qa-chips qa-periods"><span className="muted small">ดูช่วงอื่น:</span>{x.r.periods.map((p) => <button key={p.label} type="button" className="qa-chip" onClick={() => void send(p.example, p.id)} disabled={busy}>{p.label}</button>)}</div>}
+          {x.r.links.length > 0 && <div className="qa-links">{x.r.links.map((l) => <a key={l.route} href={l.route} onClick={follow(l.route)}>{l.label} ›</a>)}</div>}
         </div>)}
         {busy && <div className="qa busy">กำลังคำนวณจากรายงาน…</div>}
       </div>
