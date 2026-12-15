@@ -355,7 +355,8 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
   app.post('/api/v1/bank-statements/import', async (req) => {
     const a = requireCompany(req);
     const b = parse(analyzeBase.extend({ mapping: statementMappingSchema, period_from: isoDate, period_to: isoDate, save_template: z.boolean().default(true),
-      // add = เพิ่มเฉพาะรายการใหม่ (เดือนใหม่/ต่อท้าย) · replace = แฟ้มแก้ไข: ลบรายการเดิมในช่วงวันที่ของแฟ้มที่ไม่มีในแฟ้มนี้
+      // add = เพิ่มเฉพาะรายการใหม่ (เดือนใหม่/ต่อท้าย) · replace = แฟ้มแก้ไข แทนแฟ้มเดิม: รายการที่เหมือนเดิมย้ายมาอยู่แฟ้มนี้ (คู่ที่จับไว้คงอยู่)
+      // ลบรายการเดิมในช่วงวันที่ของแฟ้มที่ไม่มีในแฟ้มนี้ · แฟ้มเดิมที่ไม่เหลือรายการหายจากรายการแฟ้ม (เจ้าของ 15/12/2569: "ถ้าแทนที่ file เดิมก็ไม่ควรจะมีอยู่")
       mode: z.enum(['add', 'replace']).default('add') }).refine(hasFile, { message: 'เลือกแฟ้มจากธนาคารก่อน' }), req.body);
     if (b.period_from > b.period_to) throw badRequest('ช่วงวันที่ไม่ถูกต้อง — วันที่เริ่มต้องไม่เกินวันที่สิ้นสุด');
     const bank = await bankOf(db, a.companyId, b.bank_account_id);
@@ -364,24 +365,42 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
     if (!r.rows.length) throw badRequest('ไม่พบรายการในแฟ้ม — ตรวจแถวหัวตารางและคอลัมน์วันที่/จำนวนเงิน');
     const fresh = r.rows.filter((x) => !x.duplicate);
     const replace = b.mode === 'replace' ? r.stale : [];
-    if (!fresh.length && !replace.length) throw badRequest(`ทุกรายการในแฟ้มนำเข้าแล้ว (ซ้ำ ${r.rows.length} รายการ) — ไม่มีรายการใหม่${r.stale.length ? ` · มีรายการเดิม ${r.stale.length} รายการที่ไม่มีในแฟ้มนี้ — เลือก "แฟ้มแก้ไข — แทนที่ของเดิม" ถ้าต้องการลบ` : ''}`);
+    const takeHashes = b.mode === 'replace' ? r.rows.filter((x) => x.duplicate).map((x) => x.hash) : [];
+    if (!fresh.length && !replace.length && !takeHashes.length) throw badRequest(`ทุกรายการในแฟ้มนำเข้าแล้ว (ซ้ำ ${r.rows.length} รายการ) — ไม่มีรายการใหม่${r.stale.length ? ` · มีรายการเดิม ${r.stale.length} รายการที่ไม่มีในแฟ้มนี้ — เลือก "แฟ้มแก้ไข — แทนที่ของเดิม" ถ้าต้องการลบ` : ''}`);
     const usedOld = replace.filter((x) => x.matched);
     if (usedOld.length) throw badRequest(`รายการเดิมที่จะถูกแทนที่ ${usedOld.length} รายการจับคู่กับใบสำคัญแล้ว (${[...new Set(usedOld.map((x) => x.vouchers).filter(Boolean))].slice(0, 5).join(', ')}) — ยกเลิกการจับคู่ก่อน (แท็บ จับคู่แล้ว) แล้วนำเข้าใหม่`);
     return db.transaction().execute(async (tx) => {
       // แฟ้มแก้ไข: ลบ (soft) รายการเดิมที่ไม่มีในแฟ้มนี้ · แฟ้มเดิมที่ไม่เหลือรายการ = ลบแฟ้มนั้นด้วย
+      const touched = new Set(replace.map((x) => x.import_id));
       if (replace.length) {
         const ids = replace.map((x) => x.id);
         for (let i = 0; i < ids.length; i += 1000) {
           await tx.updateTable('fin_bank_statement_line').set({ deleted_at: sql`now()` as never, updated_by: a.userId }).where('company_id', '=', a.companyId).where('id', 'in', ids.slice(i, i + 1000)).where('deleted_at', 'is', null).execute();
         }
-        for (const impId of [...new Set(replace.map((x) => x.import_id))]) {
-          const left = (await sql<{ n: number }>`SELECT count(*)::int AS n FROM fin_bank_statement_line WHERE import_id = ${impId} AND company_id = ${a.companyId} AND deleted_at IS NULL`.execute(tx)).rows[0]!.n;
-          if (!left) await tx.updateTable('fin_bank_statement_import').set({ deleted_at: sql`now()` as never, updated_by: a.userId }).where('id', '=', impId).where('company_id', '=', a.companyId).execute();
-        }
       }
       const imp = await tx.insertInto('fin_bank_statement_import').values({ company_id: a.companyId, bank_account_id: bank.id, file_name: b.file_name, source: b.rows ? 'PDF' : 'EXCEL', period_from: b.period_from, period_to: b.period_to,
-        row_count: r.rows.length, imported_count: fresh.length, duplicate_count: r.rows.length - fresh.length, balance_errors: r.prep.balance_errors, opening_balance: r.prep.opening, closing_balance: r.prep.closing,
+        row_count: r.rows.length, imported_count: fresh.length + takeHashes.length, duplicate_count: takeHashes.length ? 0 : r.rows.length - fresh.length, balance_errors: r.prep.balance_errors, opening_balance: r.prep.opening, closing_balance: r.prep.closing,
         mapping: JSON.stringify(r.mapping), created_by: a.userId, updated_by: a.userId }).returning('id').executeTakeFirstOrThrow();
+      // แฟ้มแก้ไข: รายการที่เหมือนเดิมย้ายมาอยู่แฟ้มนี้ (id เดิม → คู่ที่จับไว้คงอยู่)
+      let taken = 0;
+      for (let i = 0; i < takeHashes.length; i += 1000) {
+        const chunk = takeHashes.slice(i, i + 1000);
+        const own = tx.selectFrom('fin_bank_statement_line').select('import_id').distinct().where('company_id', '=', a.companyId).where('bank_account_id', '=', bank.id)
+          .where('deleted_at', 'is', null).where('line_hash', 'in', chunk).where('import_id', '<>', imp.id);
+        for (const o of await own.execute()) touched.add(o.import_id);
+        const u = await tx.updateTable('fin_bank_statement_line').set({ import_id: imp.id, updated_by: a.userId }).where('company_id', '=', a.companyId).where('bank_account_id', '=', bank.id)
+          .where('deleted_at', 'is', null).where('line_hash', 'in', chunk).where('import_id', '<>', imp.id).executeTakeFirst();
+        taken += Number(u.numUpdatedRows ?? 0);
+      }
+      // แฟ้มเดิมที่ไม่เหลือรายการ = ลบแฟ้มนั้น (ไม่ค้างในรายการแฟ้ม)
+      const removedFiles: string[] = [];
+      for (const impId of touched) {
+        const left = (await sql<{ n: number }>`SELECT count(*)::int AS n FROM fin_bank_statement_line WHERE import_id = ${impId} AND company_id = ${a.companyId} AND deleted_at IS NULL`.execute(tx)).rows[0]!.n;
+        if (left) continue;
+        const gone = await tx.updateTable('fin_bank_statement_import').set({ deleted_at: sql`now()` as never, updated_by: a.userId }).where('id', '=', impId).where('company_id', '=', a.companyId)
+          .where('deleted_at', 'is', null).returning('file_name').executeTakeFirst();
+        if (gone) removedFiles.push(gone.file_name);
+      }
       for (let i = 0; i < fresh.length; i += 500) {
         await tx.insertInto('fin_bank_statement_line').values(fresh.slice(i, i + 500).map((x) => ({
           company_id: a.companyId, import_id: imp.id, bank_account_id: bank.id, line_no: r.rows.indexOf(x) + 1, file_row: x.row, txn_date: x.date, txn_time: x.time, description: x.description.slice(0, 2000),
@@ -416,10 +435,10 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
       }
       await logActivity(tx, a, { module: 'BK', action: 'IMPORT', docNo: logNo(`${bank.code} ${b.file_name}`), table: 'fin_bank_statement_import', rowId: imp.id,
         detail: { file: b.file_name, source: b.rows ? 'PDF' : 'EXCEL', mode: b.mode, period: [b.period_from, b.period_to], rows: r.rows.length, imported: fresh.length, duplicates: r.rows.length - fresh.length, balance_errors: r.prep.balance_errors,
-          replaced_count: replace.length, replaced: replace.slice(0, 200).map((x) => ({ date: x.txn_date, description: x.description.slice(0, 80), withdrawal: x.withdrawal, deposit: x.deposit, file: x.file_name })) } });
+          replaced_count: replace.length, taken_from_old_files: taken, removed_files: removedFiles, replaced: replace.slice(0, 200).map((x) => ({ date: x.txn_date, description: x.description.slice(0, 80), withdrawal: x.withdrawal, deposit: x.deposit, file: x.file_name })) } });
       const autoOn = r.template?.auto_accept ?? true;
       const auto = autoOn ? await autoMatch(tx, a, bank, b.period_from, b.period_to) : 0;
-      return { import_id: imp.id, imported: fresh.length, duplicates: r.rows.length - fresh.length, replaced: replace.length, balance_errors: r.prep.balance_errors, auto_matched: auto, template_saved: templateSaved, statement_saved: statementSaved };
+      return { import_id: imp.id, imported: fresh.length, duplicates: r.rows.length - fresh.length, replaced: replace.length, taken, removed_files: removedFiles.length, balance_errors: r.prep.balance_errors, auto_matched: auto, template_saved: templateSaved, statement_saved: statementSaved };
     });
   });
 

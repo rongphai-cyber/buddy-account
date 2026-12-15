@@ -410,6 +410,9 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
 @media (max-width: 700px) { .trade-foot.settle-foot, .doc-fit > .doc-body > .trade-foot.settle-foot { grid-template-columns: 1fr; } }
 /* กระทบยอดอัตโนมัติจาก Bank statement (HANDOFF 229): ธนาคาร | บัญชี เคียงกัน — จอแคบเรียงบนล่าง */
 .bsr-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+/* ตัวเลือก แทนที่/เพิ่ม ตอนนำเข้า: ข้อความยาวขึ้นบรรทัดใหม่ ไม่ล้นกรอบ */
+.bsr-replace label.inline { white-space: normal; align-items: flex-start; line-height: 1.5; }
+.bsr-replace label.inline input { margin-top: 4px; }
 .bsr-two h3 { font-size: 14px; margin: 4px 0 6px; }
 .bsr-two .table-wrap.tall { max-height: calc(58vh / var(--ui-zoom, 1)); }
 @media (max-width: 1100px) { .bsr-two { grid-template-columns: minmax(0, 1fr); } }

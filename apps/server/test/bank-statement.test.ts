@@ -300,7 +300,7 @@ describe('HANDOFF 229: bank statement import + automatic reconciliation', () => 
     expect((await q1(sql<{ d: string }>`SELECT doc_no AS d FROM sys_activity_log WHERE company_id = ${co.A!} AND action = 'IMPORT' ORDER BY seq DESC LIMIT 1`)).d).toBe(`KB1 ${long}`.slice(0, 30));
   });
 
-  it('owner 15/12/2569: imported bank lines are listed per file or date range (not GL); a corrected file replaces old lines it no longer has; PDF rows import the same way', async () => {
+  it('owner 15/12/2569: imported bank lines are listed per file or date range (not GL); a corrected file replaces the old file (same lines move over with their matches, missing ones are removed, emptied files disappear); PDF rows import the same way', async () => {
     const setup = async () => (await call('GET', `/api/v1/bank-statements/setup?bank_account_id=${ids.kb1}`)).body.imports as Array<{ id: string; file_name: string; lines: number; imported_count: number; source: string }>;
     const imp = (await setup())[0]!;
     expect(imp).toMatchObject({ lines: 9, imported_count: 9, source: 'EXCEL' });
@@ -323,13 +323,16 @@ describe('HANDOFF 229: bank statement import + automatic reconciliation', () => 
     expect(pre.stale[0]).toMatchObject({ txn_date: '2026-12-31', description: 'ดอกเบี้ย ดอกเบี้ยเงินฝาก', deposit: '12.34', matched: false, file_name: imp.file_name });
     const rep = await call('POST', '/api/v1/bank-statements/import', { ...body(fixed), mode: 'replace' });
     expect(rep.status, JSON.stringify(rep.body)).toBe(200);
-    expect(rep.body).toMatchObject({ imported: 1, duplicates: 8, replaced: 1 });
+    expect(rep.body).toMatchObject({ imported: 1, duplicates: 8, replaced: 1, taken: 8, removed_files: 1 });
     const dec = await lines('from=2026-12-01&to=2026-12-31');
     expect(dec).toHaveLength(9);
     expect(dec.filter((x) => x.description.startsWith('ดอกเบี้ย')).map((x) => x.description)).toEqual(['ดอกเบี้ย ดอกเบี้ยเงินฝากออมทรัพย์']);
-    expect((await setup()).map((i) => [i.file_name, i.lines, i.imported_count])).toEqual([['แก้ไข.csv', 1, 1], [imp.file_name, 8, 9]]);
-    const log = await q1(sql<{ d: { mode: string; replaced_count: number } }>`SELECT detail AS d FROM sys_activity_log WHERE company_id = ${co.A!} AND action = 'IMPORT' ORDER BY seq DESC LIMIT 1`);
-    expect([log.d.mode, log.d.replaced_count]).toEqual(['replace', 1]);
+    // เจ้าของ: "ถ้าแทนที่ file เดิมก็ไม่ควรจะมีอยู่" — รายการเดิมย้ายมาแฟ้มใหม่ (คู่ที่จับไว้คงอยู่) แฟ้มเดิมหายจากรายการแฟ้ม
+    expect((await setup()).map((i) => [i.file_name, i.lines, i.imported_count])).toEqual([['แก้ไข.csv', 9, 9]]);
+    expect(dec[0]).toMatchObject({ deposit: '50000.00', matched: true, vouchers: j1no, file_name: 'แก้ไข.csv' });
+    expect((await q1(sql<{ d: string | null }>`SELECT deleted_at::text AS d FROM fin_bank_statement_import WHERE id = ${imp.id}`)).d).not.toBeNull();
+    const log = await q1(sql<{ d: { mode: string; replaced_count: number; taken_from_old_files: number; removed_files: string[] } }>`SELECT detail AS d FROM sys_activity_log WHERE company_id = ${co.A!} AND action = 'IMPORT' ORDER BY seq DESC LIMIT 1`);
+    expect([log.d.mode, log.d.replaced_count, log.d.taken_from_old_files, log.d.removed_files]).toEqual(['replace', 1, 8, [imp.file_name]]);
     // แฟ้มที่ไม่มีรายการเดิมที่จับคู่แล้ว (เงินฝาก 50,000 จับคู่กับใบสำคัญ) — แทนที่ไม่ได้จนกว่าจะยกเลิกการจับคู่
     const changedMatched = fixed.replace('ฝากเงินสด,สาขาทดลอง', 'ฝากเงินสด,สาขาทดลอง 2');
     expect((await call('POST', '/api/v1/bank-statements/preview', body(changedMatched))).body.summary).toMatchObject({ stale: 1, stale_matched: 1, new_count: 1 });
@@ -349,7 +352,13 @@ describe('HANDOFF 229: bank statement import + automatic reconciliation', () => 
     expect(pdfPre.body.summary).toMatchObject({ count: 10, new_count: 1, duplicates: 9, balance_errors: 0, stale: 0 });
     const pdfImp = await call('POST', '/api/v1/bank-statements/import', { bank_account_id: ids.kb1, file_name: 'statement.pdf', rows, mapping: m, period_from: '2026-12-01', period_to: '2026-12-31' });
     expect(pdfImp.body).toMatchObject({ imported: 1, duplicates: 9, replaced: 0 });
-    expect((await setup())[0]).toMatchObject({ file_name: 'statement.pdf', source: 'PDF', lines: 1 });
+    expect((await setup()).map((i) => [i.file_name, i.lines])).toEqual([['statement.pdf', 1], ['แก้ไข.csv', 9]]);
+    // นำเข้าแฟ้มเดิมซ้ำแบบแทนที่ (ไม่มีรายการใหม่ ไม่มีรายการหาย) = รวมเป็นแฟ้มเดียว · แบบเพิ่ม = บอกว่าไม่มีรายการใหม่
+    expect((await call('POST', '/api/v1/bank-statements/import', { bank_account_id: ids.kb1, file_name: 'statement.pdf', rows, mapping: m, period_from: '2026-12-01', period_to: '2026-12-31' })).body.error.message).toMatch(/ทุกรายการในแฟ้มนำเข้าแล้ว \(ซ้ำ 10 รายการ\)/);
+    const one = await call('POST', '/api/v1/bank-statements/import', { bank_account_id: ids.kb1, file_name: 'statement.pdf', rows, mapping: m, period_from: '2026-12-01', period_to: '2026-12-31', mode: 'replace' });
+    expect(one.body).toMatchObject({ imported: 0, replaced: 0, taken: 10, removed_files: 2 });
+    expect((await setup()).map((i) => [i.file_name, i.lines, i.source])).toEqual([['statement.pdf', 10, 'PDF']]);
+    expect((await lines('from=2026-12-01&to=2026-12-31')).filter((x) => x.matched).length).toBe(dec.filter((x) => x.matched).length);
     const raw = await call('POST', '/api/v1/bank-statements/preview', { bank_account_id: ids.kb1, file_name: 'x.pdf', data: Buffer.from('%PDF-1.7\n...').toString('base64') });
     expect(raw.body.error.message).toMatch(/แฟ้ม PDF — เลือกแฟ้มใหม่จากปุ่ม/);
     expect((await call('POST', '/api/v1/bank-statements/preview', { bank_account_id: ids.kb1, file_name: 'x.csv' })).status).toBe(400);

@@ -8729,5 +8729,16 @@
  "รวม {0} ปี": "Total, {0} years",
  "เอกสาร/ใบสำคัญแยกตามปีบัญชีของวันที่เอกสาร (พ.ศ.) — นับจำนวนอย่างเดียว รวมข้อมูลที่ย้ายมาจากโปรแกรมเดิม ไม่นับที่ยกเลิกและที่ลบแล้ว · ใบสำคัญ = รายการที่ลงบัญชีแล้ว (ทั้งจากเอกสารและบันทึกเอง) · * = บริษัทยังไม่ได้เปิดปีบัญชีนั้น นับตามปีปฏิทิน": "Documents/vouchers by the fiscal year of the document date (B.E.) — counts only, including data moved from the previous program; cancelled and deleted ones are not counted · Vouchers = posted entries (from documents and entered manually) · * = the company has not opened that fiscal year; counted by calendar year",
  "แท็บ บริษัท: เอกสาร / ใบสำคัญ แยกตามปีบัญชี": "Companies tab: documents / vouchers by fiscal year",
- "▾ ดูอีก {0} ปี": "▾ Show {0} more years"
+ "▾ ดูอีก {0} ปี": "▾ Show {0} more years",
+ "· รายการเดิมและแฟ้มเดิมคงไว้ทั้งหมด (เช่น เดือนใหม่ที่วันที่คาบกัน หรือแฟ้มนี้เป็นอีกแฟ้มของช่วงเดียวกัน)": "· all old lines and files are kept (e.g. a new month whose dates overlap, or another file for the same period)",
+ "· ลบรายการเดิม {0} รายการด้านล่าง": "· remove the {0} old lines below",
+ "· แฟ้มนี้แทนแฟ้มเดิมของช่วงนี้: รายการที่เหมือนเดิมย้ายมาอยู่แฟ้มนี้ (คู่ที่จับไว้คงอยู่)": "· this file replaces the old file for this period: identical lines move to this file (their matches are kept)",
+ "· แฟ้มเดิมที่ไม่เหลือรายการหายจากแท็บแฟ้มที่นำเข้า": "· old files left with no lines disappear from the Imported files tab",
+ "นำเข้าซ้ำ: แฟ้มที่แก้แล้วเลือก แฟ้มแก้ไข — แทนที่ของเดิม (แฟ้มใหม่แทนแฟ้มเดิม คู่ที่จับไว้คงอยู่) · เดือนใหม่เลือก เพิ่มเฉพาะรายการใหม่": "Importing again: for a corrected file choose Corrected file — replace the old lines (the new file replaces the old one, matches are kept) · for a new month choose Add new lines only",
+ "นำเข้าแฟ้มที่ถูกต้องอีกครั้งแล้วเลือก แฟ้มแก้ไข — แทนที่ของเดิม · แฟ้มเดิมที่ไม่เหลือรายการจะหายจากแท็บแฟ้มที่นำเข้า · ถ้ารายการที่จะลบจับคู่แล้ว ยกเลิกการจับคู่ก่อน": "Import the correct file again and choose Corrected file — replace the old lines · old files left with no lines disappear from the Imported files tab · if a line to be removed is matched, unmatch it first",
+ "นำเข้าแฟ้มเดิมอีกครั้ง: รายการที่เหมือนเดิมทุกช่องข้ามให้ · แฟ้มที่แก้แล้ว เลือก \"แฟ้มแก้ไข — แทนที่ของเดิม\" ตอนนำเข้า แฟ้มใหม่แทนแฟ้มเดิม (รายการที่เหมือนเดิมย้ายมา คู่ที่จับไว้คงอยู่ · รายการเดิมที่ไม่มีในแฟ้มใหม่ถูกลบ · แฟ้มเดิมที่ว่างหายจากตารางนี้) · คลิกแถวเพื่อกระทบยอดช่วงนั้น · ปุ่ม ดูรายการ = รายการธนาคารของแฟ้มนั้น": "Importing a file again: lines identical in every field are skipped · for a corrected file choose \"Corrected file — replace the old lines\" when importing; the new file replaces the old one (identical lines move over with their matches · old lines not in the new file are removed · emptied old files disappear from this table) · click a row to reconcile that period · View lines = the bank lines of that file",
+ "แทนที่แฟ้มเดิม": "Replace old file",
+ "แทนที่แฟ้มเดิมแล้ว · รายการใหม่ {0}{1}{2}{3}{4}": "Old file replaced · new lines {0}{1}{2}{3}{4}",
+ "แฟ้มนี้มีรายการที่นำเข้าไว้แล้ว {0} รายการ — เลือกก่อนนำเข้า": "{0} lines in this file are already imported — choose before importing",
+ "แทนที่แฟ้มเดิม · ใหม่ {0}{1}": "Replace old file · new {0}{1}"
 }

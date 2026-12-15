@@ -347,7 +347,7 @@ export function BankStatementRecon({ bank }: { bank: string }) {
       {view === 'lines' && bank && <StatementLines bank={bank} imports={setup.data?.imports ?? []} imp={linesImp} setImp={setLinesImp} from={from} to={to} />}
 
       {view === 'imports' && <div className="table-wrap">
-        <p className="muted small">นำเข้าแฟ้มเดิมอีกครั้ง: รายการที่เหมือนเดิมทุกช่องข้ามให้ · แฟ้มที่แก้แล้ว เลือก "แฟ้มแก้ไข — แทนที่ของเดิม" ตอนนำเข้า รายการเดิมที่ไม่มีในแฟ้มใหม่จะถูกลบ · คลิกแถวเพื่อกระทบยอดช่วงนั้น · ปุ่ม ดูรายการ = รายการธนาคารของแฟ้มนั้น</p>
+        <p className="muted small">นำเข้าแฟ้มเดิมอีกครั้ง: รายการที่เหมือนเดิมทุกช่องข้ามให้ · แฟ้มที่แก้แล้ว เลือก "แฟ้มแก้ไข — แทนที่ของเดิม" ตอนนำเข้า แฟ้มใหม่แทนแฟ้มเดิม (รายการที่เหมือนเดิมย้ายมา คู่ที่จับไว้คงอยู่ · รายการเดิมที่ไม่มีในแฟ้มใหม่ถูกลบ · แฟ้มเดิมที่ว่างหายจากตารางนี้) · คลิกแถวเพื่อกระทบยอดช่วงนั้น · ปุ่ม ดูรายการ = รายการธนาคารของแฟ้มนั้น</p>
         <table className="grid">
           <thead><tr><th>แฟ้ม</th><th style={{ width: 200 }}>ช่วงวันที่</th><th className="r">รายการ</th><th className="r">ซ้ำ (ข้าม)</th><th className="r">ยอดไม่ต่อเนื่อง</th><th className="r">ยอดคงเหลือ</th><th>นำเข้าเมื่อ</th><th /></tr></thead>
           <tbody>
@@ -606,7 +606,7 @@ function UploadWizard({ bank, hasTemplate, onClose, onDone }: { bank: string; ha
     try {
       const res = await api.post<Preview>('/api/v1/bank-statements/preview', { bank_account_id: bank, file_name: f.name, ...(f.rows ? { rows: f.rows } : { data: f.data, sheet: sh }), ...(mapping ? { mapping } : {}), ...(from ? { period_from: from } : {}), ...(to ? { period_to: to } : {}) });
       setP(res); setM(res.mapping);
-      if (!res.summary.stale) setMode(null);
+      if (!res.summary.stale && !res.summary.duplicates) setMode(null);
       // ช่วงวันที่ค่าเริ่มต้น: รายการทั้งแฟ้มอยู่ในเดือนเดียว = ทั้งเดือน (ใบแจ้งยอดรายเดือน) · ข้ามเดือน = วันแรก–วันสุดท้ายของรายการ
       const oneMonth = !!res.period_from && !!res.period_to && res.period_from.slice(0, 7) === res.period_to.slice(0, 7);
       if (!from && res.period_from) setPf(oneMonth ? `${res.period_from.slice(0, 7)}-01` : res.period_from);
@@ -639,14 +639,19 @@ function UploadWizard({ bank, hasTemplate, onClose, onDone }: { bank: string; ha
     if (!file || !m || !p || busy) return;
     setBusy(true); setErr(null);
     try {
-      const res = await api.post<{ imported: number; duplicates: number; replaced: number; auto_matched: number; statement_saved: boolean }>('/api/v1/bank-statements/import', { bank_account_id: bank, file_name: file.name,
+      const res = await api.post<{ imported: number; duplicates: number; replaced: number; taken: number; removed_files: number; auto_matched: number; statement_saved: boolean }>('/api/v1/bank-statements/import', { bank_account_id: bank, file_name: file.name,
         ...(file.rows ? { rows: file.rows } : { data: file.data, sheet }), mapping: m, period_from: pf, period_to: pt, save_template: keep, mode: mode ?? 'add' });
-      toast(`นำเข้า ${res.imported} รายการ${res.duplicates ? ` (ข้ามรายการซ้ำ ${res.duplicates})` : ''}${res.replaced ? ` · ลบรายการเดิมที่ไม่มีในแฟ้มนี้ ${res.replaced} รายการ` : ''}${res.auto_matched ? ` · จับคู่อัตโนมัติ ${res.auto_matched} คู่` : ''}`);
+      toast(mode === 'replace'
+        ? `แทนที่แฟ้มเดิมแล้ว · รายการใหม่ ${res.imported}${res.taken ? ` · รายการเดิมย้ายมาแฟ้มนี้ ${res.taken}` : ''}${res.replaced ? ` · ลบรายการเดิมที่ไม่มีในแฟ้มนี้ ${res.replaced}` : ''}${res.removed_files ? ` · แฟ้มเดิมที่ถูกแทนที่ ${res.removed_files} แฟ้ม` : ''}${res.auto_matched ? ` · จับคู่อัตโนมัติ ${res.auto_matched} คู่` : ''}`
+        : `นำเข้า ${res.imported} รายการ${res.duplicates ? ` (ข้ามรายการซ้ำ ${res.duplicates})` : ''}${res.auto_matched ? ` · จับคู่อัตโนมัติ ${res.auto_matched} คู่` : ''}`);
       onDone({ from: pf, to: pt, proposals: true });
     } catch (e) { setErr(e); setAskBal(false); } finally { setBusy(false); }
   };
   const staleN = p?.summary.stale ?? 0;
-  const ready = !!p && !p.errors.length && !!pf && !!pt && (!staleN || mode !== null) && (p.summary.new_count > 0 || (mode === 'replace' && staleN > 0 && !p.summary.stale_matched));
+  const dupN = p?.summary.duplicates ?? 0;
+  const overlap = staleN > 0 || dupN > 0;   // ช่วงวันที่ของแฟ้มนี้มีรายการที่นำเข้าไว้แล้ว → ต้องเลือก แทนที่/เพิ่ม
+  const ready = !!p && !p.errors.length && !!pf && !!pt && (!overlap || mode !== null)
+    && (mode === 'replace' ? !p.summary.stale_matched : p.summary.new_count > 0);
   const tryImport = () => { if (!ready) return; if (p!.summary.balance_errors) setAskBal(true); else void doImport(); };
   useHotkeys({ F9: ready ? tryImport : undefined }, [ready, p, m, pf, pt, keep, mode]);
   const cols = Array.from({ length: Math.max(1, p?.width ?? 0) }, (_, i) => i);
@@ -659,7 +664,7 @@ function UploadWizard({ bank, hasTemplate, onClose, onDone }: { bank: string; ha
   return (
     <Modal title="นำเข้า Bank statement (Excel / CSV / PDF)" size="wide" onClose={onClose}
       footer={<><button onClick={onClose}>ปิด <kbd>Esc</kbd></button><button className="primary" disabled={!ready || busy} onClick={tryImport}
-        title={staleN && mode === null ? 'เลือกก่อนว่าแฟ้มนี้เป็นแฟ้มแก้ไข หรือเพิ่มรายการใหม่' : undefined}>นำเข้า {p ? `${p.summary.new_count.toLocaleString()} รายการ` : ''}{mode === 'replace' && staleN ? ` · ลบเดิม ${staleN.toLocaleString()}` : ''} <kbd>F9</kbd></button></>}>
+        title={overlap && mode === null ? 'เลือกก่อนว่าแฟ้มนี้เป็นแฟ้มแก้ไข หรือเพิ่มรายการใหม่' : undefined}>{mode === 'replace' ? <>แทนที่แฟ้มเดิม · ใหม่ {(p?.summary.new_count ?? 0).toLocaleString()}{staleN ? <> · ลบเดิม {staleN.toLocaleString()}</> : null}</> : <>นำเข้า {p ? `${p.summary.new_count.toLocaleString()} รายการ` : ''}</>} <kbd>F9</kbd></button></>}>
       <div onKeyDown={(e) => navKey(e)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div className="toolbar">
           <label className="btn primary-soft">📂 เลือกแฟ้มจากธนาคาร (.xlsx / .xls / .csv / .pdf)…<input type="file" accept=".xlsx,.xls,.csv,.txt,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
@@ -713,21 +718,23 @@ function UploadWizard({ bank, hasTemplate, onClose, onDone }: { bank: string; ha
           </div>
           {!!p.errors.length && <div className="errbox" role="alert"><b>อ่านไม่ได้ {p.errors.length} แถว — แก้การจับคู่คอลัมน์/รูปแบบวันที่ หรือแก้แฟ้ม</b><ul>{p.errors.slice(0, 8).map((e) => <li key={e.row}>แถว {e.row}: {e.message}</li>)}</ul></div>}
           {p.summary.order === 'desc' && <p className="muted small">แฟ้มเรียงจากใหม่ไปเก่า — ระบบเรียงตามวันที่ให้แล้ว</p>}
-          {staleN > 0 && <fieldset className="bsr-replace" data-testid="bsr-replace">
-            <legend>มีรายการที่นำเข้าไว้แล้ว {staleN.toLocaleString()} รายการ ในช่วงวันที่ของแฟ้มนี้ แต่ไม่มีในแฟ้มนี้ — เลือกก่อนนำเข้า</legend>
+          {overlap && <fieldset className="bsr-replace" data-testid="bsr-replace">
+            {staleN > 0
+              ? <legend>มีรายการที่นำเข้าไว้แล้ว {staleN.toLocaleString()} รายการ ในช่วงวันที่ของแฟ้มนี้ แต่ไม่มีในแฟ้มนี้ — เลือกก่อนนำเข้า</legend>
+              : <legend>แฟ้มนี้มีรายการที่นำเข้าไว้แล้ว {dupN.toLocaleString()} รายการ — เลือกก่อนนำเข้า</legend>}
             <label className="inline chk"><input type="radio" name="bsr-mode" checked={mode === 'replace'} disabled={p.summary.stale_matched > 0} onChange={() => setMode('replace')} />
-              <span><b>แฟ้มแก้ไข — แทนที่ของเดิม</b> · ลบรายการเดิม {staleN.toLocaleString()} รายการด้านล่าง (เช่น แฟ้มเดิมผิดแล้วแก้ใหม่) · รายการที่เหมือนเดิมและคู่ที่จับไว้คงอยู่
+              <span><b>แฟ้มแก้ไข — แทนที่ของเดิม</b> <span>· แฟ้มนี้แทนแฟ้มเดิมของช่วงนี้: รายการที่เหมือนเดิมย้ายมาอยู่แฟ้มนี้ (คู่ที่จับไว้คงอยู่)</span>{staleN > 0 && <span> · ลบรายการเดิม {staleN.toLocaleString()} รายการด้านล่าง</span>} <span>· แฟ้มเดิมที่ไม่เหลือรายการหายจากแท็บแฟ้มที่นำเข้า</span>
                 {p.summary.stale_matched > 0 && <span className="bad"> — ทำไม่ได้: มี {p.summary.stale_matched} รายการจับคู่กับใบสำคัญแล้ว ยกเลิกการจับคู่ก่อน (แท็บ จับคู่แล้ว)</span>}</span></label>
             <label className="inline chk"><input type="radio" name="bsr-mode" checked={mode === 'add'} onChange={() => setMode('add')} />
-              <span><b>เพิ่มเฉพาะรายการใหม่</b> · รายการเดิมคงไว้ทั้งหมด (เช่น แฟ้มนี้เป็นอีกแฟ้มของช่วงเดียวกัน)</span></label>
-            <details>
+              <span><b>เพิ่มเฉพาะรายการใหม่</b> · รายการเดิมและแฟ้มเดิมคงไว้ทั้งหมด (เช่น เดือนใหม่ที่วันที่คาบกัน หรือแฟ้มนี้เป็นอีกแฟ้มของช่วงเดียวกัน)</span></label>
+            {staleN > 0 && <details>
               <summary>ดูรายการเดิมที่ไม่มีในแฟ้มนี้ ({staleN.toLocaleString()})</summary>
               <div className="table-wrap" style={{ maxHeight: 220 }}>
                 <table className="grid small"><thead><tr><th>วันที่</th><th>รายการ (ตามธนาคาร)</th><th className="r">ถอน</th><th className="r">ฝาก</th><th className="r">คงเหลือ</th><th>จากแฟ้ม</th><th>จับคู่กับ</th></tr></thead>
                   <tbody>{p.stale.slice(0, 500).map((s, i) => <tr key={i}><td><DateText v={s.txn_date} /></td><td data-no-i18n>{s.description}</td><td className="r"><Money v={s.withdrawal} blankZero /></td><td className="r"><Money v={s.deposit} blankZero /></td>
                     <td className="r"><Money v={s.balance} /></td><td className="muted" data-no-i18n>{s.file_name}</td><td>{s.matched ? <span className="bad mono">{s.vouchers || 'จับคู่แล้ว'}</span> : ''}</td></tr>)}</tbody></table>
               </div>
-            </details>
+            </details>}
           </fieldset>}
           <div className="toolbar">
             <label>ช่วงวันที่ของใบแจ้งยอด <DateInput value={pf} onChange={(v) => { setPf(v); void run(file, m, sheet, v, pt); }} /></label>

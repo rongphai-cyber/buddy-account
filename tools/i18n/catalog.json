@@ -5663,6 +5663,18 @@
 ]
 },
 {
+"th": "นำเข้า {0}",
+"n": 6,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/gl/JournalAiRead.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
 "th": "บัญชีธนาคาร",
 "n": 6,
 "files": [
@@ -6461,17 +6473,6 @@
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "packages/core/src/date.ts"
-]
-},
-{
-"th": "นำเข้า {0}",
-"n": 5,
-"files": [
-"apps/web/src/pages/gl/JournalAiRead.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx"
 ]
 },
 {
@@ -31008,7 +31009,7 @@
 ]
 },
 {
-"th": "· รายการเดิมคงไว้ทั้งหมด (เช่น แฟ้มนี้เป็นอีกแฟ้มของช่วงเดียวกัน)",
+"th": "· รายการเดิมและแฟ้มเดิมคงไว้ทั้งหมด (เช่น เดือนใหม่ที่วันที่คาบกัน หรือแฟ้มนี้เป็นอีกแฟ้มของช่วงเดียวกัน)",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -31026,6 +31027,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/DocPrint.tsx"
+]
+},
+{
+"th": "· ลบรายการเดิม {0} รายการด้านล่าง",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -31292,6 +31300,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
+"th": "· แฟ้มนี้แทนแฟ้มเดิมของช่วงนี้: รายการที่เหมือนเดิมย้ายมาอยู่แฟ้มนี้ (คู่ที่จับไว้คงอยู่)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "· แฟ้มเดิมที่ไม่เหลือรายการหายจากแท็บแฟ้มที่นำเข้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -49782,7 +49804,7 @@
 ]
 },
 {
-"th": "นำเข้า {0} รายการ{1}{2}{3}",
+"th": "นำเข้า {0} รายการ{1}{2}",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -49793,13 +49815,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalImport.tsx"
-]
-},
-{
-"th": "นำเข้า {0}{1}",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -49901,7 +49916,7 @@
 ]
 },
 {
-"th": "นำเข้าซ้ำ: รายการที่เหมือนเดิมข้ามให้ · แฟ้มที่แก้แล้วเลือก แฟ้มแก้ไข — แทนที่ของเดิม · เดือนใหม่เลือก เพิ่มเฉพาะรายการใหม่",
+"th": "นำเข้าซ้ำ: แฟ้มที่แก้แล้วเลือก แฟ้มแก้ไข — แทนที่ของเดิม (แฟ้มใหม่แทนแฟ้มเดิม คู่ที่จับไว้คงอยู่) · เดือนใหม่เลือก เพิ่มเฉพาะรายการใหม่",
 "n": 1,
 "files": [
 "packages/core/src/help/bank.ts"
@@ -50020,7 +50035,7 @@
 ]
 },
 {
-"th": "นำเข้าแฟ้มนั้นอีกครั้งแล้วเลือก แฟ้มแก้ไข — แทนที่ของเดิม · ถ้ารายการเดิมจับคู่แล้ว ยกเลิกการจับคู่ก่อน",
+"th": "นำเข้าแฟ้มที่ถูกต้องอีกครั้งแล้วเลือก แฟ้มแก้ไข — แทนที่ของเดิม · แฟ้มเดิมที่ไม่เหลือรายการจะหายจากแท็บแฟ้มที่นำเข้า · ถ้ารายการที่จะลบจับคู่แล้ว ยกเลิกการจับคู่ก่อน",
 "n": 1,
 "files": [
 "packages/core/src/help/bank.ts"
@@ -50034,7 +50049,7 @@
 ]
 },
 {
-"th": "นำเข้าแฟ้มเดิมอีกครั้ง: รายการที่เหมือนเดิมทุกช่องข้ามให้ · แฟ้มที่แก้แล้ว เลือก \"แฟ้มแก้ไข — แทนที่ของเดิม\" ตอนนำเข้า รายการเดิมที่ไม่มีในแฟ้มใหม่จะถูกลบ · คลิกแถวเพื่อกระทบยอดช่วงนั้น · ปุ่ม ดูรายการ = รายการธนาคารของแฟ้มนั้น",
+"th": "นำเข้าแฟ้มเดิมอีกครั้ง: รายการที่เหมือนเดิมทุกช่องข้ามให้ · แฟ้มที่แก้แล้ว เลือก \"แฟ้มแก้ไข — แทนที่ของเดิม\" ตอนนำเข้า แฟ้มใหม่แทนแฟ้มเดิม (รายการที่เหมือนเดิมย้ายมา คู่ที่จับไว้คงอยู่ · รายการเดิมที่ไม่มีในแฟ้มใหม่ถูกลบ · แฟ้มเดิมที่ว่างหายจากตารางนี้) · คลิกแถวเพื่อกระทบยอดช่วงนั้น · ปุ่ม ดูรายการ = รายการธนาคารของแฟ้มนั้น",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -93728,6 +93743,20 @@
 ]
 },
 {
+"th": "แทนที่แฟ้มเดิม · ใหม่ {0}{1}",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "แทนที่แฟ้มเดิมแล้ว · รายการใหม่ {0}{1}{2}{3}{4}",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "แทนที่แล้ว {0}",
 "n": 1,
 "files": [
@@ -94912,6 +94941,13 @@
 },
 {
 "th": "แฟ้มนี้มีรายการที่จับคู่แล้ว {0} รายการ — ต้องยกเลิกการจับคู่ก่อน (แท็บ จับคู่แล้ว)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "แฟ้มนี้มีรายการที่นำเข้าไว้แล้ว {0} รายการ — เลือกก่อนนำเข้า",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
