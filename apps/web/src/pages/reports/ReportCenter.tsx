@@ -54,11 +54,11 @@ function Tree({ nodes, sel, open, toggle, pick, avail }: { nodes: ReportNode[]; 
   );
 }
 
-function FilterField({ f, v, set }: { f: ReportFilter; v: Vals; set: (p: Vals) => void }) {
+function FilterField({ f, v, set, quick }: { f: ReportFilter; v: Vals; set: (p: Vals) => void; quick: (p: Vals) => void }) {
   const s = (k: string) => (typeof v[k] === 'string' ? (v[k] as string) : '');
   if (f.kind === 'dateRange') return <>
     <div className="rpt-f"><label>{f.label ?? 'วันที่'}</label><DateInput value={s(`${f.key}_from`)} onChange={(x) => set({ [`${f.key}_from`]: x })} /><span>ถึง</span><DateInput value={s(`${f.key}_to`)} onChange={(x) => set({ [`${f.key}_to`]: x })} /></div>
-    <div className="rpt-f rpt-picks"><label aria-hidden="true" /><RangePicks from={s(`${f.key}_from`)} to={s(`${f.key}_to`)} onChange={(r) => set({ [`${f.key}_from`]: r.from, [`${f.key}_to`]: r.to })} /></div>
+    <div className="rpt-f rpt-picks"><label aria-hidden="true" /><RangePicks from={s(`${f.key}_from`)} to={s(`${f.key}_to`)} onChange={(r) => quick({ [`${f.key}_from`]: r.from, [`${f.key}_to`]: r.to })} /></div>
   </>;
   if (f.kind === 'asOf') return <div className="rpt-f"><label>{f.label ?? 'ณ วันที่'}</label><DateInput value={s(f.key)} onChange={(x) => set({ [f.key]: x })} /></div>;
   if (f.kind === 'period') return <div className="rpt-f"><label>{f.label ?? 'สำหรับงวด (เดือน)'}</label><input type="month" value={s(f.key)} onChange={(e) => set({ [f.key]: e.target.value })} aria-label="งวด" /></div>;
@@ -195,19 +195,31 @@ export function ReportCenterPage() {
     for (const k of Object.keys(v)) { const s = sp.get(k); if (s !== null) v[k] = typeof v[k] === 'boolean' ? s === 'true' : s; }
     setDef(x); setVals(v); setRes(null); setErr(null); setCustom(null); setHidden(new Set());
     setOpen((o) => new Set([...o, ...x.code.split('.').slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join('.'))]));
-    setBusy(true);
-    api.post<ReportResult>(`/api/v1/rpt/${x.code}/run`, { params: v }).then(setRes, setErr).finally(() => setBusy(false));
+    void exec(x.code, v);
     // จอแคบ (ต้นไม้อยู่บน รายงานอยู่ล่าง) = เลื่อนลงไปที่รายงาน
     setTimeout(() => { if (window.matchMedia('(max-width: 900px)').matches) mainRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); flash(mainRef.current?.querySelector<HTMLElement>('.rpt-scope h2') ?? null); }, 60);
   }, [sp, codes, work, wy, loc.key]);
   // กด F5 ขณะอยู่ในช่องวันที่: ออกจากช่องก่อนให้ค่าที่พิมพ์ถูกบันทึก แล้วจึงอ่านขอบเขตล่าสุด
+  // ผลที่ได้ช้ากว่ารอบที่สั่งใหม่ = ทิ้ง (กดปุ่มช่วงวันที่ติด ๆ กัน)
+  const runSeq = useRef(0);
+  const exec = async (code: string, params: Vals) => {
+    const n = ++runSeq.current;
+    setBusy(true); setErr(null);
+    try { const r = await api.post<ReportResult>(`/api/v1/rpt/${code}/run`, { params }); if (n === runSeq.current) setRes(r); }
+    catch (e) { if (n === runSeq.current) setErr(e); }
+    finally { if (n === runSeq.current) setBusy(false); }
+  };
   const run = () => {
     if (!def || busy) return;
     (document.activeElement as HTMLElement | null)?.blur?.();
-    setTimeout(async () => {
-      setBusy(true); setErr(null);
-      try { setRes(await api.post<ReportResult>(`/api/v1/rpt/${def.code}/run`, { params: valsRef.current })); } catch (e) { setErr(e); } finally { setBusy(false); }
-    }, 0);
+    setTimeout(() => void exec(def.code, valsRef.current), 0);
+  };
+  // ปุ่มช่วงวันที่ด่วน = เปลี่ยนวันที่แล้วแสดงรายงานทันที (เจ้าของ 15/12/2569 "แสดงทันที")
+  const quick = (p: Vals) => {
+    if (!def) return;
+    const v = { ...valsRef.current, ...p };
+    valsRef.current = v; setVals(v);
+    void exec(def.code, v);
   };
   // Ctrl+F2 = เลือกขอบเขตทั้งหมด (ล้างช่วงรหัส/เลขที่)
   const all = () => { if (!def) return; const v = { ...vals }; for (const f of def.filters) if (f.kind === 'range' || f.kind === 'docNo') { v[`${f.key}_from`] = ''; v[`${f.key}_to`] = ''; } setVals(v); toast('เลือกขอบเขตทั้งหมดแล้ว'); };
@@ -239,7 +251,7 @@ export function ReportCenterPage() {
           {!def && <p className="empty no-print">เลือกรายงานจากต้นไม้ด้านซ้าย</p>}
           {def && <div className="rpt-scope no-print">
             <h2>{custom ? <>{custom.code}. {custom.name} <span className="muted small">(จากรายงาน {def.code} {def.title})</span></> : <>{def.code}. {def.title}</>}</h2>
-            <div className="rpt-filters">{def.filters.map((f) => <FilterField key={f.key} f={f} v={vals} set={(p) => setVals((x) => ({ ...x, ...p }))} />)}</div>
+            <div className="rpt-filters">{def.filters.map((f) => <FilterField key={f.key} f={f} v={vals} set={(p) => setVals((x) => ({ ...x, ...p }))} quick={quick} />)}</div>
             <div className="toolbar"><button className="primary" disabled={busy} onClick={run}>{busy ? 'กำลังประมวลผล…' : 'แสดงรายงาน'} <kbd>F5</kbd></button><button onClick={all}>ขอบเขตทั้งหมด <kbd>Ctrl+F2</kbd></button>
               {canCustom('add') && <button onClick={() => setSaveAs({ code: '', name: custom?.name ?? def.title, landscape: '' })} title="บันทึกขอบเขตและคอลัมน์ที่เลือกเป็นรายงานใหม่ (S-RD-03/04)">💾 บันทึกเป็นรายงานของฉัน</button>}
               {custom && canCustom('edit') && <button onClick={() => saveCustom(false)} title="บันทึกขอบเขต/คอลัมน์ปัจจุบันทับรายงานนี้">บันทึกทับ {custom.code}</button>}
