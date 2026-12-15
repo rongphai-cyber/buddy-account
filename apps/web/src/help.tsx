@@ -7,11 +7,11 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent as RME } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { findHelp, helpScreen, helpTopic, normalizeUserStyle, routeLabel, siblingRoutes, type HelpTopic } from '@buddy/core';
+import { ASK_QUESTIONS, findHelp, helpScreen, helpTopic, normalizeUserStyle, routeLabel, siblingRoutes, type AskFigure, type HelpTopic } from '@buddy/core';
 import { api } from './api';
 import { getLang } from './i18n';
 import { useSession } from './session';
-import { cx, toastError } from './ui';
+import { cx, DateText, Money, toastError } from './ui';
 
 type HelpState = { open: boolean; topic: string | null; path: string; section: 'fixes' | null; n: number };
 let state: HelpState = { open: false, topic: null, path: '', section: null, n: 0 };
@@ -151,7 +151,26 @@ const QA_MAX = 5;
 const qaKey = (uid: string) => `buddy.help.qa.${uid}`;
 function readQa(uid: string): QA[] { try { return JSON.parse(sessionStorage.getItem(qaKey(uid)) ?? '[]') as QA[]; } catch { return []; } }
 
+/**
+ * ผู้ช่วยมี 2 แท็บ: วิธีใช้โปรแกรม (คำแนะนำของ Buddy) · ข้อมูลบริษัท (แบบ ข — เจ้าของ 15/12/2569)
+ * แท็บที่เลือกจำไว้ในแท็บเบราว์เซอร์นี้
+ */
+const modeKey = (uid: string) => `buddy.help.mode.${uid}`;
 function AskBox({ uid }: { uid: string }) {
+  const [mode, setMode] = useState<'help' | 'data'>(() => { try { return sessionStorage.getItem(modeKey(uid)) === 'data' ? 'data' : 'help'; } catch { return 'help'; } });
+  const pick = (m: 'help' | 'data') => { setMode(m); try { sessionStorage.setItem(modeKey(uid), m); } catch { /* ไม่มีที่เก็บ */ } };
+  return (
+    <section className="help-ask" aria-label="ถามผู้ช่วย">
+      <div className="help-ask-tabs" role="tablist" aria-label="เรื่องที่ถาม">
+        <button type="button" role="tab" aria-selected={mode === 'help'} className={cx(mode === 'help' && 'on')} onClick={() => pick('help')}>วิธีใช้โปรแกรม</button>
+        <button type="button" role="tab" aria-selected={mode === 'data'} className={cx(mode === 'data' && 'on')} onClick={() => pick('data')} data-testid="ask-data-tab">ข้อมูลบริษัท</button>
+      </div>
+      {mode === 'help' ? <HelpAsk uid={uid} /> : <DataAsk uid={uid} />}
+    </section>
+  );
+}
+
+function HelpAsk({ uid }: { uid: string }) {
   const loc = useLocation();
   const nav = useNavigate();
   const [items, setItems] = useState<QA[]>(() => readQa(uid));
@@ -173,7 +192,7 @@ function AskBox({ uid }: { uid: string }) {
     } finally { setBusy(false); }
   };
   return (
-    <section className="help-ask" aria-label="ถามผู้ช่วย">
+    <div>
       {(items.length > 0 || busy) && <div className="help-qa" ref={list} aria-live="polite">
         {items.map((x, i) => <div key={i} className={cx('qa', !x.ok && 'off', x.ok && x.found === false && 'notfound')}>
           <div className="qa-q">{x.q}</div>
@@ -188,7 +207,88 @@ function AskBox({ uid }: { uid: string }) {
         <button type="button" className="primary" onClick={() => void send()} disabled={busy || q.trim().length < 2}>ถาม</button>
       </div>
       <div className="help-ask-note muted small">ตอบจากคำแนะนำของ Buddy · ไม่ส่งข้อมูลบัญชีของกิจการ</div>
-    </section>
+    </div>
+  );
+}
+
+/**
+ * ถามข้อมูลบริษัท (แบบ ข · เจ้าของ 15/12/2569): AI ช่วยเข้าใจคำถามเท่านั้น — ตัวเลขคำนวณในโปรแกรมจากรายงานเดิม ด้วยสิทธิ์ของผู้ใช้
+ * ยังไม่มีคำถาม = ตัวอย่างคำถามให้กด · ตอบไม่ได้ = คำถามที่ใกล้เคียงให้กด · คำถาม-คำตอบล่าสุดเก็บในแท็บนี้เท่านั้น
+ */
+type AskLink = { route: string; label: string };
+type DataAnswer = {
+  ok: boolean; id?: string; title?: string; kind?: 'range' | 'asof' | 'month'; from?: string; to?: string; via?: 'pick' | 'ai' | 'words'; note?: string | null; message?: string; code?: string;
+  figures: AskFigure[]; lists: Array<{ title: string; rows: AskFigure[] }>; links: AskLink[]; suggestions?: Array<{ id: string; title: string; example: string }>;
+};
+type DA = { q: string; r: DataAnswer };
+const daKey = (uid: string) => `buddy.help.data.${uid}`;
+function readDa(uid: string): DA[] { try { return JSON.parse(sessionStorage.getItem(daKey(uid)) ?? '[]') as DA[]; } catch { return []; } }
+const EXAMPLES = ASK_QUESTIONS.slice(0, 8);
+
+function FigValue({ f }: { f: AskFigure }) {
+  if (f.value === null || f.value === '') return <span className="muted">—</span>;
+  if (f.kind === 'money') return <Money v={f.value} />;
+  if (f.kind === 'int') return <span className="num">{Number(f.value).toLocaleString('th-TH')}</span>;
+  if (f.kind === 'pct') return <span className="num">{f.value}%</span>;
+  return <span>{f.value}</span>;
+}
+function Figs({ rows }: { rows: AskFigure[] }) {
+  return <dl className="qa-figs">{rows.map((f, i) => <div key={i} className={cx(f.warn && 'warn')}><dt>{f.label}</dt><dd>{f.kind === 'text' && f.value === null ? null : <FigValue f={f} />}</dd></div>)}</dl>;
+}
+function AskPeriod({ r }: { r: DataAnswer }) {
+  if (!r.from || !r.to) return null;
+  if (r.kind === 'asof') return <span className="qa-period">ณ วันที่ <DateText v={r.to} /></span>;
+  return <span className="qa-period"><DateText v={r.from} /> – <DateText v={r.to} /></span>;
+}
+
+function DataAsk({ uid }: { uid: string }) {
+  const nav = useNavigate();
+  const [items, setItems] = useState<DA[]>(() => readDa(uid));
+  const [q, setQ] = useState('');
+  const [busy, setBusy] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => { try { sessionStorage.setItem(daKey(uid), JSON.stringify(items.slice(-QA_MAX))); } catch { /* ไม่มีที่เก็บ */ } }, [items, uid]);
+  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }); }, [items.length, busy]);
+  const send = async (text: string, questionId?: string) => {
+    const question = text.trim();
+    if ((!questionId && question.length < 2) || busy) return;
+    setBusy(true);
+    try {
+      const r = await api.post<DataAnswer>('/api/v1/company-ask', questionId ? { question_id: questionId, question } : { question });
+      setItems((x) => [...x, { q: question, r }].slice(-QA_MAX));
+      if (!questionId) setQ('');
+    } catch (e) {
+      setItems((x) => [...x, { q: question, r: { ok: false, message: (e as Error).message, figures: [], lists: [], links: [] } }].slice(-QA_MAX));
+    } finally { setBusy(false); }
+  };
+  const chip = (x: { id: string; example: string }) => <button key={x.id} type="button" className="qa-chip" onClick={() => void send(x.example, x.id)} disabled={busy}>{x.example}</button>;
+  return (
+    <div data-testid="ask-data">
+      <div className="help-qa" ref={list} aria-live="polite">
+        {!items.length && !busy && <div className="qa-start">
+          <div className="muted small">ถามตัวเลขของบริษัทที่เปิดอยู่ เช่น</div>
+          <div className="qa-chips">{EXAMPLES.map(chip)}</div>
+        </div>}
+        {items.map((x, i) => <div key={i} className={cx('qa', !x.r.ok && 'off')}>
+          <div className="qa-q">{x.q}</div>
+          {x.r.ok ? <>
+            <div className="qa-head"><b>{x.r.title}</b> <AskPeriod r={x.r} /></div>
+            <Figs rows={x.r.figures} />
+            {x.r.lists.map((l, j) => <div key={j} className="qa-list"><div className="qa-list-title">{l.title}</div><Figs rows={l.rows} /></div>)}
+          </> : <div className="qa-a">{x.r.message}</div>}
+          {!!x.r.suggestions?.length && <div className="qa-chips">{x.r.suggestions.map(chip)}</div>}
+          {x.r.links.length > 0 && <div className="qa-links">{x.r.links.map((l) => <a key={l.route} href={l.route} onClick={(e) => { e.preventDefault(); nav(l.route); }}>{l.label} ›</a>)}</div>}
+          {!!x.r.note && <div className="qa-note muted small">{x.r.note}</div>}
+        </div>)}
+        {busy && <div className="qa busy">กำลังคำนวณจากรายงาน…</div>}
+      </div>
+      <div className="help-ask-row">
+        <input value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} placeholder="ถามข้อมูลบริษัท เช่น เดือนนี้คีย์ขายไปกี่ใบ"
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); void send(q); } }} aria-label="คำถามข้อมูลบริษัท" data-testid="ask-data-input" />
+        <button type="button" className="primary" onClick={() => void send(q)} disabled={busy || q.trim().length < 2}>ถาม</button>
+      </div>
+      <div className="help-ask-note muted small">AI ช่วยเข้าใจคำถามเท่านั้น · ตัวเลขคำนวณในโปรแกรมตามสิทธิ์ของคุณ ไม่ส่งข้อมูลบัญชีให้ AI</div>
+    </div>
   );
 }
 

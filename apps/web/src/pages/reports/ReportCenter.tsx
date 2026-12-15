@@ -161,6 +161,20 @@ export function ReportCenterPage() {
   };
   const valsRef = useRef(vals);
   valsRef.current = vals;
+  // ลิงก์จากผู้ช่วยข้อมูลบริษัท (15/12/2569): ?r=รหัสรายงาน&ขอบเขต… = เปิดรายงานนั้นพร้อมขอบเขต แล้วดูให้ทันที
+  const linked = useRef<string | null>(null);
+  useEffect(() => {
+    const code = sp.get('r');
+    const x = code ? findReport(code) : null;
+    if (!x || !codes.has(x.code) || linked.current === sp.toString()) return;
+    linked.current = sp.toString();
+    const v = defaults(x, work, wy);
+    for (const k of Object.keys(v)) { const s = sp.get(k); if (s !== null) v[k] = typeof v[k] === 'boolean' ? s === 'true' : s; }
+    setDef(x); setVals(v); setRes(null); setErr(null); setCustom(null); setHidden(new Set());
+    setOpen((o) => new Set([...o, ...x.code.split('.').slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join('.'))]));
+    setBusy(true);
+    api.post<ReportResult>(`/api/v1/rpt/${x.code}/run`, { params: v }).then(setRes, setErr).finally(() => setBusy(false));
+  }, [sp, codes, work, wy]);
   // กด F5 ขณะอยู่ในช่องวันที่: ออกจากช่องก่อนให้ค่าที่พิมพ์ถูกบันทึก แล้วจึงอ่านขอบเขตล่าสุด
   const run = () => {
     if (!def || busy) return;

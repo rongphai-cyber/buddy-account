@@ -71,6 +71,7 @@ import { apiKeyRoutes } from './modules/apikeys.js';
 import { etaxRoutes } from './modules/etax.js';
 import { aiRoutes } from './modules/ai.js';
 import { helpAskRoutes } from './modules/help-ask.js';
+import { companyAskRoutes } from './modules/company-ask.js';
 import { substituteRoutes } from './modules/docs/substitute.js';
 import { securityRoutes } from './modules/security.js';
 import { passkeyRoutes } from './modules/passkey.js';
@@ -227,6 +228,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   etaxRoutes(app, db);
   aiRoutes(app, db);
   helpAskRoutes(app, db);
+  companyAskRoutes(app, db);
   substituteRoutes(app, db);
   securityRoutes(app, db);
   passkeyRoutes(app, db, cfg);

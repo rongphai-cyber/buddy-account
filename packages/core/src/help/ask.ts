@@ -35,7 +35,7 @@ export function helpDoc(t: HelpTopic): string {
 }
 
 /** ชิ้นคำสำหรับค้น: คำภาษาอังกฤษ/ตัวเลขทั้งคำ + ภาษาไทยเป็นคู่อักษร (ภาษาไทยไม่เว้นวรรค) */
-function grams(s: string): Set<string> {
+export function grams(s: string): Set<string> {
   const out = new Set<string>();
   const low = s.toLowerCase();
   for (const w of low.match(/[a-z0-9+]{2,}/g) ?? []) out.add(w);

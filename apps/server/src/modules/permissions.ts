@@ -310,6 +310,8 @@ export const VIEWER_OWN_ACCOUNT_ROUTES = [
   'POST /api/v1/backup/verify', 'POST /api/v1/rpt/:code/run',
   // HANDOFF 215: ส่งออก Excel จากหน้ารายการ — อ่านอย่างเดียว (ตรวจสิทธิ์พิมพ์ของเมนูหน้าจอ + สิทธิ์อ่านของ API รายการในตัว API)
   'POST /api/v1/list-export',
+  // ผู้ช่วยข้อมูลบริษัท (แบบ ข · 15/12/2569) — อ่านรายงานด้วยสิทธิ์ของผู้ใช้เอง (ตรวจในรายงานแต่ละตัว) ไม่เขียนข้อมูลบริษัท
+  'POST /api/v1/company-ask',
   // กล่องบิล (เจ้าของ 13/12/2569 "ใครก็ได้ที่ login"): ผู้ใช้ดูอย่างเดียวก็ถ่ายบิลส่งเข้ากล่อง/ลบบิลที่ตัวเองส่งผิดได้ — ไม่แตะบัญชี (ลงบัญชีต้องมีสิทธิ์สมุดรายวัน)
   'POST /api/v1/bill-inbox', 'DELETE /api/v1/bill-inbox/:id',
 ];
@@ -318,6 +320,8 @@ export const POSTING_PREVIEW = /\/posting-preview$/;
 export const API_RULES: Record<string, Rule> = {
   // HANDOFF 215: ส่งออก Excel — สิทธิ์ "พิมพ์" ของเมนูหน้าจอ (ตรวจในตัว API ตามเส้นทางที่ส่งออก) + API รายการเดิมตรวจสิทธิ์อ่านซ้ำ
   'POST /api/v1/list-export': SELF,
+  // ผู้ช่วยข้อมูลบริษัท (แบบ ข): ตัวเลขจาก API รายงานเดิม เรียกภายในด้วย session ของผู้ใช้ → สิทธิ์อ่านของรายงานแต่ละตัวตรวจตามปกติ
+  'POST /api/v1/company-ask': SELF,
   'GET /api/v1/health': OPEN, 'GET /api/v1/auth/bot-check': OPEN, 'GET /api/v1/setup/status': OPEN, 'POST /api/v1/setup': OPEN, 'POST /api/v1/auth/login': OPEN, 'POST /api/v1/auth/login/totp': OPEN,
   'GET /api/v1/tenant/security': SELF, 'PUT /api/v1/tenant/security': SELF,
   'GET /api/v1/auth/passkeys': SELF, 'POST /api/v1/auth/passkeys/register/start': SELF, 'POST /api/v1/auth/passkeys/register/finish': SELF, 'DELETE /api/v1/auth/passkeys/:id': SELF,

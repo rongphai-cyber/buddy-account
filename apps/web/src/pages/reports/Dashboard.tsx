@@ -79,8 +79,10 @@ export function DashboardPage({ home, children }: { home?: boolean; children?: R
   const [sp, setSp] = useSearchParams();
   const ys: YearSystem = me?.company?.year_system ?? 'B';
   const base = me?.work_date ?? todayIso();
-  const [preset, setPreset] = useState<Preset>((sp.get('p') as Preset) || 'year');
-  const [custom, setCustom] = useState<Range>(() => presetRange('month', base));
+  // ?from=&to= (ลิงก์จากผู้ช่วยข้อมูลบริษัท) = ช่วงที่กำหนดเอง
+  const linked = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('from') ?? '') && /^\d{4}-\d{2}-\d{2}$/.test(sp.get('to') ?? '') && sp.get('from')! <= sp.get('to')! ? { from: sp.get('from')!, to: sp.get('to')! } : null;
+  const [preset, setPreset] = useState<Preset>(linked ? 'custom' : (sp.get('p') as Preset) || 'year');
+  const [custom, setCustom] = useState<Range>(() => linked ?? presetRange('month', base));
   const range = preset === 'custom' ? custom : presetRange(preset, base);
   const [grain, setGrain] = useState<Grain>((sp.get('grain') as Grain) || 'month');
   const [cat, setCat] = useState(sp.get('cat') ?? '');
