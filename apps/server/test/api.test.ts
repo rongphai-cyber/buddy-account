@@ -976,6 +976,18 @@ describe('Buddy Account API (PGlite)', () => {
     expect((await call('PUT', '/api/v1/payment-methods/R', { rows: swap })).status).toBe(200);
     got = (await call('GET', '/api/v1/payment-methods/R')).body;
     expect(got.map((r: { code: string; name_th: string }) => `${r.code}:${r.name_th}`).sort()).toEqual(['CH:เช็ครับ', 'QR:รับเงินสด']);
+    // ข้อมูลย้ายมา: เงินโอนไม่มีธนาคารอยู่เดิม ไม่ขวางการแก้บรรทัดอื่น · แต่แก้บรรทัดนั้นเป็นเงินโอนไม่มีธนาคาร (จากประเภทอื่น) ยังไม่ได้
+    await sql`INSERT INTO md_payment_method (company_id, direction, code, name_th, kind, creates_cheque, gl_account_id) VALUES (${companyId}, 'R', 'TF', 'ค่าธรรมเนียมการโอน', 'TRANSFER', true, ${leaf[3]!.id})`.execute(database.db);
+    const legacy = ((await call('GET', '/api/v1/payment-methods/R')).body as Array<{ code: string } & Record<string, unknown>>).map((r) => ({ ...r, used: undefined, account_no: undefined, bank_code: undefined }));
+    const fixCash = legacy.map((r) => (r.code === 'QR' ? { ...r, name_th: 'เงินสดในมือ' } : r));
+    expect((await call('PUT', '/api/v1/payment-methods/R', { rows: fixCash })).status).toBe(200);
+    expect((await call('GET', '/api/v1/payment-methods/R')).body.map((r: { code: string; name_th: string; kind: string }) => `${r.code}:${r.name_th}:${r.kind}`).sort())
+      .toEqual(['CH:เช็ครับ:CHEQUE', 'QR:เงินสดในมือ:CASH', 'TF:ค่าธรรมเนียมการโอน:TRANSFER']);
+    expect((await call('PUT', '/api/v1/payment-methods/R', { rows: fixCash.map((r) => (r.code === 'QR' ? { ...r, kind: 'TRANSFER', bank_account_id: null } : r)) })).body.error.message).toMatch(/QR.*ธนาคาร/);
+    const tf = (await call('GET', '/api/v1/payment-methods/R')).body.find((r: { code: string }) => r.code === 'TF');
+    expect((await call('PUT', '/api/v1/payment-methods/R', { rows: [...fixCash.filter((r) => r.code !== 'TF'), { ...tf, used: undefined, account_no: undefined, bank_code: undefined }] })).status).toBe(200);
+    await sql`UPDATE md_payment_method SET deleted_at = now() WHERE company_id = ${companyId} AND code = 'TF'`.execute(database.db);
+    got = (await call('GET', '/api/v1/payment-methods/R')).body;
     // บัญชีเงินฝากที่ผูกกับวิธีชำระลบไม่ได้ (TR ถูกลบไปแล้ว — ผูกใหม่)
     await call('PUT', '/api/v1/payment-methods/P', { rows: [{ seq: '01', code: 'TN', name_th: 'เงินโอนถอนจาก C1', kind: 'TRANSFER', bank_account_id: b1 }] });
     expect((await call('DELETE', `/api/v1/bank-accounts/${b1}`)).body.error.message).toMatch(/เลิกใช้แทน/);

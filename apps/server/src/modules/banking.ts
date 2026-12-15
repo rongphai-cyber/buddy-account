@@ -108,6 +108,8 @@ export function bankingRoutes(app: FastifyInstance, db: Db) {
     const a = requireCompany(req);
     const { direction } = parse(dirParam, req.params);
     const { rows } = parse(z.object({ rows: z.array(pmRow).max(200) }), req.body);
+    const existing = await db.selectFrom('md_payment_method as p').select(['p.id', 'p.code', 'p.kind', 'p.bank_account_id', sql<number>`(SELECT count(*) FROM doc_payment x WHERE x.payment_method_id = p.id AND x.deleted_at IS NULL)`.as('used')])
+      .where('p.company_id', '=', a.companyId).where('p.direction', '=', direction).where('p.deleted_at', 'is', null).execute();
     const seen = new Set<string>();
     for (const [i, r] of rows.entries()) {
       if (seen.has(r.code)) throw badRequest(`รหัส ${r.code} ซ้ำ (บรรทัดที่ ${i + 1})`);
@@ -116,10 +118,11 @@ export function bankingRoutes(app: FastifyInstance, db: Db) {
       if (r.bank_account_id && !(await db.selectFrom('md_bank_account').select('id').where('id', '=', r.bank_account_id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst())) throw badRequest(`บรรทัดที่ ${i + 1}: ไม่พบบัญชีเงินฝากนี้`);
       // คู่มือหน้า 75–76: เงินโอนป้อนรหัสธนาคาร (ไม่ต้องป้อนเลขที่บัญชี) · อื่น ๆ ป้อนเลขที่บัญชี
       if (!r.gl_account_id && !r.bank_account_id) throw badRequest(`บรรทัดที่ ${i + 1} (${r.code}): ป้อนเลขที่บัญชี หรือเลือกธนาคาร (บัญชีเงินฝาก) สำหรับเงินโอน`);
-      if (r.kind === 'TRANSFER' && !r.bank_account_id) throw badRequest(`บรรทัดที่ ${i + 1} (${r.code}): เงินโอนต้องเลือกธนาคาร (บัญชีเงินฝาก) เพื่อให้ปรากฏใน statement`);
+      // บรรทัดเดิมที่เป็นเงินโอนไม่มีธนาคารอยู่แล้ว (ข้อมูลย้ายมา) และไม่ได้แก้ประเภท/ธนาคาร ไม่ขวางการบันทึกบรรทัดอื่น (เจ้าของ 15/12/2569 แก้เฉพาะ 03)
+      const old = r.id ? existing.find((e) => e.id === r.id) : undefined;
+      const untouched = old && old.kind === 'TRANSFER' && !old.bank_account_id;
+      if (r.kind === 'TRANSFER' && !r.bank_account_id && !untouched) throw badRequest(`บรรทัดที่ ${i + 1} (${r.code}): เงินโอนต้องเลือกธนาคาร (บัญชีเงินฝาก) เพื่อให้ปรากฏใน statement`);
     }
-    const existing = await db.selectFrom('md_payment_method as p').select(['p.id', 'p.code', sql<number>`(SELECT count(*) FROM doc_payment x WHERE x.payment_method_id = p.id AND x.deleted_at IS NULL)`.as('used')])
-      .where('p.company_id', '=', a.companyId).where('p.direction', '=', direction).where('p.deleted_at', 'is', null).execute();
     const keep = new Set(rows.map((r) => r.id).filter(Boolean));
     for (const r of rows) if (r.id && !existing.some((e) => e.id === r.id)) throw notFound('วิธีชำระ');
     const removed = existing.filter((e) => !keep.has(e.id));
