@@ -299,4 +299,65 @@ describe('HANDOFF 229: bank statement import + automatic reconciliation', () => 
     expect(again.body.imported).toBe(9);
     expect((await q1(sql<{ d: string }>`SELECT doc_no AS d FROM sys_activity_log WHERE company_id = ${co.A!} AND action = 'IMPORT' ORDER BY seq DESC LIMIT 1`)).d).toBe(`KB1 ${long}`.slice(0, 30));
   });
+
+  it('owner 15/12/2569: imported bank lines are listed per file or date range (not GL); a corrected file replaces old lines it no longer has; PDF rows import the same way', async () => {
+    const setup = async () => (await call('GET', `/api/v1/bank-statements/setup?bank_account_id=${ids.kb1}`)).body.imports as Array<{ id: string; file_name: string; lines: number; imported_count: number; source: string }>;
+    const imp = (await setup())[0]!;
+    expect(imp).toMatchObject({ lines: 9, imported_count: 9, source: 'EXCEL' });
+    const lines = async (qs: string) => (await call('GET', `/api/v1/bank-statements/lines?bank_account_id=${ids.kb1}&${qs}`)).body.rows as Array<{ txn_date: string; description: string; deposit: string; matched: boolean; vouchers: string | null; file_name: string; type_th: string }>;
+    const all = await lines(`import_id=${imp.id}`);
+    expect(all).toHaveLength(9);
+    const j1no = (await q1(sql<{ v: string }>`SELECT voucher_no AS v FROM gl_journal WHERE id = ${ids.j1!}`)).v;
+    expect(all[0]).toMatchObject({ txn_date: '2026-12-01', deposit: '50000.00', matched: true, vouchers: j1no, file_name: imp.file_name, type_th: 'ฝากเงินสด' });
+    expect((await lines(`import_id=${imp.id}&status=open`)).length).toBe(all.filter((x) => !x.matched).length);
+    expect((await lines('from=2026-12-02&to=2026-12-02')).map((x) => x.deposit)).toEqual(['120.00', '80.00', '45.50']);
+    expect((await lines('from=2026-12-01&to=2026-12-31&q=ดอกเบี้ย')).map((x) => x.deposit)).toEqual(['12.34']);
+
+    // แฟ้มแก้ไข: บรรทัดดอกเบี้ยเปลี่ยนรายละเอียด → รายการเดิม 1 รายการไม่มีในแฟ้มใหม่
+    const csv = readFileSync(join(FIX, 'bank-statement-test.csv'), 'utf8');
+    const fixed = csv.replace('ดอกเบี้ยเงินฝาก', 'ดอกเบี้ยเงินฝากออมทรัพย์');
+    const m = (await q1(sql<{ m: unknown }>`SELECT mapping AS m FROM fin_bank_template WHERE bank_account_id = ${ids.kb1!}`)).m;
+    const body = (text: string, name = 'แก้ไข.csv') => ({ bank_account_id: ids.kb1, file_name: name, data: Buffer.from(text).toString('base64'), mapping: m, period_from: '2026-12-01', period_to: '2026-12-31' });
+    const pre = (await call('POST', '/api/v1/bank-statements/preview', body(fixed))).body;
+    expect(pre.summary).toMatchObject({ count: 9, new_count: 1, duplicates: 8, stale: 1, stale_matched: 0 });
+    expect(pre.stale[0]).toMatchObject({ txn_date: '2026-12-31', description: 'ดอกเบี้ย ดอกเบี้ยเงินฝาก', deposit: '12.34', matched: false, file_name: imp.file_name });
+    const rep = await call('POST', '/api/v1/bank-statements/import', { ...body(fixed), mode: 'replace' });
+    expect(rep.status, JSON.stringify(rep.body)).toBe(200);
+    expect(rep.body).toMatchObject({ imported: 1, duplicates: 8, replaced: 1 });
+    const dec = await lines('from=2026-12-01&to=2026-12-31');
+    expect(dec).toHaveLength(9);
+    expect(dec.filter((x) => x.description.startsWith('ดอกเบี้ย')).map((x) => x.description)).toEqual(['ดอกเบี้ย ดอกเบี้ยเงินฝากออมทรัพย์']);
+    expect((await setup()).map((i) => [i.file_name, i.lines, i.imported_count])).toEqual([['แก้ไข.csv', 1, 1], [imp.file_name, 8, 9]]);
+    const log = await q1(sql<{ d: { mode: string; replaced_count: number } }>`SELECT detail AS d FROM sys_activity_log WHERE company_id = ${co.A!} AND action = 'IMPORT' ORDER BY seq DESC LIMIT 1`);
+    expect([log.d.mode, log.d.replaced_count]).toEqual(['replace', 1]);
+    // แฟ้มที่ไม่มีรายการเดิมที่จับคู่แล้ว (เงินฝาก 50,000 จับคู่กับใบสำคัญ) — แทนที่ไม่ได้จนกว่าจะยกเลิกการจับคู่
+    const changedMatched = fixed.replace('ฝากเงินสด,สาขาทดลอง', 'ฝากเงินสด,สาขาทดลอง 2');
+    expect((await call('POST', '/api/v1/bank-statements/preview', body(changedMatched))).body.summary).toMatchObject({ stale: 1, stale_matched: 1, new_count: 1 });
+    const no = await call('POST', '/api/v1/bank-statements/import', { ...body(changedMatched), mode: 'replace' });
+    expect(no.status).toBe(400);
+    expect(no.body.error.message).toMatch(new RegExp(`จับคู่กับใบสำคัญแล้ว \\(${j1no}\\) — ยกเลิกการจับคู่ก่อน`));
+    // ทุกรายการซ้ำแต่มีรายการเดิมที่หายไป → บอกให้เลือกแทนที่
+    const gone = fixed.replace(/^15\/12\/2569[^\n]*\n/m, '');
+    expect((await call('POST', '/api/v1/bank-statements/import', body(gone))).body.error.message).toMatch(/มีรายการเดิม 1 รายการที่ไม่มีในแฟ้มนี้ — เลือก "แฟ้มแก้ไข — แทนที่ของเดิม"/);
+
+    // PDF: หน้าจออ่านตารางในเครื่องแล้วส่งเป็นแถว — ตรวจ/นำเข้าแบบเดียวกัน · แฟ้ม PDF ดิบส่งมาตรงๆ = บอกวิธีแก้
+    const table = (await call('POST', '/api/v1/bank-statements/preview', body(fixed))).body.preview as string[][];
+    const extra = ['31/12/2569', '23:59', 'ค่าบริการ', 'SMS แจ้งเตือน\u0000', '10.00', '', '41,222.84', ''];
+    const rows = [...table.slice(0, -1), extra, table[table.length - 1]!];
+    const pdfPre = await call('POST', '/api/v1/bank-statements/preview', { bank_account_id: ids.kb1, file_name: 'statement.pdf', rows, mapping: m });
+    expect(pdfPre.status, JSON.stringify(pdfPre.body)).toBe(200);
+    expect(pdfPre.body.summary).toMatchObject({ count: 10, new_count: 1, duplicates: 9, balance_errors: 0, stale: 0 });
+    const pdfImp = await call('POST', '/api/v1/bank-statements/import', { bank_account_id: ids.kb1, file_name: 'statement.pdf', rows, mapping: m, period_from: '2026-12-01', period_to: '2026-12-31' });
+    expect(pdfImp.body).toMatchObject({ imported: 1, duplicates: 9, replaced: 0 });
+    expect((await setup())[0]).toMatchObject({ file_name: 'statement.pdf', source: 'PDF', lines: 1 });
+    const raw = await call('POST', '/api/v1/bank-statements/preview', { bank_account_id: ids.kb1, file_name: 'x.pdf', data: Buffer.from('%PDF-1.7\n...').toString('base64') });
+    expect(raw.body.error.message).toMatch(/แฟ้ม PDF — เลือกแฟ้มใหม่จากปุ่ม/);
+    expect((await call('POST', '/api/v1/bank-statements/preview', { bank_account_id: ids.kb1, file_name: 'x.csv' })).status).toBe(400);
+
+    // บริษัทอื่นดูรายการธนาคารของบริษัทนี้ไม่ได้
+    expect((await call('POST', '/api/v1/auth/select', { company_id: co.B, work_date: '2026-12-31' })).status).toBe(200);
+    expect((await call('GET', `/api/v1/bank-statements/lines?bank_account_id=${ids.kb1}&import_id=${imp.id}`)).status).toBe(404);
+    expect((await call('POST', '/api/v1/bank-statements/import', { ...body(fixed), mode: 'replace' })).status).toBe(404);
+    expect((await call('POST', '/api/v1/auth/select', { company_id: co.A, work_date: '2026-12-31' })).status).toBe(200);
+  });
 });

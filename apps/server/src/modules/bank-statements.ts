@@ -66,6 +66,7 @@ const money = (v: unknown) => d(v as string).toFixed(2);
 function readStatementFile(fileName: string, b64: string, sheet = 0): { sheets: string[]; sheet: number; rows: string[][] } {
   const buf = Buffer.from(b64.replace(/^data:[^,]*,/, ''), 'base64');
   if (!buf.length) throw badRequest('แฟ้มว่าง — เลือกแฟ้มใหม่');
+  if (buf.subarray(0, 5).toString('latin1') === '%PDF-') throw badRequest('แฟ้ม PDF — เลือกแฟ้มใหม่จากปุ่ม เลือกแฟ้มจากธนาคาร (ระบบอ่านตาราง PDF ให้ในเครื่อง)');
   const head = buf.subarray(0, 600).toString('latin1').replace(/^\xEF\xBB\xBF/, '').trimStart().toLowerCase();
   if (head.startsWith('<')) {
     let text = new TextDecoder('utf-8').decode(buf);
@@ -95,14 +96,18 @@ async function templateOf(db: Db, companyId: string, bankId: string) {
   return { id: t.id, mapping, header_signature: t.header_signature, match_days: Number(t.match_days), auto_accept: !!t.auto_accept };
 }
 
-const analyzeBody = z.object({
-  bank_account_id: uuid, file_name: z.string().trim().min(1).max(200), data: z.string().min(1), sheet: z.number().int().min(0).max(50).optional(),
+const analyzeBase = z.object({
+  bank_account_id: uuid, file_name: z.string().trim().min(1).max(200), data: z.string().min(1).optional(), sheet: z.number().int().min(0).max(50).optional(),
+  // แฟ้ม PDF: หน้าจออ่านตารางจาก PDF ในเครื่องผู้ใช้ (pdfjs) แล้วส่งเป็นแถว — ตรวจ/จับคู่คอลัมน์/นำเข้าแบบเดียวกับ Excel
+  rows: z.array(z.array(z.string().max(2000).transform((v) => v.replace(/\u0000/g, ''))).max(40)).max(MAX_ROWS).optional(),   // \u0000 จาก PDF บางแฟ้ม — PostgreSQL รับไม่ได้
   mapping: statementMappingSchema.optional(), period_from: isoDate.optional(), period_to: isoDate.optional(),
 });
+const hasFile = (b: { data?: string; rows?: string[][] }) => !!b.data || !!b.rows;
+const analyzeBody = analyzeBase.refine(hasFile, { message: 'เลือกแฟ้มจากธนาคารก่อน' });
 
 /** ตรวจแฟ้ม (ไม่บันทึก) — ใช้ทั้งหน้าตรวจและตอนนำเข้า (นำเข้าคำนวณใหม่ที่ server เสมอ) */
-async function analyze(db: Db, a: Ctx, bank: Bank, b: z.infer<typeof analyzeBody>) {
-  const file = readStatementFile(b.file_name, b.data, b.sheet ?? 0);
+async function analyze(db: Db, a: Ctx, bank: Bank, b: z.infer<typeof analyzeBase>) {
+  const file = b.rows ? { sheets: ['PDF'], sheet: 0, rows: b.rows } : readStatementFile(b.file_name, b.data!, b.sheet ?? 0);
   if (file.rows.length > MAX_ROWS) throw badRequest(`แฟ้มมี ${file.rows.length.toLocaleString()} แถว เกิน ${MAX_ROWS.toLocaleString()} แถว — ส่งออกจากธนาคารทีละเดือน`);
   const tpl = await templateOf(db, a.companyId, bank.id);
   const tplMatches = !!tpl?.mapping && !!tpl.header_signature && statementHeaderSignature(file.rows, tpl.mapping) === tpl.header_signature;
@@ -127,14 +132,34 @@ async function analyze(db: Db, a: Ctx, bank: Bank, b: z.infer<typeof analyzeBody
   });
   // ยอดคงเหลือ ณ วันสิ้นงวด (แถวสุดท้ายที่ไม่เกินวันถึงและมียอดคงเหลือ)
   const closingAtTo = to ? [...rows].reverse().find((r) => r.date <= to && r.balance !== null)?.balance ?? null : null;
+  // รายการเดิมในช่วงวันที่ของแฟ้มนี้ที่ไม่มีในแฟ้มนี้ (เจ้าของ 15/12/2569 "แก้แฟ้มแล้วนำเข้าอีกรอบ ระบบต้องแยกให้ชัด")
+  // นำเข้าแบบ "แฟ้มแก้ไข — แทนที่ของเดิม" = ลบรายการเหล่านี้ · แบบ "เพิ่ม" = คงไว้
+  const stale = prep.from && prep.to ? await staleLines(db, a.companyId, bank.id, prep.from, prep.to, new Set(hashes)) : [];
   return {
-    file, mapping, mapping_source: mappingSource, template: tpl, template_matches: tplMatches, parsed, prep, rows, period_from: from, period_to: to, closing_at_to: closingAtTo,
+    file, mapping, mapping_source: mappingSource, template: tpl, template_matches: tplMatches, parsed, prep, rows, period_from: from, period_to: to, closing_at_to: closingAtTo, stale,
     summary: {
+      stale: stale.length, stale_matched: stale.filter((s) => s.matched).length,
       count: rows.length, new_count: rows.filter((r) => !r.duplicate).length, duplicates: rows.filter((r) => r.duplicate).length, balance_errors: prep.balance_errors,
       out_of_period: rows.filter((r) => r.out_of_period).length, opening: prep.opening, closing: prep.closing, from: prep.from, to: prep.to,
       deposits: prep.deposits, withdrawals: prep.withdrawals, order: prep.order, errors: parsed.errors.length, skipped: parsed.skipped.length,
     },
   };
+}
+
+type StaleLine = { id: string; import_id: string; file_name: string; txn_date: string; txn_time: string | null; description: string; withdrawal: string; deposit: string; balance: string | null;
+  matched: boolean; vouchers: string | null };
+/** รายการธนาคารที่นำเข้าไว้แล้ว (ทุกแฟ้มของบัญชีนี้) ในช่วงวันที่ from–to ที่ไม่มีในแฟ้มใหม่ (เทียบ line_hash) */
+async function staleLines(db: Db, co: string, bankId: string, from: string, to: string, keep: Set<string>): Promise<StaleLine[]> {
+  const rows = (await sql<StaleLine & { line_hash: string }>`
+      SELECT s.id, s.import_id, i.file_name, s.txn_date::text AS txn_date, s.txn_time, s.description, s.withdrawal::text AS withdrawal, s.deposit::text AS deposit, s.balance::text AS balance, s.line_hash,
+             EXISTS (SELECT 1 FROM fin_bank_match_line ml WHERE ml.statement_line_id = s.id AND ml.deleted_at IS NULL) AS matched,
+             (SELECT string_agg(DISTINCT j.voucher_no, ', ') FROM fin_bank_match_line ml JOIN fin_bank_match_line g ON g.match_id = ml.match_id AND g.gl_line_id IS NOT NULL AND g.deleted_at IS NULL
+                JOIN gl_journal_line l ON l.id = g.gl_line_id JOIN gl_journal j ON j.id = l.journal_id
+               WHERE ml.statement_line_id = s.id AND ml.deleted_at IS NULL) AS vouchers
+        FROM fin_bank_statement_line s JOIN fin_bank_statement_import i ON i.id = s.import_id
+       WHERE s.company_id = ${co} AND s.bank_account_id = ${bankId} AND s.deleted_at IS NULL AND s.txn_date >= ${from} AND s.txn_date <= ${to}
+       ORDER BY s.txn_date, s.txn_time NULLS FIRST, s.import_id, s.line_no LIMIT 50000`.execute(db)).rows;
+  return rows.filter((r) => !keep.has(r.line_hash)).map(({ line_hash: _h, ...r }) => ({ ...r, matched: !!r.matched }));
 }
 
 /* ------------------------------------------------------------------ ข้อมูลสำหรับจับคู่ */
@@ -270,14 +295,45 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
       .select(['r.id', 'r.seq', 'r.contains', 'r.direction', 'r.amount_min', 'r.amount_max', 'r.txn_type', 'r.gl_account_id', 'g.account_no', 'g.name_th as account_name', 'r.group_daily', 'r.status', 'r.remark', 'r.bank_account_id', 'b.code as bank_code'])
       .where('r.company_id', '=', a.companyId).where('r.deleted_at', 'is', null).orderBy('r.seq').orderBy('r.created_at').execute();
     const imports = (await sql<{ id: string; file_name: string; period_from: string; period_to: string; row_count: number; imported_count: number; duplicate_count: number; balance_errors: number;
-        opening_balance: string | null; closing_balance: string | null; created_at: string; created_by_name: string | null; matched: number }>`
+        opening_balance: string | null; closing_balance: string | null; created_at: string; created_by_name: string | null; matched: number; lines: number; source: string }>`
         SELECT i.id, i.file_name, i.period_from::text AS period_from, i.period_to::text AS period_to, i.row_count, i.imported_count, i.duplicate_count, i.balance_errors,
                i.opening_balance::text AS opening_balance, i.closing_balance::text AS closing_balance, i.created_at::text AS created_at, u.display_name AS created_by_name,
-               (SELECT count(*)::int FROM fin_bank_statement_line s JOIN fin_bank_match_line ml ON ml.statement_line_id = s.id AND ml.deleted_at IS NULL WHERE s.import_id = i.id AND s.deleted_at IS NULL) AS matched
+               (SELECT count(*)::int FROM fin_bank_statement_line s JOIN fin_bank_match_line ml ON ml.statement_line_id = s.id AND ml.deleted_at IS NULL WHERE s.import_id = i.id AND s.deleted_at IS NULL) AS matched,
+               (SELECT count(*)::int FROM fin_bank_statement_line s WHERE s.import_id = i.id AND s.deleted_at IS NULL) AS lines, i.source
           FROM fin_bank_statement_import i LEFT JOIN sys_user u ON u.id = i.created_by
          WHERE i.company_id = ${a.companyId} AND i.bank_account_id = ${bank.id} AND i.deleted_at IS NULL ORDER BY i.period_to DESC, i.created_at DESC LIMIT 60`.execute(db)).rows;
     return { bank, template: tpl, match_days: tpl?.match_days ?? MATCH_DEFAULTS.window_days, auto_accept: tpl?.auto_accept ?? true,
       rules: rules.map((r) => ({ ...r, amount_min: r.amount_min === null ? null : money(r.amount_min), amount_max: r.amount_max === null ? null : money(r.amount_max) })), imports };
+  });
+
+  /**
+   * รายการจากธนาคารที่นำเข้าแล้ว (ข้อมูลตามแฟ้มธนาคาร — ไม่ใช่บัญชี GL) ดู/ส่งออก Excel ตรวจนอกโปรแกรม (เจ้าของ 15/12/2569)
+   * กรองตามแฟ้ม (ทั้งแฟ้ม ไม่สนวันที่) หรือช่วงวันที่ · สถานะจับคู่ · คำค้น
+   */
+  app.get('/api/v1/bank-statements/lines', async (req) => {
+    const a = requireCompany(req);
+    const q = parse(z.object({ bank_account_id: uuid, import_id: uuid.optional(), from: isoDate.optional(), to: isoDate.optional(), status: z.enum(['all', 'open', 'matched']).default('all'),
+      q: z.string().trim().max(100).optional() }), req.query);
+    const bank = await bankOf(db, a.companyId, q.bank_account_id);
+    const like = q.q ? `%${q.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
+    const rows = (await sql<{ id: string; import_id: string; file_name: string; txn_date: string; txn_time: string | null; description: string; counterparty: string | null; reference: string | null;
+        txn_type: string; withdrawal: string; deposit: string; balance: string | null; matched: boolean; vouchers: string | null; cleared_date: string | null }>`
+        SELECT s.id, s.import_id, i.file_name, s.txn_date::text AS txn_date, s.txn_time, s.description, s.counterparty, s.reference, s.txn_type,
+               s.withdrawal::text AS withdrawal, s.deposit::text AS deposit, s.balance::text AS balance, (m.id IS NOT NULL) AS matched, m.cleared_date::text AS cleared_date,
+               (SELECT string_agg(DISTINCT j.voucher_no, ', ') FROM fin_bank_match_line g JOIN gl_journal_line l ON l.id = g.gl_line_id JOIN gl_journal j ON j.id = l.journal_id
+                 WHERE g.match_id = m.id AND g.gl_line_id IS NOT NULL AND g.deleted_at IS NULL) AS vouchers
+          FROM fin_bank_statement_line s JOIN fin_bank_statement_import i ON i.id = s.import_id
+          LEFT JOIN fin_bank_match_line ml ON ml.statement_line_id = s.id AND ml.deleted_at IS NULL
+          LEFT JOIN fin_bank_match m ON m.id = ml.match_id AND m.deleted_at IS NULL
+         WHERE s.company_id = ${a.companyId} AND s.bank_account_id = ${bank.id} AND s.deleted_at IS NULL
+           ${q.import_id ? sql`AND s.import_id = ${q.import_id}` : sql``}
+           ${!q.import_id && q.from ? sql`AND s.txn_date >= ${q.from}` : sql``} ${!q.import_id && q.to ? sql`AND s.txn_date <= ${q.to}` : sql``}
+           ${q.status === 'open' ? sql`AND m.id IS NULL` : q.status === 'matched' ? sql`AND m.id IS NOT NULL` : sql``}
+           ${like ? sql`AND (s.description ILIKE ${like} OR s.counterparty ILIKE ${like} OR s.reference ILIKE ${like})` : sql``}
+         ORDER BY s.txn_date, s.txn_time NULLS FIRST, i.created_at, s.line_no LIMIT 20001`.execute(db)).rows;
+    const truncated = rows.length > 20000;
+    return { bank: { id: bank.id, code: bank.code, name: bank.name, account_number: bank.account_number }, truncated,
+      rows: rows.slice(0, 20000).map((r) => ({ ...r, matched: !!r.matched, type_th: bankTxnType(r.txn_type).th })) };
   });
 
   /** ตรวจแฟ้ม — ไม่บันทึกอะไร */
@@ -291,22 +347,39 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
       width: Math.min(30, Math.max(0, ...r.file.rows.slice(0, 60).map((x) => x.length))), total_rows: r.file.rows.length,
       mapping: r.mapping, mapping_source: r.mapping_source, template_matches: r.template_matches, has_template: !!r.template?.mapping,
       rows: r.rows.map(({ hash: _h, ...x }) => x), errors: r.parsed.errors, summary: r.summary, period_from: r.period_from, period_to: r.period_to, closing_at_to: r.closing_at_to,
+      stale: r.stale.slice(0, 2000).map(({ id: _i, import_id: _m, ...x }) => x),
     };
   });
 
   /** นำเข้า (ผู้ใช้ยืนยันแล้ว) — บันทึกเฉพาะรายการใหม่ ในทรานแซกชันเดียว */
   app.post('/api/v1/bank-statements/import', async (req) => {
     const a = requireCompany(req);
-    const b = parse(analyzeBody.extend({ mapping: statementMappingSchema, period_from: isoDate, period_to: isoDate, save_template: z.boolean().default(true) }), req.body);
+    const b = parse(analyzeBase.extend({ mapping: statementMappingSchema, period_from: isoDate, period_to: isoDate, save_template: z.boolean().default(true),
+      // add = เพิ่มเฉพาะรายการใหม่ (เดือนใหม่/ต่อท้าย) · replace = แฟ้มแก้ไข: ลบรายการเดิมในช่วงวันที่ของแฟ้มที่ไม่มีในแฟ้มนี้
+      mode: z.enum(['add', 'replace']).default('add') }).refine(hasFile, { message: 'เลือกแฟ้มจากธนาคารก่อน' }), req.body);
     if (b.period_from > b.period_to) throw badRequest('ช่วงวันที่ไม่ถูกต้อง — วันที่เริ่มต้องไม่เกินวันที่สิ้นสุด');
     const bank = await bankOf(db, a.companyId, b.bank_account_id);
     const r = await analyze(db, a, bank, b);
     if (r.parsed.errors.length) throw badRequest(`มีแถวที่อ่านไม่ได้ ${r.parsed.errors.length} แถว (เช่น แถว ${r.parsed.errors.slice(0, 5).map((e) => e.row).join(', ')}) — แก้การจับคู่คอลัมน์/รูปแบบวันที่ หรือแก้แฟ้ม แล้วตรวจใหม่`);
     if (!r.rows.length) throw badRequest('ไม่พบรายการในแฟ้ม — ตรวจแถวหัวตารางและคอลัมน์วันที่/จำนวนเงิน');
     const fresh = r.rows.filter((x) => !x.duplicate);
-    if (!fresh.length) throw badRequest(`ทุกรายการในแฟ้มนำเข้าแล้ว (ซ้ำ ${r.rows.length} รายการ) — ไม่มีรายการใหม่`);
+    const replace = b.mode === 'replace' ? r.stale : [];
+    if (!fresh.length && !replace.length) throw badRequest(`ทุกรายการในแฟ้มนำเข้าแล้ว (ซ้ำ ${r.rows.length} รายการ) — ไม่มีรายการใหม่${r.stale.length ? ` · มีรายการเดิม ${r.stale.length} รายการที่ไม่มีในแฟ้มนี้ — เลือก "แฟ้มแก้ไข — แทนที่ของเดิม" ถ้าต้องการลบ` : ''}`);
+    const usedOld = replace.filter((x) => x.matched);
+    if (usedOld.length) throw badRequest(`รายการเดิมที่จะถูกแทนที่ ${usedOld.length} รายการจับคู่กับใบสำคัญแล้ว (${[...new Set(usedOld.map((x) => x.vouchers).filter(Boolean))].slice(0, 5).join(', ')}) — ยกเลิกการจับคู่ก่อน (แท็บ จับคู่แล้ว) แล้วนำเข้าใหม่`);
     return db.transaction().execute(async (tx) => {
-      const imp = await tx.insertInto('fin_bank_statement_import').values({ company_id: a.companyId, bank_account_id: bank.id, file_name: b.file_name, source: 'EXCEL', period_from: b.period_from, period_to: b.period_to,
+      // แฟ้มแก้ไข: ลบ (soft) รายการเดิมที่ไม่มีในแฟ้มนี้ · แฟ้มเดิมที่ไม่เหลือรายการ = ลบแฟ้มนั้นด้วย
+      if (replace.length) {
+        const ids = replace.map((x) => x.id);
+        for (let i = 0; i < ids.length; i += 1000) {
+          await tx.updateTable('fin_bank_statement_line').set({ deleted_at: sql`now()` as never, updated_by: a.userId }).where('company_id', '=', a.companyId).where('id', 'in', ids.slice(i, i + 1000)).where('deleted_at', 'is', null).execute();
+        }
+        for (const impId of [...new Set(replace.map((x) => x.import_id))]) {
+          const left = (await sql<{ n: number }>`SELECT count(*)::int AS n FROM fin_bank_statement_line WHERE import_id = ${impId} AND company_id = ${a.companyId} AND deleted_at IS NULL`.execute(tx)).rows[0]!.n;
+          if (!left) await tx.updateTable('fin_bank_statement_import').set({ deleted_at: sql`now()` as never, updated_by: a.userId }).where('id', '=', impId).where('company_id', '=', a.companyId).execute();
+        }
+      }
+      const imp = await tx.insertInto('fin_bank_statement_import').values({ company_id: a.companyId, bank_account_id: bank.id, file_name: b.file_name, source: b.rows ? 'PDF' : 'EXCEL', period_from: b.period_from, period_to: b.period_to,
         row_count: r.rows.length, imported_count: fresh.length, duplicate_count: r.rows.length - fresh.length, balance_errors: r.prep.balance_errors, opening_balance: r.prep.opening, closing_balance: r.prep.closing,
         mapping: JSON.stringify(r.mapping), created_by: a.userId, updated_by: a.userId }).returning('id').executeTakeFirstOrThrow();
       for (let i = 0; i < fresh.length; i += 500) {
@@ -342,10 +415,11 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
         }
       }
       await logActivity(tx, a, { module: 'BK', action: 'IMPORT', docNo: logNo(`${bank.code} ${b.file_name}`), table: 'fin_bank_statement_import', rowId: imp.id,
-        detail: { file: b.file_name, period: [b.period_from, b.period_to], rows: r.rows.length, imported: fresh.length, duplicates: r.rows.length - fresh.length, balance_errors: r.prep.balance_errors } });
+        detail: { file: b.file_name, source: b.rows ? 'PDF' : 'EXCEL', mode: b.mode, period: [b.period_from, b.period_to], rows: r.rows.length, imported: fresh.length, duplicates: r.rows.length - fresh.length, balance_errors: r.prep.balance_errors,
+          replaced_count: replace.length, replaced: replace.slice(0, 200).map((x) => ({ date: x.txn_date, description: x.description.slice(0, 80), withdrawal: x.withdrawal, deposit: x.deposit, file: x.file_name })) } });
       const autoOn = r.template?.auto_accept ?? true;
       const auto = autoOn ? await autoMatch(tx, a, bank, b.period_from, b.period_to) : 0;
-      return { import_id: imp.id, imported: fresh.length, duplicates: r.rows.length - fresh.length, balance_errors: r.prep.balance_errors, auto_matched: auto, template_saved: templateSaved, statement_saved: statementSaved };
+      return { import_id: imp.id, imported: fresh.length, duplicates: r.rows.length - fresh.length, replaced: replace.length, balance_errors: r.prep.balance_errors, auto_matched: auto, template_saved: templateSaved, statement_saved: statementSaved };
     });
   });
 

@@ -1221,11 +1221,15 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.getByRole('tab', { name: /รายงานกระทบยอด/ }).click();
     await page.waitForSelector('.bsr-report table');
     if (!(await page.getByText('ยอดตามธนาคารที่ควรเป็น').count())) throw new Error('report rows missing');
+    // เจ้าของ 15/12/2569: แท็บรายการจากธนาคาร (แฟ้ม) — ข้อมูลตามแฟ้มที่นำเข้า ไม่ใช่ GL · ส่งออก Excel ได้
+    await page.getByRole('tab', { name: /รายการจากธนาคาร \(แฟ้ม\)/ }).click();
+    await page.getByText('ข้อมูลตามแฟ้มธนาคารที่นำเข้า — ไม่ใช่บัญชี (GL)').waitFor();
+    await page.getByRole('tab', { name: /แฟ้มที่นำเข้า/ }).click();
     await page.keyboard.press('Insert');
-    await page.waitForSelector('.modal[aria-label="นำเข้า Bank statement (Excel / CSV)"]');
+    await page.waitForSelector('.modal[aria-label="นำเข้า Bank statement (Excel / CSV / PDF)"]');
     await shot('15zd-229-bank-statement');
     await page.keyboard.press('Escape');
-    await page.waitForSelector('.modal[aria-label="นำเข้า Bank statement (Excel / CSV)"]', { state: 'detached' });
+    await page.waitForSelector('.modal[aria-label="นำเข้า Bank statement (Excel / CSV / PDF)"]', { state: 'detached' });
     await page.getByRole('tab', { name: /ติ๊กเอง/ }).click();
     await page.waitForSelector('.head-grid');
   });

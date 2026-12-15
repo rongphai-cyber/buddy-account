@@ -29,7 +29,7 @@ export function BankReconPage() {
     <div className="page" data-tone="finance">
       <PageHead eyebrow="ธนาคาร" title="กระทบยอดเงินฝากธนาคาร"
         lead={tab === 'statement'
-          ? 'นำเข้า Bank statement (Excel/CSV) แล้วให้ระบบจับคู่กับรายการในบัญชี — ยอดตรง วันที่ห่างได้ ±3 วัน · รวม KShop/แม่มณี/wallet รายวัน · หนึ่งยอดเข้า = หลายใบเสร็จ · ผู้ใช้ยืนยันก่อนเสมอ'
+          ? 'นำเข้า Bank statement (Excel/CSV/PDF) แล้วให้ระบบจับคู่กับรายการในบัญชี — ยอดตรง วันที่ห่างได้ ±3 วัน · รวม KShop/แม่มณี/wallet รายวัน · หนึ่งยอดเข้า = หลายใบเสร็จ · ผู้ใช้ยืนยันก่อนเสมอ'
           : 'ป้อนยอดตามใบแจ้งยอด (Bank statement) แล้วติ๊กรายการที่ธนาคารแสดงแล้ว — ยอดตามบัญชี − เงินฝากระหว่างทาง + รายการจ่ายที่ธนาคารยังไม่ตัด ต้องเท่ายอดตามใบแจ้งยอด (ผลต่าง 0)'} />
       <div className="toolbar no-print">
         <label>บัญชีเงินฝาก <select value={cur} onChange={(e) => setBank(e.target.value)} aria-label="บัญชีเงินฝาก">{banks.data?.filter((b) => b.status === 'A').map((b) => <option key={b.id} value={b.id}>{b.code} {b.name}</option>)}</select></label>

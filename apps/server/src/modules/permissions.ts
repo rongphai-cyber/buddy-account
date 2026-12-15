@@ -575,7 +575,7 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/bank-statements/setup': M('FI.BK.REC', 'read'), 'POST /api/v1/bank-statements/preview': M('FI.BK.REC', 'edit'), 'POST /api/v1/bank-statements/import': M('FI.BK.REC', 'edit'),
   'DELETE /api/v1/bank-statements/imports/:id': M('FI.BK.REC', 'delete'), 'GET /api/v1/bank-statements/recon': M('FI.BK.REC', 'read'),
   'POST /api/v1/bank-statements/auto-match': M('FI.BK.REC', 'edit'), 'POST /api/v1/bank-statements/match': M('FI.BK.REC', 'edit'), 'POST /api/v1/bank-statements/matches/:id/unmatch': M('FI.BK.REC', 'edit'),
-  'PUT /api/v1/bank-statements/lines/:id': M('FI.BK.REC', 'edit'), 'GET /api/v1/bank-statements/lines/:id/suggest': M('FI.BK.REC', 'read'),
+  'GET /api/v1/bank-statements/lines': M('FI.BK.REC', 'read'), 'PUT /api/v1/bank-statements/lines/:id': M('FI.BK.REC', 'edit'), 'GET /api/v1/bank-statements/lines/:id/suggest': M('FI.BK.REC', 'read'),
   'POST /api/v1/bank-statements/rules': M('FI.BK.REC', 'edit'), 'PUT /api/v1/bank-statements/rules/:id': M('FI.BK.REC', 'edit'), 'DELETE /api/v1/bank-statements/rules/:id': M('FI.BK.REC', 'edit'),
   'PUT /api/v1/bank-statements/settings': M('FI.BK.REC', 'edit'),
   // ค่าคอมมิชชั่น (HANDOFF 230): แบบ SA.COMS · คำนวณ/รอบ/ค้างจ่าย SA.COM (รายการแบบใช้ในหน้าพนักงานขาย = ค้นหา)

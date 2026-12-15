@@ -4,10 +4,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { addMonths, BANK_TXN_TYPES, bankTxnType, d, endOfMonth, formatDate, MATCH_CONFIDENCE_TH, MATCH_KIND_TH, type MatchConfidence, type StatementMapping, type XlsxCell, type XlsxOutSheet, type YearSystem } from '@buddy/core';
 import { api } from '../../api';
 import { useCan, useSession } from '../../session';
-import { Confirm, cx, DateInput, DateText, ErrorBox, Field, KeyHints, Modal, Money, MoneyInput, navKey, Pill, Tabs, toast, toastError, useHotkeys, useYearSystem } from '../../ui';
+import { Confirm, cx, DateInput, DateText, ErrorBox, Field, InfoTip, KeyHints, Modal, Money, MoneyInput, navKey, Pill, Tabs, toast, toastError, useHotkeys, useYearSystem } from '../../ui';
 import { readBase64 } from '../tools/TradeImport';
 import { downloadXlsx, ExcelButton } from '../../components/ExcelExport';
 import { AccountCell } from '../../components/AccountCell';
+import { PdfPasswordError, readStatementPdf } from '../../pdfStatement';
 
 /**
  * กระทบยอดอัตโนมัติจาก Bank statement (HANDOFF 229 · เจ้าของ 01/12/2569 ระยะที่ 1 Excel/CSV)
@@ -29,7 +30,7 @@ type Recon = { bank: { id: string; code: string; name: string; account_number: s
 type Rule = { id: string; seq: number; contains: string | null; direction: 'D' | 'W' | null; amount_min: string | null; amount_max: string | null; txn_type: string; gl_account_id: string | null;
   account_no: string | null; account_name: string | null; group_daily: boolean; status: string; remark: string | null; bank_account_id: string | null; bank_code: string | null };
 type Imp = { id: string; file_name: string; period_from: string; period_to: string; row_count: number; imported_count: number; duplicate_count: number; balance_errors: number;
-  opening_balance: string | null; closing_balance: string | null; created_at: string; created_by_name: string | null; matched: number };
+  opening_balance: string | null; closing_balance: string | null; created_at: string; created_by_name: string | null; matched: number; lines: number; source: string };
 type Setup = { template: { mapping: StatementMapping | null } | null; match_days: number; auto_accept: boolean; rules: Rule[]; imports: Imp[] };
 
 const CONF_TONE: Record<MatchConfidence, 'n' | 'c' | 'd'> = { high: 'n', medium: 'c', low: 'd' };
@@ -64,6 +65,7 @@ export function BankStatementRecon({ bank }: { bank: string }) {
   const [q, setQ] = useState('');
   const [typeF, setTypeF] = useState('');
   const [showOld, setShowOld] = useState(false);
+  const [linesImp, setLinesImp] = useState('');
   // ผลกระทบยอดคำนวณเมื่อเปิดหน้า และเมื่อกด 🔄 ปรับปรุงการกระทบยอด (เจ้าของ 04/12/2569 "เพื่อไม่ให้โปรแกรมทำงานช้า ให้มีปุ่มเพื่อ Update การ reconcile ใหม่เอง")
   // เปลี่ยนวันที่ในช่อง / แก้กฎและค่าการจับคู่ = ยังไม่คำนวณ · จับคู่/ยกเลิกการจับคู่ = ย้ายรายการบนจอทันที (ไม่คำนวณทั้งชุดใหม่) · ◀ ▶ นำเข้าแฟ้ม จับคู่อัตโนมัติ = คำนวณใหม่
   const [applied, setApplied] = useState({ from, to, carry, n: 0 });
@@ -197,6 +199,7 @@ export function BankStatementRecon({ bank }: { bank: string }) {
     { key: 'proposals', label: 'คู่ที่ระบบเสนอ', badge: x?.proposals.length || undefined },
     { key: 'matched', label: 'จับคู่แล้ว', badge: x?.matched.length || undefined },
     { key: 'report', label: 'รายงานกระทบยอด' },
+    { key: 'lines', label: 'รายการจากธนาคาร (แฟ้ม)' },
     { key: 'imports', label: 'แฟ้มที่นำเข้า', badge: setup.data?.imports.length || undefined },
   ];
   return (
@@ -208,7 +211,7 @@ export function BankStatementRecon({ bank }: { bank: string }) {
         <label title="รายการก่อนวันนี้ถือว่ากระทบแล้ว (ค่าเริ่มต้น = วันเริ่มของใบแจ้งยอดแรกที่นำเข้า หรือต้นปีบัญชี)">รายการค้างตั้งแต่ <DateInput value={carry || x?.carry_from || ''} onChange={setCarry} /></label>
         <button className={cx(dirty && 'primary')} disabled={!bank || r.isFetching} onClick={() => update()} title="คำนวณผลกระทบยอดใหม่ตามช่วงวันที่ กฎ และค่าการจับคู่ล่าสุด (Alt+U)">
           {r.isFetching ? '⏳ กำลังคำนวณ…' : '🔄 ปรับปรุงการกระทบยอด'} <kbd>Alt+U</kbd></button>
-        {can('edit') && <button className="primary" disabled={!bank} onClick={() => setUpload(true)} title="นำเข้าแฟ้ม Excel/CSV จากธนาคาร (Insert)">⬆ นำเข้า Bank statement <kbd>Ins</kbd></button>}
+        {can('edit') && <button className="primary" disabled={!bank} onClick={() => setUpload(true)} title="นำเข้าแฟ้ม Excel/CSV/PDF จากธนาคาร (Insert)">⬆ นำเข้า Bank statement <kbd>Ins</kbd></button>}
         {can('edit') && <button disabled={!x || busy || rangeDirty} onClick={() => void autoMatch()} title={rangeDirty ? 'ช่วงวันที่เปลี่ยนแล้ว — กด 🔄 ปรับปรุงการกระทบยอด ก่อน' : 'ยืนยันคู่ที่ยอดตรง 1:1 ไม่มีตัวเลือกอื่น หรือเลขที่เช็คตรง'}>⚡ จับคู่อัตโนมัติ</button>}
         <button disabled={!bank} onClick={() => setSettings(true)} title="กฎจัดประเภทรายการ · จำนวนวันที่ห่างกันได้ — แก้แล้วกด 🔄 ปรับปรุงการกระทบยอด">⚙ กฎและค่าการจับคู่</button>
         <button disabled={!x || r.isFetching || !can('print')} onClick={exportAll} title={can('print') ? 'ส่งออกทุกแท็บเป็นแฟ้ม Excel: สรุปกระทบยอด · ธนาคารยังไม่จับคู่ · บัญชียังไม่จับคู่ · คู่ที่ระบบเสนอ · จับคู่แล้ว' : 'ไม่มีสิทธิ์พิมพ์ของเมนูนี้ — ขอสิทธิ์จากผู้ดูแลระบบ'}>📊 ส่งออก Excel (ทุกแท็บ)</button>
@@ -341,17 +344,22 @@ export function BankStatementRecon({ bank }: { bank: string }) {
 
       {view === 'report' && x && rep && <ReconReport x={x} />}
 
+      {view === 'lines' && bank && <StatementLines bank={bank} imports={setup.data?.imports ?? []} imp={linesImp} setImp={setLinesImp} from={from} to={to} />}
+
       {view === 'imports' && <div className="table-wrap">
+        <p className="muted small">นำเข้าแฟ้มเดิมอีกครั้ง: รายการที่เหมือนเดิมทุกช่องข้ามให้ · แฟ้มที่แก้แล้ว เลือก "แฟ้มแก้ไข — แทนที่ของเดิม" ตอนนำเข้า รายการเดิมที่ไม่มีในแฟ้มใหม่จะถูกลบ · คลิกแถวเพื่อกระทบยอดช่วงนั้น · ปุ่ม ดูรายการ = รายการธนาคารของแฟ้มนั้น</p>
         <table className="grid">
           <thead><tr><th>แฟ้ม</th><th style={{ width: 200 }}>ช่วงวันที่</th><th className="r">รายการ</th><th className="r">ซ้ำ (ข้าม)</th><th className="r">ยอดไม่ต่อเนื่อง</th><th className="r">ยอดคงเหลือ</th><th>นำเข้าเมื่อ</th><th /></tr></thead>
           <tbody>
             {(setup.data?.imports ?? []).map((i) => (
               <tr key={i.id} className="row-open" tabIndex={0} onClick={() => openPeriod(i)}
                 onKeyDown={(e) => e.key === 'Enter' && openPeriod(i)} title="คลิกเพื่อกระทบยอดช่วงนี้">
-                <td>{i.file_name}</td><td><DateText v={i.period_from} /> – <DateText v={i.period_to} /></td><td className="r">{i.imported_count.toLocaleString()}</td><td className="r">{i.duplicate_count || ''}</td>
+                <td>{i.file_name}{i.source === 'PDF' && <span className="muted small"> · PDF</span>}</td><td><DateText v={i.period_from} /> – <DateText v={i.period_to} /></td>
+                <td className="r">{i.lines.toLocaleString()}{i.lines < i.imported_count && <div className="muted small" title="รายการที่ถูกแทนที่ด้วยแฟ้มแก้ไขที่นำเข้าภายหลัง">แทนที่แล้ว {(i.imported_count - i.lines).toLocaleString()}</div>}</td><td className="r">{i.duplicate_count || ''}</td>
                 <td className={cx('r', i.balance_errors > 0 && 'bad')}>{i.balance_errors || ''}</td><td className="r"><Money v={i.closing_balance} /></td>
                 <td><DateText v={i.created_at} /> {i.created_by_name}</td>
-                <td>{can('delete') && <button className="small danger" onClick={(e) => { e.stopPropagation(); setDelImp(i); }} title={i.matched ? `มีรายการที่จับคู่แล้ว ${i.matched} รายการ — ยกเลิกการจับคู่ก่อน` : 'ลบแฟ้มนี้และรายการที่นำเข้า'}>ลบ</button>}</td>
+                <td style={{ whiteSpace: 'nowrap' }}><button className="small" onClick={(e) => { e.stopPropagation(); setLinesImp(i.id); setView('lines'); }} title="ดูรายการธนาคารทุกบรรทัดของแฟ้มนี้ · ส่งออก Excel ได้">ดูรายการ</button>{' '}
+                  {can('delete') && <button className="small danger" onClick={(e) => { e.stopPropagation(); setDelImp(i); }} title={i.matched ? `มีรายการที่จับคู่แล้ว ${i.matched} รายการ — ยกเลิกการจับคู่ก่อน` : 'ลบแฟ้มนี้และรายการที่นำเข้า'}>ลบ</button>}</td>
               </tr>
             ))}
             {!setup.data?.imports.length && <tr><td colSpan={8} className="empty">ยังไม่เคยนำเข้าแฟ้มของบัญชีนี้</td></tr>}
@@ -493,16 +501,95 @@ function ReconReport({ x }: { x: Recon }) {
   );
 }
 
+/* ------------------------------------------------------------------ รายการจากธนาคาร (ข้อมูลตามแฟ้มที่นำเข้า — ไม่ใช่บัญชี GL) */
+type SLine = { id: string; import_id: string; file_name: string; txn_date: string; txn_time: string | null; description: string; counterparty: string | null; reference: string | null;
+  txn_type: string; type_th: string; withdrawal: string; deposit: string; balance: string | null; matched: boolean; vouchers: string | null; cleared_date: string | null };
+/**
+ * เจ้าของ 15/12/2569 "ข้อมูลที่นำเข้า (Bank statement) ต้องดูได้จากไหน หรือ Export ตรงไหนเพื่อมาตรวจสอบ · แยกให้ชัดเจนอันไหนที่นำเข้ามาเทียบ และอันไหนคือ GL ของระบบ"
+ * ทั้งแฟ้ม (เลือกแฟ้ม) หรือตามช่วงวันที่ด้านบน · สถานะจับคู่ · ค้นหา · ส่งออก Excel
+ */
+function StatementLines({ bank, imports, imp, setImp, from, to }: { bank: string; imports: Imp[]; imp: string; setImp: (v: string) => void; from: string; to: string }) {
+  const { me } = useSession();
+  const can = useCan('FI.BK.REC');
+  const ys = useYearSystem();
+  const [status, setStatus] = useState<'all' | 'open' | 'matched'>('all');
+  const [q, setQ] = useState('');
+  const [qq, setQq] = useState('');
+  useEffect(() => { const t = window.setTimeout(() => setQq(q.trim()), 300); return () => window.clearTimeout(t); }, [q]);
+  const r = useQuery({ queryKey: ['bank-stmt-lines', bank, imp, imp ? '' : from, imp ? '' : to, status, qq], placeholderData: (p) => p,
+    queryFn: () => api.get<{ bank: Recon['bank']; rows: SLine[]; truncated: boolean }>('/api/v1/bank-statements/lines', { bank_account_id: bank, ...(imp ? { import_id: imp } : { from, to }), status, ...(qq ? { q: qq } : {}) }) });
+  const rows = r.data?.rows ?? [];
+  const tot = rows.reduce((t, x) => ({ dep: t.dep.plus(d(x.deposit)), wd: t.wd.plus(d(x.withdrawal)) }), { dep: d(0), wd: d(0) });
+  const file = imports.find((i) => i.id === imp);
+  const scope = file ? `แฟ้ม ${file.file_name} (${formatDate(file.period_from, ys)} – ${formatDate(file.period_to, ys)})` : `วันที่ ${formatDate(from, ys)} – ${formatDate(to, ys)}`;
+  const exportXlsx = () => {
+    const x = r.data;
+    if (!x) return;
+    const M = (v: string | null, blankZero = false): XlsxCell => (v === null || (blankZero && d(v).isZero()) ? null : { v: null, dec: d(v).toFixed(2) });
+    const B = (v: string): XlsxCell => ({ v, bold: true });
+    const top: XlsxCell[][] = [[B(me?.company?.name_th ?? '')], [B('รายการจากธนาคาร (ตามแฟ้ม Bank statement ที่นำเข้า — ไม่ใช่บัญชี GL)')],
+      [`บัญชี ${x.bank.code} ${x.bank.name}${x.bank.account_number ? ` เลขที่ ${x.bank.account_number}` : ''} · ${scope}${status !== 'all' ? ` · ${status === 'open' ? 'ยังไม่จับคู่' : 'จับคู่แล้ว'}` : ''}${qq ? ` · ค้นหา "${qq}"` : ''}`], []];
+    const head = ['วันที่', 'เวลา', 'รายการ (ตามธนาคาร)', 'ผู้โอน/ผู้รับ', 'อ้างอิง', 'ประเภท', 'ถอน/เงินออก', 'ฝาก/เงินเข้า', 'ยอดคงเหลือ', 'จับคู่กับใบสำคัญ', 'แฟ้ม'].map(B);
+    const body: XlsxCell[][] = x.rows.map((s) => [formatDate(s.txn_date, ys), s.txn_time ?? '', s.description, s.counterparty ?? '', s.reference ?? '', s.type_th, M(s.withdrawal, true), M(s.deposit, true), M(s.balance), s.vouchers ?? '', s.file_name]);
+    body.push([B(`รวม ${x.rows.length.toLocaleString()} รายการ`), null, null, null, null, null, { v: null, dec: tot.wd.toFixed(2), bold: true }, { v: null, dec: tot.dep.toFixed(2), bold: true }, null, null, null]);
+    downloadXlsx(`รายการจากธนาคาร ${x.bank.code} ${file ? file.file_name : `${formatDate(from, ys)}-${formatDate(to, ys)}`}`.replace(/\//g, '.'),
+      [{ name: 'รายการจากธนาคาร', rows: [...top, head, ...body], widths: [12, 8, 44, 26, 16, 20, 15, 15, 15, 22, 30], freeze: top.length + 1 }]);
+  };
+  return (
+    <>
+      <div className="notebox no-print"><b>ข้อมูลตามแฟ้มธนาคารที่นำเข้า — ไม่ใช่บัญชี (GL)</b> · ฝั่งบัญชีที่ลงไว้ดูที่ สมุดเงินฝาก หรือ รายละเอียดบัญชีเงินฝาก › ดูรายการ · แท็บนี้ไว้ตรวจว่าแฟ้มที่นำเข้าครบและถูกต้อง</div>
+      <div className="toolbar no-print">
+        <select value={imp} onChange={(e) => setImp(e.target.value)} aria-label="แฟ้ม" style={{ maxWidth: 360 }}>
+          <option value="">ทุกแฟ้ม — ตามช่วงวันที่ด้านบน</option>
+          {imports.map((i) => <option key={i.id} value={i.id}>{i.file_name} ({formatDate(i.period_from, ys)} – {formatDate(i.period_to, ys)})</option>)}
+        </select>
+        <select value={status} onChange={(e) => setStatus(e.target.value as 'all' | 'open' | 'matched')} aria-label="สถานะจับคู่"><option value="all">ทุกสถานะ</option><option value="open">ยังไม่จับคู่</option><option value="matched">จับคู่แล้ว</option></select>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหา รายการ ผู้โอน อ้างอิง" aria-label="ค้นหา" style={{ minWidth: 200 }} />
+        <button disabled={!rows.length || !can('print')} onClick={exportXlsx} title={can('print') ? 'ส่งออกรายการที่แสดงเป็นแฟ้ม Excel' : 'ไม่มีสิทธิ์พิมพ์ของเมนูนี้ — ขอสิทธิ์จากผู้ดูแลระบบ'}>📊 ส่งออก Excel</button>
+        {r.isFetching && <span className="muted">กำลังโหลด…</span>}
+      </div>
+      <ErrorBox error={r.error} />
+      <p className="muted small">{scope} · {rows.length.toLocaleString()} รายการ · เงินเข้า <Money v={tot.dep.toFixed(2)} /> · เงินออก <Money v={tot.wd.toFixed(2)} />{r.data?.truncated && <span className="bad"> · แสดง 20,000 รายการแรก — เลือกช่วงวันที่ให้สั้นลง</span>}</p>
+      <div className="table-wrap" style={{ maxHeight: 'calc(60vh / var(--ui-zoom, 1))' }}>
+        <table className="grid">
+          <thead><tr><th style={{ width: 100 }}>วันที่</th><th>รายการ (ตามธนาคาร)</th><th style={{ width: 150 }}>ประเภท</th><th className="r">ถอน/เงินออก</th><th className="r">ฝาก/เงินเข้า</th><th className="r">ยอดคงเหลือ</th><th style={{ width: 150 }}>จับคู่กับใบสำคัญ</th>{!imp && <th>แฟ้ม</th>}</tr></thead>
+          <tbody>
+            {rows.slice(0, 3000).map((s) => (
+              <tr key={s.id}>
+                <td><DateText v={s.txn_date} />{s.txn_time && <div className="muted small">{s.txn_time}</div>}</td>
+                <td><span data-no-i18n>{s.description}</span>{(s.counterparty || s.reference) && <div className="muted small" data-no-i18n>{[s.counterparty, s.reference].filter(Boolean).join(' · ')}</div>}</td>
+                <td>{s.type_th}</td><td className="r"><Money v={s.withdrawal} blankZero /></td><td className="r"><Money v={s.deposit} blankZero /></td><td className="r"><Money v={s.balance} /></td>
+                <td>{s.matched ? <span className="mono small">{s.vouchers || 'จับคู่แล้ว'}</span> : <span className="muted small">ยังไม่จับคู่</span>}</td>
+                {!imp && <td className="muted small" data-no-i18n>{s.file_name}</td>}
+              </tr>
+            ))}
+            {rows.length > 3000 && <tr><td colSpan={8} className="muted">แสดง 3,000 รายการแรกบนจอ — ส่งออก Excel เพื่อดูทั้งหมด {rows.length.toLocaleString()} รายการ</td></tr>}
+            {!rows.length && !r.isFetching && <tr><td colSpan={8} className="empty">ไม่มีรายการจากธนาคาร{imp ? 'ในแฟ้มนี้' : 'ในช่วงวันที่นี้'} — นำเข้า Bank statement (Insert)</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ นำเข้าแฟ้ม: เลือกแฟ้ม → จับคู่คอลัมน์ → ตรวจ → ยืนยัน */
 type PreviewRow = { row: number; date: string; time: string | null; description: string; reference: string | null; counterparty: string | null; withdrawal: string; deposit: string; balance: string | null;
   type: string; type_th: string; type_source: string; group_daily: boolean; check: boolean | null; expected: string | null; duplicate: boolean; out_of_period: boolean };
 type Preview = { sheets: string[]; sheet: number; preview: string[][]; width: number; total_rows: number; mapping: StatementMapping; mapping_source: 'given' | 'template' | 'guess'; template_matches: boolean; has_template: boolean;
   rows: PreviewRow[]; errors: Array<{ row: number; message: string }>; summary: { count: number; new_count: number; duplicates: number; balance_errors: number; out_of_period: number; opening: string | null;
-    closing: string | null; from: string | null; to: string | null; deposits: string; withdrawals: string; order: 'asc' | 'desc'; errors: number; skipped: number }; period_from: string | null; period_to: string | null; closing_at_to: string | null };
+    closing: string | null; from: string | null; to: string | null; deposits: string; withdrawals: string; order: 'asc' | 'desc'; errors: number; skipped: number; stale: number; stale_matched: number };
+  period_from: string | null; period_to: string | null; closing_at_to: string | null; stale: StaleRow[] };
+/** รายการเดิม (นำเข้าไว้แล้ว) ในช่วงวันที่ของแฟ้มนี้ ที่ไม่มีในแฟ้มนี้ */
+type StaleRow = { file_name: string; txn_date: string; txn_time: string | null; description: string; withdrawal: string; deposit: string; balance: string | null; matched: boolean; vouchers: string | null };
+/** แฟ้มที่เลือก: Excel/CSV ส่งทั้งแฟ้ม · PDF อ่านตารางในเครื่องแล้วส่งเป็นแถว */
+type PickedFile = { name: string; data?: string; rows?: string[][]; pdf?: { pages: number; header_found: boolean; dated_rows: number } };
 const colName = (i: number) => (i >= 26 ? String.fromCharCode(64 + Math.floor(i / 26)) : '') + String.fromCharCode(65 + (i % 26));
 
 function UploadWizard({ bank, hasTemplate, onClose, onDone }: { bank: string; hasTemplate: boolean; onClose: () => void; onDone: (p: { from: string; to: string; proposals: boolean }) => void }) {
-  const [file, setFile] = useState<{ name: string; data: string } | null>(null);
+  const [file, setFile] = useState<PickedFile | null>(null);
+  const [mode, setMode] = useState<'add' | 'replace' | null>(null);
+  const [pwFile, setPwFile] = useState<{ f: File; wrong: boolean } | null>(null);
+  const [pw, setPw] = useState('');
   const [p, setP] = useState<Preview | null>(null);
   const [m, setM] = useState<StatementMapping | null>(null);
   const [sheet, setSheet] = useState(0);
@@ -517,18 +604,34 @@ function UploadWizard({ bank, hasTemplate, onClose, onDone }: { bank: string; ha
     if (!f) return;
     setBusy(true); setErr(null);
     try {
-      const res = await api.post<Preview>('/api/v1/bank-statements/preview', { bank_account_id: bank, file_name: f.name, data: f.data, sheet: sh, ...(mapping ? { mapping } : {}), ...(from ? { period_from: from } : {}), ...(to ? { period_to: to } : {}) });
+      const res = await api.post<Preview>('/api/v1/bank-statements/preview', { bank_account_id: bank, file_name: f.name, ...(f.rows ? { rows: f.rows } : { data: f.data, sheet: sh }), ...(mapping ? { mapping } : {}), ...(from ? { period_from: from } : {}), ...(to ? { period_to: to } : {}) });
       setP(res); setM(res.mapping);
+      if (!res.summary.stale) setMode(null);
       // ช่วงวันที่ค่าเริ่มต้น: รายการทั้งแฟ้มอยู่ในเดือนเดียว = ทั้งเดือน (ใบแจ้งยอดรายเดือน) · ข้ามเดือน = วันแรก–วันสุดท้ายของรายการ
       const oneMonth = !!res.period_from && !!res.period_to && res.period_from.slice(0, 7) === res.period_to.slice(0, 7);
       if (!from && res.period_from) setPf(oneMonth ? `${res.period_from.slice(0, 7)}-01` : res.period_from);
       if (!to && res.period_to) setPt(oneMonth ? endOfMonth(res.period_to) : res.period_to);
     } catch (e) { setErr(e); } finally { setBusy(false); }
   };
-  const pick = async (f: File | undefined) => {
+  const pick = async (f: File | undefined, password?: string) => {
     if (!f) return;
-    setP(null); setM(null); setPf(''); setPt(''); setSheet(0);
-    try { const v = { name: f.name, data: await readBase64(f) }; setFile(v); await run(v, null, 0, '', ''); } catch (e) { setErr(e); }
+    setP(null); setM(null); setPf(''); setPt(''); setSheet(0); setMode(null); setErr(null);
+    try {
+      let v: PickedFile;
+      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+        setBusy(true);
+        try {
+          const t = await readStatementPdf(f, password);
+          setPwFile(null); setPw('');
+          if (t.text_items < 20 || !t.dated_rows) throw new Error('อ่านรายการจาก PDF นี้ไม่พบ — แฟ้มอาจเป็นภาพสแกน (ไม่มีตัวอักษรในแฟ้ม) · ดาวน์โหลดใบแจ้งยอด PDF จากเว็บ/แอปธนาคารใหม่ หรือส่งออกเป็น Excel/CSV');
+          v = { name: f.name, rows: t.rows, pdf: { pages: t.pages, header_found: t.header_found, dated_rows: t.dated_rows } };
+        } catch (e) {
+          if (e instanceof PdfPasswordError) { setPwFile({ f, wrong: e.wrong }); setFile(null); return; }
+          throw e;
+        } finally { setBusy(false); }
+      } else v = { name: f.name, data: await readBase64(f) };
+      setFile(v); await run(v, null, 0, '', '');
+    } catch (e) { setErr(e); }
   };
   // เปลี่ยนการจับคู่คอลัมน์ → ตรวจใหม่ (รอพิมพ์เสร็จ)
   const change = (patch: Partial<StatementMapping>) => { if (!m) return; const next = { ...m, ...patch }; setM(next); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => void run(file, next), 350); };
@@ -536,14 +639,16 @@ function UploadWizard({ bank, hasTemplate, onClose, onDone }: { bank: string; ha
     if (!file || !m || !p || busy) return;
     setBusy(true); setErr(null);
     try {
-      const res = await api.post<{ imported: number; duplicates: number; auto_matched: number; statement_saved: boolean }>('/api/v1/bank-statements/import', { bank_account_id: bank, file_name: file.name, data: file.data, sheet, mapping: m, period_from: pf, period_to: pt, save_template: keep });
-      toast(`นำเข้า ${res.imported} รายการ${res.duplicates ? ` (ข้ามรายการซ้ำ ${res.duplicates})` : ''}${res.auto_matched ? ` · จับคู่อัตโนมัติ ${res.auto_matched} คู่` : ''}`);
+      const res = await api.post<{ imported: number; duplicates: number; replaced: number; auto_matched: number; statement_saved: boolean }>('/api/v1/bank-statements/import', { bank_account_id: bank, file_name: file.name,
+        ...(file.rows ? { rows: file.rows } : { data: file.data, sheet }), mapping: m, period_from: pf, period_to: pt, save_template: keep, mode: mode ?? 'add' });
+      toast(`นำเข้า ${res.imported} รายการ${res.duplicates ? ` (ข้ามรายการซ้ำ ${res.duplicates})` : ''}${res.replaced ? ` · ลบรายการเดิมที่ไม่มีในแฟ้มนี้ ${res.replaced} รายการ` : ''}${res.auto_matched ? ` · จับคู่อัตโนมัติ ${res.auto_matched} คู่` : ''}`);
       onDone({ from: pf, to: pt, proposals: true });
     } catch (e) { setErr(e); setAskBal(false); } finally { setBusy(false); }
   };
-  const ready = !!p && !p.errors.length && p.summary.new_count > 0 && !!pf && !!pt;
+  const staleN = p?.summary.stale ?? 0;
+  const ready = !!p && !p.errors.length && !!pf && !!pt && (!staleN || mode !== null) && (p.summary.new_count > 0 || (mode === 'replace' && staleN > 0 && !p.summary.stale_matched));
   const tryImport = () => { if (!ready) return; if (p!.summary.balance_errors) setAskBal(true); else void doImport(); };
-  useHotkeys({ F9: ready ? tryImport : undefined }, [ready, p, m, pf, pt, keep]);
+  useHotkeys({ F9: ready ? tryImport : undefined }, [ready, p, m, pf, pt, keep, mode]);
   const cols = Array.from({ length: Math.max(1, p?.width ?? 0) }, (_, i) => i);
   const head = p && m && m.header_row >= 0 ? p.preview[m.header_row] ?? [] : [];
   const colOpt = (i: number) => `${colName(i)}${head[i] ? ` · ${head[i]}` : ''}`;
@@ -552,16 +657,24 @@ function UploadWizard({ bank, hasTemplate, onClose, onDone }: { bank: string; ha
       {!req && <option value="">— ไม่มี —</option>}{cols.map((i) => <option key={i} value={i}>{colOpt(i)}</option>)}</select></Field>);
   const rows = (p?.rows ?? []).filter((r) => show === 'all' || r.check === false || r.duplicate || r.out_of_period);
   return (
-    <Modal title="นำเข้า Bank statement (Excel / CSV)" size="wide" onClose={onClose}
-      footer={<><button onClick={onClose}>ปิด <kbd>Esc</kbd></button><button className="primary" disabled={!ready || busy} onClick={tryImport}>นำเข้า {p ? `${p.summary.new_count.toLocaleString()} รายการ` : ''} <kbd>F9</kbd></button></>}>
+    <Modal title="นำเข้า Bank statement (Excel / CSV / PDF)" size="wide" onClose={onClose}
+      footer={<><button onClick={onClose}>ปิด <kbd>Esc</kbd></button><button className="primary" disabled={!ready || busy} onClick={tryImport}
+        title={staleN && mode === null ? 'เลือกก่อนว่าแฟ้มนี้เป็นแฟ้มแก้ไข หรือเพิ่มรายการใหม่' : undefined}>นำเข้า {p ? `${p.summary.new_count.toLocaleString()} รายการ` : ''}{mode === 'replace' && staleN ? ` · ลบเดิม ${staleN.toLocaleString()}` : ''} <kbd>F9</kbd></button></>}>
       <div onKeyDown={(e) => navKey(e)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div className="toolbar">
-          <label className="btn primary-soft">📂 เลือกแฟ้มจากธนาคาร (.xlsx / .xls / .csv)…<input type="file" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
-          {file && <span className="muted">{file.name}{p ? ` · ${p.total_rows.toLocaleString()} แถว` : ''}</span>}
+          <label className="btn primary-soft">📂 เลือกแฟ้มจากธนาคาร (.xlsx / .xls / .csv / .pdf)…<input type="file" accept=".xlsx,.xls,.csv,.txt,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
+          {file && <span className="muted">{file.name}{file.pdf ? ` · PDF ${file.pdf.pages} หน้า` : ''}{p ? ` · ${p.total_rows.toLocaleString()} แถว` : ''}</span>}
           {p && p.sheets.length > 1 && <label>แผ่นงาน <select value={sheet} onChange={(e) => { const s = Number(e.target.value); setSheet(s); void run(file, null, s); }}>{p.sheets.map((s, i) => <option key={i} value={i}>{s}</option>)}</select></label>}
           {busy && <span className="muted">กำลังตรวจแฟ้ม…</span>}
         </div>
-        {!file && <p className="muted">ส่งออกรายการเคลื่อนไหวจากเว็บ/แอปธนาคารเป็น Excel หรือ CSV แล้วเลือกแฟ้ม — ระบบอ่านให้ก่อน ยังไม่บันทึกจนกว่าจะกด นำเข้า{hasTemplate ? ' · บัญชีนี้มีรูปแบบคอลัมน์ที่จำไว้แล้ว ใช้ให้อัตโนมัติเมื่อหัวตารางตรงกัน' : ''}</p>}
+        {!file && !pwFile && <p className="muted">ส่งออกรายการเคลื่อนไหวจากเว็บ/แอปธนาคารเป็น Excel หรือ CSV หรือใช้ใบแจ้งยอด PDF ที่ดาวน์โหลดจากธนาคาร แล้วเลือกแฟ้ม — ระบบอ่านให้ก่อน ยังไม่บันทึกจนกว่าจะกด นำเข้า · PDF อ่านในเครื่องนี้ ไม่ส่งแฟ้มออกไป{hasTemplate ? ' · บัญชีนี้มีรูปแบบคอลัมน์ที่จำไว้แล้ว ใช้ให้อัตโนมัติเมื่อหัวตารางตรงกัน' : ''}</p>}
+        {pwFile && <div className="notebox warn" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <span>{pwFile.wrong ? 'รหัสผ่านไม่ถูกต้อง — พิมพ์ใหม่' : `แฟ้ม ${pwFile.f.name} ล็อกรหัสผ่าน (ธนาคารมักใช้วันเกิดหรือเลขประจำตัว) — พิมพ์รหัสผ่านของแฟ้ม`}</span>
+          <input type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && pw) { e.preventDefault(); e.stopPropagation(); void pick(pwFile.f, pw); } }} aria-label="รหัสผ่านแฟ้ม PDF" autoComplete="off" style={{ width: 200 }} />
+          <button className="primary" disabled={!pw || busy} onClick={() => void pick(pwFile.f, pw)}>เปิดแฟ้ม</button>
+          <span className="muted small">รหัสผ่านใช้เปิดแฟ้มในเครื่องนี้เท่านั้น ไม่บันทึกและไม่ส่งไปที่ใด</span>
+        </div>}
+        {file?.pdf && !file.pdf.header_found && <p className="warn small">⚠ หาแถวหัวตารางใน PDF ไม่พบ — คอลัมน์อาจเหลื่อมกัน ตรวจการจับคู่คอลัมน์และยอดคงเหลือให้ดี หรือใช้แฟ้ม Excel/CSV จากธนาคาร</p>}
         <ErrorBox error={err} />
         {p && m && <>
           <p className="small">{p.mapping_source === 'template' ? <Pill tone="n">ใช้รูปแบบคอลัมน์ที่จำไว้ของบัญชีนี้</Pill> : p.mapping_source === 'guess' ? <Pill tone="c">ระบบเดาคอลัมน์จากหัวตาราง — ตรวจให้ถูกก่อนนำเข้า</Pill> : <Pill tone="m">ตามที่เลือก</Pill>}</p>
@@ -600,6 +713,22 @@ function UploadWizard({ bank, hasTemplate, onClose, onDone }: { bank: string; ha
           </div>
           {!!p.errors.length && <div className="errbox" role="alert"><b>อ่านไม่ได้ {p.errors.length} แถว — แก้การจับคู่คอลัมน์/รูปแบบวันที่ หรือแก้แฟ้ม</b><ul>{p.errors.slice(0, 8).map((e) => <li key={e.row}>แถว {e.row}: {e.message}</li>)}</ul></div>}
           {p.summary.order === 'desc' && <p className="muted small">แฟ้มเรียงจากใหม่ไปเก่า — ระบบเรียงตามวันที่ให้แล้ว</p>}
+          {staleN > 0 && <fieldset className="bsr-replace" data-testid="bsr-replace">
+            <legend>มีรายการที่นำเข้าไว้แล้ว {staleN.toLocaleString()} รายการ ในช่วงวันที่ของแฟ้มนี้ แต่ไม่มีในแฟ้มนี้ — เลือกก่อนนำเข้า</legend>
+            <label className="inline chk"><input type="radio" name="bsr-mode" checked={mode === 'replace'} disabled={p.summary.stale_matched > 0} onChange={() => setMode('replace')} />
+              <span><b>แฟ้มแก้ไข — แทนที่ของเดิม</b> · ลบรายการเดิม {staleN.toLocaleString()} รายการด้านล่าง (เช่น แฟ้มเดิมผิดแล้วแก้ใหม่) · รายการที่เหมือนเดิมและคู่ที่จับไว้คงอยู่
+                {p.summary.stale_matched > 0 && <span className="bad"> — ทำไม่ได้: มี {p.summary.stale_matched} รายการจับคู่กับใบสำคัญแล้ว ยกเลิกการจับคู่ก่อน (แท็บ จับคู่แล้ว)</span>}</span></label>
+            <label className="inline chk"><input type="radio" name="bsr-mode" checked={mode === 'add'} onChange={() => setMode('add')} />
+              <span><b>เพิ่มเฉพาะรายการใหม่</b> · รายการเดิมคงไว้ทั้งหมด (เช่น แฟ้มนี้เป็นอีกแฟ้มของช่วงเดียวกัน)</span></label>
+            <details>
+              <summary>ดูรายการเดิมที่ไม่มีในแฟ้มนี้ ({staleN.toLocaleString()})</summary>
+              <div className="table-wrap" style={{ maxHeight: 220 }}>
+                <table className="grid small"><thead><tr><th>วันที่</th><th>รายการ (ตามธนาคาร)</th><th className="r">ถอน</th><th className="r">ฝาก</th><th className="r">คงเหลือ</th><th>จากแฟ้ม</th><th>จับคู่กับ</th></tr></thead>
+                  <tbody>{p.stale.slice(0, 500).map((s, i) => <tr key={i}><td><DateText v={s.txn_date} /></td><td data-no-i18n>{s.description}</td><td className="r"><Money v={s.withdrawal} blankZero /></td><td className="r"><Money v={s.deposit} blankZero /></td>
+                    <td className="r"><Money v={s.balance} /></td><td className="muted" data-no-i18n>{s.file_name}</td><td>{s.matched ? <span className="bad mono">{s.vouchers || 'จับคู่แล้ว'}</span> : ''}</td></tr>)}</tbody></table>
+              </div>
+            </details>
+          </fieldset>}
           <div className="toolbar">
             <label>ช่วงวันที่ของใบแจ้งยอด <DateInput value={pf} onChange={(v) => { setPf(v); void run(file, m, sheet, v, pt); }} /></label>
             <label>ถึง <DateInput value={pt} onChange={(v) => { setPt(v); void run(file, m, sheet, pf, v); }} /></label>
@@ -679,7 +808,9 @@ function RulesDialog({ bank, setup, onClose, onChanged, onUpdate }: { bank: stri
           {can('edit') && <button className="primary" onClick={() => void saveSettings()}>บันทึกค่าการจับคู่</button>}
         </div>
       </fieldset>
-      <div className="toolbar"><b>กฎของบริษัท</b><span className="muted small">ตรวจตามลำดับ กฎแรกที่ตรงใช้ก่อนคำทั่วไป</span>{can('edit') && <button onClick={() => setEdit({ seq: 100, status: 'A', txn_type: 'OTHER', group_daily: false })}>+ เพิ่มกฎ <kbd>Ins</kbd></button>}</div>
+      <div className="toolbar"><b>กฎของบริษัท</b><span className="muted small">ตรวจตามลำดับ กฎแรกที่ตรงใช้ก่อนคำทั่วไป</span><InfoTip text={RULE_HELP} label="กฎใช้ทำอะไร" />
+        {can('edit') && <button onClick={() => setEdit({ seq: 100, status: 'A', txn_type: 'OTHER', group_daily: false })}>+ เพิ่มกฎ <kbd>Ins</kbd></button>}
+        {can('edit') && <button onClick={() => setEdit(DAILY_SALES_RULE(bank))} title="กฎสำเร็จรูป: เงินเข้าทีละรายการ (โอน/QR/พร้อมเพย์) รวมเป็นยอดของวัน แล้วจับคู่กับยอดขายรวมที่ลงบัญชีวันนั้น — ตรวจคำในรายการให้ตรงกับธนาคารก่อนบันทึก">+ กฎสำเร็จรูป: รวมยอดขายรายวัน</button>}</div>
       <div className="table-wrap">
         <table className="grid">
           <thead><tr><th className="r">ลำดับ</th><th>ข้อความในรายการ</th><th>เงินเข้า/ออก</th><th>ช่วงยอด</th><th>ประเภท</th><th>บัญชีที่เสนอ</th><th>บัญชีเงินฝาก</th><th>สถานะ</th></tr></thead>
@@ -702,6 +833,14 @@ function RulesDialog({ bank, setup, onClose, onChanged, onUpdate }: { bank: stri
     </Modal>
   );
 }
+
+/** คำอธิบายกฎ (ⓘ) — เจ้าของ 15/12/2569 "การเพิ่มกฎจับคู่ของแต่ละบริษัทไม่เหมือนกัน ให้เพิ่มได้ และต้องอธิบายตรงไหนอย่างไร" */
+const RULE_HELP = 'กฎบอกระบบว่ารายการธนาคารแบบไหนเป็นประเภทอะไร และจับคู่อย่างไร — ระบบอ่านคำในรายการ (เช่น K SHOP, ค่าธรรมเนียม) ตรวจกฎตามลำดับ กฎแรกที่ตรงใช้ก่อน ถ้าไม่ตรงกฎใดใช้คำทั่วไป · '
+  + 'ใช้กฎเมื่อธนาคารเขียนรายการแบบเฉพาะของบริษัท เช่น โอนจากเครื่อง EDC ของร้าน หรืออยากให้ปุ่มเสนอใบสำคัญใช้บัญชีที่กำหนด · แก้กฎแล้วกด 🔄 ปรับปรุงการกระทบยอด';
+const DAILY_HELP = 'รวมยอดรายวันก่อนจับคู่: ใช้เมื่อบัญชีบันทึกยอดขายเป็นยอดรวมของวัน แต่เงินเข้าธนาคารทีละรายการ (เช่น ร้านอาหารรับโอน/QR ทั้งวัน แล้วลงบัญชีขายวันละใบ) — '
+  + 'ระบบรวมเงินเข้าของวันเดียวกันที่ตรงกฎนี้ เช่น 5 ธ.ค. เข้า 12 รายการ รวม 18,450.00 แล้วเสนอจับคู่กับยอดที่ลงบัญชีวันที่ 5 ธ.ค. 18,450.00 (วันที่ห่างได้ตามค่าการจับคู่) · คู่แบบนี้ต้องติ๊กยืนยันเองเสมอ · '
+  + 'ยอดรวมไม่เท่ากัน = ยังไม่จับคู่ ตรวจว่ามีรายการที่ไม่ใช่ยอดขายปนอยู่ (ใช้ ยอดตั้งแต่/ยอดไม่เกิน หรือคำในรายการกรองออก)';
+const DAILY_SALES_RULE = (bank: string): Partial<Rule> => ({ seq: 50, status: 'A', contains: 'รับโอน|โอนเข้า|พร้อมเพย์|PROMPTPAY|QR|K SHOP|แม่มณี|TRANSFER IN', direction: 'D', txn_type: 'QR', group_daily: true, bank_account_id: bank });
 
 function RuleForm({ bank, rule, title, onClose, onSaved }: { bank: string; rule: Partial<Rule>; title: string; onClose: () => void; onSaved: () => void }) {
   const [v, setV] = useState<Partial<Rule>>({ ...rule, bank_account_id: rule.id ? rule.bank_account_id ?? null : rule.bank_account_id ?? null });
@@ -734,7 +873,9 @@ function RuleForm({ bank, rule, title, onClose, onSaved }: { bank: string; rule:
         <Field label="ลำดับ" hint="น้อยตรวจก่อน"><input type="number" min={0} value={v.seq ?? 100} onChange={(e) => set({ seq: Number(e.target.value) })} /></Field>
         <Field label="สถานะ"><select value={v.status ?? 'A'} onChange={(e) => set({ status: e.target.value })}><option value="A">ใช้</option><option value="I">เลิกใช้</option></select></Field>
       </div>
-      <label className="inline chk"><input type="checkbox" checked={!!v.group_daily} onChange={(e) => set({ group_daily: e.target.checked })} /> รวมยอดรายวันก่อนจับคู่ (บัญชีบันทึกเป็นยอดรวมของวัน)</label>
+      <div><label className="inline chk"><input type="checkbox" checked={!!v.group_daily} onChange={(e) => set({ group_daily: e.target.checked })} /> รวมยอดรายวันก่อนจับคู่ (บัญชีบันทึกเป็นยอดรวมของวัน)</label>
+        <InfoTip text={DAILY_HELP} label="รวมยอดรายวันคืออะไร" /></div>
+      {!!v.group_daily && <p className="muted small">ตัวอย่าง: เงินเข้า 12 รายการของวันที่ 5 รวม 18,450.00 → ระบบเสนอคู่กับยอดขายที่ลงบัญชีวันที่ 5 ยอด 18,450.00 ให้ติ๊กยืนยัน</p>}
       <label className="inline chk"><input type="checkbox" checked={apply} onChange={(e) => setApply(e.target.checked)} /> จัดประเภทรายการที่นำเข้าแล้วใหม่ตามกฎ (ไม่ทับรายการที่ผู้ใช้เลือกเอง)</label>
     </Modal>
   );

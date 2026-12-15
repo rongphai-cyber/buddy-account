@@ -61,6 +61,7 @@ export * from './list-sort.js';
 export * from './list-export.js';
 export * from './presence.js';
 export * from './bank-statement.js';
+export * from './bank-pdf.js';
 export * from './commission.js';
 export * from './party-identity.js';
 export * from './tax-filing.js';
