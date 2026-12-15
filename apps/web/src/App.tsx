@@ -115,9 +115,18 @@ import { ProviderOnlinePage } from './pages/provider/OnlineUsers';
 /** หน้าในศูนย์ผู้ให้บริการที่มีเมนูของตัวเอง — ลิงก์ "ลูกค้าทั้งหมด" (/provider) ไม่ติดสถานะเลือก */
 const ownProviderPage = (p: string) => p.startsWith('/provider/actions') || p.startsWith('/provider/staff') || p.startsWith('/provider/online');
 
-export const TONE: Record<string, string> = { PU: 'purchase', SA: 'sales', FI: 'finance', 'FI.BK': 'bank', TX: 'tax', IC: 'inventory', GL: 'gl', RP: 'reports', SET: 'setup', OT: 'home' };
-/** ไอคอนเมนูหลัก (แทนตัวเลขปุ่มลัดเดิม — เห็นได้แม้ย่อแถบเมนู) */
-const ICON: Record<string, string> = { PU: '🛒', SA: '🏷️', FI: '💰', 'FI.BK': '🏦', TX: '🧾', IC: '📦', GL: '📒', RP: '📊', SET: '⚙️', OT: '🧰' };
+export const TONE: Record<string, string> = { PU: 'purchase', SA: 'sales', FI: 'finance', 'FI.BK': 'bank', TX: 'tax', IC: 'inventory', GL: 'gl', PAY: 'payroll', RP: 'reports', SET: 'setup', OT: 'home' };
+/**
+ * ไอคอนเมนูหลัก — ชุดไอคอน WTS ของเจ้าของ (15/12/2569 · apps/web/public/icons/menu/*.webp 128px โปร่งใส)
+ * ความหมายเดียวกันใช้ไอคอนเดียวกันทุกโปรแกรม WTS (docs/18) · เมนูที่ยังไม่มีไอคอนในชุด (ศูนย์ผู้ให้บริการ) ใช้สัญลักษณ์แทนจนกว่าเจ้าของส่งไอคอนมา
+ */
+const ICON: Record<string, string> = { PU: 'purchases', SA: 'sales', FI: 'finance', 'FI.BK': 'bank', TX: 'tax', IC: 'inventory', GL: 'accounting', PAY: 'payroll', RP: 'reports', SET: 'system-setup', OT: 'others' };
+const ICON_FALLBACK: Record<string, string> = { PV: '🛎️' };
+/** ไอคอนในกล่องสีพาสเทลของเมนู · alt ว่าง (ชื่อเมนูอยู่ที่ aria-label ของปุ่ม) */
+function MenuIcon({ name, fallback = '•' }: { name?: string; fallback?: string }) {
+  if (!name) return <span className="hot" aria-hidden="true">{fallback}</span>;
+  return <span className="hot ico" aria-hidden="true"><img src={`/icons/menu/${name}.webp`} alt="" width={128} height={128} decoding="async" draggable={false} /></span>;
+}
 const PHASE_TH: Record<string, string> = { P0: 'ฐานระบบ', P1: 'บัญชีแยกประเภท', P2: 'แฟ้มหลัก', P3: 'ซื้อ ขาย ภาษี', P4: 'ธนาคาร สินค้า', P5: 'รายงาน', P6: 'ผู้ดูแลระบบ', P7: 'ต่อยอด' };
 
 export function App() {
@@ -252,12 +261,12 @@ function Shell() {
       </header>
       <nav className="sidebar" aria-label="เมนูหลัก">
         <button className="mini-btn" onClick={() => { if (mini) { userWide.current = true; autoMini.current = false; } setMini((x) => !x); }} title={mini ? 'ขยายเมนู' : 'ย่อเมนู'}>{mini ? '»' : '«'}</button>
-        <button className="menu-search-btn" onClick={() => setSearch(true)} title="ค้นหาเมนู (Ctrl+K)"><span className="hot">🔍</span><span className="lbl">ค้นหาเมนู</span><kbd className="lbl">Ctrl+K</kbd></button>
-        <NavLink to="/" end className={({ isActive }) => cx('menu-home', isActive && 'on')} data-tone="home" title="หน้าแรก (Alt+H)"><span className="hot">🏠</span><span className="lbl">หน้าแรก</span></NavLink>
+        <button className="menu-search-btn" onClick={() => setSearch(true)} title="ค้นหาเมนู (Ctrl+K)" aria-label="ค้นหาเมนู (Ctrl+K)"><MenuIcon name="search" /><span className="lbl">ค้นหาเมนู</span><kbd className="lbl">Ctrl+K</kbd></button>
+        <NavLink to="/" end className={({ isActive }) => cx('menu-home', isActive && 'on')} data-tone="home" title="หน้าแรก (Alt+H)" aria-label="หน้าแรก"><MenuIcon name="home" /><span className="lbl">หน้าแรก</span></NavLink>
         {MENU.filter((g) => canSee(g, me)).map((g) => (
           <div key={g.code} id={`menu-${g.code}`} className={cx('menu', open === g.code && 'open')} data-tone={TONE[g.code]}>
-            <button className="menu-head" onClick={() => { setOpen(open === g.code ? null : g.code); if (mini) { userWide.current = true; autoMini.current = false; } setMini(false); }} aria-expanded={open === g.code} title={g.label}>
-              <span className="hot">{ICON[g.code] ?? '•'}</span><span className="lbl">{g.label}</span>
+            <button className="menu-head" onClick={() => { setOpen(open === g.code ? null : g.code); if (mini) { userWide.current = true; autoMini.current = false; } setMini(false); }} aria-expanded={open === g.code} title={g.label} aria-label={g.label}>
+              <MenuIcon name={ICON[g.code]} fallback={ICON_FALLBACK[g.code]} /><span className="lbl">{g.label}</span>
             </button>
             {open === g.code && !mini && <div className="sub">{g.children!.filter((it) => canSee(it, me)).map((it) => <MenuEntry key={it.code} it={it} me={me} />)}</div>}
           </div>

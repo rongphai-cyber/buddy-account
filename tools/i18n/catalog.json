@@ -5892,6 +5892,17 @@
 ]
 },
 {
+"th": "หน้าแรก",
+"n": 6,
+"files": [
+"apps/web/src/App.tsx",
+"apps/web/src/help.tsx",
+"apps/web/src/components/MenuSearch.tsx",
+"apps/web/src/pages/provider/ProviderActions.tsx",
+"packages/core/src/presence.ts"
+]
+},
+{
 "th": "หมายเลขเครื่อง",
 "n": 6,
 "files": [
@@ -7060,17 +7071,6 @@
 "apps/web/src/pages/inventory/Counts.tsx",
 "apps/web/src/pages/items/Items.tsx",
 "packages/core/src/help/inventory.ts"
-]
-},
-{
-"th": "หน้าแรก",
-"n": 5,
-"files": [
-"apps/web/src/App.tsx",
-"apps/web/src/help.tsx",
-"apps/web/src/components/MenuSearch.tsx",
-"apps/web/src/pages/provider/ProviderActions.tsx",
-"packages/core/src/presence.ts"
 ]
 },
 {
@@ -14759,6 +14759,13 @@
 "files": [
 "apps/web/src/pages/items/Items.tsx",
 "apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "ค้นหาเมนู (Ctrl+K)",
+"n": 2,
+"files": [
+"apps/web/src/App.tsx"
 ]
 },
 {
@@ -39529,13 +39536,6 @@
 "n": 1,
 "files": [
 "packages/core/src/help/gl.ts"
-]
-},
-{
-"th": "ค้นหาเมนู (Ctrl+K)",
-"n": 1,
-"files": [
-"apps/web/src/App.tsx"
 ]
 },
 {
