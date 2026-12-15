@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
 import {
-  addDays, BANK_TXN_TYPE_CODES, bankReconSummary, bankTxnType, classifyBankLine, d, formatDate, guessStatementMapping, htmlTableRows, mapStatementRows, MATCH_DEFAULTS,
+  addDays, BANK_TXN_TYPE_CODES, bankReconCarried, bankReconSummary, bankTxnType, classifyBankLine, d, formatDate, guessStatementMapping, htmlTableRows, mapStatementRows, MATCH_DEFAULTS,
   prepareStatement, proposeMatches, statementHeaderSignature, ZERO, type BankRule, type MatchBookLine, type MatchProposal, type MatchStmtLine, type StatementMapping,
 } from '@buddy/core';
 import type { Db } from '../db.js';
@@ -513,6 +513,9 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
     const chart = await loadChart(db, a.companyId);
     const t = (await leafTotals(db, a.companyId, chart, fyStart, q.to)).get(bank.gl_account_id);
     const bookBal = t ? closingOf(t) : ZERO;
+    // ยอดตามบัญชี ณ ต้นงวด (ยอดยกมาถึงวันก่อนวันเริ่มงวด) — ใช้แยกผลต่างยกมา/ของงวดนี้
+    const tOpen = (await leafTotals(db, a.companyId, chart, q.from, q.to)).get(bank.gl_account_id);
+    const bookOpen = tOpen ? tOpen.opening : ZERO;
     const inTransit = bookOnly.reduce((s, b) => s.plus(d(b.debit)), ZERO), outstanding = bookOnly.reduce((s, b) => s.plus(d(b.credit)), ZERO);
     const bankDep = bankOnly.reduce((s, x) => s.plus(d(x.deposit)), ZERO), bankWd = bankOnly.reduce((s, x) => s.plus(d(x.withdrawal)), ZERO);
     const matchDiff = [...matchInfo.values()].filter((m) => !d(m.difference).isZero() && m.cleared_date >= carry && m.cleared_date <= q.to && maxVoucher(m) <= q.to)
@@ -523,6 +526,17 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
         WHERE s.company_id = ${a.companyId} AND s.bank_account_id = ${bank.id} AND s.deleted_at IS NULL AND s.balance IS NOT NULL AND s.txn_date <= ${q.to}
         ORDER BY s.txn_date DESC, s.txn_time DESC NULLS LAST, s.created_at DESC, s.line_no DESC LIMIT 1`.execute(db)).rows[0] ?? null;
     const statementBalance = keyed ? money(keyed.closing_balance) : lastFile ? money(lastFile.balance) : null;
+    // ยอดธนาคาร ณ ต้นงวด: ที่ป้อนไว้ ณ วันก่อนวันเริ่มงวด หรือคงเหลือของรายการสุดท้ายก่อนงวด หรือ (ไม่มีรายการก่อนงวด) คงเหลือของรายการแรกในงวดย้อนกลับ
+    const dayBefore = addDays(q.from, -1);
+    const keyedOpen = await db.selectFrom('fin_bank_statement').select(['closing_balance']).where('company_id', '=', a.companyId).where('bank_account_id', '=', bank.id).where('statement_date', '=', dayBefore).where('deleted_at', 'is', null).executeTakeFirst();
+    const beforeLine = (await sql<{ balance: string }>`SELECT s.balance::text AS balance FROM fin_bank_statement_line s
+        WHERE s.company_id = ${a.companyId} AND s.bank_account_id = ${bank.id} AND s.deleted_at IS NULL AND s.balance IS NOT NULL AND s.txn_date < ${q.from}
+        ORDER BY s.txn_date DESC, s.txn_time DESC NULLS LAST, s.created_at DESC, s.line_no DESC LIMIT 1`.execute(db)).rows[0] ?? null;
+    const firstLine = beforeLine ? null : (await sql<{ balance: string; deposit: string | null; withdrawal: string | null }>`SELECT s.balance::text AS balance, s.deposit::text AS deposit, s.withdrawal::text AS withdrawal FROM fin_bank_statement_line s
+        WHERE s.company_id = ${a.companyId} AND s.bank_account_id = ${bank.id} AND s.deleted_at IS NULL AND s.balance IS NOT NULL AND s.txn_date >= ${q.from} AND s.txn_date <= ${q.to}
+        ORDER BY s.txn_date, s.txn_time NULLS FIRST, s.created_at, s.line_no LIMIT 1`.execute(db)).rows[0] ?? null;
+    const statementOpen = keyedOpen ? money(keyedOpen.closing_balance) : beforeLine ? money(beforeLine.balance)
+      : firstLine ? d(firstLine.balance).minus(d(firstLine.deposit ?? '0')).plus(d(firstLine.withdrawal ?? '0')).toFixed(2) : null;
     const figures = { book_balance: bookBal.toFixed(2), deposits_in_transit: inTransit.toFixed(2), outstanding_payments: outstanding.toFixed(2), bank_only_deposits: bankDep.toFixed(2),
       bank_only_withdrawals: bankWd.toFixed(2), match_differences: matchDiff.toFixed(2), statement_balance: statementBalance };
     const stmtOut = (s: StmtRow) => ({ ...s, amount: stmtAmount(s).toFixed(2), type_th: bankTxnType(s.txn_type).th, suggest: bankTxnType(s.txn_type).suggest, earlier: s.txn_date < q.from });
@@ -539,7 +553,17 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
       book_candidates: candBook.map(bookOut),
       proposals,
       statement_balance_source: keyed ? 'keyed' : lastFile ? 'file' : null, file_balance: lastFile ? money(lastFile.balance) : null, file_balance_date: lastFile?.txn_date ?? null,
-      report: { ...figures, ...bankReconSummary(figures) },
+      report: (() => {
+        const sum = bankReconSummary(figures);
+        // รายการค้างที่ลงวันที่ก่อนงวด (มีเมื่อติ๊ก รวมรายการค้างจากเดือนก่อน) อยู่ในส่วนยกมา
+        const preB = bookOnly.filter((b) => b.voucher_date < q.from), preS = bankOnly.filter((x) => x.txn_date < q.from);
+        const preM = [...matchInfo.values()].filter((m) => !d(m.difference).isZero() && m.cleared_date >= carry && m.cleared_date < q.from && maxVoucher(m) <= q.to);
+        const split = bankReconCarried(sum.difference, bookOpen.toFixed(2), statementOpen, {
+          deposits_in_transit: preB.reduce((x, b) => x.plus(d(b.debit)), ZERO).toFixed(2), outstanding_payments: preB.reduce((x, b) => x.plus(d(b.credit)), ZERO).toFixed(2),
+          bank_only_deposits: preS.reduce((x, y) => x.plus(d(y.deposit)), ZERO).toFixed(2), bank_only_withdrawals: preS.reduce((x, y) => x.plus(d(y.withdrawal)), ZERO).toFixed(2),
+          match_differences: preM.reduce((x, m) => x.plus(d(m.difference)), ZERO).toFixed(2) });
+        return { ...figures, ...sum, book_opening: bookOpen.toFixed(2), statement_opening: statementOpen, carried_difference: split?.carried ?? null, period_difference: split?.period ?? null };
+      })(),
       truncated: stmtAll.length >= 20000 || bookAll.length >= 20000,
     };
   });

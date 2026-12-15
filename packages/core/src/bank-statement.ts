@@ -781,6 +781,18 @@ export function bankReconSummary(f: BankReconFigures) {
   };
 }
 
+/**
+ * แยกผลต่างหลังกระทบยอดเป็น ยกมาจากก่อนงวด กับ ของงวดนี้ (เจ้าของ 16/12/2569 — กระทบเฉพาะเดือนที่เลือก แต่ผลต่างรวมยอดที่ไม่ตรงตั้งแต่ก่อนงวด)
+ * ยกมา = ยอดตามบัญชี − ยอดตามธนาคาร ณ วันก่อนวันเริ่มงวด ปรับด้วยรายการค้างที่ลงวันที่ก่อนงวดซึ่งรวมอยู่ในการกระทบ (ติ๊ก รวมรายการค้างจากเดือนก่อน)
+ * ของงวดนี้ = ผลต่างหลังกระทบยอด − ยกมา (0 = รายการในงวดกระทบครบ) · ไม่รู้ยอดธนาคารต้นงวด/ยอดสิ้นงวด = null
+ */
+export function bankReconCarried(difference: string | null, bookOpening: string, statementOpening: string | null, pre: Omit<BankReconFigures, 'book_balance' | 'statement_balance'>): { carried: string; period: string } | null {
+  if (difference === null || statementOpening === null) return null;
+  const carried = d(bookOpening).minus(d(statementOpening)).minus(d(pre.deposits_in_transit)).plus(d(pre.outstanding_payments))
+    .plus(d(pre.bank_only_deposits)).minus(d(pre.bank_only_withdrawals)).plus(d(pre.match_differences ?? '0'));
+  return { carried: carried.toFixed(2), period: d(difference).minus(carried).toFixed(2) };
+}
+
 /** ยอดรวมของสองฝั่งที่เลือกจับคู่เอง — เท่ากัน หรือต่างได้เมื่อใส่เหตุผล */
 export function manualMatchDifference(stmtAmounts: string[], bookAmounts: string[]): string {
   return stmtAmounts.reduce((t, x) => t.plus(d(x)), ZERO).minus(bookAmounts.reduce((t, x) => t.plus(d(x)), ZERO)).toFixed(2);

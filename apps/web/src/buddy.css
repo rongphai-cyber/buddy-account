@@ -425,6 +425,19 @@ button.book-pick:focus-visible, button.book-pick:focus { outline: 3px solid colo
 .bsr-report tr.rpt-total td { border-top: 2px solid var(--line); }
 @media print { .bsr-report .table-wrap { border: 0; } .bsr-report tr.rpt-sub td { background: none; } }
 .bsr-kpis .kpi { display: flex; border: 1px solid var(--line); border-top: 3px solid var(--tone); border-radius: var(--radius); background: var(--surface); }
+/* Bank reconciliation step bar (owner 16/12/2569: which button, in which order) */
+.bsr-steps { margin: 6px 0 8px; }
+.bsr-steps ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.bsr-steps li { display: flex; align-items: center; }
+.bsr-steps li + li::before { content: '→'; color: var(--muted); margin-right: 6px; }
+.bsr-step { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 4px 12px 4px 4px; }
+.bsr-step .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2); font-weight: 700; }
+.bsr-step .c { font-weight: 700; color: var(--tone); }
+.bsr-step.on { border-color: var(--tone); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 25%, transparent); font-weight: 600; }
+.bsr-step.on .n { background: var(--tone); color: #fff; }
+.bsr-step.done .n { background: var(--ok-soft, #e7f6ec); color: var(--ok, #1d7a3e); }
+.bsr-steps p { margin: 6px 2px 0; }
+.bsr-kpis .kpi[data-testid=recon-diff-split] { flex-direction: column; }
 
 /* ---- Depth: tabs, headings, cards, side menu (owner 02/12/2569, docs/18 sec 6 + 8, HANDOFF 236) ----
    Tabs look like raised folder tabs on a soft track; the selected tab lifts and joins the content.

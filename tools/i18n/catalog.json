@@ -13505,6 +13505,13 @@
 ]
 },
 {
+"th": "(ก่อนปรับปรุง)",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "(จากแฟ้มที่นำเข้า)",
 "n": 2,
 "files": [
@@ -16416,6 +16423,13 @@
 ]
 },
 {
+"th": "นำเข้า Bank statement",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "นำเข้า {0} ฉบับ",
 "n": 2,
 "files": [
@@ -17572,6 +17586,20 @@
 },
 {
 "th": "ผลต่าง (ควรเป็น 0)",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ผลต่างของงวดนี้ (ควรเป็น 0)",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ผลต่างรวม",
 "n": 2,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -23556,6 +23584,13 @@
 ]
 },
 {
+"th": "✓ ตรงกัน 0.00",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "✓ นำเข้าแล้ว {0} ฉบับ",
 "n": 2,
 "files": [
@@ -23910,13 +23945,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/finance/Banking.tsx"
-]
-},
-{
-"th": "(ก่อนปรับปรุง)",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -29443,6 +29471,13 @@
 ]
 },
 {
+"th": "{0} แฟ้ม",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "{0} และงวดก่อนหน้าปิดงวดแล้ว",
 "n": 1,
 "files": [
@@ -31256,6 +31291,13 @@
 ]
 },
 {
+"th": "· รวม",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "· รหัสผ่านเดิมใช้ได้จนกว่าจะตั้งใหม่",
 "n": 1,
 "files": [
@@ -32376,6 +32418,13 @@
 ]
 },
 {
+"th": "กด ⬆ นำเข้า Bank statement แล้วเลือกแฟ้ม Excel/CSV/PDF ที่ดาวน์โหลดจากธนาคาร",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "กด 💡 ผู้ช่วย › แท็บ ข้อมูลบริษัท แล้วพิมพ์ เช่น \"เดือนนี้คีย์ขายไปกี่ใบ\" \"ลูกหนี้ค้างเท่าไร\" — ตัวเลขคำนวณในโปรแกรมตามสิทธิ์ของผู้ถาม พร้อมลิงก์เปิดรายงานช่วงเดียวกัน · AI (ถ้าเปิดใช้) ช่วยเข้าใจคำถามเท่านั้น ไม่เห็นข้อมูลบัญชี",
 "n": 1,
 "files": [
@@ -32401,6 +32450,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/gl-more.ts"
+]
+},
+{
+"th": "กด 🔄 ปรับปรุงการกระทบยอด แล้วดูรายงานกระทบยอด — ผลต่างของงวดนี้ควรเป็น 0.00 · พิมพ์ Alt+P หรือส่งออก Excel",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -40944,6 +41000,13 @@
 ]
 },
 {
+"th": "จับคู่เองที่เหลือ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "จับคู่แล้ว (คู่)",
 "n": 1,
 "files": [
@@ -43919,6 +43982,13 @@
 ]
 },
 {
+"th": "ณ วันก่อนวันเริ่มงวด)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "ณ วันที่ / บัญชีเงินฝาก",
 "n": 1,
 "files": [
@@ -44672,6 +44742,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/tax.ts"
+]
+},
+{
+"th": "ตรวจคู่ที่ระบบเสนอทีละแถว เอาติ๊กออกคู่ที่ไม่ใช่ แล้วกด ยืนยันที่เลือก (F9)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -47178,6 +47255,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
+"th": "ติ๊กรายการธนาคาร (ซ้าย) กับรายการในบัญชี (ขวา) ที่เป็นเรื่องเดียวกัน แล้วกด จับคู่ที่เลือก (F9) · รายการที่บัญชียังไม่บันทึก กด เสนอใบสำคัญ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -50244,13 +50328,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/cheques.ts"
-]
-},
-{
-"th": "นำเข้า Bank statement",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -55399,6 +55476,13 @@
 ]
 },
 {
+"th": "ปรับปรุงและดูรายงาน",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "ปรับปรุงไม่ได้: ยังไม่มีรายการนับแล้ว",
 "n": 1,
 "files": [
@@ -57531,6 +57615,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/inventory.ts"
+]
+},
+{
+"th": "ผลต่างของงวดนี้{0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -62154,6 +62245,13 @@
 ]
 },
 {
+"th": "ยกมาจากก่อนงวด",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "ยกเลิก (ไม่เปลี่ยนข้อมูล)",
 "n": 1,
 "files": [
@@ -63705,6 +63803,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/bank.ts"
+]
+},
+{
+"th": "ยอดตามบัญชี − ยอดตามธนาคาร ณ วันก่อนวันเริ่มงวด — ยังไม่ได้กระทบในเดือนก่อน ๆ (ดูได้โดยเลือกเดือนก่อน หรือติ๊ก รวมรายการค้างจากเดือนก่อน)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -66495,6 +66600,13 @@
 },
 {
 "th": "ยืนยันคู่ที่ยอดเงินตรง วันที่ตรงกัน ไม่มีตัวเลือกอื่น หรือเลขที่เช็คตรง (คู่อื่นดูแท็บ คู่ที่ระบบเสนอ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ยืนยันคู่ที่ระบบเสนอ",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -80785,6 +80897,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
+"th": "หัก ผลต่างยกมาจากก่อนงวด (ยอดตามบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "หัก ผลต่างยกมาจากก่อนงวด (ยอดตามบัญชี − ยอดตามธนาคาร ณ วันก่อนวันเริ่มงวด)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -104966,6 +105092,13 @@
 ]
 },
 {
+"th": "− ยอดตามธนาคาร",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "−1 ทุกงวด (รวมยอดยกมา)",
 "n": 1,
 "files": [
@@ -105299,13 +105432,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tax/TaxReconcile.tsx"
-]
-},
-{
-"th": "✓ ตรงกัน 0.00",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {

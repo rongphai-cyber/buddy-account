@@ -150,6 +150,11 @@ describe('HANDOFF 229: bank statement import + automatic reconciliation', () => 
     expect(ps.map((p) => `${p.kind}:${p.stmt_ids.length}:${p.book_ids.length}:${p.auto}`)).toEqual(['group:3:1:false', 'split:1:2:false']);
     expect(r.report).toMatchObject({ book_balance: '49012.50', deposits_in_transit: '14012.50', outstanding_payments: '0.00', bank_only_deposits: '6257.84', bank_only_withdrawals: '25.00', statement_balance: '41232.84', difference: '0.00' });
     expect(r.statement_balance_source).toBe('keyed');
+    // เจ้าของ 16/12/2569: ผลต่างยกมาจากก่อนงวด / ของงวดนี้ — ทั้งเดือน: ต้นงวดบัญชี 0 ธนาคาร 0 (คงเหลือรายการแรก − ฝาก)
+    expect(r.report).toMatchObject({ book_opening: '0.00', statement_opening: '0.00', carried_difference: '0.00', period_difference: '0.00' });
+    // งวด 11–31 ธ.ค. เฉพาะงวด: บัญชีรับชำระ 3,500+1,500 วันที่ 10 แต่เงินเข้าธนาคาร 5,000 วันที่ 11 → ผลต่าง 5,000 ยกมาทั้งหมด งวดนี้ 0
+    const mid = (await call('GET', `/api/v1/bank-statements/recon?bank_account_id=${ids.kb1}&from=2026-12-11&to=2026-12-31&carry_from=2026-12-11`)).body;
+    expect(mid.report).toMatchObject({ book_opening: '40245.50', statement_opening: '35245.50', difference: '5000.00', carried_difference: '5000.00', period_difference: '0.00' });
     // ยืนยันคู่ที่เสนอ
     for (const p of ps) expect((await call('POST', '/api/v1/bank-statements/match', { bank_account_id: ids.kb1, statement_line_ids: p.stmt_ids, gl_line_ids: p.book_ids, kind: p.kind, confidence: p.confidence })).status).toBe(200);
     expect([await cleared(ids.j2!), await cleared(ids.j4!), await cleared(ids.j5!)]).toEqual(['2026-12-02', '2026-12-11', '2026-12-11']);

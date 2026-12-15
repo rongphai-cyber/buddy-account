@@ -24,7 +24,9 @@ type MatchRow = { id: string; kind: string; confidence: MatchConfidence | null; 
   created_by_name: string | null; stmt: StmtLine[]; book: BookLine[] };
 type Proposal = { kind: 'exact' | 'cheque' | 'group' | 'split'; stmt_ids: string[]; book_ids: string[]; amount: string; confidence: MatchConfidence; auto: boolean; date_gap: number; note: string };
 type Report = { book_balance: string; deposits_in_transit: string; outstanding_payments: string; bank_only_deposits: string; bank_only_withdrawals: string; match_differences: string;
-  statement_balance: string | null; adjusted_book: string; expected_statement: string; difference: string | null };
+  statement_balance: string | null; adjusted_book: string; expected_statement: string; difference: string | null;
+  /** ยอดต้นงวด และผลต่างแยก ยกมาจากก่อนงวด / ของงวดนี้ (null = ไม่รู้ยอดธนาคารต้นงวด) */
+  book_opening: string; statement_opening: string | null; carried_difference: string | null; period_difference: string | null };
 type Recon = { bank: { id: string; code: string; name: string; account_number: string | null }; from: string; to: string; carry_from: string; match_days: number; auto_accept: boolean; daily_total: boolean;
   matched: MatchRow[]; bank_only: StmtLine[]; book_only: BookLine[]; book_candidates: BookLine[]; proposals: Proposal[]; statement_balance_source: 'keyed' | 'file' | null;
   file_balance: string | null; file_balance_date: string | null; report: Report; truncated: boolean };
@@ -46,6 +48,40 @@ const OLD_FROM = 'รวมรายการค้างตั้งแต่';
 function ruleNote(x: Recon) {
   const near = x.match_days ? `วันที่ห่างได้ไม่เกิน ${x.match_days} วัน` : 'เฉพาะวันที่ตรงกัน';
   return x.daily_total ? `${near} · ${'เทียบยอดรวมทั้งวัน'}` : near;
+}
+/** มีผลต่างยกมาจากก่อนงวด (ไม่เป็น 0) = แสดงแยก ยกมา / ของงวดนี้ (เจ้าของ 16/12/2569) */
+const hasCarry = (r: Report) => r.carried_difference !== null && r.period_difference !== null && !d(r.carried_difference).isZero();
+const STEP_HELP: Record<string, string> = {
+  import: 'กด ⬆ นำเข้า Bank statement แล้วเลือกแฟ้ม Excel/CSV/PDF ที่ดาวน์โหลดจากธนาคาร',
+  proposals: 'ตรวจคู่ที่ระบบเสนอทีละแถว เอาติ๊กออกคู่ที่ไม่ใช่ แล้วกด ยืนยันที่เลือก (F9)',
+  open: 'ติ๊กรายการธนาคาร (ซ้าย) กับรายการในบัญชี (ขวา) ที่เป็นเรื่องเดียวกัน แล้วกด จับคู่ที่เลือก (F9) · รายการที่บัญชียังไม่บันทึก กด เสนอใบสำคัญ',
+  report: 'กด 🔄 ปรับปรุงการกระทบยอด แล้วดูรายงานกระทบยอด — ผลต่างของงวดนี้ควรเป็น 0.00 · พิมพ์ Alt+P หรือส่งออก Excel',
+};
+/** แถบขั้นตอน ① นำเข้า → ② ยืนยันคู่ที่ระบบเสนอ → ③ จับคู่เอง → ④ ดูรายงาน (เจ้าของ 16/12/2569 "ต้องคลิกตรงไหน ให้ชัดเจนเป็นขั้นตอน") */
+function ReconSteps({ x, imports, openCount, view, dirty, canEdit, onImport, onView, onReport }: { x: Recon; imports: number; openCount: number; view: string; dirty: boolean; canEdit: boolean;
+  onImport: () => void; onView: (v: string) => void; onReport: () => void }) {
+  const diff = x.report.period_difference ?? x.report.difference;
+  const steps = [
+    { key: 'import', label: 'นำเข้า Bank statement', count: imports ? `${imports} แฟ้ม` : '', done: imports > 0, go: canEdit ? onImport : undefined },
+    { key: 'proposals', label: 'ยืนยันคู่ที่ระบบเสนอ', count: String(x.proposals.length), done: imports > 0 && !x.proposals.length, go: () => onView('proposals') },
+    { key: 'open', label: 'จับคู่เองที่เหลือ', count: String(openCount), done: imports > 0 && !openCount, go: () => onView('open') },
+    { key: 'report', label: 'ปรับปรุงและดูรายงาน', count: '', done: !dirty && diff !== null && d(diff).isZero(), go: onReport },
+  ];
+  const active = steps.find((st) => st.key === view)?.key ?? (steps.find((st) => !st.done) ?? steps[3]!).key;
+  return (
+    <div className="bsr-steps no-print" data-testid="recon-steps">
+      <ol>
+        {steps.map((st, i) => (
+          <li key={st.key}>
+            <button type="button" className={cx('bsr-step', st.key === active && 'on', st.done && 'done')} disabled={!st.go} onClick={st.go} aria-current={st.key === active ? 'step' : undefined}>
+              <span className="n">{st.done ? '✓' : i + 1}</span> {st.label}{st.count && <span className="c">{st.count}</span>}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <p className="small">ขั้นที่ {steps.findIndex((st) => st.key === active) + 1}: {STEP_HELP[active]}</p>
+    </div>
+  );
 }
 const textHit = (q: string, ...xs: Array<string | null | undefined>) => !q || xs.some((x) => (x ?? '').toLowerCase().includes(q));
 
@@ -93,6 +129,10 @@ export function BankStatementRecon({ bank }: { bank: string }) {
   const [stale, setStale] = useState(false);
   const exportAfter = useRef(false);
   useEffect(() => { setX(undefined); }, [bank]);
+  // เปิดหน้า/เปลี่ยนบัญชี: มีคู่ที่ระบบเสนอ = เริ่มที่ขั้นที่ 2 (ยืนยันคู่ที่ระบบเสนอ) ก่อนจับคู่เอง (เจ้าของ 16/12/2569)
+  const firstView = useRef(true);
+  useEffect(() => { firstView.current = true; }, [bank]);
+  useEffect(() => { if (x && firstView.current) { firstView.current = false; if (x.proposals.length) setView('proposals'); } }, [x]);
   useEffect(() => {
     if (!r.data) return;
     setX(r.data.res); setStale(false);
@@ -210,8 +250,9 @@ export function BankStatementRecon({ bank }: { bank: string }) {
 
   const rep = x?.report;
   const diffZero = !!rep?.difference && d(rep.difference).isZero();
+  const openCount = (x?.bank_only.length ?? 0) + (x?.book_only.filter((b) => !b.cleared_later).length ?? 0);
   const tabs = [
-    { key: 'open', label: 'ยังไม่จับคู่', badge: (x?.bank_only.length ?? 0) + (x?.book_only.filter((b) => !b.cleared_later).length ?? 0) || undefined },
+    { key: 'open', label: 'ยังไม่จับคู่', badge: openCount || undefined },
     { key: 'proposals', label: 'คู่ที่ระบบเสนอ', badge: x?.proposals.length || undefined },
     { key: 'matched', label: 'จับคู่แล้ว', badge: x?.matched.length || undefined },
     { key: 'report', label: 'รายงานกระทบยอด' },
@@ -242,10 +283,15 @@ export function BankStatementRecon({ bank }: { bank: string }) {
       {x && rep && <div className="kpis bsr-kpis no-print">
         <div className="kpi"><span>ยอดตามบัญชี ณ <DateText v={x.to} /></span><b><Money v={rep.book_balance} /></b></div>
         <div className="kpi"><span>ยอดตามใบแจ้งยอด{x.statement_balance_source === 'file' ? ' (จากแฟ้ม)' : ''}</span><b>{rep.statement_balance === null ? <span className="muted">— นำเข้าแฟ้ม หรือป้อนที่แท็บ ติ๊กเอง</span> : <Money v={rep.statement_balance} />}</b></div>
-        <div className="kpi"><span>ผลต่างหลังกระทบยอด{stale ? ' (ก่อนปรับปรุง)' : ''}</span><b>{rep.difference === null ? '—' : diffZero ? <Pill tone="n">✓ ตรงกัน 0.00</Pill> : <span className="bad"><Money v={rep.difference} /></span>}</b></div>
+        {hasCarry(rep)
+          ? <div className="kpi" data-testid="recon-diff-split"><span>ผลต่างของงวดนี้{stale ? ' (ก่อนปรับปรุง)' : ''}</span><b>{d(rep.period_difference!).isZero() ? <Pill tone="n">✓ ตรงกัน 0.00</Pill> : <span className="bad"><Money v={rep.period_difference} /></span>}</b>
+            <span className="muted small" title="ยอดตามบัญชี − ยอดตามธนาคาร ณ วันก่อนวันเริ่มงวด — ยังไม่ได้กระทบในเดือนก่อน ๆ (ดูได้โดยเลือกเดือนก่อน หรือติ๊ก รวมรายการค้างจากเดือนก่อน)">ยกมาจากก่อนงวด <Money v={rep.carried_difference} /> · รวม <Money v={rep.difference} /></span></div>
+          : <div className="kpi"><span>ผลต่างหลังกระทบยอด{stale ? ' (ก่อนปรับปรุง)' : ''}</span><b>{rep.difference === null ? '—' : diffZero ? <Pill tone="n">✓ ตรงกัน 0.00</Pill> : <span className="bad"><Money v={rep.difference} /></span>}</b></div>}
         <div className="kpi"><span>จับคู่แล้ว / เสนอ / ค้าง</span><b>{x.matched.length} / {x.proposals.length} / {x.bank_only.length + x.book_only.length}</b></div>
       </div>}
       {x?.truncated && <p className="bad small">รายการมากเกิน 20,000 บรรทัด — เลือกช่วงวันที่ให้สั้นลง</p>}
+      {x && <ReconSteps x={x} imports={setup.data?.imports.length ?? 0} openCount={openCount} view={view} dirty={dirty} canEdit={can('edit')}
+        onImport={() => setUpload(true)} onView={setView} onReport={() => { if (dirty) update(); setView('report'); }} />}
       <Tabs tabs={tabs} active={view} onChange={setView} className="no-print" />
       {(view === 'open' || view === 'proposals') && x && <div className="toolbar no-print">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหา รายการ เลขที่ หรือจำนวนเงิน" aria-label="ค้นหา" style={{ minWidth: 220 }} />
@@ -435,7 +481,8 @@ function reconWorkbook(x: Recon, company: string, ys: YearSystem, at: Date, by: 
     ['บวก/หัก ผลต่างของคู่ที่จับคู่เองพร้อมเหตุผล (ธนาคาร − บัญชี)', M(rep.match_differences)],
     [B('ยอดตามธนาคารที่ควรเป็น'), M(rep.expected_statement)],
     [B(`ยอดคงเหลือตามใบแจ้งยอด${x.statement_balance_source === 'file' ? ' (จากแฟ้มที่นำเข้า)' : ''}`), M(rep.statement_balance)],
-    [B('ผลต่าง (ควรเป็น 0)'), M(rep.difference)],
+    [B(hasCarry(rep) ? 'ผลต่างรวม' : 'ผลต่าง (ควรเป็น 0)'), M(rep.difference)],
+    ...(hasCarry(rep) ? [['หัก ผลต่างยกมาจากก่อนงวด (ยอดตามบัญชี − ยอดตามธนาคาร ณ วันก่อนวันเริ่มงวด)', M(rep.carried_difference)], [B('ผลต่างของงวดนี้ (ควรเป็น 0)'), M(rep.period_difference)]] as XlsxCell[][] : []),
     [],
     [B('จำนวนรายการ'), null],
     ['จับคู่แล้ว (คู่)', N(x.matched.length)],
@@ -509,7 +556,9 @@ function ReconReport({ x }: { x: Recon }) {
               {diffs.map((m) => <tr key={m.id}><td><DateText v={m.cleared_date} /></td><td className="mono">{m.book.map((b) => b.voucher_no).join(', ')}</td><td data-no-i18n>{m.reason}</td><td className="r"><Money v={m.difference} /></td></tr>)}</>}
             <Head label="ยอดตามธนาคารที่ควรเป็น" v={rep.expected_statement} strong />
             <Head label={`ยอดคงเหลือตามใบแจ้งยอด${x.statement_balance_source === 'file' ? ' (จากแฟ้มที่นำเข้า)' : ''}`} v={rep.statement_balance} strong />
-            <tr className="rpt-total"><td colSpan={3}><b>ผลต่าง (ควรเป็น 0)</b></td><td className={cx('r', rep.difference !== null && !d(rep.difference).isZero() && 'bad')}><b>{rep.difference === null ? '—' : <Money v={rep.difference} />}</b></td></tr>
+            <tr className="rpt-total"><td colSpan={3}><b>{hasCarry(rep) ? 'ผลต่างรวม' : 'ผลต่าง (ควรเป็น 0)'}</b></td><td className={cx('r', !hasCarry(rep) && rep.difference !== null && !d(rep.difference).isZero() && 'bad')}><b>{rep.difference === null ? '—' : <Money v={rep.difference} />}</b></td></tr>
+            {hasCarry(rep) && <><tr><td colSpan={3}>หัก ผลต่างยกมาจากก่อนงวด (ยอดตามบัญชี <Money v={rep.book_opening} /> − ยอดตามธนาคาร <Money v={rep.statement_opening} /> ณ วันก่อนวันเริ่มงวด)</td><td className="r"><Money v={rep.carried_difference} /></td></tr>
+              <tr className="rpt-total" data-testid="report-period-diff"><td colSpan={3}><b>ผลต่างของงวดนี้ (ควรเป็น 0)</b></td><td className={cx('r', !d(rep.period_difference!).isZero() && 'bad')}><b><Money v={rep.period_difference} /></b></td></tr></>}
           </tbody>
         </table>
       </div>

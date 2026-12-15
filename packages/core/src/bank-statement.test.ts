@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bankReconSummary, bankTextHas, htmlTableRows, classifyBankLine, daysBetween, drcrDirection, guessStatementMapping, manualMatchDifference, mapStatementRows, parseStatementAmount,
+  bankReconCarried, bankReconSummary, bankTextHas, htmlTableRows, classifyBankLine, daysBetween, drcrDirection, guessStatementMapping, manualMatchDifference, mapStatementRows, parseStatementAmount,
   parseStatementDate, parseStatementTime, prepareStatement, proposeMatches, statementHeaderSignature, statementLineKey, statementYear,
   type BankRule, type MatchBookLine, type MatchStmtLine, type StatementMapping,
 } from './bank-statement.js';
@@ -248,6 +248,13 @@ describe('HANDOFF 229: matching engine', () => {
     expect(bankReconSummary({ book_balance: '15000.00', deposits_in_transit: '2000.00', outstanding_payments: '500.00', bank_only_deposits: '200.00', bank_only_withdrawals: '25.00', statement_balance: '13675.00' }))
       .toEqual({ adjusted_book: '13500.00', expected_statement: '13675.00', difference: '0.00' });
     expect(bankReconSummary({ book_balance: '1', deposits_in_transit: '0', outstanding_payments: '0', bank_only_deposits: '0', bank_only_withdrawals: '0', statement_balance: null }).difference).toBeNull();
+    // เจ้าของ 16/12/2569: ผลต่างยกมาจากก่อนงวด / ของงวดนี้ — บัญชี 31/10 3,108,004.68 ธนาคาร 1,368,816.54 · ผลต่าง 30/11 1,739,188.14 = ยกมาทั้งหมด งวดนี้ 0
+    expect(bankReconCarried('1739188.14', '3108004.68', '1368816.54', { deposits_in_transit: '0', outstanding_payments: '0', bank_only_deposits: '0', bank_only_withdrawals: '0' })).toEqual({ carried: '1739188.14', period: '0.00' });
+    expect(bankReconCarried('-50.00', '1000', '1000', { deposits_in_transit: '0', outstanding_payments: '0', bank_only_deposits: '0', bank_only_withdrawals: '0' })).toEqual({ carried: '0.00', period: '-50.00' });
+    // รวมรายการค้างก่อนงวด (เงินฝากระหว่างทาง 300 ลงวันที่ก่อนงวด) = หักออกจากยอดยกมา
+    expect(bankReconCarried('0.00', '1300', '1000', { deposits_in_transit: '300', outstanding_payments: '0', bank_only_deposits: '0', bank_only_withdrawals: '0' })).toEqual({ carried: '0.00', period: '0.00' });
+    expect(bankReconCarried(null, '1', '1', { deposits_in_transit: '0', outstanding_payments: '0', bank_only_deposits: '0', bank_only_withdrawals: '0' })).toBeNull();
+    expect(bankReconCarried('1', '1', null, { deposits_in_transit: '0', outstanding_payments: '0', bank_only_deposits: '0', bank_only_withdrawals: '0' })).toBeNull();
     expect(manualMatchDifference(['100.00', '-0.50'], ['100'])).toBe('-0.50');
     // คู่ที่จับเองพร้อมเหตุผล (ธนาคาร 1,000 = ใบสำคัญ 990): ผลต่าง 10 นับเข้ายอดที่ควรเป็น
     expect(bankReconSummary({ book_balance: '990', deposits_in_transit: '0', outstanding_payments: '0', bank_only_deposits: '0', bank_only_withdrawals: '0', match_differences: '10.00', statement_balance: '1000' }).difference).toBe('0.00');
