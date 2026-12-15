@@ -8630,5 +8630,8 @@
  "✓ ตรงกัน · ต่างกัน · ยังไม่ยื่น": "✓ Match · Different · Not filed",
  "📘 แนวทางลงบัญชี": "📘 Posting Guide",
  "🔐 ล็อกงวดถึงงวดนี้: ห้ามบันทึก/แก้เอกสารชั่วคราว (รวมงวดก่อนหน้า) · 🔓 ปลดล็อก เมื่อต้องแก้": "🔐 Lock periods up to this period: temporarily prevents saving/editing documents (including earlier periods) · 🔓 Unlock when you need to edit",
- "🔒 ปิดงวดถึงงวดนี้: ระบบตรวจก่อน (✓ ผ่าน · ✗ ต้องแก้ก่อน · ⚠ เตือน) แล้วกด ปิดงวด": "🔒 Close periods up to this period: the system checks first (✓ passed · ✗ must fix · ⚠ warning), then press Close Period"
+ "🔒 ปิดงวดถึงงวดนี้: ระบบตรวจก่อน (✓ ผ่าน · ✗ ต้องแก้ก่อน · ⚠ เตือน) แล้วกด ปิดงวด": "🔒 Close periods up to this period: the system checks first (✓ passed · ✗ must fix · ⚠ warning), then press Close Period",
+ "บันทึกค่าใช้จ่ายที่จ่ายจากเงินสดย่อย — ลงบัญชีทันทีที่บันทึก (Dr ค่าใช้จ่าย / Cr เงินสดย่อย) · ตั้งวงเงิน = บรรทัดเป็นบัญชีเงินสดย่อย": "Record expenses paid from petty cash — posted as soon as saved (Dr expense / Cr petty cash) · Set limit = the line is the petty cash account",
+ "รวมใบจ่ายที่ยังไม่เบิก แล้วจ่ายชดเชยด้วยเงินสด/เช็ค/โอน — ลงบัญชีทันที (Dr เงินสดย่อย / Cr เงินสด-ธนาคาร)": "Combine unreimbursed payments and reimburse by cash/cheque/transfer — posted immediately (Dr petty cash / Cr cash-bank)",
+ "ลงบัญชีแล้ว · รอเบิกชดเชย": "Posted · awaiting reimbursement"
 }

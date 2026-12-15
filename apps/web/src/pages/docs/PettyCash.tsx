@@ -34,14 +34,15 @@ import { viewH } from '../../zoom';
 import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
 
 /**
- * เงินสดย่อย (คู่มือบทที่ 15 S-GL-11/12/13): DP บันทึกการจ่าย (ยังไม่ลงบัญชี) → VR เบิกชดเชย (รวม DP แล้วลงบัญชี)
+ * เงินสดย่อย: DP บันทึกการจ่าย = ลงบัญชีทันที (Dr ค่าใช้จ่าย / Cr เงินสดย่อย — เจ้าของ 31/10/2569, ป้ายหน้าจอ 15/12/2569)
+ * → VR เบิกชดเชย = ลงบัญชีทันที (Dr เงินสดย่อย / Cr เงินสด-ธนาคาร-เช็ค)
  * ตั้งวงเงิน = DP ที่บรรทัดเป็นบัญชีเงินสดย่อย แล้วเบิกด้วย VR
  */
 const BASE = '/fi/petty-cash';
 const KINDS = { dp: { api: 'petty-payments', label: 'บันทึกการจ่ายเงินสดย่อย', short: 'จ่าย (DP)', cls: 'DP' }, vr: { api: 'petty-reimbursements', label: 'เบิกชดเชยเงินสดย่อย', short: 'เบิกชดเชย (VR)', cls: 'VR' } } as const;
 type Kind = keyof typeof KINDS;
 
-const WAIT_VR = 'รอเบิกชดเชย (ยังไม่ลงบัญชี)';
+const WAIT_VR = 'ลงบัญชีแล้ว · รอเบิกชดเชย';
 interface Row { id: string; doc_no: string; doc_date: string; remark: string | null; net_amount: string; doc_status: string; vr_no?: string | null; vr_id?: string | null; lines?: number; dps?: number; cash_amount?: string; cheque_amount?: string }
 /** ข้อความสถานะที่แสดง — ใช้เรียงคอลัมน์สถานะ (HANDOFF 195) */
 function pettyStatus(r: Row, kind: Kind) { return r.doc_status === 'C' ? 'ยกเลิก' : kind === 'dp' && !r.vr_no ? 'รอเบิก' : 'ปกติ'; }
@@ -69,7 +70,7 @@ export function PettyListPage({ kind }: { kind: Kind }) {
   return (
     <div className="page" data-tone="gl">
       <PageHead eyebrow="การเงิน › เงินสดย่อย" title={K.label}
-        lead={kind === 'dp' ? 'บันทึกค่าใช้จ่ายที่จ่ายจากเงินสดย่อย (ยังไม่ลงบัญชี) · ตั้งวงเงิน = บรรทัดเป็นบัญชีเงินสดย่อย · ลงบัญชีเมื่อเบิกชดเชย' : 'รวมใบจ่ายที่ยังไม่เบิก แล้วจ่ายชดเชยด้วยเงินสด/เช็ค/โอน — ลงบัญชีทันที (Dr ค่าใช้จ่าย / Cr เงินสด-ธนาคาร)'}
+        lead={kind === 'dp' ? 'บันทึกค่าใช้จ่ายที่จ่ายจากเงินสดย่อย — ลงบัญชีทันทีที่บันทึก (Dr ค่าใช้จ่าย / Cr เงินสดย่อย) · ตั้งวงเงิน = บรรทัดเป็นบัญชีเงินสดย่อย' : 'รวมใบจ่ายที่ยังไม่เบิก แล้วจ่ายชดเชยด้วยเงินสด/เช็ค/โอน — ลงบัญชีทันที (Dr เงินสดย่อย / Cr เงินสด-ธนาคาร)'}
         actions={<><ListExportButton api={`/api/v1/${K.api}`} title={K.label} q={q} range={{ from, to }} status={docStatus('all')} types={typeOpts(tt)} params={{ ...st.params, ...(open ? { open: 'true' } : {}) }}
           cols={docHeadCols(null, [{ key: 'lines', label: 'จำนวนรายการ', type: 'int', optional: true }, { key: 'vr_no', label: 'เบิกชดเชยใน', optional: true }, { key: 'dps', label: 'ใบจ่าย', optional: true }, { key: 'cash_amount', label: 'เงินสด', type: 'money', optional: true }, { key: 'cheque_amount', label: 'เช็ค/โอน', type: 'money', optional: true }])} />
           {can('add') && <button className={cx('primary', tt.color && 'book-btn')} style={bookStyle(tt.color)} onClick={() => nav(tt.newUrl(`${BASE}/${kind}/new`))}>+ {K.label} {tt.cur ? `${tt.cur.code} ` : ''}<kbd>Ins</kbd></button>}</>} />
