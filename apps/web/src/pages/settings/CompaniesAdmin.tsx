@@ -6,8 +6,9 @@ import { api } from '../../api';
 import { useSession } from '../../session';
 import { DateInput, DateText, ErrorBox, Field, Modal, PageHead, Pill, toast, toastError, useHotkeys } from '../../ui';
 import { ALL_COPY_GROUPS, CopyGroupsPicker, type CopyGroup } from '../../components/CopyChoices';
+import { YEAR_COUNTS_NOTE, YearCountsCell, type YearCount } from '../../components/YearCounts';
 
-type Row = { id: string; code: string; name_th: string; tenant_code: string | null; deleted_at: string | null; deleted_by: string | null; doc_count: number; journal_count: number; last_date: string | null; current: boolean; next_start: string | null };
+type Row = { id: string; code: string; name_th: string; tenant_code: string | null; deleted_at: string | null; deleted_by: string | null; doc_count: number; journal_count: number; last_date: string | null; current: boolean; next_start: string | null; years: YearCount[] };
 
 /**
  * บริษัททั้งหมดของลูกค้า — ลบ/กู้คืนบริษัท (HANDOFF 175 — เจ้าของ 23/11/2569 "กรณีสร้างบริษัทผิด หรือต้องการลบบริษัทที่ไม่ใช้แล้ว … (Admin เท่านั้นที่ทำได้)")
@@ -20,7 +21,7 @@ export function CompaniesPage() {
   useHotkeys({ Escape: () => nav(-1) }, []);
   return (
     <div className="page" data-tone="setup">
-      <PageHead eyebrow="เริ่มระบบ" title="บริษัททั้งหมด / ลบบริษัท" lead="บริษัททั้งหมดของกิจการ — แก้รหัส คัดลอกบริษัท สำรองข้อมูลก่อนลบ ลบ/กู้คืนบริษัท · เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN) ให้สิทธิ์ผู้อื่นไม่ได้"
+      <PageHead eyebrow="เริ่มระบบ" title="บริษัททั้งหมด / ลบบริษัท" lead="บริษัททั้งหมดของกิจการ — จำนวนเอกสาร/ใบสำคัญแยกตามปีบัญชี แก้รหัส คัดลอกบริษัท สำรองข้อมูลก่อนลบ ลบ/กู้คืนบริษัท · เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN) ให้สิทธิ์ผู้อื่นไม่ได้"
         actions={<button onClick={() => nav('/companies/new')}>+ กำหนดบริษัทใหม่</button>} />
       <MoveRequests />
       <CompaniesAdmin />
@@ -111,28 +112,29 @@ export function CompaniesAdmin() {
   /** สำรองข้อมูลก่อนลบ: เปิดบริษัทนั้นแล้วไปหน้าสำรองข้อมูล (กลับมาลบจากบริษัทอื่น) */
   const backup = (r: Row) => void select({ company_id: r.id }).then(() => nav('/tools/backup'));
   // ชื่อบริษัทกว้างพออ่านได้ · ปุ่มรายการเป็นกลุ่มที่ขึ้นบรรทัดใหม่เองเมื่อแคบ (ไม่บีบคอลัมน์ชื่อ)
-  const head = <tr><th style={{ width: 150 }}>รหัสบริษัท</th><th className="co-name">ชื่อบริษัท</th>{me?.user.is_platform && <th style={{ width: 110 }}>ลูกค้า</th>}<th className="r" style={{ width: 110 }}>เอกสาร</th><th className="r" style={{ width: 110 }}>ใบสำคัญ</th><th style={{ width: 120 }}>เอกสารล่าสุด</th><th className="co-act-h"></th></tr>;
+  const head = <tr><th style={{ width: 150 }}>รหัสบริษัท</th><th className="co-name">ชื่อบริษัท</th>{me?.user.is_platform && <th style={{ width: 110 }}>ลูกค้า</th>}<th>เอกสาร / ใบสำคัญ แยกตามปีบัญชี</th><th style={{ width: 120 }}>เอกสารล่าสุด</th><th className="co-act-h"></th></tr>;
   return (
     <div className="card">
       <p className="hint">บริษัทที่สร้างผิดหรือไม่ใช้แล้ว: <b>ลบ</b> = ซ่อนจากตัวเลือกบริษัทและไม่นับในจำนวนบริษัทของลูกค้า — ข้อมูลยังอยู่ กู้คืนได้ที่ "บริษัทที่ลบแล้ว" · ลบบริษัทที่เลือกอยู่ไม่ได้ (เปลี่ยนบริษัทก่อน) · ลบบริษัทสุดท้ายไม่ได้ · แนะนำ <b>สำรองข้อมูลก่อน</b></p>
       <ErrorBox error={err ?? q.error} />
-      <div className="table-wrap"><table className="grid">
+      <div className="table-wrap"><table className="grid co-years-grid">
         <thead>{head}</thead>
         <tbody>{active.map((r) => <tr key={r.id}>
           <td className="mono">{r.code} {r.current && <Pill tone="n">ใช้อยู่</Pill>}</td><td className="co-name">{r.name_th}</td>{me?.user.is_platform && <td className="mono small">{r.tenant_code}</td>}
-          <td className="r num">{r.doc_count.toLocaleString()}</td><td className="r num">{r.journal_count.toLocaleString()}</td><td className="nowrap">{r.last_date ? formatDate(r.last_date, ys) : <span className="muted">ไม่มี</span>}</td>
+          <td className="year-cell"><YearCountsCell years={r.years} /></td><td className="nowrap"><span className="m-label">เอกสารล่าสุด</span>{r.last_date ? formatDate(r.last_date, ys) : <span className="muted">ไม่มี</span>}</td>
           <td><div className="co-actions"><button type="button" onClick={() => { setRecode(r); setNewCode(r.code); setErr(null); }} title="แก้รหัสบริษัท (ข้อมูลทั้งหมดอ้างบริษัทด้วยรหัสภายใน ไม่กระทบเอกสาร)">แก้รหัส</button>{' '}
             <button type="button" onClick={() => { setErr(null); setCp({ row: r, code: '', name: `${r.name_th} (สำเนา)`, mode: 'new', groups: [...ALL_COPY_GROUPS], start: r.next_start ?? `${new Date().getFullYear() + 1}-01-01` }); }} title="สร้างบริษัทใหม่จากบริษัทนี้ — บริษัทเดิมไม่ถูกลบหรือแก้ไข">คัดลอกบริษัท</button>{' '}
             {!r.current && <><button type="button" onClick={() => backup(r)} title="เปิดบริษัทนี้แล้วไปหน้าสำรองข้อมูล">สำรองข้อมูลก่อน</button>{' '}
             <button type="button" className="danger" disabled={active.length < 2} title={active.length < 2 ? 'ลบบริษัทสุดท้ายไม่ได้' : undefined} onClick={() => { setDel(r); setCode(''); setTotp(''); setErr(null); }}>ลบบริษัท</button></>}</div></td>
         </tr>)}</tbody>
       </table></div>
+      <p className="small muted">{YEAR_COUNTS_NOTE}</p>
       <h3 style={{ marginTop: 18 }}>บริษัทที่ลบแล้ว {gone.length > 0 && <span className="muted small">({gone.length})</span>}</h3>
-      {gone.length === 0 ? <p className="muted">ไม่มี</p> : <div className="table-wrap"><table className="grid">
+      {gone.length === 0 ? <p className="muted">ไม่มี</p> : <div className="table-wrap"><table className="grid co-years-grid">
         <thead>{head}</thead>
         <tbody>{gone.map((r) => <tr key={r.id} className="muted-row">
           <td className="mono">{r.code}</td><td className="co-name">{r.name_th}<div className="muted small">ลบเมื่อ {formatDate(String(r.deleted_at).slice(0, 10), ys)}{r.deleted_by ? ` โดย ${r.deleted_by}` : ''}</div></td>{me?.user.is_platform && <td className="mono small">{r.tenant_code}</td>}
-          <td className="r num">{r.doc_count.toLocaleString()}</td><td className="r num">{r.journal_count.toLocaleString()}</td><td className="nowrap">{r.last_date ? formatDate(r.last_date, ys) : <span className="muted">ไม่มี</span>}</td>
+          <td className="year-cell"><YearCountsCell years={r.years} /></td><td className="nowrap"><span className="m-label">เอกสารล่าสุด</span>{r.last_date ? formatDate(r.last_date, ys) : <span className="muted">ไม่มี</span>}</td>
           <td><div className="co-actions"><button type="button" onClick={() => void restore(r)}>กู้คืน</button></div></td>
         </tr>)}</tbody>
       </table></div>}

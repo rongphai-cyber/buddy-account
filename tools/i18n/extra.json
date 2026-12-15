@@ -8714,5 +8714,20 @@
  "📂 เลือกแฟ้มจากธนาคาร (.xlsx / .xls / .csv / .pdf)…": "📂 Choose bank file (.xlsx / .xls / .csv / .pdf)…",
  "รายการตามแฟ้มธนาคาร": "Lines from bank files",
  "หน้านี้เป็นบัญชี (GL) · รายการตามแฟ้ม Bank statement ที่นำเข้า ดูและส่งออก Excel ได้ที่ กระทบยอดเงินฝากธนาคาร › แท็บ รายการจากธนาคาร (แฟ้ม)": "This page is the books (GL) · lines from imported bank statement files can be viewed and exported to Excel in Bank Reconciliation › Bank lines (file) tab",
- "มากเกิน 5,000 แถว — แบ่งเป็นหลายแฟ้ม": "More than 5,000 rows — split into several files"
+ "มากเกิน 5,000 แถว — แบ่งเป็นหลายแฟ้ม": "More than 5,000 rows — split into several files",
+ "เอกสาร / ใบสำคัญ แยกตามปีบัญชี": "Documents / vouchers by fiscal year",
+ "คีย์เดือนนี้": "Keyed this month",
+ "เอกสารและใบสำคัญที่บันทึกเองซึ่งคีย์ในเดือนนี้ — ใช้นับตามแพ็กเกจ": "Documents and manually entered vouchers keyed this month — counted against the package",
+ "จำนวนเอกสารและใบสำคัญของแต่ละบริษัทตามปีบัญชี (พ.ศ.) ปีล่าสุดก่อน — ไม่นับที่ยกเลิก · คีย์เดือนนี้ = ที่นับตามแพ็กเกจ": "Number of documents and vouchers of each company by fiscal year (B.E.), latest year first — cancelled ones not counted · Keyed this month = what counts against the package",
+ "จำนวนเอกสารและใบสำคัญที่ลงบัญชีของแต่ละบริษัท แยกตามปีบัญชี (พ.ศ.) ปีล่าสุดก่อน — ไม่นับที่ยกเลิก · ใช้ดูงานที่รับผิดชอบ และดูก่อนลบว่าบริษัทมีข้อมูลมากน้อยเท่าใด": "Number of posted documents and vouchers of each company by fiscal year (B.E.), latest year first — cancelled ones not counted · Use it to see the workload you are responsible for, and before deleting to see how much data a company has",
+ "บริษัททั้งหมดของกิจการ — จำนวนเอกสาร/ใบสำคัญแยกตามปีบัญชี แก้รหัส คัดลอกบริษัท สำรองข้อมูลก่อนลบ ลบ/กู้คืนบริษัท · เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN) ให้สิทธิ์ผู้อื่นไม่ได้": "All of the business's companies — documents/vouchers by fiscal year, change code, copy company, back up before deleting, delete/restore companies · Administrators only (ADMIN group); cannot be granted to others",
+ "บริษัทยังไม่ได้เปิดปีบัญชีนี้ — นับตามปีปฏิทิน": "The company has not opened this fiscal year — counted by calendar year",
+ "ปี (พ.ศ.)": "Year (B.E.)",
+ "ปีบัญชี {0} – {1}": "Fiscal Year {0} – {1}",
+ "ภาพรวมของลูกค้าหนึ่งราย และงานช่วยเหลือผู้ใช้ · ไม่มีข้อมูลบัญชี (ยอดเงิน เนื้อหาเอกสาร คู่ค้า) มีแค่จำนวนเอกสารรายปี · ทุกงานที่ทำบันทึกไว้และลูกค้าเห็น": "Overview of one customer and user-support tasks · No accounting data (amounts, document contents, parties), only yearly document counts · Every action is logged and visible to the customer",
+ "ยังไม่มีเอกสาร": "No documents yet",
+ "รวม {0} ปี": "Total, {0} years",
+ "เอกสาร/ใบสำคัญแยกตามปีบัญชีของวันที่เอกสาร (พ.ศ.) — นับจำนวนอย่างเดียว รวมข้อมูลที่ย้ายมาจากโปรแกรมเดิม ไม่นับที่ยกเลิกและที่ลบแล้ว · ใบสำคัญ = รายการที่ลงบัญชีแล้ว (ทั้งจากเอกสารและบันทึกเอง) · * = บริษัทยังไม่ได้เปิดปีบัญชีนั้น นับตามปีปฏิทิน": "Documents/vouchers by the fiscal year of the document date (B.E.) — counts only, including data moved from the previous program; cancelled and deleted ones are not counted · Vouchers = posted entries (from documents and entered manually) · * = the company has not opened that fiscal year; counted by calendar year",
+ "แท็บ บริษัท: เอกสาร / ใบสำคัญ แยกตามปีบัญชี": "Companies tab: documents / vouchers by fiscal year",
+ "▾ ดูอีก {0} ปี": "▾ Show {0} more years"
 }

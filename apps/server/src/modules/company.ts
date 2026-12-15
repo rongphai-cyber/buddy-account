@@ -18,6 +18,7 @@ import { payrollSource } from './wts.js';
 import { createTenantWithAdmin } from './signup.js';
 import { emailInvite, maskEmail, maskPhone, noticeCustomer, publicBase } from './provider.js';
 import { packagePlan, tenantLimits, TENANT_PACKAGE_FIELDS } from './usage.js';
+import { companyYearCounts } from './year-counts.js';
 import { ensureStandardGroups, permissionCompanies } from '../standard-groups.js';
 import { applyStarter, lastStarter } from '../starter.js';
 import { applyPostingTemplate, companySettings, createFiscalYear, seedChart, seedDocTypes, seedLookups, setSetting } from '../company-template.js';
@@ -156,7 +157,9 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
         FROM sys_company c LEFT JOIN sys_tenant t ON t.id = c.tenant_id LEFT JOIN sys_user u ON u.id = c.updated_by AND c.deleted_at IS NOT NULL
        WHERE ${a.isPlatform ? sql`t.is_demo` : sql`c.tenant_id = ${a.tenantId}`}
        ORDER BY c.deleted_at NULLS FIRST, c.code LIMIT 1000`.execute(db)).rows;
-    return { rows: rows.map((r) => ({ ...r, current: r.id === a.companyId })) };
+    // จำนวนเอกสาร/ใบสำคัญรายปีบัญชี (เจ้าของ 15/12/2569) — บริษัทในรายการนี้ผ่านการกรองลูกค้าแล้ว (ลูกค้าตัวเอง · ผู้ให้บริการ = ข้อมูลตัวอย่าง)
+    const years = await companyYearCounts(db, rows.map((r) => r.id));
+    return { rows: rows.map((r) => ({ ...r, current: r.id === a.companyId, years: years.get(r.id) ?? [] })) };
   });
   /**
    * แก้รหัสบริษัท (HANDOFF 181 ข้อ 1) — ผู้ดูแลระบบของลูกค้า/เจ้าหน้าที่ผู้ให้บริการ · รูปแบบเดียวกับตอนสร้าง · ไม่ซ้ำกับบริษัทที่ใช้งานอยู่

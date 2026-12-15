@@ -915,6 +915,7 @@
 "apps/web/src/components/Attachments.tsx",
 "apps/web/src/components/DocEdit.tsx",
 "apps/web/src/components/FaRegister.tsx",
+"apps/web/src/components/YearCounts.tsx",
 "apps/web/src/pages/docs/BankDocs.tsx",
 "apps/web/src/pages/docs/BankRecon.tsx",
 "apps/web/src/pages/docs/CashDocs.tsx",
@@ -924,7 +925,6 @@
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/web/src/pages/inventory/Stock.tsx",
 "apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
 "apps/web/src/pages/settings/DocTypes.tsx",
 "apps/web/src/pages/settings/MoveCompanies.tsx",
 "apps/web/src/pages/settings/Packages.tsx",
@@ -1878,6 +1878,7 @@
 "th": "ใบสำคัญ",
 "n": 28,
 "files": [
+"apps/web/src/components/YearCounts.tsx",
 "apps/web/src/pages/docs/BankDocs.tsx",
 "apps/web/src/pages/docs/BankRecon.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
@@ -1888,7 +1889,6 @@
 "apps/web/src/pages/payroll/Filing.tsx",
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/web/src/pages/settings/Backup.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
 "apps/web/src/pages/settings/MoveCompanies.tsx",
 "apps/server/src/owned.ts",
 "apps/server/src/modules/attachments.ts",
@@ -7314,6 +7314,14 @@
 "apps/server/src/modules/doc-import.ts",
 "apps/server/src/modules/trade-import.ts",
 "apps/server/src/modules/docs/opening.ts"
+]
+},
+{
+"th": "เอกสารล่าสุด",
+"n": 5,
+"files": [
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx"
 ]
 },
 {
@@ -12792,19 +12800,20 @@
 ]
 },
 {
+"th": "เอกสาร / ใบสำคัญ แยกตามปีบัญชี",
+"n": 3,
+"files": [
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"packages/core/src/help/settings.ts"
+]
+},
+{
 "th": "เอกสารจ่ายชำระในบัญชี",
 "n": 3,
 "files": [
 "apps/web/src/pages/tax/TaxFilings.tsx",
 "packages/core/src/help/tax.ts"
-]
-},
-{
-"th": "เอกสารล่าสุด",
-"n": 3,
-"files": [
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx"
 ]
 },
 {
@@ -14549,6 +14558,13 @@
 "files": [
 "apps/web/src/pages/gl/JournalForm.tsx",
 "apps/web/src/pages/gl/Opening.tsx"
+]
+},
+{
+"th": "คีย์เดือนนี้",
+"n": 2,
+"files": [
+"apps/web/src/pages/provider/ProviderConsole.tsx"
 ]
 },
 {
@@ -20263,6 +20279,13 @@
 ]
 },
 {
+"th": "สร้างเมื่อ",
+"n": 2,
+"files": [
+"apps/web/src/pages/provider/ProviderConsole.tsx"
+]
+},
+{
 "th": "สั่งจ่ายจากบัญชี",
 "n": 2,
 "files": [
@@ -23278,6 +23301,14 @@
 "files": [
 "apps/web/src/pages/settings/Users.tsx",
 "apps/server/src/modules/company.ts"
+]
+},
+{
+"th": "▴ ย่อ",
+"n": 2,
+"files": [
+"apps/web/src/components/YearCounts.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx"
 ]
 },
 {
@@ -41232,6 +41263,20 @@
 ]
 },
 {
+"th": "จำนวนเอกสารและใบสำคัญของแต่ละบริษัทตามปีบัญชี (พ.ศ.) ปีล่าสุดก่อน — ไม่นับที่ยกเลิก · คีย์เดือนนี้ = ที่นับตามแพ็กเกจ",
+"n": 1,
+"files": [
+"packages/core/src/help/other.ts"
+]
+},
+{
+"th": "จำนวนเอกสารและใบสำคัญที่ลงบัญชีของแต่ละบริษัท แยกตามปีบัญชี (พ.ศ.) ปีล่าสุดก่อน — ไม่นับที่ยกเลิก · ใช้ดูงานที่รับผิดชอบ และดูก่อนลบว่าบริษัทมีข้อมูลมากน้อยเท่าใด",
+"n": 1,
+"files": [
+"packages/core/src/help/settings.ts"
+]
+},
+{
 "th": "จำนวนแถว",
 "n": 1,
 "files": [
@@ -43665,13 +43710,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
-]
-},
-{
-"th": "ดูก่อนลบว่าบริษัทนี้มีข้อมูลมากน้อยเท่าใด",
-"n": 1,
-"files": [
-"packages/core/src/help/settings.ts"
 ]
 },
 {
@@ -50948,7 +50986,7 @@
 ]
 },
 {
-"th": "บริษัททั้งหมดของกิจการ — แก้รหัส คัดลอกบริษัท สำรองข้อมูลก่อนลบ ลบ/กู้คืนบริษัท · เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN) ให้สิทธิ์ผู้อื่นไม่ได้",
+"th": "บริษัททั้งหมดของกิจการ — จำนวนเอกสาร/ใบสำคัญแยกตามปีบัญชี แก้รหัส คัดลอกบริษัท สำรองข้อมูลก่อนลบ ลบ/กู้คืนบริษัท · เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN) ให้สิทธิ์ผู้อื่นไม่ได้",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/CompaniesAdmin.tsx"
@@ -51099,6 +51137,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/VatHistory.tsx"
+]
+},
+{
+"th": "บริษัทยังไม่ได้เปิดปีบัญชีนี้ — นับตามปีปฏิทิน",
+"n": 1,
+"files": [
+"apps/web/src/components/YearCounts.tsx"
 ]
 },
 {
@@ -55386,6 +55431,13 @@
 ]
 },
 {
+"th": "ปี (พ.ศ.)",
+"n": 1,
+"files": [
+"apps/web/src/components/YearCounts.tsx"
+]
+},
+{
 "th": "ปี {0} ({1} ถึง {2}){3}",
 "n": 1,
 "files": [
@@ -55593,6 +55645,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/prior-year.ts"
+]
+},
+{
+"th": "ปีบัญชี {0} – {1}",
+"n": 1,
+"files": [
+"apps/web/src/components/YearCounts.tsx"
 ]
 },
 {
@@ -59516,7 +59575,7 @@
 ]
 },
 {
-"th": "ภาพรวมของลูกค้าหนึ่งราย และงานช่วยเหลือผู้ใช้ · ไม่มีข้อมูลบัญชี (ยอดเงิน เอกสาร คู่ค้า) ทุกงานที่ทำบันทึกไว้และลูกค้าเห็น",
+"th": "ภาพรวมของลูกค้าหนึ่งราย และงานช่วยเหลือผู้ใช้ · ไม่มีข้อมูลบัญชี (ยอดเงิน เนื้อหาเอกสาร คู่ค้า) มีแค่จำนวนเอกสารรายปี · ทุกงานที่ทำบันทึกไว้และลูกค้าเห็น",
 "n": 1,
 "files": [
 "packages/core/src/help/other.ts"
@@ -65011,6 +65070,13 @@
 ]
 },
 {
+"th": "ยังไม่มีเอกสาร",
+"n": 1,
+"files": [
+"apps/web/src/components/YearCounts.tsx"
+]
+},
+{
 "th": "ยังไม่มีเอกสาร — กด Ins เพื่อเพิ่ม",
 "n": 1,
 "files": [
@@ -66394,6 +66460,13 @@
 "n": 1,
 "files": [
 "apps/server/src/cli.ts"
+]
+},
+{
+"th": "รวม {0} ปี",
+"n": 1,
+"files": [
+"apps/web/src/components/YearCounts.tsx"
 ]
 },
 {
@@ -76838,13 +76911,6 @@
 "n": 1,
 "files": [
 "packages/core/src/import-sources.ts"
-]
-},
-{
-"th": "สร้างเมื่อ",
-"n": 1,
-"files": [
-"apps/web/src/pages/provider/ProviderConsole.tsx"
 ]
 },
 {
@@ -91940,13 +92006,6 @@
 ]
 },
 {
-"th": "เอกสาร (เดือนนี้)",
-"n": 1,
-"files": [
-"apps/web/src/pages/provider/ProviderConsole.tsx"
-]
-},
-{
 "th": "เอกสาร {0} ({1}) ไม่มีหน้าจอให้เปิด — ดูได้จากรายงานหรือใบสำคัญที่ลงบัญชี",
 "n": 1,
 "files": [
@@ -92003,13 +92062,6 @@
 ]
 },
 {
-"th": "เอกสาร · ใบสำคัญ · เอกสารล่าสุด",
-"n": 1,
-"files": [
-"packages/core/src/help/settings.ts"
-]
-},
-{
 "th": "เอกสาร ใบสำคัญ ยอดค้าง และรายงานเดิมของ{0}รายนี้จะแสดงรหัส {1} ทั้งหมด โดยไม่ต้องลบเอกสารแล้วคีย์ใหม่ · รหัส {2} จะว่างให้ใช้กับ{3}รายอื่นได้ · ระบบบันทึกการเปลี่ยนไว้ในประวัติการแก้ไข",
 "n": 1,
 "files": [
@@ -92021,6 +92073,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/other.ts"
+]
+},
+{
+"th": "เอกสาร/ใบสำคัญแยกตามปีบัญชีของวันที่เอกสาร (พ.ศ.) — นับจำนวนอย่างเดียว รวมข้อมูลที่ย้ายมาจากโปรแกรมเดิม ไม่นับที่ยกเลิกและที่ลบแล้ว · ใบสำคัญ = รายการที่ลงบัญชีแล้ว (ทั้งจากเอกสารและบันทึกเอง) · * = บริษัทยังไม่ได้เปิดปีบัญชีนั้น นับตามปีปฏิทิน",
+"n": 1,
+"files": [
+"apps/web/src/components/YearCounts.tsx"
 ]
 },
 {
@@ -92455,6 +92514,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx"
+]
+},
+{
+"th": "เอกสารและใบสำคัญที่บันทึกเองซึ่งคีย์ในเดือนนี้ — ใช้นับตามแพ็กเกจ",
+"n": 1,
+"files": [
+"apps/web/src/pages/provider/ProviderConsole.tsx"
 ]
 },
 {
@@ -93834,6 +93900,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/settings.ts"
+]
+},
+{
+"th": "แท็บ บริษัท: เอกสาร / ใบสำคัญ แยกตามปีบัญชี",
+"n": 1,
+"files": [
+"packages/core/src/help/other.ts"
 ]
 },
 {
@@ -103826,17 +103899,17 @@
 ]
 },
 {
-"th": "▴ ย่อ",
+"th": "▾ ดูอีก {0} บริษัท",
 "n": 1,
 "files": [
 "apps/web/src/pages/provider/ProviderConsole.tsx"
 ]
 },
 {
-"th": "▾ ดูอีก {0} บริษัท",
+"th": "▾ ดูอีก {0} ปี",
 "n": 1,
 "files": [
-"apps/web/src/pages/provider/ProviderConsole.tsx"
+"apps/web/src/components/YearCounts.tsx"
 ]
 },
 {

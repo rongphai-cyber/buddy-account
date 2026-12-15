@@ -6,6 +6,7 @@ import { useSession } from '../../session';
 import { cx, DateText, ErrorBox, Field, Modal, PageHead, Pill, Tabs, toast, toastError, useHotkeys } from '../../ui';
 import { TenantFeatures, TenantModules } from '../settings/Tenants';
 import { QUOTA_LABEL } from '@buddy/core';
+import { YEAR_COUNTS_NOTE, YearCountsCell, type YearCount } from '../../components/YearCounts';
 
 /**
  * ศูนย์ผู้ให้บริการ (HANDOFF 204 · เจ้าของ 27/11/2569 "ควรจัดเป็นหมวดหมู่ตามลูกค้าแต่ละราย และเข้าไปดูรายละเอียดบริษัทย่อยๆของลูกค้าได้อีกที")
@@ -85,7 +86,7 @@ type Detail = {
   tenant: { id: string; code: string; name: string; status: string; suspend_reason: string | null; is_demo: boolean; plan: string; package_name: string | null; contact_email: string | null; contact_phone: string | null;
     expires_on: string | null; dpa_signed_on: string | null; terminated_on: string | null; purge_after: string | null; purged_at: string | null; moved_to: string | null; require_mfa: boolean; single_session: boolean;
     max_companies: number | null; max_users: number | null; created_at: string };
-  companies: Array<{ id: string; code: string; name_th: string; status: string; created_at: string; deleted_at: string | null }>;
+  companies: Array<{ id: string; code: string; name_th: string; status: string; created_at: string; deleted_at: string | null; years: YearCount[] }>;
   users: Array<{ id: string; username: string; display_name: string; status: string; last_login_at: string | null; group_code: string | null; group_name: string | null; totp_enabled: boolean;
     locked_until: string | null; failed_logins: number; company_count: number; invite_open: boolean }>;
   api_keys: Array<{ id: string; name: string; key_prefix: string; status: string; read_only: boolean; created_at: string; last_used_at: string | null; expires_on: string | null; source_system: string | null; username: string; company_code: string | null }>;
@@ -127,13 +128,15 @@ export function ProviderCustomerPage() {
               {t.is_demo && <button type="button" onClick={() => window.confirm(`เลิกเป็นข้อมูลตัวอย่าง? ตั้งกลับที่หน้าจอไม่ได้`) && act(api.put(`/api/v1/provider/customers/${t.id}/demo`, { is_demo: false }), 'เลิกเป็นข้อมูลตัวอย่างแล้ว')}>เลิกเป็นข้อมูลตัวอย่าง</button>}</span>
           </Field>
         </div>}
-        {tab === 'companies' && <div className="table-wrap"><table className="grid">
-          <thead><tr><th>รหัสบริษัท</th><th>ชื่อบริษัท</th><th className="r">เอกสาร (เดือนนี้)</th><th>สร้างเมื่อ</th><th>สถานะ</th></tr></thead>
+        {tab === 'companies' && <div className="table-wrap"><table className="grid co-years-grid">
+          <thead><tr><th>รหัสบริษัท</th><th>ชื่อบริษัท</th><th>เอกสาร / ใบสำคัญ แยกตามปีบัญชี</th><th className="r" title="เอกสารและใบสำคัญที่บันทึกเองซึ่งคีย์ในเดือนนี้ — ใช้นับตามแพ็กเกจ">คีย์เดือนนี้</th><th>สร้างเมื่อ</th><th>สถานะ</th></tr></thead>
           <tbody>{d.companies.map((c) => <tr key={c.id} className={cx(c.deleted_at && 'void')}><td className="mono">{c.code}</td><td>{c.name_th}</td>
-            <td className="r">{d.usage?.companies.find((x) => x.id === c.id)?.docs ?? 0}</td><td><DateText v={c.created_at.slice(0, 10)} /></td>
+            <td className="year-cell"><YearCountsCell years={c.years} /></td>
+            <td className="r num"><span className="m-label">คีย์เดือนนี้</span>{(d.usage?.companies.find((x) => x.id === c.id)?.docs ?? 0).toLocaleString('en-US')}</td><td><span className="m-label">สร้างเมื่อ</span><DateText v={c.created_at.slice(0, 10)} /></td>
             <td>{c.deleted_at ? <Pill tone="x">ลบแล้ว</Pill> : <Pill tone="n">ใช้งาน</Pill>}</td></tr>)}
-            {!d.companies.length && <tr><td colSpan={5} className="empty">ยังไม่มีบริษัท</td></tr>}</tbody>
-        </table>{!t.is_demo && <p className="small muted">เปิดบริษัทของลูกค้าจริงไม่ได้ — ลูกค้าต้องการให้ช่วย: ให้ผู้ดูแลของลูกค้าสร้างผู้ใช้ให้ในกิจการของลูกค้าเอง</p>}</div>}
+            {!d.companies.length && <tr><td colSpan={6} className="empty">ยังไม่มีบริษัท</td></tr>}</tbody>
+        </table><p className="small muted">{YEAR_COUNTS_NOTE}</p>
+        {!t.is_demo && <p className="small muted">เปิดบริษัทของลูกค้าจริงไม่ได้ — ลูกค้าต้องการให้ช่วย: ให้ผู้ดูแลของลูกค้าสร้างผู้ใช้ให้ในกิจการของลูกค้าเอง</p>}</div>}
         {tab === 'users' && <div className="table-wrap"><table className="grid">
           <thead><tr><th>รหัสผู้ใช้</th><th>ชื่อ</th><th>กลุ่ม</th><th className="r">บริษัท</th><th>2FA</th><th>เข้าระบบล่าสุด</th><th>สถานะ</th><th>ช่วยเหลือ (ไม่เห็นรหัสผ่าน)</th></tr></thead>
           <tbody>{d.users.map((u) => {

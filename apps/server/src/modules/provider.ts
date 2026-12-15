@@ -8,6 +8,7 @@ import { logActivity } from '../audit.js';
 import { esc, mailDriver, MailError, queueMail } from '../mail/index.js';
 import { mailSettings } from './signup-mail.js';
 import { tenantReport } from './usage.js';
+import { companyYearCounts } from './year-counts.js';
 import { tenantFeatureStatus, tenantModuleStatus, thisMonthTh, type TenantModuleRow } from '@buddy/core';
 
 /**
@@ -128,7 +129,10 @@ export function providerRoutes(app: FastifyInstance, db: Db) {
       viewed.set(vk, Date.now());
       await logActivity(db, { companyId: null, userId: a.userId }, { module: 'SYS', action: 'PV_VIEW', docNo: t.code, table: 'sys_tenant', rowId: id });
     }
-    const companies = await db.selectFrom('sys_company').select(['id', 'code', 'name_th', 'status', 'created_at', 'deleted_at']).where('tenant_id', '=', id).orderBy('code').execute();
+    const cos = await db.selectFrom('sys_company').select(['id', 'code', 'name_th', 'status', 'created_at', 'deleted_at']).where('tenant_id', '=', id).orderBy('code').execute();
+    // จำนวนเอกสาร/ใบสำคัญรายปีบัญชี (เจ้าของ 15/12/2569) — นับเฉพาะบริษัทของลูกค้ารายนี้ ไม่มีเนื้อหาเอกสาร
+    const years = await companyYearCounts(db, cos.map((c) => c.id));
+    const companies = cos.map((c) => ({ ...c, years: years.get(c.id) ?? [] }));
     const users = (await sql<Record<string, unknown>>`
       SELECT u.id, u.username, u.display_name, u.status, u.last_login_at::text AS last_login_at, g.code AS group_code, g.name AS group_name,
              coalesce(s.totp_enabled, false) AS totp_enabled, s.locked_until::text AS locked_until, coalesce(s.failed_logins, 0) AS failed_logins,

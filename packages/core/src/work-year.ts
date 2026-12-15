@@ -34,6 +34,15 @@ export function fiscalYearLabel(y: FiscalYearLike, ys: 'B' | 'C' = 'B'): string 
 }
 
 /**
+ * ชื่อปีบัญชีเป็น พ.ศ. เสมอ (จำนวนเอกสารรายปี — ศูนย์ผู้ให้บริการ/บริษัททั้งหมด · เจ้าของ 15/12/2569)
+ * รหัสปีบัญชีที่เป็น พ.ศ. 4 หลัก (≥ 2400) = ใช้รหัสนั้น · อื่น ๆ (รหัส ค.ศ./ไม่มีรหัส/ปีที่ยังไม่เปิด) = ปีของวันสิ้นปี + 543
+ */
+export function fiscalYearBe(y: Pick<FiscalYearLike, 'code' | 'end_date'>): string {
+  if (y.code && /^\d{4}$/.test(y.code) && Number(y.code) >= 2400) return y.code;
+  return String(Number(iso(y.end_date).slice(0, 4)) + 543);
+}
+
+/**
  * Open-years warning (HANDOFF 176): more than `keep` fiscal years still open (status 'O') = the oldest open years
  * beyond the newest `keep` have not been through year-end yet. Warning only; nothing is blocked.
  * Returns those oldest open years (oldest first), or [] when at most `keep` are open.

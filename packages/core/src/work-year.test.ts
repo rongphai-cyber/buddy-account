@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fiscalYearLabel, fiscalYearOf, workDateForYear, workRange } from './work-year.js';
+import { fiscalYearBe, fiscalYearLabel, fiscalYearOf, workDateForYear, workRange } from './work-year.js';
 
 const Y = [
   { id: 'a', code: '2568', start_date: '2025-01-01', end_date: '2025-12-31', status: 'O' },
@@ -26,5 +26,11 @@ describe('HANDOFF 174: working fiscal year', () => {
     expect(fiscalYearLabel(Y[0]!)).toBe('2568');
     expect(fiscalYearLabel({ start_date: '2025-01-01', end_date: '2025-12-31' }, 'B')).toBe('2568');
     expect(fiscalYearLabel({ start_date: '2025-01-01', end_date: '2025-12-31' }, 'C')).toBe('2025');
+  });
+  it('year counts always label the year in the Buddhist era: a BE code as is, otherwise the end-date year + 543', () => {
+    expect(fiscalYearBe(Y[0]!)).toBe('2568');
+    expect(fiscalYearBe({ code: '2024', end_date: '2024-12-31' })).toBe('2567');   // รหัส ค.ศ. จาก Express
+    expect(fiscalYearBe({ code: 'FY24', end_date: '2025-03-31' })).toBe('2568');
+    expect(fiscalYearBe({ end_date: '2023-12-31' })).toBe('2566');                // ยังไม่เปิดปีบัญชี = ปีปฏิทิน
   });
 });
