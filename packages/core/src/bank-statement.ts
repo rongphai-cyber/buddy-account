@@ -547,6 +547,8 @@ export interface MatchOptions {
   max_candidates?: number;
   /** จำนวนขั้นค้นหาสูงสุดต่อบรรทัด (ค่าเริ่มต้น 20,000 — กันช้า) */
   max_steps?: number;
+  /** เทียบยอดรวมรายวันกับทุกรายการ (ไม่เฉพาะประเภทรวมรายวัน): รายการธนาคารที่ยังไม่จับคู่ของวันเดียวกัน ทิศทางเดียวกัน รวมกัน = ใบสำคัญหนึ่งบรรทัด (ค่าเริ่มต้น เปิด · เจ้าของ 15/12/2569) */
+  daily_total?: boolean;
 }
 export type MatchKind = 'exact' | 'cheque' | 'group' | 'split';
 export type MatchConfidence = 'high' | 'medium' | 'low';
@@ -563,7 +565,7 @@ export interface MatchProposal {
   date_gap: number;
   note: string;
 }
-export const MATCH_DEFAULTS: Required<MatchOptions> = { window_days: 3, cheque_days: 60, max_split: 5, max_candidates: 20, max_steps: 20000 };
+export const MATCH_DEFAULTS: Required<MatchOptions> = { window_days: 3, cheque_days: 60, max_split: 5, max_candidates: 20, max_steps: 20000, daily_total: true };
 export const MATCH_KIND_TH: Record<MatchKind | 'manual', string> = { exact: 'ยอดตรง 1:1', cheque: 'เลขที่เช็คตรง', group: 'รวมหลายรายการธนาคาร', split: 'หนึ่งรายการธนาคาร = หลายใบสำคัญ', manual: 'จับคู่เอง' };
 export const MATCH_CONFIDENCE_TH: Record<MatchConfidence, string> = { high: 'มั่นใจสูง', medium: 'ควรตรวจ', low: 'มีหลายตัวเลือก — ต้องตรวจ' };
 
@@ -595,6 +597,7 @@ const sign = (v: Decimal) => (v.isNeg() ? -1 : 1);
  * 3) รวมรายวัน: บรรทัดประเภทรวมรายวัน (QR/KShop/แม่มณี/wallet หรือกฎที่ติ๊ก) ของวันเดียวกัน (ประเภทเดียวกัน แล้วทุกประเภทรวมรายวัน) = ใบสำคัญหนึ่งบรรทัด
  *    แล้วลองช่วงหลายวันติดกันภายใน ±window_days ของใบสำคัญ
  * 4) บรรทัดรวมรายวันที่เหลือ: ยอดตรง 1↔1 (ต้องตรวจ)
+ * 4.1) เทียบยอดรวมรายวัน (daily_total): รายการธนาคารที่เหลือทุกประเภทของวันเดียวกัน ทิศทางเดียวกัน (≥ 2 รายการ) รวมกัน = ใบสำคัญหนึ่งบรรทัด ภายใน ±window_days
  * 5) หนึ่งบรรทัดธนาคาร = หลายบรรทัดบัญชี (เช่น ฝากครั้งเดียวรวมหลายใบเสร็จ) — ค้นแบบจำกัด: ผู้สมัครใกล้สุด max_candidates บรรทัด ไม่เกิน max_split บรรทัด ไม่เกิน max_steps ขั้น
  * 6) หลายบรรทัดธนาคาร = หนึ่งบรรทัดบัญชี (ประเภทอื่น เช่น ลูกค้าโอนสองครั้ง) — ค้นแบบจำกัดเดียวกัน
  * ข้อ 3–6 ไม่ยืนยันอัตโนมัติ — ผู้ใช้ติ๊กยืนยัน · ไม่แตะยอดในใบสำคัญ
@@ -645,7 +648,8 @@ export function proposeMatches(stmt: MatchStmtLine[], book: MatchBookLine[], opt
       const closest = [...rivalsS, ...rivalsB].every((x) => x.g > p.g);
       const confidence: MatchConfidence = unique || refUnique ? 'high' : closest ? 'medium' : 'low';
       usedS.add(p.s.id); usedB.add(p.b.id);
-      out.push({ kind: 'exact', stmt_ids: [p.s.id], book_ids: [p.b.id], amount: p.s.amt.toFixed(2), confidence, auto: allowAuto && confidence === 'high',
+      // ยืนยันอัตโนมัติ: ยอดตรง วันที่ตรงกัน (หรือเลขที่อ้างอิงตรง) ไม่มีตัวเลือกอื่น · วันที่ห่างกัน = เสนอให้ติ๊กยืนยัน (เจ้าของ 15/12/2569)
+      out.push({ kind: 'exact', stmt_ids: [p.s.id], book_ids: [p.b.id], amount: p.s.amt.toFixed(2), confidence, auto: allowAuto && confidence === 'high' && (p.g === 0 || refUnique),
         date_gap: p.g, note: p.ref ? 'ยอดเงินและเลขที่อ้างอิงตรงกัน' : unique ? 'ยอดเงินตรง ไม่มีรายการอื่นยอดเท่ากันในช่วงวันที่' : closest ? 'ยอดเงินตรง เลือกวันที่ใกล้ที่สุด' : 'ยอดเงินตรง แต่มีหลายรายการยอดเท่ากัน — ตรวจก่อนยืนยัน' });
     }
   };
@@ -691,6 +695,22 @@ export function proposeMatches(stmt: MatchStmtLine[], book: MatchBookLine[], opt
   }
   // 4) รายการรวมรายวันที่เหลือ: 1↔1 (ต้องตรวจ)
   oneToOne(S.filter((s) => s.group_daily), false);
+  // 4.1) เทียบยอดรวมรายวันกับทุกรายการ: บัญชีคีย์ยอดรวมของวัน ธนาคารมีหลายรายการ (เจ้าของ 15/12/2569)
+  if (o.daily_total) {
+    const buckets = new Map<string, typeof S>();
+    for (const s of S) if (!usedS.has(s.id) && !s.amt.isZero()) { const k = `${s.date}|${sign(s.amt)}`; buckets.set(k, [...(buckets.get(k) ?? []), s]); }
+    for (const [, lines] of [...buckets.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+      if (lines.length < 2) continue;
+      const total = lines.reduce((t, s) => t.plus(s.amt), ZERO);
+      const day = lines[0]!.date;
+      const cands = B.filter((b) => !usedB.has(b.id) && b.amt.eq(total) && gap(b.date, day) <= o.window_days).sort((x, y) => gap(x.date, day) - gap(y.date, day));
+      if (!cands.length) continue;
+      const best = cands[0]!, tie = cands.length > 1 && gap(cands[1]!.date, day) === gap(best.date, day);
+      lines.forEach((s) => usedS.add(s.id)); usedB.add(best.id);
+      out.push({ kind: 'group', stmt_ids: lines.map((s) => s.id), book_ids: [best.id], amount: total.toFixed(2), confidence: tie ? 'low' : 'medium', auto: false,
+        date_gap: gap(best.date, day), note: sign(total) > 0 ? `ยอดรวมเงินเข้าทั้งวัน ${lines.length} รายการ = ยอดในใบสำคัญ` : `ยอดรวมเงินออกทั้งวัน ${lines.length} รายการ = ยอดในใบสำคัญ` });
+    }
+  }
 
   // ค้นผลรวมแบบจำกัด: เลือกชุดย่อยของ cands (≤ max_split) ที่รวมได้ target · คืนชุดแรกและบอกว่ามีชุดอื่นด้วยไหม
   const subset = <T extends { amt: Decimal }>(cands: T[], target: Decimal): { pick: T[]; more: boolean } | null => {

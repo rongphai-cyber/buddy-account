@@ -179,11 +179,14 @@ const B = (id: string, date: string, amount: string, extra: Partial<MatchBookLin
 const brief = (ps: ReturnType<typeof proposeMatches>) => ps.map((p) => `${p.kind}:${p.stmt_ids.join('+')}=${p.book_ids.join('+')}:${p.confidence}${p.auto ? ':auto' : ''}`);
 
 describe('HANDOFF 229: matching engine', () => {
-  it('exact 1↔1 within the date window (±3 default), unique pairs are high confidence and auto-acceptable', () => {
+  it('exact 1↔1 within the date window (±3 default): unique pairs are high confidence; only same-date pairs are auto-acceptable (owner 15/12/2569)', () => {
     expect(daysBetween('2026-12-04', '2026-12-01')).toBe(3);
     const ps = proposeMatches([S('s1', '2026-12-04', '1000.00'), S('s2', '2026-12-10', '-250.00')], [B('b1', '2026-12-01', '1000'), B('b2', '2026-12-05', '-250')]);
-    expect(brief(ps)).toEqual(['exact:s1=b1:high:auto']);                // s2 ห่าง 5 วัน — ไม่จับคู่
-    expect(brief(proposeMatches([S('s2', '2026-12-10', '-250.00')], [B('b2', '2026-12-05', '-250')], { window_days: 5 }))).toEqual(['exact:s2=b2:high:auto']);
+    expect(brief(ps)).toEqual(['exact:s1=b1:high']);                     // ห่าง 3 วัน = เสนอ ติ๊กยืนยันเอง · s2 ห่าง 5 วัน — ไม่จับคู่
+    expect(brief(proposeMatches([S('s2', '2026-12-10', '-250.00')], [B('b2', '2026-12-05', '-250')], { window_days: 5 }))).toEqual(['exact:s2=b2:high']);
+    // วันที่ตรงกัน = ยืนยันให้อัตโนมัติ · จำนวนวัน 0 = จับคู่เฉพาะวันที่ตรงกัน
+    expect(brief(proposeMatches([S('s3', '2026-12-10', '-250.00')], [B('b3', '2026-12-10', '-250')], { window_days: 0 }))).toEqual(['exact:s3=b3:high:auto']);
+    expect(proposeMatches([S('s3', '2026-12-10', '-250.00')], [B('b3', '2026-12-09', '-250')], { window_days: 0 })).toEqual([]);
     // เครื่องหมายต้องตรง (เงินเข้า ≠ เงินออก)
     expect(proposeMatches([S('s1', '2026-12-01', '100')], [B('b1', '2026-12-01', '-100')])).toEqual([]);
   });
@@ -211,6 +214,22 @@ describe('HANDOFF 229: matching engine', () => {
     expect(brief(multi)).toEqual(['group:q1+q2+q3=b1:medium']);
     // รายการรวมรายวันรายการเดียวที่ตรงกับใบสำคัญ = 1↔1 แต่ต้องตรวจ (ไม่อัตโนมัติ)
     expect(brief(proposeMatches([q('q1', '2026-12-01', '99')], [B('b1', '2026-12-01', '99')]))).toEqual(['exact:q1=b1:high']);
+  });
+  it('daily total for every line type (owner 15/12/2569): book keys the day total, bank has each transfer — off = not proposed', () => {
+    // โอนเข้า 3 รายการวันที่ 5 (ประเภททั่วไป) = ยอดรวมในบัญชีวันที่ 6 · 1↔1 ยังมาก่อน · เงินออกแยกจากเงินเข้า
+    const stmt = [S('t1', '2026-11-05', '5000'), S('t2', '2026-11-05', '7954'), S('t3', '2026-11-05', '1700'), S('t4', '2026-11-05', '-30'), S('t5', '2026-11-05', '850')];
+    const book = [B('b1', '2026-11-06', '14654'), B('b2', '2026-11-05', '850')];
+    const ps = proposeMatches(stmt, book);
+    expect(brief(ps)).toEqual(['group:t1+t2+t3=b1:medium', 'exact:t5=b2:high:auto']);
+    expect(ps[0]!.note).toBe('ยอดรวมเงินเข้าทั้งวัน 3 รายการ = ยอดในใบสำคัญ');
+    expect(ps[0]!.auto).toBe(false);
+    // วันที่มีรายการมาก (7 รายการ เกินที่ค้นแบบผลรวมย่อยได้ 5 รายการ): เปิด = เสนอยอดรวมทั้งวัน · ปิด = ไม่เสนอ
+    const day = ['1000', '1200', '1500', '800', '950', '2000', '700'].map((a, i) => S(`d${i + 1}`, '2026-11-12', a));
+    expect(brief(proposeMatches(day, [B('bd', '2026-11-12', '8150')]))).toEqual(['group:d1+d2+d3+d4+d5+d6+d7=bd:medium']);
+    expect(brief(proposeMatches(day, [B('bd', '2026-11-12', '8150')], { daily_total: false }))).toEqual([]);
+    // เงินออกทั้งวันรวมกัน = ใบสำคัญจ่ายยอดรวม · ห่างเกินจำนวนวัน = ไม่เสนอ
+    expect(brief(proposeMatches([S('w1', '2026-11-10', '-100'), S('w2', '2026-11-10', '-250')], [B('p1', '2026-11-10', '-350')]))).toEqual(['group:w1+w2=p1:medium']);
+    expect(brief(proposeMatches([S('w1', '2026-11-10', '-100'), S('w2', '2026-11-10', '-250')], [B('p1', '2026-11-20', '-350')]))).toEqual([]);
   });
   it('one deposit = several receipts (bounded subset sum) and several transfers = one book line', () => {
     const ps = proposeMatches([S('s1', '2026-12-05', '3500')], [B('b1', '2026-12-04', '1000'), B('b2', '2026-12-05', '2000'), B('b3', '2026-12-05', '500'), B('b4', '2026-12-30', '500')]);

@@ -9,6 +9,7 @@ import { readBase64 } from '../tools/TradeImport';
 import { downloadXlsx, ExcelButton } from '../../components/ExcelExport';
 import { AccountCell } from '../../components/AccountCell';
 import { PdfPasswordError, readStatementPdf } from '../../pdfStatement';
+import { RangePicks } from '../../RangePicks';
 
 /**
  * กระทบยอดอัตโนมัติจาก Bank statement (HANDOFF 229 · เจ้าของ 01/12/2569 ระยะที่ 1 Excel/CSV)
@@ -24,19 +25,28 @@ type MatchRow = { id: string; kind: string; confidence: MatchConfidence | null; 
 type Proposal = { kind: 'exact' | 'cheque' | 'group' | 'split'; stmt_ids: string[]; book_ids: string[]; amount: string; confidence: MatchConfidence; auto: boolean; date_gap: number; note: string };
 type Report = { book_balance: string; deposits_in_transit: string; outstanding_payments: string; bank_only_deposits: string; bank_only_withdrawals: string; match_differences: string;
   statement_balance: string | null; adjusted_book: string; expected_statement: string; difference: string | null };
-type Recon = { bank: { id: string; code: string; name: string; account_number: string | null }; from: string; to: string; carry_from: string; match_days: number; auto_accept: boolean;
+type Recon = { bank: { id: string; code: string; name: string; account_number: string | null }; from: string; to: string; carry_from: string; match_days: number; auto_accept: boolean; daily_total: boolean;
   matched: MatchRow[]; bank_only: StmtLine[]; book_only: BookLine[]; book_candidates: BookLine[]; proposals: Proposal[]; statement_balance_source: 'keyed' | 'file' | null;
   file_balance: string | null; file_balance_date: string | null; report: Report; truncated: boolean };
 type Rule = { id: string; seq: number; contains: string | null; direction: 'D' | 'W' | null; amount_min: string | null; amount_max: string | null; txn_type: string; gl_account_id: string | null;
   account_no: string | null; account_name: string | null; group_daily: boolean; status: string; remark: string | null; bank_account_id: string | null; bank_code: string | null };
 type Imp = { id: string; file_name: string; period_from: string; period_to: string; row_count: number; imported_count: number; duplicate_count: number; balance_errors: number;
   opening_balance: string | null; closing_balance: string | null; created_at: string; created_by_name: string | null; matched: number; lines: number; source: string };
-type Setup = { template: { mapping: StatementMapping | null } | null; match_days: number; auto_accept: boolean; rules: Rule[]; imports: Imp[] };
+type Setup = { template: { mapping: StatementMapping | null } | null; match_days: number; auto_accept: boolean; daily_total: boolean; rules: Rule[]; imports: Imp[] };
 
 const CONF_TONE: Record<MatchConfidence, 'n' | 'c' | 'd'> = { high: 'n', medium: 'c', low: 'd' };
 const SOURCE_TH: Record<string, string> = { R: 'ตามกฎของบริษัท', K: 'ตามคำในรายการ', O: 'เลขบัญชีของบริษัท', M: 'ผู้ใช้เลือก', D: 'ไม่รู้ประเภท' };
 const amtOf = (x: { amount: string }) => d(x.amount);
 const sumOf = (xs: Array<{ amount: string }>) => xs.reduce((t, x) => t.plus(amtOf(x)), d(0));
+/** รวมรายการค้างจากเดือนก่อน = วันเริ่มรายการค้างก่อนวันเริ่มงวด */
+const withOld = (x: Recon) => x.carry_from !== x.from && [x.carry_from, x.from].sort()[0] === x.carry_from;
+const OLD_HINT = ' (ติ๊ก รวมรายการค้างจากเดือนก่อน เพื่อดูรายการที่ยังไม่จับคู่)';
+const OLD_FROM = 'รวมรายการค้างตั้งแต่';
+/** ข้อที่ใช้จับคู่ (ข้อความสั้นบนแท็บคู่ที่ระบบเสนอ) */
+function ruleNote(x: Recon) {
+  const near = x.match_days ? `วันที่ห่างได้ไม่เกิน ${x.match_days} วัน` : 'เฉพาะวันที่ตรงกัน';
+  return x.daily_total ? `${near} · ${'เทียบยอดรวมทั้งวัน'}` : near;
+}
 const textHit = (q: string, ...xs: Array<string | null | undefined>) => !q || xs.some((x) => (x ?? '').toLowerCase().includes(q));
 
 export function BankStatementRecon({ bank }: { bank: string }) {
@@ -47,7 +57,10 @@ export function BankStatementRecon({ bank }: { bank: string }) {
   const wd = me?.work_date ?? new Date().toISOString().slice(0, 10);
   const [from, setFrom] = useState(`${wd.slice(0, 7)}-01`);
   const [to, setTo] = useState(endOfMonth(wd));
-  const [carry, setCarry] = useState('');
+  // กระทบเฉพาะงวดที่เลือก (เจ้าของ 15/12/2569 "เลือกแค่เดือน พ.ย. รายการค้างไม่ต้องแสดง") · ติ๊ก = รวมรายการค้างที่ยังไม่จับคู่จากเดือนก่อน (ตั้งแต่ใบแจ้งยอดแรกที่นำเข้า)
+  const [oldOpen, setOldOpen] = useState(false);
+  const carryOf = (f: string, all: boolean) => (all ? '' : f);
+  const carry = carryOf(from, oldOpen);
   const [view, setView] = useState('open');
   const [err, setErr] = useState<unknown>(null);
   const [upload, setUpload] = useState(false);
@@ -67,7 +80,7 @@ export function BankStatementRecon({ bank }: { bank: string }) {
   const [showOld, setShowOld] = useState(false);
   const [linesImp, setLinesImp] = useState('');
   // ผลกระทบยอดคำนวณเมื่อเปิดหน้า และเมื่อกด 🔄 ปรับปรุงการกระทบยอด (เจ้าของ 04/12/2569 "เพื่อไม่ให้โปรแกรมทำงานช้า ให้มีปุ่มเพื่อ Update การ reconcile ใหม่เอง")
-  // เปลี่ยนวันที่ในช่อง / แก้กฎและค่าการจับคู่ = ยังไม่คำนวณ · จับคู่/ยกเลิกการจับคู่ = ย้ายรายการบนจอทันที (ไม่คำนวณทั้งชุดใหม่) · ◀ ▶ นำเข้าแฟ้ม จับคู่อัตโนมัติ = คำนวณใหม่
+  // เปลี่ยนวันที่ในช่อง / แก้วิธีจับคู่ = ยังไม่คำนวณ (ปุ่มช่วงวันที่ด่วน ◀ ▶ ติ๊กรายการค้าง = คำนวณทันที) · จับคู่/ยกเลิกการจับคู่ = ย้ายรายการบนจอทันที (ไม่คำนวณทั้งชุดใหม่) · ◀ ▶ นำเข้าแฟ้ม จับคู่อัตโนมัติ = คำนวณใหม่
   const [applied, setApplied] = useState({ from, to, carry, n: 0 });
   const r = useQuery({ enabled: !!bank, queryKey: ['bank-stmt-recon', bank, applied], staleTime: Infinity, gcTime: 0,
     queryFn: async () => {
@@ -89,7 +102,10 @@ export function BankStatementRecon({ bank }: { bank: string }) {
   const dirty = rangeDirty || stale;
   const clearSel = () => { setSelS(new Set()); setSelB(new Set()); setSelP(new Set()); };
   /** คำนวณผลกระทบยอดใหม่ (ช่วงที่ส่งมา หรือช่วงในช่องวันที่) */
-  const update = (p?: { from: string; to: string; carry?: string }) => { clearSel(); setApplied((o) => ({ from: p?.from ?? from, to: p?.to ?? to, carry: p?.carry ?? carry, n: o.n + 1 })); };
+  const update = (p?: { from: string; to: string; carry?: string }) => { clearSel(); setApplied((o) => ({ from: p?.from ?? from, to: p?.to ?? to, carry: p?.carry ?? carryOf(p?.from ?? from, oldOpen), n: o.n + 1 })); };
+  /** ปุ่มช่วงวันที่ด่วน / ติ๊กรายการค้าง = คำนวณใหม่ทันที (docs/18) */
+  const quickRange = (nf: string, nt: string) => { setFrom(nf); setTo(nt); update({ from: nf, to: nt }); };
+  const toggleOld = (v: boolean) => { setOldOpen(v); update({ from, to, carry: carryOf(from, v) }); };
   /** หลังงานที่เปลี่ยนข้อมูลหลายรายการ (นำเข้า ลบแฟ้ม จับคู่อัตโนมัติ): คำนวณใหม่ช่วงเดิม */
   const refresh = () => { void qc.invalidateQueries({ queryKey: ['bank-stmt-setup'] }); void qc.invalidateQueries({ queryKey: ['bank-recon'] }); update(applied); };
   useEffect(() => { clearSel(); }, [bank]);
@@ -170,7 +186,7 @@ export function BankStatementRecon({ bank }: { bank: string }) {
   const autoMatch = async () => {
     if (busy) return;
     setBusy(true); setErr(null);
-    try { const res = await api.post<{ matched: number }>('/api/v1/bank-statements/auto-match', { bank_account_id: bank, from: applied.from, to: applied.to }); toast(res.matched ? `จับคู่อัตโนมัติ ${res.matched} คู่ (ยอดตรง 1:1 ไม่มีตัวเลือกอื่น)` : 'ไม่มีคู่ที่มั่นใจสูงพอจะจับคู่อัตโนมัติ — ดูแท็บ คู่ที่ระบบเสนอ', res.matched ? 'ok' : 'warn'); refresh(); }
+    try { const res = await api.post<{ matched: number }>('/api/v1/bank-statements/auto-match', { bank_account_id: bank, from: applied.from, to: applied.to, ...(applied.carry ? { carry_from: applied.carry } : {}) }); toast(res.matched ? `จับคู่อัตโนมัติ ${res.matched} คู่ (ยอดตรง วันที่ตรง ไม่มีตัวเลือกอื่น)` : 'ไม่มีคู่ที่มั่นใจสูงพอจะจับคู่อัตโนมัติ — ดูแท็บ คู่ที่ระบบเสนอ', res.matched ? 'ok' : 'warn'); refresh(); }
     catch (e) { setErr(e); } finally { setBusy(false); }
   };
   const unmatch = async (m: MatchRow) => {
@@ -208,12 +224,13 @@ export function BankStatementRecon({ bank }: { bank: string }) {
         <label>ตั้งแต่วันที่ <DateInput value={from} onChange={(v) => setFrom(v)} /></label>
         <label>ถึงวันที่ <DateInput value={to} onChange={(v) => setTo(v)} /></label>
         <span className="seg"><button type="button" onClick={() => shift(-1)} title="เดือนก่อน">◀</button><button type="button" onClick={() => shift(1)} title="เดือนถัดไป">▶</button></span>
-        <label title="รายการก่อนวันนี้ถือว่ากระทบแล้ว (ค่าเริ่มต้น = วันเริ่มของใบแจ้งยอดแรกที่นำเข้า หรือต้นปีบัญชี)">รายการค้างตั้งแต่ <DateInput value={carry || x?.carry_from || ''} onChange={setCarry} /></label>
+        <RangePicks from={from} to={to} onChange={(v) => quickRange(v.from, v.to)} />
+        <label className="inline chk" title="ไม่ติ๊ก = กระทบเฉพาะรายการในช่วงวันที่ที่เลือก · ติ๊ก = รวมรายการที่ยังไม่จับคู่จากเดือนก่อน (ตั้งแต่ใบแจ้งยอดแรกที่นำเข้า) เพื่อดูว่าค้างอะไรอยู่"><input type="checkbox" checked={oldOpen} onChange={(e) => toggleOld(e.target.checked)} disabled={!bank || r.isFetching} /> รวมรายการค้างจากเดือนก่อน</label>
         <button className={cx(dirty && 'primary')} disabled={!bank || r.isFetching} onClick={() => update()} title="คำนวณผลกระทบยอดใหม่ตามช่วงวันที่ กฎ และค่าการจับคู่ล่าสุด (Alt+U)">
           {r.isFetching ? '⏳ กำลังคำนวณ…' : '🔄 ปรับปรุงการกระทบยอด'} <kbd>Alt+U</kbd></button>
         {can('edit') && <button className="primary" disabled={!bank} onClick={() => setUpload(true)} title="นำเข้าแฟ้ม Excel/CSV/PDF จากธนาคาร (Insert)">⬆ นำเข้า Bank statement <kbd>Ins</kbd></button>}
-        {can('edit') && <button disabled={!x || busy || rangeDirty} onClick={() => void autoMatch()} title={rangeDirty ? 'ช่วงวันที่เปลี่ยนแล้ว — กด 🔄 ปรับปรุงการกระทบยอด ก่อน' : 'ยืนยันคู่ที่ยอดตรง 1:1 ไม่มีตัวเลือกอื่น หรือเลขที่เช็คตรง'}>⚡ จับคู่อัตโนมัติ</button>}
-        <button disabled={!bank} onClick={() => setSettings(true)} title="กฎจัดประเภทรายการ · จำนวนวันที่ห่างกันได้ — แก้แล้วกด 🔄 ปรับปรุงการกระทบยอด">⚙ กฎและค่าการจับคู่</button>
+        {can('edit') && <button disabled={!x || busy || rangeDirty} onClick={() => void autoMatch()} title={rangeDirty ? 'ช่วงวันที่เปลี่ยนแล้ว — กด 🔄 ปรับปรุงการกระทบยอด ก่อน' : 'ยืนยันคู่ที่ยอดเงินตรง วันที่ตรงกัน ไม่มีตัวเลือกอื่น หรือเลขที่เช็คตรง (คู่อื่นดูแท็บ คู่ที่ระบบเสนอ)'}>⚡ จับคู่อัตโนมัติ</button>}
+        <button disabled={!bank} onClick={() => setSettings(true)} title="ดู/เปิดปิดวิธีจับคู่: ยอดตรงวันที่ตรง · ยอดตรงวันที่ห่างกันไม่เกินกี่วัน · ยอดรวมทั้งวัน">⚙ วิธีจับคู่รายการ</button>
         <button disabled={!x || r.isFetching || !can('print')} onClick={exportAll} title={can('print') ? 'ส่งออกทุกแท็บเป็นแฟ้ม Excel: สรุปกระทบยอด · ธนาคารยังไม่จับคู่ · บัญชียังไม่จับคู่ · คู่ที่ระบบเสนอ · จับคู่แล้ว' : 'ไม่มีสิทธิ์พิมพ์ของเมนูนี้ — ขอสิทธิ์จากผู้ดูแลระบบ'}>📊 ส่งออก Excel (ทุกแท็บ)</button>
       </div>
       <ErrorBox error={err ?? r.error ?? setup.error} />
@@ -233,7 +250,7 @@ export function BankStatementRecon({ bank }: { bank: string }) {
       {(view === 'open' || view === 'proposals') && x && <div className="toolbar no-print">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหา รายการ เลขที่ หรือจำนวนเงิน" aria-label="ค้นหา" style={{ minWidth: 220 }} />
         <select value={typeF} onChange={(e) => setTypeF(e.target.value)} aria-label="ประเภทรายการ"><option value="">ทุกประเภท</option>{BANK_TXN_TYPES.map((t) => <option key={t.code} value={t.code}>{t.th}</option>)}</select>
-        {view === 'open' && <label className="inline chk" title="บรรทัดบัญชีที่ยังไม่กระทบก่อนวันที่ รายการค้างตั้งแต่ (ย้อนหลัง 90 วัน) — เช่น เช็คจ่ายปลายเดือนก่อนที่ธนาคารเพิ่งตัด"><input type="checkbox" checked={showOld} onChange={(e) => setShowOld(e.target.checked)} /> แสดงรายการในบัญชีก่อนช่วงด้วย</label>}
+        {view === 'open' && <label className="inline chk" title="บรรทัดบัญชีที่ยังไม่กระทบก่อนวันเริ่มงวด (ย้อนหลัง 90 วัน) ไว้เลือกจับคู่ — เช่น เช็คจ่ายปลายเดือนก่อนที่ธนาคารเพิ่งตัด"><input type="checkbox" checked={showOld} onChange={(e) => setShowOld(e.target.checked)} /> แสดงรายการในบัญชีก่อนช่วงด้วย</label>}
       </div>}
 
       {view === 'open' && x && <>
@@ -292,7 +309,7 @@ export function BankStatementRecon({ bank }: { bank: string }) {
 
       {view === 'proposals' && x && <>
         <div className="notebox no-print" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-          <span>ระบบเสนอ {x.proposals.length} คู่ (ยอดห่างได้ ±{x.match_days} วัน) — ติ๊กคู่ที่ถูกต้องแล้วกดยืนยัน · ระบบไม่บันทึกเองจนกว่าจะกดยืนยัน</span>
+          <span>ระบบเสนอ {x.proposals.length} คู่ ({ruleNote(x)}) — ติ๊กคู่ที่ถูกต้องแล้วกดยืนยัน · ระบบไม่บันทึกเองจนกว่าจะกดยืนยัน</span>
           {can('edit') && <button className="primary" disabled={busy || !selP.size} onClick={() => void acceptProposals()}>ยืนยันที่เลือก ({selP.size}) <kbd>F9</kbd></button>}
           <button onClick={() => setSelP(new Set(x.proposals.map((_, i) => i)))}>เลือกทั้งหมด</button>
           <button onClick={() => setSelP(new Set())}>ไม่เลือก</button>
@@ -401,7 +418,7 @@ function reconWorkbook(x: Recon, company: string, ys: YearSystem, at: Date, by: 
   const M = (v: string | null | undefined, blankZero = false): XlsxCell => (v === null || v === undefined || v === '' || (blankZero && d(v).isZero()) ? null : { v: null, dec: d(v).toFixed(2) });
   const B = (v: string): XlsxCell => ({ v, bold: true });
   const N = (v: number): XlsxCell => ({ v, int: true });
-  const cond = `บัญชี ${x.bank.code} ${x.bank.name}${x.bank.account_number ? ` เลขที่ ${x.bank.account_number}` : ''} · งวด ${D(x.from)} – ${D(x.to)} · รายการค้างตั้งแต่ ${D(x.carry_from)}`;
+  const cond = `บัญชี ${x.bank.code} ${x.bank.name}${x.bank.account_number ? ` เลขที่ ${x.bank.account_number}` : ''} · งวด ${D(x.from)} – ${D(x.to)}${withOld(x) ? ` · ${OLD_FROM} ${D(x.carry_from)}` : ''}`;
   const stamp = `คำนวณเมื่อ ${D(`${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`)} ${at.toLocaleTimeString('th-TH')}${by ? ` · ผู้ส่งออก ${by}` : ''}`;
   const sheet = (name: string, title: string, head: string[], body: XlsxCell[][], widths: number[]): XlsxOutSheet => {
     const top: XlsxCell[][] = [[B(company)], [B(title)], [cond], [stamp], []];
@@ -477,7 +494,7 @@ function ReconReport({ x }: { x: Recon }) {
       <div className="toolbar no-print"><button onClick={() => window.print()}>🖨 พิมพ์ <kbd>Alt+P</kbd></button><ExcelButton name={`กระทบยอด ${x.bank.code} ${x.to}`} selector=".bsr-report table" /></div>
       <div className="print-only"><b>{me?.company?.name_th}</b></div>
       <h2>รายงานกระทบยอดเงินฝากธนาคาร</h2>
-      <p data-report-cond>บัญชี {x.bank.code} {x.bank.name}{x.bank.account_number ? ` เลขที่ ${x.bank.account_number}` : ''} · งวด <DateText v={x.from} /> – <DateText v={x.to} /> · รายการค้างตั้งแต่ <DateText v={x.carry_from} /></p>
+      <p data-report-cond>บัญชี {x.bank.code} {x.bank.name}{x.bank.account_number ? ` เลขที่ ${x.bank.account_number}` : ''} · งวด <DateText v={x.from} /> – <DateText v={x.to} />{withOld(x) && <> · {OLD_FROM} <DateText v={x.carry_from} /></>}</p>
       <div className="table-wrap">
         <table className="grid">
           <thead><tr><th style={{ width: 110 }}>วันที่</th><th style={{ width: 140 }}>เลขที่/ประเภท</th><th>รายการ</th><th className="r" style={{ width: 150 }}>จำนวนเงิน</th></tr></thead>
@@ -496,7 +513,7 @@ function ReconReport({ x }: { x: Recon }) {
           </tbody>
         </table>
       </div>
-      <p className="muted small">ยอดตามบัญชีคำนวณสดจากใบสำคัญ ณ วันที่ <DateText v={x.to} /> · รายการก่อนวันที่ <DateText v={x.carry_from} /> ถือว่ากระทบแล้ว · พิมพ์เมื่อ <DateText v={me?.work_date ?? ''} /></p>
+      <p className="muted small">ยอดตามบัญชีคำนวณสดจากใบสำคัญ ณ วันที่ <DateText v={x.to} /> · รายการก่อนวันที่ <DateText v={x.carry_from} /> ไม่นำมากระทบ{withOld(x) ? '' : OLD_HINT} · พิมพ์เมื่อ <DateText v={me?.work_date ?? ''} /></p>
     </div>
   );
 }
@@ -786,35 +803,50 @@ function TypeDialog({ line, onClose, onSaved }: { line: StmtLine; onClose: () =>
   );
 }
 
-/* ------------------------------------------------------------------ กฎและค่าการจับคู่ */
+/* ------------------------------------------------------------------ วิธีจับคู่รายการ (เจ้าของ 15/12/2569: 3 ข้อเข้าใจง่าย + กฎจัดประเภทอยู่ใน ขั้นสูง) */
 function RulesDialog({ bank, setup, onClose, onChanged, onUpdate }: { bank: string; setup: Setup; onClose: () => void; onChanged: () => void; onUpdate: () => void }) {
   const can = useCan('FI.BK.REC');
   const qc = useQueryClient();
   const [changed, setChanged] = useState(false);
   const changedNow = () => { setChanged(true); onChanged(); };
-  const [days, setDays] = useState(String(setup.match_days));
+  // ข้อ 2 ปิด = จำนวนวัน 0 (จับคู่เฉพาะวันที่ตรงกัน) · เปิดใหม่ใช้ 3 วัน
+  const [near, setNear] = useState(setup.match_days > 0);
+  const [days, setDays] = useState(String(setup.match_days > 0 ? setup.match_days : 3));
   const [auto, setAuto] = useState(setup.auto_accept);
+  const [daily, setDaily] = useState(setup.daily_total);
   const [edit, setEdit] = useState<Partial<Rule> | null>(null);
   const [del, setDel] = useState<Rule | null>(null);
   const [err, setErr] = useState<unknown>(null);
   const saveSettings = async () => {
     setErr(null);
-    try { await api.put('/api/v1/bank-statements/settings', { bank_account_id: bank, match_days: Number(days), auto_accept: auto }); toast('บันทึกค่าการจับคู่แล้ว'); void qc.invalidateQueries({ queryKey: ['bank-stmt-setup'] }); changedNow(); } catch (e) { setErr(e); }
+    try { await api.put('/api/v1/bank-statements/settings', { bank_account_id: bank, match_days: near ? Number(days) : 0, auto_accept: auto, daily_total: daily }); toast('บันทึกวิธีจับคู่แล้ว'); void qc.invalidateQueries({ queryKey: ['bank-stmt-setup'] }); changedNow(); } catch (e) { setErr(e); }
   };
   useHotkeys({ Insert: can('edit') ? () => setEdit({ seq: 100, status: 'A', txn_type: 'OTHER', group_daily: false }) : undefined }, []);
   return (
-    <Modal title="กฎจัดประเภทรายการ และค่าการจับคู่" size="wide" onClose={onClose}
+    <Modal title="วิธีจับคู่รายการ" size="wide" onClose={onClose}
       footer={<><button onClick={onClose}>ปิด <kbd>Esc</kbd></button><button className={cx(changed && 'primary')} onClick={() => { onClose(); onUpdate(); }} title="ปิดหน้าต่างแล้วคำนวณผลกระทบยอดใหม่ด้วยกฎและค่าล่าสุด">🔄 ปิดและปรับปรุงการกระทบยอด</button></>}>
       <ErrorBox error={err} />
-      <p className="muted small">แก้กฎหรือค่าการจับคู่แล้ว ผลกระทบยอดยังไม่เปลี่ยนจนกว่าจะกด 🔄 ปรับปรุงการกระทบยอด — แก้หลายข้อแล้วปรับปรุงครั้งเดียวได้</p>
-      <fieldset onKeyDown={(e) => navKey(e, () => void saveSettings())}>
-        <legend>ค่าการจับคู่ของบัญชีเงินฝากนี้</legend>
-        <div className="toolbar">
-          <Field label="วันที่ห่างกันได้ไม่เกิน (วัน)" hint="เงินเข้าธนาคารอาจช้ากว่าวันที่ในบัญชี 1–3 วัน (ค่าเริ่มต้น 3)"><input type="number" min={0} max={31} value={days} onChange={(e) => setDays(e.target.value)} disabled={!can('edit')} /></Field>
-          <label className="inline chk"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} disabled={!can('edit')} /> ยืนยันให้อัตโนมัติเฉพาะคู่ที่ยอดตรง 1:1 ไม่มีตัวเลือกอื่น หรือเลขที่เช็คตรง (คู่อื่นต้องติ๊กยืนยันเอง)</label>
-          {can('edit') && <button className="primary" onClick={() => void saveSettings()}>บันทึกค่าการจับคู่</button>}
+      <p>ระบบเทียบรายการในใบแจ้งยอดธนาคารกับรายการที่ลงบัญชีเงินฝากนี้ทีละข้อ — <b>เงินเข้าเทียบกับเงินเข้า เงินออกเทียบกับเงินออก</b> · เช็คที่เลขที่เช็คและยอดเงินตรงกัน จับคู่ให้เสมอ</p>
+      <fieldset onKeyDown={(e) => navKey(e, () => void saveSettings())} className="bsr-rules">
+        <legend>ข้อที่ใช้จับคู่ (บัญชีเงินฝากนี้)</legend>
+        <div className="notebox" data-testid="match-rule-1">
+          <b>ข้อ 1 · ยอดเงินตรง และวันที่ตรงกัน</b>
+          <div className="muted small">เช่น ธนาคาร 5 พ.ย. เงินเข้า 1,500.00 = ใบสำคัญรับเงิน 5 พ.ย. 1,500.00 (ใช้เสมอ)</div>
+          <label className="inline chk"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} disabled={!can('edit')} /> ยืนยันให้เลย เมื่อมีคู่เดียว (ไม่ต้องติ๊ก) — มีหลายรายการยอดเท่ากัน ระบบเสนอให้ติ๊กเอง</label>
         </div>
+        <div className="notebox" data-testid="match-rule-2">
+          <label className="inline chk"><input type="checkbox" checked={near} onChange={(e) => setNear(e.target.checked)} disabled={!can('edit')} /> <b>ข้อ 2 · ยอดเงินตรง แต่วันที่ห่างกันได้ไม่เกิน</b></label>{' '}
+          <input type="number" min={1} max={31} value={days} onChange={(e) => setDays(e.target.value)} disabled={!can('edit') || !near} aria-label="จำนวนวันที่ห่างกันได้" style={{ width: 64 }} /> วัน
+          <div className="muted small">เช่น คีย์รับชำระ 3 พ.ย. แต่เงินเข้าธนาคาร 5 พ.ย. — ระบบเสนอคู่ให้ติ๊กยืนยัน (ไม่ยืนยันเอง) · ปิดข้อนี้ = จับคู่เฉพาะวันที่ตรงกัน</div>
+        </div>
+        <div className="notebox" data-testid="match-rule-3">
+          <label className="inline chk"><input type="checkbox" checked={daily} onChange={(e) => setDaily(e.target.checked)} disabled={!can('edit')} /> <b>ข้อ 3 · บัญชีลงยอดรวมของวัน แต่ธนาคารมีหลายรายการ → เทียบยอดรวมทั้งวัน</b></label>
+          <div className="muted small">เช่น ธนาคาร 5 พ.ย. เงินเข้า 12 รายการ รวม 18,450.00 = ใบสำคัญยอดขายวันที่ 5 พ.ย. 18,450.00 · ใช้ทั้งเงินเข้าและเงินออก วันที่ห่างได้ตามข้อ 2 · ระบบเสนอคู่ให้ติ๊กยืนยันเสมอ</div>
+        </div>
+        {can('edit') && <div className="toolbar"><button className="primary" onClick={() => void saveSettings()}>บันทึกวิธีจับคู่</button><span className="muted small">บันทึกแล้วกด 🔄 ปิดและปรับปรุงการกระทบยอด เพื่อดูผลใหม่</span></div>}
       </fieldset>
+      <details className="bsr-advanced" data-testid="match-advanced">
+        <summary><b>ขั้นสูง: กฎจัดประเภทรายการ</b> <span className="muted small">— ใช้เมื่อธนาคารเขียนรายการแบบเฉพาะของบริษัท ปกติไม่ต้องตั้ง ({setup.rules.length} กฎ)</span></summary>
       <div className="toolbar"><b>กฎของบริษัท</b><span className="muted small">ตรวจตามลำดับ กฎแรกที่ตรงใช้ก่อนคำทั่วไป</span><InfoTip text={RULE_HELP} label="กฎใช้ทำอะไร" />
         {can('edit') && <button onClick={() => setEdit({ seq: 100, status: 'A', txn_type: 'OTHER', group_daily: false })}>+ เพิ่มกฎ <kbd>Ins</kbd></button>}
         {can('edit') && <button onClick={() => setEdit(DAILY_SALES_RULE(bank))} title="กฎสำเร็จรูป: เงินเข้าทีละรายการ (โอน/QR/พร้อมเพย์) รวมเป็นยอดของวัน แล้วจับคู่กับยอดขายรวมที่ลงบัญชีวันนั้น — ตรวจคำในรายการให้ตรงกับธนาคารก่อนบันทึก">+ กฎสำเร็จรูป: รวมยอดขายรายวัน</button>}</div>
@@ -834,6 +866,7 @@ function RulesDialog({ bank, setup, onClose, onChanged, onUpdate }: { bank: stri
           </tbody>
         </table>
       </div>
+      </details>
       {edit && <RuleForm bank={bank} rule={edit} title={edit.id ? 'แก้ไขกฎ' : 'เพิ่มกฎ'} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); void qc.invalidateQueries({ queryKey: ['bank-stmt-setup'] }); changedNow(); }} />}
       {del && <Confirm title="ลบกฎ" danger okText="ลบกฎ" text={`ลบกฎ "${del.contains ?? bankTxnType(del.txn_type).th}" — รายการที่จัดด้วยกฎนี้จะจัดประเภทใหม่ตามกฎที่เหลือ/คำทั่วไป`} onClose={() => setDel(null)}
         onOk={async () => { try { await api.del(`/api/v1/bank-statements/rules/${del.id}`); toast('ลบกฎแล้ว'); void qc.invalidateQueries({ queryKey: ['bank-stmt-setup'] }); changedNow(); } catch (e) { toastError(e); } setDel(null); }} />}

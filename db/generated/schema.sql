@@ -4888,6 +4888,7 @@ CREATE TABLE fin_bank_template (
   header_signature text,
   match_days smallint DEFAULT 3 NOT NULL,
   auto_accept boolean DEFAULT true NOT NULL,
+  match_daily_total boolean DEFAULT true NOT NULL,
   created_at timestamptz DEFAULT now() NOT NULL,
   created_by uuid,
   updated_at timestamptz DEFAULT now() NOT NULL,
@@ -4905,6 +4906,7 @@ COMMENT ON COLUMN fin_bank_template.mapping IS 'การจับคู่ค�
 COMMENT ON COLUMN fin_bank_template.header_signature IS 'หัวตารางของแฟ้มที่ใช้แบบนี้ (แฟ้มครั้งต่อไปหัวตรงกัน = ใช้แบบนี้เลย)';
 COMMENT ON COLUMN fin_bank_template.match_days IS 'จับคู่ได้เมื่อวันที่ห่างกันไม่เกินกี่วัน (ค่าเริ่มต้น ±3 วัน)';
 COMMENT ON COLUMN fin_bank_template.auto_accept IS 'ยืนยันคู่ที่ยอดตรง 1:1 ไม่มีตัวเลือกอื่น/เลขที่เช็คตรง ให้อัตโนมัติ (คู่อื่นผู้ใช้ติ๊กยืนยันเอง)';
+COMMENT ON COLUMN fin_bank_template.match_daily_total IS 'เทียบยอดรวมรายวัน: บัญชีลงยอดรวมของวัน ธนาคารมีหลายรายการ → รวมรายการธนาคารที่ยังไม่จับคู่ของวันเดียวกัน (เงินเข้าหรือเงินออก) เทียบกับยอดในบัญชี (เสนอให้ติ๊กยืนยัน · เจ้าของ 15/12/2569)';
 COMMENT ON COLUMN fin_bank_template.created_at IS 'เวลาสร้าง';
 COMMENT ON COLUMN fin_bank_template.created_by IS 'ผู้สร้าง [Express: CREBY]';
 COMMENT ON COLUMN fin_bank_template.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';

@@ -8903,6 +8903,16 @@
 ]
 },
 {
+"th": "วัน",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"packages/core/src/starter-data.ts"
+]
+},
+{
 "th": "วันครบกำหนด",
 "n": 4,
 "files": [
@@ -11926,15 +11936,6 @@
 "files": [
 "packages/core/src/doc-import.ts",
 "packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "วัน",
-"n": 3,
-"files": [
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"packages/core/src/starter-data.ts"
 ]
 },
 {
@@ -18911,6 +18912,14 @@
 ]
 },
 {
+"th": "รวมรายการค้างจากเดือนก่อน",
+"n": 2,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"packages/core/src/help/bank.ts"
+]
+},
+{
 "th": "รวมรายได้",
 "n": 2,
 "files": [
@@ -23531,7 +23540,7 @@
 ]
 },
 {
-"th": "⚙ กฎและค่าการจับคู่",
+"th": "⚙ วิธีจับคู่รายการ",
 "n": 2,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
@@ -24048,6 +24057,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/VatHistory.tsx"
+]
+},
+{
+"th": "(ติ๊ก รวมรายการค้างจากเดือนก่อน เพื่อดูรายการที่ยังไม่จับคู่)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -31275,13 +31291,6 @@
 ]
 },
 {
-"th": "· รายการค้างตั้งแต่",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
 "th": "· รายการเดิมและแฟ้มเดิมคงไว้ทั้งหมด (เช่น เดือนใหม่ที่วันที่คาบกัน หรือแฟ้มนี้เป็นอีกแฟ้มของช่วงเดียวกัน)",
 "n": 1,
 "files": [
@@ -31430,6 +31439,13 @@
 },
 {
 "th": "· เช็ค {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "· เช็คที่เลขที่เช็คและยอดเงินตรงกัน จับคู่ให้เสมอ",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -31678,27 +31694,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
-"th": "กฎจัดประเภทรายการ · จำนวนวันที่ห่างกันได้ — แก้แล้วกด 🔄 ปรับปรุงการกระทบยอด",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
-"th": "กฎจัดประเภทรายการ และค่าการจับคู่",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
-"th": "กฎจัดประเภทรายการ และจำนวนวันที่ห่างกันได้ของคู่",
-"n": 1,
-"files": [
-"packages/core/src/help/bank.ts"
 ]
 },
 {
@@ -35006,6 +35001,13 @@
 ]
 },
 {
+"th": "ขั้นสูง: กฎจัดประเภทรายการ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "ขาดทุนจากอัตราแลกเปลี่ยน",
 "n": 1,
 "files": [
@@ -35370,6 +35372,34 @@
 ]
 },
 {
+"th": "ข้อ 1 · ยอดเงินตรง และวันที่ตรงกัน",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ข้อ 1 ยอดเงินตรง วันที่ตรงกัน (คู่เดียว = ยืนยันให้เลย) · ข้อ 2 ยอดเงินตรง วันที่ห่างกันได้ไม่เกินกี่วัน (เสนอให้ติ๊ก) · ข้อ 3 บัญชีลงยอดรวมของวัน ธนาคารมีหลายรายการ → เทียบยอดรวมทั้งวัน (เสนอให้ติ๊ก) · เปิด/ปิดแต่ละข้อได้ · กฎจัดประเภทรายการอยู่ในหัวข้อ ขั้นสูง",
+"n": 1,
+"files": [
+"packages/core/src/help/bank.ts"
+]
+},
+{
+"th": "ข้อ 2 · ยอดเงินตรง แต่วันที่ห่างกันได้ไม่เกิน",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ข้อ 3 · บัญชีลงยอดรวมของวัน แต่ธนาคารมีหลายรายการ → เทียบยอดรวมทั้งวัน",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "ข้อ ⚠ เป็นคำเตือน — ปิดงวดได้ แต่ควรตรวจก่อน (ระบบบันทึกคำเตือนไว้ในประวัติการปิดงวด)",
 "n": 1,
 "files": [
@@ -35626,6 +35656,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "ข้อที่ใช้จับคู่ (บัญชีเงินฝากนี้)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -38716,13 +38753,6 @@
 ]
 },
 {
-"th": "ค่าการจับคู่ของบัญชีเงินฝากนี้",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
 "th": "ค่าการตลาด/ส่งเสริมการขาย",
 "n": 1,
 "files": [
@@ -40900,7 +40930,7 @@
 ]
 },
 {
-"th": "จับคู่อัตโนมัติ {0} คู่ (ยอดตรง 1:1 ไม่มีตัวเลือกอื่น)",
+"th": "จับคู่อัตโนมัติ {0} คู่ (ยอดตรง วันที่ตรง ไม่มีตัวเลือกอื่น)",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -41282,6 +41312,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/bank-statements.ts"
+]
+},
+{
+"th": "จำนวนวันที่ห่างกันได้",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -44145,6 +44182,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
+"th": "ดู/เปิดปิดวิธีจับคู่: ยอดตรงวันที่ตรง · ยอดตรงวันที่ห่างกันไม่เกินกี่วัน · ยอดรวมทั้งวัน",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -48222,13 +48266,6 @@
 ]
 },
 {
-"th": "ถือว่ากระทบแล้ว · พิมพ์เมื่อ",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
 "th": "ถุง",
 "n": 1,
 "files": [
@@ -51211,7 +51248,7 @@
 ]
 },
 {
-"th": "บรรทัดบัญชีที่ยังไม่กระทบก่อนวันที่ รายการค้างตั้งแต่ (ย้อนหลัง 90 วัน) — เช่น เช็คจ่ายปลายเดือนก่อนที่ธนาคารเพิ่งตัด",
+"th": "บรรทัดบัญชีที่ยังไม่กระทบก่อนวันเริ่มงวด (ย้อนหลัง 90 วัน) ไว้เลือกจับคู่ — เช่น เช็คจ่ายปลายเดือนก่อนที่ธนาคารเพิ่งตัด",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -51792,7 +51829,7 @@
 ]
 },
 {
-"th": "บัญชี {0} {1}{2} · งวด {3} – {4} · รายการค้างตั้งแต่ {5}",
+"th": "บัญชี {0} {1}{2} · งวด {3} – {4}{5}",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -53143,20 +53180,6 @@
 ]
 },
 {
-"th": "บันทึกค่าการจับคู่",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
-"th": "บันทึกค่าการจับคู่แล้ว",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
 "th": "บันทึกค่าตั้งอีเมลแล้ว",
 "n": 1,
 "files": [
@@ -53717,6 +53740,20 @@
 ]
 },
 {
+"th": "บันทึกวิธีจับคู่",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "บันทึกวิธีจับคู่แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "บันทึกสิทธิ์แล้ว ({0} เมนู)",
 "n": 1,
 "files": [
@@ -54036,6 +54073,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ModuleSwitches.tsx"
+]
+},
+{
+"th": "บันทึกแล้วกด 🔄 ปิดและปรับปรุงการกระทบยอด เพื่อดูผลใหม่",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -59625,6 +59669,13 @@
 ]
 },
 {
+"th": "พิมพ์วันที่เองหรือแก้วิธีจับคู่แล้ว กด 🔄 ปรับปรุงการกระทบยอด (Alt+U) · ดูผลที่แท็บ รายงานกระทบยอด",
+"n": 1,
+"files": [
+"packages/core/src/help/bank.ts"
+]
+},
+{
 "th": "พิมพ์ส่วนหัวบริษัท",
 "n": 1,
 "files": [
@@ -64371,6 +64422,20 @@
 ]
 },
 {
+"th": "ยอดรวมเงินออกทั้งวัน {0} รายการ = ยอดในใบสำคัญ",
+"n": 1,
+"files": [
+"packages/core/src/bank-statement.ts"
+]
+},
+{
+"th": "ยอดรวมเงินเข้าทั้งวัน {0} รายการ = ยอดในใบสำคัญ",
+"n": 1,
+"files": [
+"packages/core/src/bank-statement.ts"
+]
+},
+{
 "th": "ยอดรวมเช็ค หัก ค่าธรรมเนียม ภาษีมูลค่าเพิ่ม และภาษีหัก ณ ที่จ่าย",
 "n": 1,
 "files": [
@@ -66429,7 +66494,7 @@
 ]
 },
 {
-"th": "ยืนยันคู่ที่ยอดตรง 1:1 ไม่มีตัวเลือกอื่น หรือเลขที่เช็คตรง",
+"th": "ยืนยันคู่ที่ยอดเงินตรง วันที่ตรงกัน ไม่มีตัวเลือกอื่น หรือเลขที่เช็คตรง (คู่อื่นดูแท็บ คู่ที่ระบบเสนอ)",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -66569,7 +66634,7 @@
 ]
 },
 {
-"th": "ยืนยันให้อัตโนมัติเฉพาะคู่ที่ยอดตรง 1:1 ไม่มีตัวเลือกอื่น หรือเลขที่เช็คตรง (คู่อื่นต้องติ๊กยืนยันเอง)",
+"th": "ยืนยันให้เลย เมื่อมีคู่เดียว (ไม่ต้องติ๊ก) — มีหลายรายการยอดเท่ากัน ระบบเสนอให้ติ๊กเอง",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -67427,6 +67492,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/register.ts"
+]
+},
+{
+"th": "รวมรายการค้างตั้งแต่",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -70006,7 +70078,14 @@
 ]
 },
 {
-"th": "ระบบเสนอ {0} คู่ (ยอดห่างได้ ±{1} วัน) — ติ๊กคู่ที่ถูกต้องแล้วกดยืนยัน · ระบบไม่บันทึกเองจนกว่าจะกดยืนยัน",
+"th": "ระบบเทียบรายการในใบแจ้งยอดธนาคารกับรายการที่ลงบัญชีเงินฝากนี้ทีละข้อ —",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ระบบเสนอ {0} คู่ ({1}) — ติ๊กคู่ที่ถูกต้องแล้วกดยืนยัน · ระบบไม่บันทึกเองจนกว่าจะกดยืนยัน",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -70846,13 +70925,6 @@
 ]
 },
 {
-"th": "รายการก่อนวันนี้ถือว่ากระทบแล้ว (ค่าเริ่มต้น = วันเริ่มของใบแจ้งยอดแรกที่นำเข้า หรือต้นปีบัญชี)",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
 "th": "รายการของโปรแกรม",
 "n": 1,
 "files": [
@@ -70878,13 +70950,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/PaySetup.tsx"
-]
-},
-{
-"th": "รายการค้างตั้งแต่",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -75816,7 +75881,7 @@
 ]
 },
 {
-"th": "วันที่ห่างกันได้ไม่เกิน (วัน)",
+"th": "วันที่ห่างได้ไม่เกิน {0} วัน",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -76352,6 +76417,13 @@
 "n": 1,
 "files": [
 "packages/core/src/payroll.ts"
+]
+},
+{
+"th": "วิธีจับคู่รายการ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -83789,7 +83861,7 @@
 ]
 },
 {
-"th": "เงินเข้าธนาคารอาจช้ากว่าวันที่ในบัญชี 1–3 วัน (ค่าเริ่มต้น 3)",
+"th": "เงินเข้าเทียบกับเงินเข้า เงินออกเทียบกับเงินออก",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
@@ -84444,6 +84516,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/bank.ts"
+]
+},
+{
+"th": "เฉพาะวันที่ตรงกัน",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -85315,6 +85394,13 @@
 ]
 },
 {
+"th": "เช่น คีย์รับชำระ 3 พ.ย. แต่เงินเข้าธนาคาร 5 พ.ย. — ระบบเสนอคู่ให้ติ๊กยืนยัน (ไม่ยืนยันเอง) · ปิดข้อนี้ = จับคู่เฉพาะวันที่ตรงกัน",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "เช่น ค่า GP 30% · ค่าคอมมิชชั่น · ค่าโฆษณา",
 "n": 1,
 "files": [
@@ -85403,6 +85489,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/PaySetup.tsx"
+]
+},
+{
+"th": "เช่น ธนาคาร 5 พ.ย. เงินเข้า 1,500.00 = ใบสำคัญรับเงิน 5 พ.ย. 1,500.00 (ใช้เสมอ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "เช่น ธนาคาร 5 พ.ย. เงินเข้า 12 รายการ รวม 18,450.00 = ใบสำคัญยอดขายวันที่ 5 พ.ย. 18,450.00 · ใช้ทั้งเงินเข้าและเงินออก วันที่ห่างได้ตามข้อ 2 · ระบบเสนอคู่ให้ติ๊กยืนยันเสมอ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -86183,6 +86283,13 @@
 ]
 },
 {
+"th": "เทียบยอดรวมทั้งวัน",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
 "th": "เทียบรายการในบัญชีกับใบแจ้งยอดธนาคาร · นำเข้าแฟ้มจากธนาคารให้ระบบจับคู่ หรือติ๊กรายการเอง",
 "n": 1,
 "files": [
@@ -86467,13 +86574,6 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
-]
-},
-{
-"th": "เปลี่ยนช่วงวันที่หรือกฎแล้ว กด 🔄 ปรับปรุงการกระทบยอด (Alt+U) · ดูผลที่แท็บ รายงานกระทบยอด",
-"n": 1,
-"files": [
-"packages/core/src/help/bank.ts"
 ]
 },
 {
@@ -91083,6 +91183,13 @@
 ]
 },
 {
+"th": "เลือกช่วงวันที่ (ปุ่ม เดือนนี้/เดือนก่อน ฯลฯ แสดงผลทันที) — กระทบเฉพาะรายการในช่วงนั้น · ติ๊ก รวมรายการค้างจากเดือนก่อน ถ้าอยากดูรายการเก่าที่ยังไม่จับคู่",
+"n": 1,
+"files": [
+"packages/core/src/help/bank.ts"
+]
+},
+{
 "th": "เลือกช่วงวันที่ สาขา แผนก Job ตามต้องการ",
 "n": 1,
 "files": [
@@ -93544,13 +93651,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/payments.ts"
-]
-},
-{
-"th": "แก้กฎหรือค่าการจับคู่แล้ว ผลกระทบยอดยังไม่เปลี่ยนจนกว่าจะกด 🔄 ปรับปรุงการกระทบยอด — แก้หลายข้อแล้วปรับปรุงครั้งเดียวได้",
-"n": 1,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -98006,7 +98106,7 @@
 ]
 },
 {
-"th": "ใช้เมื่อบัญชีบันทึกยอดขายรวมต่อวัน แต่เงินเข้าธนาคารทีละรายการ — เงินเข้าของวันเดียวกันรวมกันแล้วจับคู่กับยอดที่ลงบัญชีวันนั้น · เพิ่มได้ที่ ⚙ กฎและค่าการจับคู่",
+"th": "ใช้เมื่อบัญชีบันทึกยอดขายรวมต่อวัน แต่เงินเข้าธนาคารทีละรายการ — รายการของวันเดียวกันรวมกันแล้วจับคู่กับยอดที่ลงบัญชีวันนั้น · เปิด/ปิดที่ ⚙ วิธีจับคู่รายการ ข้อ 3",
 "n": 1,
 "files": [
 "packages/core/src/help/bank.ts"
@@ -101170,6 +101270,20 @@
 ]
 },
 {
+"th": "ไม่ติ๊ก = กระทบเฉพาะรายการในช่วงวันที่ที่เลือก · ติ๊ก = รวมรายการที่ยังไม่จับคู่จากเดือนก่อน (ตั้งแต่ใบแจ้งยอดแรกที่นำเข้า) เพื่อดูว่าค้างอะไรอยู่",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ไม่ติ๊ก = กระทบเฉพาะรายการในช่วงวันที่ที่เลือก · ติ๊ก = รวมรายการที่ยังไม่จับคู่ตั้งแต่ใบแจ้งยอดแรกที่นำเข้า เช่น เช็คเดือนก่อนที่ธนาคารเพิ่งตัด",
+"n": 1,
+"files": [
+"packages/core/src/help/bank.ts"
+]
+},
+{
 "th": "ไม่ติ๊ก = ต้องทำรายการผ่านเช็คจ่ายอีกครั้งจึงตัดบัญชีเงินฝาก",
 "n": 1,
 "files": [
@@ -101314,6 +101428,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/sales.ts"
+]
+},
+{
+"th": "ไม่นำมากระทบ{0} · พิมพ์เมื่อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -104527,6 +104648,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "— ใช้เมื่อธนาคารเขียนรายการแบบเฉพาะของบริษัท ปกติไม่ต้องตั้ง ({0} กฎ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {

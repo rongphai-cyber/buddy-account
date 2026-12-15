@@ -210,6 +210,15 @@ describe('HANDOFF 229: bank statement import + automatic reconciliation', () => 
     expect((await call('PUT', '/api/v1/bank-statements/settings', { bank_account_id: ids.kb1, match_days: 5, auto_accept: true })).status).toBe(200);
     expect((await call('PUT', '/api/v1/bank-statements/settings', { bank_account_id: ids.kb1, match_days: 40, auto_accept: true })).body.error.message).toMatch(/ไม่เกิน 31 วัน/);
     expect((await recon()).match_days).toBe(5);
+    // ข้อ 3 เทียบยอดรวมทั้งวัน (เจ้าของ 15/12/2569): ค่าเริ่มต้นเปิด · ปิดได้ · ไม่ส่งค่า = คงค่าเดิม
+    expect((await recon()).daily_total).toBe(true);
+    expect((await call('PUT', '/api/v1/bank-statements/settings', { bank_account_id: ids.kb1, match_days: 0, auto_accept: true, daily_total: false })).status).toBe(200);
+    expect((await recon())).toMatchObject({ match_days: 0, daily_total: false });
+    expect((await call('GET', `/api/v1/bank-statements/setup?bank_account_id=${ids.kb1}`)).body.daily_total).toBe(false);
+    expect((await call('PUT', '/api/v1/bank-statements/settings', { bank_account_id: ids.kb1, match_days: 5, auto_accept: true })).status).toBe(200);
+    expect((await recon()).daily_total).toBe(false);
+    expect((await call('PUT', '/api/v1/bank-statements/settings', { bank_account_id: ids.kb1, match_days: 5, auto_accept: true, daily_total: true })).status).toBe(200);
+    expect((await recon()).daily_total).toBe(true);
     expect((await call('DELETE', `/api/v1/bank-statements/rules/${r.body.id}`)).status).toBe(200);
   });
 

@@ -90,10 +90,10 @@ async function ownAccountsOf(db: Db, companyId: string, bankId: string) {
     .map((r) => r.account_number ?? '').filter((x) => x.replace(/\D/g, '').length >= 6);
 }
 async function templateOf(db: Db, companyId: string, bankId: string) {
-  const t = await db.selectFrom('fin_bank_template').select(['id', 'mapping', 'header_signature', 'match_days', 'auto_accept']).where('company_id', '=', companyId).where('bank_account_id', '=', bankId).where('deleted_at', 'is', null).executeTakeFirst();
+  const t = await db.selectFrom('fin_bank_template').select(['id', 'mapping', 'header_signature', 'match_days', 'auto_accept', 'match_daily_total']).where('company_id', '=', companyId).where('bank_account_id', '=', bankId).where('deleted_at', 'is', null).executeTakeFirst();
   if (!t) return null;
   const mapping = (typeof t.mapping === 'string' ? JSON.parse(t.mapping) : t.mapping) as StatementMapping | null;
-  return { id: t.id, mapping, header_signature: t.header_signature, match_days: Number(t.match_days), auto_accept: !!t.auto_accept };
+  return { id: t.id, mapping, header_signature: t.header_signature, match_days: Number(t.match_days), auto_accept: !!t.auto_accept, daily_total: t.match_daily_total !== false };
 }
 
 const analyzeBase = z.object({
@@ -203,10 +203,10 @@ async function carryFromOf(db: Db, co: string, bankId: string, from: string, fyS
 }
 
 /** คู่ที่ระบบเสนอ (ไม่บันทึก) ของช่วงนี้ */
-async function proposalsFor(db: Db, co: string, bank: Bank, from: string, to: string, carry: string, days: number) {
+async function proposalsFor(db: Db, co: string, bank: Bank, from: string, to: string, carry: string, days: number, daily = true) {
   const stmt = await stmtLines(db, co, bank.id, carry < from ? carry : from, to, true);
   const book = (await bookLines(db, co, bank, addDays(carry, -LOOKBACK_DAYS), addDays(to, days))).filter((b) => !b.match_id && !b.bank_cleared_date);
-  return { proposals: proposeMatches(stmt.map(toStmt), book.map(toBook), { window_days: days }), stmt, book };
+  return { proposals: proposeMatches(stmt.map(toStmt), book.map(toBook), { window_days: days, daily_total: daily }), stmt, book };
 }
 
 /** จับคู่ (ตรวจทุกบรรทัดเป็นของบริษัท/บัญชีนี้ ยังไม่ถูกจับคู่) → ตั้งวันกระทบยอดของบรรทัดบัญชี */
@@ -242,11 +242,12 @@ async function createMatch(tx: Db, a: Ctx, bank: Bank, stmtIds: string[], glIds:
   return m.id;
 }
 
-async function autoMatch(tx: Db, a: Ctx, bank: Bank, from: string, to: string) {
+/** จับคู่อัตโนมัติ: carryFrom = งวดที่หน้าจอเลือก (ไม่ส่ง = รวมรายการค้างตั้งแต่ใบแจ้งยอดแรกที่นำเข้า เช่น ตอนนำเข้าแฟ้ม) */
+async function autoMatch(tx: Db, a: Ctx, bank: Bank, from: string, to: string, carryFrom?: string) {
   const fy = await fiscalYearOf(tx, a.companyId, to);
-  const carry = await carryFromOf(tx, a.companyId, bank.id, from, iso(fy?.start_date) ?? from);
+  const carry = carryFrom ?? await carryFromOf(tx, a.companyId, bank.id, from, iso(fy?.start_date) ?? from);
   const tpl = await templateOf(tx, a.companyId, bank.id);
-  const { proposals } = await proposalsFor(tx, a.companyId, bank, from, to, carry, tpl?.match_days ?? MATCH_DEFAULTS.window_days);
+  const { proposals } = await proposalsFor(tx, a.companyId, bank, from, to, carry, tpl?.match_days ?? MATCH_DEFAULTS.window_days, tpl?.daily_total ?? true);
   let n = 0;
   for (const p of proposals.filter((x) => x.auto)) { await createMatch(tx, a, bank, p.stmt_ids, p.book_ids, { kind: p.kind, confidence: p.confidence, auto: true, reason: null }); n++; }
   return n;
@@ -302,7 +303,7 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
                (SELECT count(*)::int FROM fin_bank_statement_line s WHERE s.import_id = i.id AND s.deleted_at IS NULL) AS lines, i.source
           FROM fin_bank_statement_import i LEFT JOIN sys_user u ON u.id = i.created_by
          WHERE i.company_id = ${a.companyId} AND i.bank_account_id = ${bank.id} AND i.deleted_at IS NULL ORDER BY i.period_to DESC, i.created_at DESC LIMIT 60`.execute(db)).rows;
-    return { bank, template: tpl, match_days: tpl?.match_days ?? MATCH_DEFAULTS.window_days, auto_accept: tpl?.auto_accept ?? true,
+    return { bank, template: tpl, match_days: tpl?.match_days ?? MATCH_DEFAULTS.window_days, auto_accept: tpl?.auto_accept ?? true, daily_total: tpl?.daily_total ?? true,
       rules: rules.map((r) => ({ ...r, amount_min: r.amount_min === null ? null : money(r.amount_min), amount_max: r.amount_max === null ? null : money(r.amount_max) })), imports };
   });
 
@@ -503,7 +504,7 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
     // คู่ที่ระบบเสนอ (ยังไม่บันทึก)
     const openStmt = stmtAll.filter((s) => !s.match_id);
     const candBook = bookAll.filter((b) => !b.match_id && !b.bank_cleared_date);
-    const proposals: MatchProposal[] = proposeMatches(openStmt.map(toStmt), candBook.map(toBook), { window_days: days });
+    const proposals: MatchProposal[] = proposeMatches(openStmt.map(toStmt), candBook.map(toBook), { window_days: days, daily_total: tpl?.daily_total ?? true });
 
     // รายการธนาคารที่ยังไม่มีในบัญชี ณ วันสิ้นงวด: ไม่ได้จับคู่ หรือจับคู่กับใบสำคัญที่ลงวันที่หลังวันสิ้นงวด (ตั้งแต่ "ตั้งแต่")
     const bankOnly = stmtAll.filter((s) => s.txn_date >= carry && s.txn_date <= q.to && (!s.match_id || maxVoucher(matchInfo.get(s.match_id) ?? { book_ids: [] }) > q.to));
@@ -527,7 +528,7 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
     const stmtOut = (s: StmtRow) => ({ ...s, amount: stmtAmount(s).toFixed(2), type_th: bankTxnType(s.txn_type).th, suggest: bankTxnType(s.txn_type).suggest, earlier: s.txn_date < q.from });
     const bookOut = (b: BookRow) => ({ ...b, amount: bookAmount(b).toFixed(2), cheques: b.cheques ? b.cheques.split(',') : [] });
     return {
-      bank, from: q.from, to: q.to, carry_from: carry, match_days: days, auto_accept: tpl?.auto_accept ?? true, fiscal_year_start: fyStart,
+      bank, from: q.from, to: q.to, carry_from: carry, match_days: days, auto_accept: tpl?.auto_accept ?? true, daily_total: tpl?.daily_total ?? true, fiscal_year_start: fyStart,
       matched: [...matchInfo.values()].filter((m) => m.cleared_date >= q.from && m.cleared_date <= q.to || m.stmt_ids.some((id) => { const s = stmtById.get(id); return !!s && s.txn_date >= q.from && s.txn_date <= q.to; }))
         .sort((x, y) => x.cleared_date.localeCompare(y.cleared_date))
         .map((m) => ({ ...m, stmt_amount: money(m.stmt_amount), book_amount: money(m.book_amount), difference: money(m.difference),
@@ -546,9 +547,9 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
   /** ยืนยันคู่ที่ระบบมั่นใจสูง (ยอดตรง 1:1 ไม่มีตัวเลือกอื่น / เลขที่เช็คตรง) ของช่วงนี้ */
   app.post('/api/v1/bank-statements/auto-match', async (req) => {
     const a = requireCompany(req);
-    const b = parse(z.object({ bank_account_id: uuid, from: isoDate, to: isoDate }), req.body);
+    const b = parse(z.object({ bank_account_id: uuid, from: isoDate, to: isoDate, carry_from: isoDate.optional() }), req.body);
     const bank = await bankOf(db, a.companyId, b.bank_account_id);
-    return db.transaction().execute(async (tx) => ({ matched: await autoMatch(tx, a, bank, b.from, b.to) }));
+    return db.transaction().execute(async (tx) => ({ matched: await autoMatch(tx, a, bank, b.from, b.to, b.carry_from) }));
   });
 
   /** จับคู่: ยืนยันคู่ที่ระบบเสนอ (kind ตามที่เสนอ) หรือจับคู่เอง (manual) · ยอดต้องเท่ากัน หรือใส่เหตุผล */
@@ -665,16 +666,17 @@ export function bankStatementRoutes(app: FastifyInstance, db: Db) {
   /** ค่าการจับคู่ของบัญชีเงินฝาก: ห่างกันได้กี่วัน · ยืนยันคู่ที่มั่นใจสูงอัตโนมัติ */
   app.put('/api/v1/bank-statements/settings', async (req) => {
     const a = requireCompany(req);
-    const b = parse(z.object({ bank_account_id: uuid, match_days: z.number().int().min(0, 'จำนวนวันต้องไม่ติดลบ').max(31, 'ห่างกันได้ไม่เกิน 31 วัน'), auto_accept: z.boolean() }), req.body);
+    const b = parse(z.object({ bank_account_id: uuid, match_days: z.number().int().min(0, 'จำนวนวันต้องไม่ติดลบ').max(31, 'ห่างกันได้ไม่เกิน 31 วัน'), auto_accept: z.boolean(), daily_total: z.boolean().optional() }), req.body);
     const bank = await bankOf(db, a.companyId, b.bank_account_id);
     return db.transaction().execute(async (tx) => {
       const cur = await templateOf(tx, a.companyId, bank.id);
       if (cur) {
-        await tx.updateTable('fin_bank_template').set({ match_days: b.match_days, auto_accept: b.auto_accept, updated_by: a.userId }).where('id', '=', cur.id).execute();
-        await logActivity(tx, a, { module: 'BK', action: 'EDIT', docNo: logNo(bank.code), table: 'fin_bank_template', rowId: cur.id, detail: { before: { match_days: cur.match_days, auto_accept: cur.auto_accept }, after: { match_days: b.match_days, auto_accept: b.auto_accept } } });
+        const daily = b.daily_total ?? cur.daily_total;
+        await tx.updateTable('fin_bank_template').set({ match_days: b.match_days, auto_accept: b.auto_accept, match_daily_total: daily, updated_by: a.userId }).where('id', '=', cur.id).execute();
+        await logActivity(tx, a, { module: 'BK', action: 'EDIT', docNo: logNo(bank.code), table: 'fin_bank_template', rowId: cur.id, detail: { before: { match_days: cur.match_days, auto_accept: cur.auto_accept, daily_total: cur.daily_total }, after: { match_days: b.match_days, auto_accept: b.auto_accept, daily_total: daily } } });
       } else {
-        const t = await tx.insertInto('fin_bank_template').values({ company_id: a.companyId, bank_account_id: bank.id, mapping: null, match_days: b.match_days, auto_accept: b.auto_accept, created_by: a.userId, updated_by: a.userId }).returning('id').executeTakeFirstOrThrow();
-        await logActivity(tx, a, { module: 'BK', action: 'ADD', docNo: logNo(bank.code), table: 'fin_bank_template', rowId: t.id, detail: { match_days: b.match_days, auto_accept: b.auto_accept } });
+        const t = await tx.insertInto('fin_bank_template').values({ company_id: a.companyId, bank_account_id: bank.id, mapping: null, match_days: b.match_days, auto_accept: b.auto_accept, match_daily_total: b.daily_total ?? true, created_by: a.userId, updated_by: a.userId }).returning('id').executeTakeFirstOrThrow();
+        await logActivity(tx, a, { module: 'BK', action: 'ADD', docNo: logNo(bank.code), table: 'fin_bank_template', rowId: t.id, detail: { match_days: b.match_days, auto_accept: b.auto_accept, daily_total: b.daily_total ?? true } });
       }
       return { ok: true };
     });
