@@ -23,6 +23,7 @@ import { useWorkRangeState } from '../../workRange';
 import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
+import { RangePicks } from '../../RangePicks';
 
 const kindOf = (path: string) => BILL_KINDS.find((k) => k.path === path)!;
 const partyEndpoint = (K: BillKind) => (K.party === 'customer' ? '/api/v1/customers' : '/api/v1/suppliers');
@@ -72,7 +73,7 @@ export function BillListPage({ path, appointments }: { path: string; appointment
       <div className="toolbar">
         <input type="search" autoFocus placeholder={`ค้นหาเลขที่ หรือ${partyWord(K)}`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาเอกสาร" />
         <label>ตั้งแต่ <DateInput value={from} onChange={setFrom} /></label>
-        <label>ถึง <DateInput value={to} onChange={setTo} /></label>
+        <label>ถึง <DateInput value={to} onChange={setTo} /></label> <RangePicks compact from={from} to={to} onChange={(r) => { setFrom(r.from); setTo(r.to); }} />
         <span className="muted small">{list.data ? `${list.data.rows.length.toLocaleString()} จาก ${list.data.total.toLocaleString()} ใบ` : ''}</span>
       </div>
       <ErrorBox error={err ?? list.error} />

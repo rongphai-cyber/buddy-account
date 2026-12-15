@@ -34,6 +34,7 @@ import { confirmLeave } from '../../unsaved';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
+import { RangePicks } from '../../RangePicks';
 
 const kindOf = (path: string) => SETTLE_KINDS.find((k) => k.path === path)!;
 const partyEndpoint = (K: SettleKind) => (K.party === 'customer' ? '/api/v1/customers' : '/api/v1/suppliers');
@@ -79,7 +80,7 @@ export function SettleListPage({ path }: { path: string }) {
       <div className="toolbar">
         <input type="search" autoFocus placeholder={`ค้นหาเลขที่ ${partyWord(K)} หรืออ้างอิง`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาเอกสาร" />
         <label>ตั้งแต่ <DateInput value={from} onChange={setFrom} /></label>
-        <label>ถึง <DateInput value={to} onChange={setTo} /></label>
+        <label>ถึง <DateInput value={to} onChange={setTo} /></label> <RangePicks compact from={from} to={to} onChange={(r) => { setFrom(r.from); setTo(r.to); }} />
         <select value={status} onChange={(e) => setStatus(e.target.value as 'N')} aria-label="สถานะ"><option value="all">ทุกสถานะ</option><option value="N">ปกติ</option><option value="C">ยกเลิก</option></select>
         <span className="muted small">{list.data ? `${list.data.rows.length.toLocaleString()} จาก ${list.data.total.toLocaleString()} ใบ` : ''}</span>
       </div>

@@ -11,6 +11,7 @@ import { useWorkYear } from '../../workRange';
 import { BranchScope, useShowBranchCol } from '../../components/BranchCol';
 import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton } from '../../components/ListExport';
+import { RangePicks } from '../../RangePicks';
 
 /** ส่งออก Excel (HANDOFF 215): 1 แถวต่อใบสำคัญ */
 const JOURNAL_HEAD_COLS: ExportCol[] = [
@@ -65,7 +66,7 @@ export function JournalsPage() {
       <Tabs active={f.book_id} onChange={(k) => set({ book_id: k })} tabs={[{ key: '', label: 'ทุกสมุดรายวัน' }, ...(books.data ?? []).map((b) => ({ key: b.id, label: `${b.prefix} ${b.name_th}`, color: bookColor(b) }))]} />
       <div className="filters">
         <span className="inline">ตั้งแต่ <DateInput value={f.from} onChange={(v) => set({ from: v })} /></span>
-        <span className="inline">ถึง <DateInput value={f.to} onChange={(v) => set({ to: v })} /></span>
+        <span className="inline">ถึง <DateInput value={f.to} onChange={(v) => set({ to: v })} /></span> <RangePicks compact from={f.from} to={f.to} onChange={(r) => set({ from: r.from, to: r.to })} />
         <input className="search" placeholder="ค้นหาเลขที่ คำอธิบาย อ้างอิง" value={f.q} onChange={(e) => set({ q: e.target.value })} data-noenter />
         <select value={f.source} onChange={(e) => set({ source: e.target.value })}><option value="all">ทุกแหล่ง</option><option value="gl">บันทึกเองใน GL</option><option value="other">จากระบบอื่น</option></select>
         <select value={f.status} onChange={(e) => set({ status: e.target.value })}><option value="all">ทุกสถานะ</option><option value="N">ปกติ</option><option value="C">ยกเลิก</option></select>

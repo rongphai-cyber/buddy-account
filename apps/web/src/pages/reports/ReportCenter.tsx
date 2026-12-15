@@ -8,6 +8,7 @@ import { useCan, useSession } from '../../session';
 import { SearchPick } from '../../components/LkSelect';
 import { useWorkYear } from '../../workRange';
 import { Confirm, cx, DateInput, ErrorBox, Field, KeyHints, Modal, PageHead, toast, useHotkeys } from '../../ui';
+import { RangePicks } from '../../RangePicks';
 
 /** ศูนย์รายงาน (คู่มือบทที่ 17 S-RP-01..04) — ต้นไม้รายงานตามรหัส Express · ขอบเขต · แสดงผล พิมพ์ ส่งออก */
 type Vals = Record<string, string | boolean>;
@@ -55,7 +56,10 @@ function Tree({ nodes, sel, open, toggle, pick, avail }: { nodes: ReportNode[]; 
 
 function FilterField({ f, v, set }: { f: ReportFilter; v: Vals; set: (p: Vals) => void }) {
   const s = (k: string) => (typeof v[k] === 'string' ? (v[k] as string) : '');
-  if (f.kind === 'dateRange') return <div className="rpt-f"><label>{f.label ?? 'วันที่'}</label><DateInput value={s(`${f.key}_from`)} onChange={(x) => set({ [`${f.key}_from`]: x })} /><span>ถึง</span><DateInput value={s(`${f.key}_to`)} onChange={(x) => set({ [`${f.key}_to`]: x })} /></div>;
+  if (f.kind === 'dateRange') return <>
+    <div className="rpt-f"><label>{f.label ?? 'วันที่'}</label><DateInput value={s(`${f.key}_from`)} onChange={(x) => set({ [`${f.key}_from`]: x })} /><span>ถึง</span><DateInput value={s(`${f.key}_to`)} onChange={(x) => set({ [`${f.key}_to`]: x })} /></div>
+    <div className="rpt-f rpt-picks"><label aria-hidden="true" /><RangePicks from={s(`${f.key}_from`)} to={s(`${f.key}_to`)} onChange={(r) => set({ [`${f.key}_from`]: r.from, [`${f.key}_to`]: r.to })} /></div>
+  </>;
   if (f.kind === 'asOf') return <div className="rpt-f"><label>{f.label ?? 'ณ วันที่'}</label><DateInput value={s(f.key)} onChange={(x) => set({ [f.key]: x })} /></div>;
   if (f.kind === 'period') return <div className="rpt-f"><label>{f.label ?? 'สำหรับงวด (เดือน)'}</label><input type="month" value={s(f.key)} onChange={(e) => set({ [f.key]: e.target.value })} aria-label="งวด" /></div>;
   if (f.kind === 'dept') return <div className="rpt-f"><label>เลือกแผนก</label><input value={s(f.key)} maxLength={10} onChange={(e) => set({ [f.key]: e.target.value })} title="* = ทุกแผนก · A* = ขึ้นต้นด้วย A · ?A* = ตัวที่ 2 เป็น A" aria-label="แผนก" /></div>;

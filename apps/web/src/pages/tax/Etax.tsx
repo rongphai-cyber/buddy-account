@@ -5,6 +5,7 @@ import { api } from '../../api';
 import { useCan, useSession } from '../../session';
 import { useWorkRangeState } from '../../workRange';
 import { DateInput, DateText, ErrorBox, Field, KeyHints, Money, PageHead, Pill, toast, useHotkeys } from '../../ui';
+import { RangePicks } from '../../RangePicks';
 
 type Row = { id: string; doc_no: string; doc_date: string; doc_class: string; type_code: EtaxTypeCode; party_name: string | null; net_amount: string; purpose_code: string | null; errors: string[] };
 const KEY = 'buddy.etax.iv_type';
@@ -52,7 +53,7 @@ export function EtaxPage() {
         actions={can('print') && <button className="primary" disabled={busy || !ok.length} onClick={exportZip}>⬇ ดาวน์โหลด {pick.size ? `ที่เลือก ${[...pick].filter((id) => ok.some((r) => r.id === id)).length}` : `ทั้งหมด ${ok.length}`} ฉบับ (zip) <kbd>F9</kbd></button>} />
       <div className="toolbar">
         <Field label="ตั้งแต่"><DateInput value={from} onChange={setFrom} /></Field>
-        <Field label="ถึง"><DateInput value={to} onChange={setTo} /></Field>
+        <Field label="ถึง"><DateInput value={to} onChange={setTo} /></Field> <RangePicks compact from={from} to={to} onChange={(r) => { setFrom(r.from); setTo(r.to); }} />
         <Field label="ชื่อเอกสารของขายเชื่อ" hint="ตามที่พิมพ์บนใบกำกับภาษีของกิจการ">
           <select value={ivType} onChange={(e) => { setIvType(e.target.value as EtaxTypeCode); store.set(e.target.value); }}>
             {(['T02', 'T04', '388'] as const).map((c) => <option key={c} value={c}>{c} {ETAX_TYPES[c].name}</option>)}

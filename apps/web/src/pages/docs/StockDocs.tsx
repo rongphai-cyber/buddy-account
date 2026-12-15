@@ -30,6 +30,7 @@ import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 import { viewH } from '../../zoom';
 import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
+import { RangePicks } from '../../RangePicks';
 
 /** รายการประจำวันสินค้า (คู่มือบทที่ 14 S-IC-06/08/10 + เพิ่ม/ลดต้นทุน) — สต๊อกคำนวณสดจากเอกสาร */
 const MENU = 'IC.TRN';
@@ -343,7 +344,7 @@ function ProductionCost({ date, departmentId, lines, onClose, onApply }: { date:
     <Modal title="ต้นทุนการผลิต — กระจายเป็นทุนต่อหน่วย" size="wide" onClose={onClose} footer={<><button onClick={onClose}>ปิด</button>
       <button className="primary" disabled={!units.gt(0) || !total.gt(0)} onClick={() => onApply(costs, `ต้นทุนผลิต ${fmt(total.toFixed(2))} จาก ${all.filter((x) => !off.has(x.id)).map((x) => x.doc_no).join(', ')}`)}>ใช้ทุนต่อหน่วยนี้</button></>}>
       <div className="toolbar">
-        <label>ตั้งแต่ <DateInput value={from} onChange={setFrom} /></label><label>ถึง <DateInput value={to} onChange={setTo} /></label>
+        <label>ตั้งแต่ <DateInput value={from} onChange={setFrom} /></label><label>ถึง <DateInput value={to} onChange={setTo} /></label> <RangePicks compact from={from} to={to} onChange={(r) => { setFrom(r.from); setTo(r.to); }} />
         {departmentId && <label className="check"><input type="checkbox" checked={dept} onChange={(e) => setDept(e.target.checked)} /> เฉพาะแผนกของเอกสารนี้</label>}
       </div>
       <ErrorBox error={q.error} />

@@ -8861,5 +8861,12 @@
  "{0} (แยกตามสินค้า)": "{0} (by item)",
  "ช่วงนี้ยังไม่มีรายการ (ไม่นับเอกสารที่ยกเลิก) — กดดูช่วงอื่นด้านล่าง": "No transactions in this period (cancelled documents not counted) — pick another period below",
  "ดูช่วงอื่น:": "Other periods:",
- "📊 ดูตัวเลขจริงในแท็บ ข้อมูลบริษัท: {0} ›": "📊 See the actual figures in the Company data tab: {0} ›"
+ "📊 ดูตัวเลขจริงในแท็บ ข้อมูลบริษัท: {0} ›": "📊 See the actual figures in the Company data tab: {0} ›",
+ "ช่วงด่วน": "Quick range",
+ "เดือน…": "Month…",
+ "เลือกช่วงวันที่ด่วน": "Pick a quick date range",
+ "ช่วงด่วน…": "Quick range…",
+ "ช่วงเดือน": "Months",
+ "เลือกช่วงวันที่ด่วน — แก้ช่องวันที่เองได้เหมือนเดิม": "Pick a quick date range — you can still edit the date fields yourself",
+ "ไตรมาสก่อน": "Last quarter"
 }

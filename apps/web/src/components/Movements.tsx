@@ -8,6 +8,7 @@ import { useWorkRangeState } from '../workRange';
 import { cx, DateInput, DateText, ErrorBox, Money, Pill, toast, useYearSystem } from '../ui';
 import { DocLink } from './DocLink';
 import { downloadXlsx, tableToRows } from './ExcelExport';
+import { RangePicks } from '../RangePicks';
 
 /**
  * แท็บการเคลื่อนไหวในหน้ารายละเอียดสินค้า / ลูกค้า / ผู้จำหน่าย (HANDOFF 226 — เจ้าของ 30/11/2569)
@@ -42,7 +43,7 @@ function RangeBar({ from, to, setFrom, setTo, children }: { from: string; to: st
   return (
     <div className="toolbar move-bar">
       <label>ตั้งแต่ <DateInput value={from} onChange={setFrom} /></label>
-      <label>ถึง <DateInput value={to} onChange={setTo} /></label>
+      <label>ถึง <DateInput value={to} onChange={setTo} /></label> <RangePicks compact from={from} to={to} onChange={(r) => { setFrom(r.from); setTo(r.to); }} />
       {children}
     </div>
   );

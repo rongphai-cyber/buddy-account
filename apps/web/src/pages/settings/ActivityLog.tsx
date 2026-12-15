@@ -4,6 +4,7 @@ import { formatDate } from '@buddy/core';
 import { api } from '../../api';
 import { DateInput, ErrorBox, Field, KeyHints, PageHead, cx, useHotkeys, useYearSystem } from '../../ui';
 import { ExcelButton } from '../../components/ExcelExport';
+import { RangePicks } from '../../RangePicks';
 
 type Row = { seq: string; occurred_at: string; module: string | null; action: string; doc_no: string | null; table_name: string | null; detail: unknown; username: string | null; display_name: string | null; auth_username: string | null; company_code: string | null };
 type Kind = 'all' | 'audit' | 'password' | 'restore';
@@ -42,6 +43,7 @@ export function ActivityLogPage() {
         <div className="form-grid">
           <Field label="วันที่ จาก"><DateInput value={f.from} onChange={(v) => setF({ ...f, from: v })} /></Field>
           <Field label="ถึง"><DateInput value={f.to} onChange={(v) => setF({ ...f, to: v })} /></Field>
+          <Field label="ช่วงด่วน"><RangePicks compact from={f.from} to={f.to} onChange={(r) => setF({ ...f, from: r.from, to: r.to })} /></Field>
           <Field label="เวลา จาก / ถึง"><div className="pair"><input type="time" value={f.time_from} onChange={(e) => setF({ ...f, time_from: e.target.value })} aria-label="เวลาเริ่ม" /><input type="time" value={f.time_to} onChange={(e) => setF({ ...f, time_to: e.target.value })} aria-label="เวลาสิ้นสุด" /></div></Field>
           <Field label="ผู้ใช้"><input value={f.user} onChange={(e) => setF({ ...f, user: e.target.value })} placeholder="รหัสผู้ใช้" /></Field>
           <Field label="เหตุการณ์ (รหัส)"><select value={f.action} onChange={(e) => setF({ ...f, action: e.target.value })}><option value="">ทั้งหมด</option>{Object.entries(ACT_TH).map(([k, v]) => <option key={k} value={k}>{k} {v}</option>)}</select></Field>

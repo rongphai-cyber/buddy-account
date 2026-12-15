@@ -9,6 +9,7 @@ import { LkSelect, useLookups } from '../../components/LkSelect';
 import { useWorkRangeState } from '../../workRange';
 import { cx, DateInput, DateText, ErrorBox, KeyHints, Modal, Money, PageHead } from '../../ui';
 import { ExcelButton } from '../../components/ExcelExport';
+import { RangePicks } from '../../RangePicks';
 
 /** เอกสารต้นทางที่เปิดได้จากสต๊อกการ์ด */
 interface Bal { item_id: string; item_code: string; item_name: string; unit_code: string | null; warehouse_id: string; warehouse_code: string; warehouse_name: string; qty: string; value: string; avg_cost: string | null; last_move_date: string | null }
@@ -79,7 +80,7 @@ function StockCard({ row, onClose }: { row: Bal & { all?: boolean }; onClose: ()
     <Modal title={`สต๊อกการ์ด ${row.item_code} ${row.item_name}`} size="wide" onClose={onClose} footer={<button onClick={onClose}>ปิด <kbd>Esc</kbd></button>}>
       <div className="toolbar">
         <label>ตั้งแต่ <DateInput value={from} onChange={setFrom} /></label>
-        <label>ถึง <DateInput value={to} onChange={setTo} /></label>
+        <label>ถึง <DateInput value={to} onChange={setTo} /></label> <RangePicks compact from={from} to={to} onChange={(r) => { setFrom(r.from); setTo(r.to); }} />
         <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> รวมทุกคลัง (ไม่ใช่เฉพาะ {row.warehouse_code})</label>
       </div>
       <ErrorBox error={card.error} />

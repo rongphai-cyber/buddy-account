@@ -27,6 +27,7 @@ import { useListSort, type SortCol } from '../../components/SortHeader';
 import { ListExportButton, typeOpts } from '../../components/ListExport';
 import { ExcelButton } from '../../components/ExcelExport';
 import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
+import { RangePicks } from '../../RangePicks';
 
 /** การเคลื่อนไหวบัญชีเงินฝาก (คู่มือบทที่ 13 S-BK-02/03 + รายได้/ค่าใช้จ่ายธนาคาร) — ลงบัญชีทันทีเมื่อบันทึก */
 const MENU = 'FI.BK.TX';
@@ -253,7 +254,7 @@ export function BankBookPage() {
       <div className="toolbar">
         <label>บัญชีเงินฝาก <BankSelect value={cur} onChange={setBank} label="บัญชีเงินฝาก" /></label>
         <label>ตั้งแต่ <DateInput value={from} onChange={setFrom} /></label>
-        <label>ถึง <DateInput value={to} onChange={setTo} /></label>
+        <label>ถึง <DateInput value={to} onChange={setTo} /></label> <RangePicks compact from={from} to={to} onChange={(r) => { setFrom(r.from); setTo(r.to); }} />
         {b && <span className="muted small">เลขที่บัญชี {b.account.account_no} {b.account.name_th}{b.bank.account_number ? ` · สมุดบัญชี ${b.bank.account_number}` : ''}</span>}
       </div>
       <ErrorBox error={book.error ?? banks.error} />

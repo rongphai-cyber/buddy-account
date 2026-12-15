@@ -7,6 +7,7 @@ import { useSession } from '../../session';
 import { BranchSelect, useBranches } from '../../components/ReportFilters';
 import { ExcelButton } from '../../components/ExcelExport';
 import { cx, DateInput, DateText, Empty, ErrorBox, KeyHints, Money, PageHead, Pill, useHotkeys } from '../../ui';
+import { RangePicks } from '../../RangePicks';
 
 interface SumRow { id: string; code: string; name_th: string; status: string; start_date: string | null; end_date: string | null; customer_code: string | null; customer_name: string | null; contract_amount: string | null;
   revenue: string; cost: string; profit: string; margin: string | null; budget: string; budget_left: string; budget_used: string | null; stock_for_job: string }
@@ -60,7 +61,7 @@ export function JobCostPage() {
         </>} />
       <div className="filters no-print">
         <label className="inline">ช่วง <select value={f.mode} onChange={(e) => set({ mode: e.target.value as Cond['mode'] })}><option value="all">ยอดสะสมทั้งโครงการ</option><option value="range">ช่วงวันที่</option></select></label>
-        {f.mode === 'range' && <><label className="inline">ตั้งแต่ <DateInput value={f.from} onChange={(v) => set({ from: v })} /></label><label className="inline">ถึง <DateInput value={f.to} onChange={(v) => set({ to: v })} /></label></>}
+        {f.mode === 'range' && <><label className="inline">ตั้งแต่ <DateInput value={f.from} onChange={(v) => set({ from: v })} /></label><label className="inline">ถึง <DateInput value={f.to} onChange={(v) => set({ to: v })} /></label><RangePicks compact from={f.from} to={f.to} onChange={(r) => set({ from: r.from, to: r.to })} /></>}
         {!jobId && <label className="inline">สถานะ <select value={f.status} onChange={(e) => set({ status: e.target.value as Cond['status'] })}><option value="all">ทุกสถานะ</option><option value="A">กำลังทำ</option><option value="I">ปิดแล้ว</option></select></label>}
         <BranchSelect value={f.branch} onChange={(branch) => set({ branch })} />
       </div>

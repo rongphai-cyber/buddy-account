@@ -10,6 +10,7 @@ import { trUi } from '../i18n';
 import { DateInput, ErrorBox, Field, Modal, navKey, toast, useHotkeys, useYearSystem } from '../ui';
 import { SearchPick } from './LkSelect';
 import { downloadXlsx } from './ExcelExport';
+import { RangePicks } from '../RangePicks';
 
 /**
  * ปุ่ม "⬇ ส่งออก Excel" + หน้าต่างเลือกเงื่อนไข — ใช้ร่วมทุกหน้ารายการ (HANDOFF 215 · เจ้าของ 30/11/2569)
@@ -185,6 +186,7 @@ function ExportDialog(p: ListExportProps & { onClose: () => void }) {
           {kind === 'custom' && <>
             <Field label="ตั้งแต่"><DateInput value={from} onChange={setFrom} invalid={badRange} /></Field>
             <Field label="ถึง"><DateInput value={to} onChange={setTo} invalid={badRange} /></Field>
+            <Field label="ช่วงด่วน"><RangePicks compact from={from} to={to} onChange={(r) => { setFrom(r.from); setTo(r.to); }} /></Field>
           </>}
           <p className="muted small wide-row" data-testid="export-range">{badRange ? <span className="bad">{kind === 'custom' ? 'วันที่ตั้งแต่ต้องไม่หลังวันที่ถึง' : 'เลือกเดือน/ปีให้ครบ'}</span> : `ช่วงที่ส่งออก: ${periodText(range, ys)}`}</p>
         </>}

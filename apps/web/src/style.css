@@ -621,6 +621,16 @@ div.box { border: 1px solid var(--line); border-radius: var(--radius); padding: 
 .rpt-f { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .rpt-f > label:first-child { min-width: 150px; color: var(--muted); }
 .rpt-f input, .rpt-f select, .rpt-f .pick { width: 190px; }
+/* ปุ่มช่วงวันที่ด่วน (RangePicks · เจ้าของ 15/12/2569) */
+.range-picks { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.range-pick { border: 1px solid var(--line-strong, var(--line)); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 3px 12px; font-size: 0.88rem; cursor: pointer; }
+.range-pick:hover { background: var(--surface-2); }
+.range-pick.on { background: var(--tone); border-color: var(--tone); color: #fff; }
+.range-months { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-left: 6px; font-size: 0.88rem; }
+.range-months select, .rpt-f .range-months select { width: auto; min-width: 110px; padding: 3px 6px; }
+.range-picks-sel { width: auto; }
+.rpt-picks > label:first-child { min-width: 150px; }
+@media (max-width: 760px) { .rpt-picks > label:first-child { display: none; } .range-months { margin-left: 0; } }
 .rpt-head { text-align: center; margin: 8px 0; }
 .rpt-head h3 { margin: 2px 0; }
 .rpt-head p { margin: 2px 0; }

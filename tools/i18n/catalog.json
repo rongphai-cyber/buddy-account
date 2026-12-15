@@ -1246,42 +1246,10 @@
 ]
 },
 {
-"th": "คำอธิบาย",
-"n": 39,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/reports/FsLayouts.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/master-import.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/gl/journal-import.ts",
-"apps/server/src/modules/gl/prior-year-import.ts",
-"apps/server/src/modules/payroll/files.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/doc-line-rules.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "ถึง",
-"n": 39,
+"n": 40,
 "files": [
+"apps/web/src/RangePicks.tsx",
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/components/ListExport.tsx",
@@ -1313,6 +1281,39 @@
 "apps/web/src/pages/tax/Etax.tsx",
 "apps/web/src/pages/tax/TaxReconcile.tsx",
 "packages/core/src/payroll.ts"
+]
+},
+{
+"th": "คำอธิบาย",
+"n": 39,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/reports/FsLayouts.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/master-import.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/payroll/files.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/doc-line-rules.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -5993,6 +5994,17 @@
 ]
 },
 {
+"th": "เดือนนี้",
+"n": 6,
+"files": [
+"apps/web/src/pages/gl/BillInbox.tsx",
+"apps/web/src/pages/reports/Dashboard.tsx",
+"packages/core/src/list-export.ts",
+"packages/core/src/range-presets.ts",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "เพิ่มรายการ",
 "n": 6,
 "files": [
@@ -7232,13 +7244,14 @@
 ]
 },
 {
-"th": "เดือนนี้",
+"th": "เดือนก่อน",
 "n": 5,
 "files": [
+"apps/web/src/ui.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/gl/BillInbox.tsx",
-"apps/web/src/pages/reports/Dashboard.tsx",
-"packages/core/src/list-export.ts",
-"packages/core/src/help/company-ask.ts"
+"apps/web/src/pages/gl/BillSnap.tsx",
+"packages/core/src/range-presets.ts"
 ]
 },
 {
@@ -8370,6 +8383,16 @@
 ]
 },
 {
+"th": "ปีนี้",
+"n": 4,
+"files": [
+"apps/web/src/pages/reports/Dashboard.tsx",
+"packages/core/src/list-export.ts",
+"packages/core/src/range-presets.ts",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ผูกเลขที่บัญชี (ผังบัญชี) ที่ รายละเอียดบัญชีเงินฝาก",
 "n": 4,
 "files": [
@@ -9189,16 +9212,6 @@
 "apps/server/src/modules/cheques.ts",
 "apps/server/src/modules/reports/stock.ts",
 "packages/core/src/starter-data.ts"
-]
-},
-{
-"th": "เดือนก่อน",
-"n": 4,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/gl/BillInbox.tsx",
-"apps/web/src/pages/gl/BillSnap.tsx"
 ]
 },
 {
@@ -10440,6 +10453,15 @@
 ]
 },
 {
+"th": "ตั้งแต่เดือน",
+"n": 3,
+"files": [
+"apps/web/src/RangePicks.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Forms.tsx"
+]
+},
+{
 "th": "ตารางราคาขาย",
 "n": 3,
 "files": [
@@ -10496,6 +10518,15 @@
 "n": 3,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ถึงเดือน",
+"n": 3,
+"files": [
+"apps/web/src/RangePicks.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Forms.tsx"
 ]
 },
 {
@@ -10848,20 +10879,19 @@
 ]
 },
 {
+"th": "ปีก่อน",
+"n": 3,
+"files": [
+"apps/web/src/ui.tsx",
+"packages/core/src/range-presets.ts"
+]
+},
+{
 "th": "ปีถัดไป",
 "n": 3,
 "files": [
 "apps/web/src/ui.tsx",
 "packages/core/src/help/other.ts"
-]
-},
-{
-"th": "ปีนี้",
-"n": 3,
-"files": [
-"apps/web/src/pages/reports/Dashboard.tsx",
-"packages/core/src/list-export.ts",
-"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -15526,6 +15556,14 @@
 ]
 },
 {
+"th": "ช่วงด่วน",
+"n": 2,
+"files": [
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx"
+]
+},
+{
 "th": "ช่วงวันที่ไม่ถูกต้อง — วันที่เริ่มต้องไม่เกินวันที่สิ้นสุด",
 "n": 2,
 "files": [
@@ -15861,14 +15899,6 @@
 ]
 },
 {
-"th": "ตั้งแต่เดือน",
-"n": 2,
-"files": [
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Forms.tsx"
-]
-},
-{
 "th": "ตามกลุ่ม",
 "n": 2,
 "files": [
@@ -16100,14 +16130,6 @@
 "files": [
 "apps/web/src/pages/tax/TaxReconcile.tsx",
 "packages/core/src/list-export.ts"
-]
-},
-{
-"th": "ถึงเดือน",
-"n": 2,
-"files": [
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Forms.tsx"
 ]
 },
 {
@@ -17276,13 +17298,6 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/gl/BillInbox.tsx"
-]
-},
-{
-"th": "ปีก่อน",
-"n": 2,
-"files": [
-"apps/web/src/ui.tsx"
 ]
 },
 {
@@ -20110,6 +20125,14 @@
 ]
 },
 {
+"th": "วันนี้",
+"n": 2,
+"files": [
+"apps/web/src/ui.tsx",
+"packages/core/src/range-presets.ts"
+]
+},
+{
 "th": "วันนี้: {0}",
 "n": 2,
 "files": [
@@ -21438,6 +21461,13 @@
 ]
 },
 {
+"th": "เดือน…",
+"n": 2,
+"files": [
+"apps/web/src/RangePicks.tsx"
+]
+},
+{
 "th": "เติมให้ตามสาขาที่เลือกด้านบน — เลือกใหม่ได้",
 "n": 2,
 "files": [
@@ -22038,6 +22068,13 @@
 "n": 2,
 "files": [
 "apps/server/src/modules/fa.ts"
+]
+},
+{
+"th": "เลือกช่วงวันที่ด่วน",
+"n": 2,
+"files": [
+"apps/web/src/RangePicks.tsx"
 ]
 },
 {
@@ -23057,6 +23094,14 @@
 "files": [
 "apps/web/src/pages/settings/Signups.tsx",
 "apps/server/src/mail/templates.ts"
+]
+},
+{
+"th": "ไตรมาสนี้",
+"n": 2,
+"files": [
+"apps/web/src/pages/reports/Dashboard.tsx",
+"packages/core/src/range-presets.ts"
 ]
 },
 {
@@ -42893,6 +42938,13 @@
 ]
 },
 {
+"th": "ช่วงด่วน…",
+"n": 1,
+"files": [
+"apps/web/src/RangePicks.tsx"
+]
+},
+{
 "th": "ช่วงที่ {0}",
 "n": 1,
 "files": [
@@ -43142,6 +43194,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/Dashboard.tsx"
+]
+},
+{
+"th": "ช่วงเดือน",
+"n": 1,
+"files": [
+"apps/web/src/RangePicks.tsx"
 ]
 },
 {
@@ -76003,13 +76062,6 @@
 ]
 },
 {
-"th": "วันนี้",
-"n": 1,
-"files": [
-"apps/web/src/ui.tsx"
-]
-},
-{
 "th": "วันรับ/จ่ายเงินจริง ไม่ต้องตรงวันที่เอกสาร",
 "n": 1,
 "files": [
@@ -90997,6 +91049,13 @@
 ]
 },
 {
+"th": "เลือกช่วงวันที่ด่วน — แก้ช่องวันที่เองได้เหมือนเดิม",
+"n": 1,
+"files": [
+"apps/web/src/RangePicks.tsx"
+]
+},
+{
 "th": "เลือกช่วงวันที่ให้แคบลง",
 "n": 1,
 "files": [
@@ -100860,10 +100919,10 @@
 ]
 },
 {
-"th": "ไตรมาสนี้",
+"th": "ไตรมาสก่อน",
 "n": 1,
 "files": [
-"apps/web/src/pages/reports/Dashboard.tsx"
+"packages/core/src/range-presets.ts"
 ]
 },
 {

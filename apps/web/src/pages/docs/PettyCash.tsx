@@ -32,6 +32,7 @@ import { useListSort, type SortCol } from '../../components/SortHeader';
 import { docStatus, ListExportButton, typeOpts } from '../../components/ListExport';
 import { viewH } from '../../zoom';
 import { AttachmentsTab, useAttachTab } from '../../components/Attachments';
+import { RangePicks } from '../../RangePicks';
 
 /**
  * เงินสดย่อย: DP บันทึกการจ่าย = ลงบัญชีทันที (Dr ค่าใช้จ่าย / Cr เงินสดย่อย — เจ้าของ 31/10/2569, ป้ายหน้าจอ 15/12/2569)
@@ -79,7 +80,7 @@ export function PettyListPage({ kind }: { kind: Kind }) {
       <div className="toolbar">
         <input type="search" autoFocus placeholder="ค้นหาเลขที่ หรือคำอธิบาย" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาเอกสาร" />
         <label>ตั้งแต่ <DateInput value={from} onChange={setFrom} /></label>
-        <label>ถึง <DateInput value={to} onChange={setTo} /></label>
+        <label>ถึง <DateInput value={to} onChange={setTo} /></label> <RangePicks compact from={from} to={to} onChange={(r) => { setFrom(r.from); setTo(r.to); }} />
         {kind === 'dp' && <label className="check"><input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} /> เฉพาะที่ยังไม่เบิกชดเชย</label>}
       </div>
       <ErrorBox error={list.error} />
