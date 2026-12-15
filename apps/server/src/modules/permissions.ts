@@ -294,6 +294,8 @@ export const VIEWER_OWN_ACCOUNT_ROUTES = [
   'POST /api/v1/auth/presence',
   // สไตล์หน้าจอของตัวเอง (HANDOFF 248) — เขียนเฉพาะแถวผู้ใช้ของตัวเอง
   'PUT /api/v1/auth/ui-style',
+  // ถามผู้ช่วย (ขั้น 2 · 15/12/2569) — อ่านคำแนะนำ ไม่เขียนข้อมูลบริษัท (บันทึกเฉพาะจำนวน/ค่าใช้จ่าย AI) · ผู้ดูอย่างเดียวถามได้
+  'POST /api/v1/help/ask',
   'POST /api/v1/auth/2fa/setup', 'POST /api/v1/auth/2fa/enable', 'POST /api/v1/auth/2fa/recovery', 'POST /api/v1/auth/2fa/disable',
   // เข้าด้วยสแกนนิ้ว/ใบหน้า (passkey · 13/12/2569) — มือถือที่ผูกของตัวเอง
   'POST /api/v1/auth/passkeys/register/start', 'POST /api/v1/auth/passkeys/register/finish', 'DELETE /api/v1/auth/passkeys/:id', 'POST /api/v1/auth/passkey/login/start', 'POST /api/v1/auth/passkey/login/finish',
@@ -336,6 +338,8 @@ export const API_RULES: Record<string, Rule> = {
   'POST /api/v1/express-import/jobs': SELF, 'PUT /api/v1/express-import/jobs/:id/files/:name': SELF, 'POST /api/v1/express-import/jobs/:id/run': SELF,
   'GET /api/v1/express-import/jobs/:id': SELF, 'DELETE /api/v1/express-import/jobs/:id': SELF, 'GET /api/v1/express-import/files': SELF,
   'GET /api/v1/menu': SELF, 'GET /api/v1/auth/me': SELF, 'POST /api/v1/auth/logout': SELF, 'POST /api/v1/auth/password': SELF, 'PUT /api/v1/auth/ui-style': SELF, 'POST /api/v1/auth/select': SELF,
+  // ผู้ช่วย Buddy ขั้น 2: ถามผู้ช่วย — ผู้ใช้ทุกคนที่เข้าระบบในบริษัท (ค่า AI ตามบริษัทที่เลือก)
+  'POST /api/v1/help/ask': LOOKUP,
   'GET /api/v1/ai/status': LOOKUP, 'GET /api/v1/ai/config': M('SET.AI', 'read'), 'PUT /api/v1/ai/config': M('SET.AI', 'edit'), 'GET /api/v1/ai/usage': M('SET.AI', 'read'),
   'POST /api/v1/ai/read-bill': { kind: 'menu', menu: 'PU.RR', action: 'add', pick: async (req) => AI_BILL_TARGETS.find((k) => k.path === (req.body as { target?: string } | undefined)?.target)?.menu ?? 'PU.RR' },
   'POST /api/v1/ai/central-supplier': { kind: 'menu', menu: 'PU.RR', action: 'add', pick: async (req) => AI_BILL_TARGETS.find((k) => k.party === 'supplier' && k.path === (req.body as { target?: string } | undefined)?.target)?.menu ?? 'PU.RR' },

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type InputHTMLAttributes, type ReactNode, type KeyboardEvent as RKE, type FocusEvent as RFE } from 'react';
-import { d, findHelp, fmt, formatDate, helpTopic, parseDateInput, parseInput, type YearSystem } from '@buddy/core';
+import { d, findHelp, fmt, formatDate, helpTopic, normalizeUserStyle, parseDateInput, parseInput, splitHint, type YearSystem } from '@buddy/core';
+import { trUi } from './i18n';
 import { ApiError, net } from './api';
 import { confirmLeave, useUnsaved } from './unsaved';
 import { isReadOnlyNow } from './roflag';
@@ -384,7 +385,7 @@ export function Field({ label, hint, error, children, wide, req }: { label: stri
       <span className="lbl">{label}{req && <b className="req" aria-hidden="true">*</b>}{typeof hint === 'string' && !error && <span className="tip" title={hint} aria-hidden="true">ⓘ</span>}</span>
       {children}
       {/* คำอธิบายแบบข้อความ: หัวเอกสาร (head-grid) แสดงเป็น ⓘ ชี้เมาส์ดู ให้หัวเอกสารเตี้ย (เจ้าของ 18/11/2569) · มือถือ/ฟอร์มอื่นแสดงใต้ช่องตามเดิม */}
-      {error ? <span className="err-msg">{error}</span> : hint ? <span className={cx('hint', typeof hint === 'string' && 'txt')}>{hint}</span> : null}
+      {error ? <span className="err-msg">{error}</span> : hint ? <span className={cx('hint', typeof hint === 'string' && 'txt')}>{typeof hint === 'string' ? <FieldHint text={hint} /> : hint}</span> : null}
     </label>
   );
 }
@@ -673,11 +674,11 @@ export function Pill({ tone, children }: { tone?: 'n' | 'm' | 'c' | 'd' | 'x'; c
  * ข้อความผิดพลาด · help = ปุ่ม "วิธีแก้" เปิดแผงผู้ช่วยที่ ปัญหาที่พบบ่อยและวิธีแก้ (ผู้ช่วย Buddy · เจ้าของ 15/12/2569)
  * help: รหัสหัวข้อ หรือ true = หัวข้อของหน้าที่เปิดอยู่ — แสดงปุ่มเฉพาะเมื่อหัวข้อนั้นมีวิธีแก้
  */
-export function ErrorBox({ error, help }: { error: unknown; help?: string | true }) {
+export function ErrorBox({ error, help = true }: { error: unknown; help?: string | boolean }) {
   if (!error) return null;
   const e = error as ApiError;
   const issues = e.issues?.filter((i) => i.message !== e.message) ?? [];
-  const topic = help === true ? findHelp(window.location.pathname, window.location.search) : helpTopic(help);
+  const topic = help === false ? null : help === true ? findHelp(window.location.pathname, window.location.search) : helpTopic(help);
   return (
     <div className="errbox" role="alert">
       <b>{e.message ?? String(error)}</b>
@@ -690,7 +691,7 @@ export function ErrorBox({ error, help }: { error: unknown; help?: string | true
 export function PageHead({ eyebrow, title, lead, actions }: { eyebrow?: string; title: string; lead?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="page-head">
-      <div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h1>{title}</h1>{lead && <p className="lead">{lead}</p>}</div>
+      <div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h1>{title}</h1>{lead && <p className="lead">{typeof lead === 'string' ? <LeadText text={lead} /> : lead}</p>}</div>
       {actions && <div className="actions">{actions}</div>}
     </div>
   );
@@ -771,3 +772,60 @@ export function downloadCsv(name: string, header: string[], rows: Array<Array<st
 }
 
 export const GROUP_TH: Record<string, string> = { '1': 'สินทรัพย์', '2': 'หนี้สิน', '3': 'ทุน', '4': 'รายได้', '5': 'ค่าใช้จ่าย' };
+
+/* ===== ผู้ช่วย Buddy: คำอธิบาย ⓘ (เจ้าของ 15/12/2569 "คำอธิบายไม่ควรรกหน้าจอ") ===== */
+/** ผู้ใช้คนนี้เปิดคำแนะนำ ⓘ ไว้หรือไม่ (ค่าเริ่มต้น = เปิด) */
+export function useHintsOn() {
+  const { me } = useSession();
+  return normalizeUserStyle(me?.ui_style).hints !== 'off';
+}
+
+/**
+ * ⓘ คำอธิบาย: ชี้ = ข้อความสั้น · คลิก/แตะ/Enter/Space = ข้อความเต็มใต้ช่อง · Esc ปิด
+ * เป็น span (ไม่ใช่ปุ่ม) ให้ใช้ได้ใน fieldset ที่ปิดอยู่ (หน้าค่าเริ่มต้นก่อนกดแก้ไข) และไม่อยู่ในลำดับ Enter ไปช่องถัดไป
+ */
+export function InfoTip({ text, label = 'คำอธิบาย' }: { text: string; label?: string }) {
+  const on = useHintsOn();
+  const [open, setOpen] = useState(false);
+  if (!on || !text) return null;
+  const tip = text.length <= 120 ? text : `${splitHint(text, 117).short ?? text.slice(0, 117)} … (คลิกอ่านทั้งหมด)`;
+  const key = (e: RKE) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setOpen((x) => !x); }
+    else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); setOpen(false); }
+  };
+  return (
+    <span className="info-tip">
+      <span className="info-tip-btn" role="button" tabIndex={0} aria-expanded={open} aria-label={label} title={tip}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((x) => !x); }} onKeyDown={key}>ⓘ</span>
+      {open && <span className="info-tip-pop" role="note">{text}</span>}
+    </span>
+  );
+}
+
+/** คำอธิบายใต้ช่อง: บรรทัดสั้นแสดงเลย ที่เหลือหลัง ⓘ (แปลก่อนแบ่ง ให้ภาษาอังกฤษแบ่งได้เหมือนกัน) */
+export function HintLine({ text }: { text?: string | null }) {
+  const on = useHintsOn();
+  const h = splitHint(text ? trUi(text) : null);
+  if (!h.short && !(h.more && on)) return null;
+  return <div className="hint">{h.short}{h.more && <InfoTip text={h.more} />}</div>;
+}
+
+/** คำอธิบายใต้ช่อง (Field): สั้นพอแสดงเลย · ยาว = ส่วนแรก + ⓘ (ปิด ⓘ = เห็นส่วนแรกอย่างเดียว ไม่ได้ซ่อนข้อความสั้น) */
+function FieldHint({ text }: { text: string }) {
+  const on = useHintsOn();
+  const t = trUi(text);
+  const h = splitHint(t);
+  // ไม่มีส่วนสั้นที่ตัดได้ (ไม่มี " · ") = แสดงทั้งหมดเหมือนเดิม ไม่ซ่อนข้อความที่ผู้ใช้ต้องอ่าน
+  if (!h.more || !h.short) return <>{t}</>;
+  return <>{h.short}{on && <InfoTip text={h.more} />}</>;
+}
+/** คำนำของหน้า (PageHead lead): ยาวเกิน ~2 บรรทัด = ประโยคแรก + ⓘ อ่านทั้งหมด (แผงผู้ช่วยมีคำอธิบายเต็ม) */
+function LeadText({ text }: { text: string }) {
+  const on = useHintsOn();
+  const t = trUi(text);
+  if (t.length <= 140) return <>{t}</>;
+  const cut = t.search(/ — | · |\. |。/);
+  const first = cut > 20 && cut <= 140 ? t.slice(0, cut) : null;
+  if (!first) return <>{t}</>;
+  return <>{first}{on && <InfoTip text={t} label="อ่านคำอธิบายทั้งหมด" />}</>;
+}

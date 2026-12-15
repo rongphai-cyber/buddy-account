@@ -17,6 +17,8 @@ export interface HelpTopic {
   route: string;
   /** list = หน้ารายการของเมนู · form = หน้าเอกสาร/ฟอร์มใต้ที่อยู่นั้น (/new · /<id>) · ว่าง = ทั้งสองแบบ · popup = เปิดจากปุ่ม/ลิงก์เท่านั้น */
   view?: 'list' | 'form' | 'popup';
+  /** หน้าย่อยใต้ที่อยู่ของเมนูที่มีหน้าจอของตัวเอง เช่น '/bills' = /gl/journals/bills (กล่องบิล) · '/import' — ตรงก่อนหัวข้อของเมนู */
+  sub?: string;
   /** ค่าใน ?query ที่ต้องตรง (เช่น ค่าเริ่มต้นแต่ละระบบ { s: 'FA' }) */
   query?: Record<string, string>;
   title: string;

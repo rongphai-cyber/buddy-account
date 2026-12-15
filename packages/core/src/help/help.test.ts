@@ -35,7 +35,12 @@ describe('ผู้ช่วย Buddy — เนื้อหาคำแนะ�
     expect(findHelp('/fa/assets')?.id).toBe('fa.assets.list');
     expect(helpTopic('fa.register-popup')?.view).toBe('popup');
     // หน้าที่ยังไม่มีคำแนะนำ = null (แผงทั่วไป) · ไม่ใช่หน้าของเมนู = null
-    expect(findHelp('/gl/budget')).toBeNull();
+    expect(findHelp('/no/such/screen')).toBeNull();
+    // หน้าที่ใช้เมนูร่วม: แท็บโอนย้ายสินค้า ถอนเงิน ใช้หัวข้อของเมนูนั้น · หน้าย่อยกล่องบิลมีหัวข้อของตัวเอง
+    expect(findHelp('/ic/transfers')?.route).toBe('/ic/issues');
+    expect(findHelp('/fi/bank/withdrawals/new')?.view).toBe('form');
+    expect(findHelp('/gl/journals/bills')?.sub).toBe('/bills');
+    expect(findHelp('/reports/center', '?g=2')?.query).toEqual({ g: '2' });
     expect(findHelp('/no/such/page')).toBeNull();
   });
   it('แผงทั่วไป: ชื่อเมนูของหน้า (เลือกเมนูที่ ?query ตรง) และเมนูในกลุ่มเดียวกัน', () => {
@@ -57,11 +62,11 @@ describe('ผู้ช่วย Buddy — เนื้อหาคำแนะ�
     expect(r.more).toBe(long);
     expect(splitHint('ก'.repeat(90)).short).toBeNull();
   });
-  it('นับความครอบคลุม: มีคำแนะนำจริงกี่หน้าจากเมนูทั้งหมด', () => {
+  // ขั้น 2 (เจ้าของ 15/12/2569): ทุกเมนูต้องมีคำแนะนำ — เพิ่มหน้าจอใหม่ใน menu.ts โดยไม่เพิ่มหัวข้อใน packages/core/src/help = ชุดทดสอบนี้ล้ม (docs/18 ข้อ 5)
+  it('ทุกเมนูที่มีหน้าจอมีคำแนะนำของตัวเอง (100%) — หน้าจอใหม่ต้องมาพร้อมหัวข้อ', () => {
     const c = helpCoverage();
-    expect(c.total).toBeGreaterThan(50);
-    expect(c.covered).toBeGreaterThanOrEqual(11);
-    expect(c.covered + c.missing.length).toBe(c.total);
-    expect(c.missing.some((m) => m.route === '/gl/journals')).toBe(false);
+    expect(c.total).toBeGreaterThan(120);
+    expect(c.missing, 'เมนูที่ยังไม่มีหัวข้อคำแนะนำ — เพิ่มใน packages/core/src/help/<ระบบ>.ts').toEqual([]);
+    expect(c.covered).toBe(c.total);
   });
 });

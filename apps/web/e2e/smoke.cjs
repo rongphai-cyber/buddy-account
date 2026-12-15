@@ -368,11 +368,40 @@ require('fs').mkdirSync(OUT, { recursive: true });
     const tip = page.locator('.set-row .info-tip-btn').first();
     await tip.click();
     await page.waitForSelector('.set-row .info-tip-pop', { timeout: 5000 });
-    // หน้าที่ยังไม่มีคำแนะนำ = แผงทั่วไป (ไม่ว่าง)
-    await page.goto(BASE + '/gl/budget');
+  });
+  await step('Buddy assistant step 2: every screen has its own help (3 random screens) · ask box answers or falls back politely (owner 15/12/2569)', async () => {
+    // ขั้น 2: ทุกเมนูมีคำแนะนำของตัวเอง — สุ่ม 3 หน้าจากคนละระบบ แผงต้องไม่ใช่แผงทั่วไป
+    const pool = [['/sa/quotations', '/sa/orders', '/fi/ar/bills', '/ar/customers'], ['/pu/orders', '/fi/ap/bills', '/ap/suppliers'], ['/fi/bank/deposits', '/fi/cheques/received', '/fi/petty-cash'],
+      ['/tax/vat/P', '/tax/wht', '/tax/filings'], ['/ic/items', '/ic/issues', '/ic/counts'], ['/reports/trial-balance', '/reports/ledger', '/gl/budget', '/gl/opening'], ['/settings/periods', '/settings/users', '/settings/doc-types']];
+    const picks = pool.sort(() => Math.random() - 0.5).slice(0, 3).map((g) => g[Math.floor(Math.random() * g.length)]);
+    for (const url of picks) {
+      await page.goto(BASE + url);
+      await page.waitForSelector('.page h1', { timeout: 15000 });
+      await page.locator('.help-btn').click();
+      await page.waitForSelector('.help-panel', { timeout: 5000 });
+      const topic = await page.locator('.help-panel').getAttribute('data-topic');
+      if (!topic) throw new Error('generic help panel on ' + url);
+      if (!(await page.locator('.help-panel').innerText()).includes('หน้านี้ใช้ทำอะไร')) throw new Error('help panel empty on ' + url);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.help-panel', { state: 'detached', timeout: 5000 });
+    }
+    console.log('  help on', picks.join(' '));
+    // ถามผู้ช่วย: บริษัททดสอบเปิด AI ไว้ = ตอบแทนด้วยคำตอบปลอม (ไม่เสียค่าใช้จ่ายจริง) · ไม่เปิด = ข้อความ AI ยังไม่เปิด + หัวข้อที่เกี่ยวข้อง
+    const ai = await page.evaluate(() => fetch('/api/v1/ai/status').then((r) => r.json()));
+    if (ai.available) await page.route('**/api/v1/help/ask', (r) => r.fulfill({ json: { ok: false, code: 'AI_OFF', message: 'ผู้ช่วยตอบด้วย AI ยังไม่ได้เปิดใช้ในบริษัทนี้ (ทดสอบ)', links: [{ route: '/gl/journals', label: 'ใบสำคัญ' }] } }));
+    await page.goto(BASE + '/gl/journals');
     await page.waitForSelector('.page h1', { timeout: 15000 });
-    await page.locator('.help-btn').click();
-    await page.waitForSelector('.help-panel[data-topic=""] .help-keys li', { timeout: 5000 });
+    await page.keyboard.press('F1');
+    await page.waitForSelector('.help-ask input', { timeout: 5000 });
+    await page.locator('.help-ask input').fill('ยกเลิกใบสำคัญยังไง');
+    await page.locator('.help-ask input').press('Enter');
+    await page.waitForSelector('.help-qa .qa.off .qa-links a', { timeout: 15000 });
+    const ans = await page.locator('.help-qa .qa.off').first().innerText();
+    if (!/AI|ผู้ช่วย/.test(ans)) throw new Error('ask fallback text missing: ' + ans);
+    await shot('15m-help-ask-fallback');
+    await page.locator('.help-qa .qa-links a').first().click();
+    await page.waitForURL(/\/gl\/journals/, { timeout: 10000 });
+    if (ai.available) await page.unroute('**/api/v1/help/ask');
     await page.keyboard.press('Escape');
     await page.waitForSelector('.help-panel', { state: 'detached', timeout: 5000 });
   });

@@ -34,7 +34,7 @@ export async function requireHuman(req: FastifyRequest) {
 }
 
 /* ------------------------------------------------------------------ Rate limit */
-export type LimitName = 'login-ip' | 'login-user' | 'totp-ip' | 'signup-ip' | 'password-user' | 'invite-ip';
+export type LimitName = 'login-ip' | 'login-user' | 'totp-ip' | 'signup-ip' | 'password-user' | 'invite-ip' | 'help-user';
 /** จำนวนครั้งที่ยอม ต่อช่วงเวลา (นาที) — เกินแล้วรอจนครั้งแรกในช่วงพ้นไป */
 export const LIMITS: Record<LimitName, { max: number; minutes: number; what: string }> = {
   'login-ip': { max: 30, minutes: 10, what: 'เข้าระบบจากเครื่องนี้' },
@@ -43,6 +43,8 @@ export const LIMITS: Record<LimitName, { max: number; minutes: number; what: str
   'signup-ip': { max: 10, minutes: 60, what: 'ส่งใบสมัครจากเครื่องนี้' },
   'password-user': { max: 10, minutes: 10, what: 'เปลี่ยนรหัสผ่าน' },
   'invite-ip': { max: 20, minutes: 10, what: 'เปิดลิงก์เชิญจากเครื่องนี้' },
+  // ผู้ช่วย Buddy ขั้น 2: ถามผู้ช่วย (AI) ต่อผู้ใช้ — กันค่าใช้จ่ายพุ่ง
+  'help-user': { max: 20, minutes: 10, what: 'ถามผู้ช่วย' },
 };
 const hits = new Map<string, number[]>();
 /** ปิดในชุดทดสอบเดิม (เข้าระบบซ้ำจาก IP เดียวหลายร้อยครั้ง) — ชุดทดสอบของข้อนี้เปิดด้วย BUDDY_RATE_LIMIT=on */
@@ -59,7 +61,7 @@ export function rateLimit(name: LimitName, key: string | null | undefined, reply
     const waitMin = Math.max(1, Math.ceil((arr[0]! + win - now) / 60_000));
     reply?.header('retry-after', String(waitMin * 60));
     hits.set(k, arr);
-    throw new AppError(429, 'RATE_LIMITED', `${L.what}บ่อยเกินไป — ลองใหม่ในอีก ${waitMin} นาที (กันการเดารหัสผ่าน)`);
+    throw new AppError(429, 'RATE_LIMITED', `${L.what}บ่อยเกินไป — ลองใหม่ในอีก ${waitMin} นาที (${name === 'help-user' ? 'กันค่าใช้จ่าย AI เกินจำเป็น' : 'กันการเดารหัสผ่าน'})`);
   }
   arr.push(now);
   hits.set(k, arr);

@@ -2,17 +2,28 @@
  * ผู้ช่วย Buddy — ทะเบียนคำแนะนำและการหาหัวข้อของหน้าที่เปิดอยู่ (เจ้าของ 15/12/2569 ขั้น 1)
  * เพิ่มหน้าจอใหม่ = เพิ่มหัวข้อในไฟล์ของระบบนั้น (docs/18) · ขั้น 2 ใช้ HELP_TOPICS ชุดเดียวกันเป็นฐานความรู้ของ "ถามผู้ช่วย"
  */
-import { flattenMenu, menuForPath, PLATFORM_MENUS } from '../menu.js';
-import { TRADE_KINDS } from '../doc-calc.js';
+import { flattenMenu, menuForPath } from '../menu.js';
+import { BANK_KINDS, STOCK_KINDS, TRADE_KINDS } from '../doc-calc.js';
 import type { HelpTopic } from './types.js';
 import { DEFAULTS_HELP } from './defaults.js';
 import { FA_HELP } from './fa.js';
 import { GL_HELP } from './gl.js';
 import { TRADE_HELP } from './trade.js';
+import { PURCHASE_HELP } from './purchase.js';
+import { SALES_HELP } from './sales.js';
+import { BANK_HELP } from './bank.js';
+import { TAX_HELP } from './tax.js';
+import { IC_HELP } from './inventory.js';
+import { GL_MORE_HELP } from './gl-more.js';
+import { PAY_HELP } from './payroll.js';
+import { REPORTS_HELP } from './reports.js';
+import { SETTINGS_HELP } from './settings.js';
+import { OTHER_HELP } from './other.js';
 
 export type { HelpField, HelpTopic } from './types.js';
 
-export const HELP_TOPICS: HelpTopic[] = [...DEFAULTS_HELP, ...FA_HELP, ...GL_HELP, ...TRADE_HELP];
+export const HELP_TOPICS: HelpTopic[] = [...DEFAULTS_HELP, ...FA_HELP, ...GL_HELP, ...TRADE_HELP, ...PURCHASE_HELP, ...SALES_HELP, ...BANK_HELP, ...TAX_HELP,
+  ...IC_HELP, ...GL_MORE_HELP, ...PAY_HELP, ...REPORTS_HELP, ...SETTINGS_HELP, ...OTHER_HELP];
 const BY_ID = new Map(HELP_TOPICS.map((t) => [t.id, t]));
 export const helpTopic = (id: string | null | undefined): HelpTopic | null => (id ? BY_ID.get(id) ?? null : null);
 
@@ -22,9 +33,14 @@ const QUERY_DEFAULTS: Record<string, Record<string, string>> = { '/settings/defa
 const MENU_ITEMS = flattenMenu();
 const pathOf = (route: string) => route.split('?')[0]!;
 /** หน้าเอกสารที่ใช้เมนูร่วมกับเมนูอื่น (ที่อยู่ไม่อยู่ใน menu.ts) */
-export const ALIAS_ROUTES: Array<{ route: string; menu: string; label: string }> = TRADE_KINDS
-  .filter((k) => !MENU_ITEMS.some((m) => m.route && pathOf(m.route) === k.route))
-  .map((k) => ({ route: k.route, menu: k.menu, label: k.label }));
+export const ALIAS_ROUTES: Array<{ route: string; menu: string; label: string }> = [
+  ...TRADE_KINDS.map((k) => ({ route: k.route, menu: k.menu, label: k.label })),
+  // รายการประจำวันสินค้า: แท็บโอนย้าย/ปรับปรุง/ต้นทุน ใช้เมนูเดียวกับ จ่ายสินค้าใช้ภายใน
+  ...STOCK_KINDS.map((k) => ({ route: k.route, menu: 'IC.TRN', label: k.label })),
+  // ฝาก/ถอน/โอน: แท็บถอน โอน รายได้ ค่าใช้จ่ายธนาคาร ใช้เมนูเดียวกับ ฝากเงิน · นำฝากเช็คเป็นใบ ๆ = เมนูบันทึกเช็คนำฝาก
+  ...BANK_KINDS.map((k) => ({ route: k.route, menu: 'FI.BK.TX', label: k.label })),
+  { route: '/fi/cheques/deposit', menu: 'FI.BK.DQ', label: 'นำฝากเช็คเป็นใบ ๆ' },
+].filter((k) => !MENU_ITEMS.some((m) => m.route && pathOf(m.route) === k.route));
 const queryOf = (route: string) => Object.fromEntries(new URLSearchParams(route.split('?')[1] ?? ''));
 
 /**
@@ -73,9 +89,16 @@ export function findHelp(pathname: string, search = ''): HelpTopic | null {
   const view = p === s.route ? 'list' : 'form';
   const q = new URLSearchParams(search);
   const qv = (k: string) => q.get(k) ?? QUERY_DEFAULTS[s.route]?.[k] ?? null;
-  const hits = HELP_TOPICS.filter((t) => t.route === s.route && t.view !== 'popup' && (!t.view || t.view === view) && Object.entries(t.query ?? {}).every(([k, v]) => qv(k) === v));
-  // เฉพาะเจาะจงที่สุดก่อน: ตรง query + ตรงแบบหน้า
-  const score = (t: HelpTopic) => Object.keys(t.query ?? {}).length * 2 + (t.view ? 1 : 0);
+  // หน้าย่อย (sub เช่น /gl/journals/bills): ตรงเฉพาะหน้านั้นและหน้าใต้ลงไป · หัวข้อทั่วไปของเมนูไม่ใช้กับหน้าย่อยที่มีหัวข้อของตัวเอง
+  const subOk = (t: HelpTopic) => !t.sub || p === s.route + t.sub || p.startsWith(s.route + t.sub + '/');
+  const viewOk = (t: HelpTopic) => (t.sub ? (!t.view || t.view === (p === s.route + t.sub ? 'list' : 'form')) : (!t.view || t.view === view));
+  const match = (route: string) => HELP_TOPICS.filter((t) => t.route === route && t.view !== 'popup' && subOk(t) && viewOk(t) && Object.entries(t.query ?? {}).every(([k, v]) => qv(k) === v));
+  // หน้าที่ใช้เมนูร่วม (แท็บโอนย้าย/ปรับปรุงสินค้า) ไม่มีหัวข้อของตัวเอง = ใช้หัวข้อของเมนูนั้น
+  const menuRoute = MENU_ITEMS.find((m) => m.code === s.code)?.route;
+  let hits = match(s.route);
+  if (!hits.length && menuRoute && pathOf(menuRoute) !== s.route) hits = match(pathOf(menuRoute));
+  // เฉพาะเจาะจงที่สุดก่อน: หน้าย่อย > ตรง query > ตรงแบบหน้า
+  const score = (t: HelpTopic) => (t.sub ? 8 : 0) + Object.keys(t.query ?? {}).length * 2 + (t.view ? 1 : 0);
   return hits.sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
@@ -91,10 +114,15 @@ export function splitHint(text: string | null | undefined, max = 70): { short: s
   return { short: first.length <= max && first !== t ? first : null, more: t };
 }
 
-/** ความครอบคลุม: เมนูที่มีคำแนะนำจริง / เมนูทั้งหมดที่มีหน้าจอของลูกค้า (ไม่นับเมนูของผู้ให้บริการ · ขั้น 2 เติมที่เหลือ) */
+/**
+ * ความครอบคลุม: ทุกเมนูที่มีหน้าจอ (รวมเมนูผู้ให้บริการและเมนูที่ไม่แสดงในแถบ) ต้องมีหัวข้อของตัวเอง (ขั้น 2 · เจ้าของ 15/12/2569)
+ * เมนูที่มี ?query (ศูนย์รายงานแต่ละกลุ่ม · ค่าเริ่มต้นแต่ละระบบ) ต้องมีหัวข้อที่ระบุ query นั้น · ชุดทดสอบล้มถ้าเมนูใหม่ไม่มีหัวข้อ
+ */
 export function helpCoverage(): { total: number; covered: number; missing: Array<{ code: string; label: string; route: string }> } {
-  const routes = MENU_ITEMS.filter((m) => m.route && m.nav !== false && !PLATFORM_MENUS.has(m.code)).map((m) => ({ code: m.code, label: m.label, route: pathOf(m.route!) }));
-  const have = new Set(HELP_TOPICS.map((t) => t.route));
-  const missing = routes.filter((r) => !have.has(r.route));
+  const routes = MENU_ITEMS.filter((m) => m.route).map((m) => ({ code: m.code, label: m.label, route: m.route! }));
+  const missing = routes.filter((r) => {
+    const t = findHelp(pathOf(r.route), r.route.includes('?') ? '?' + r.route.split('?')[1] : '');
+    return !t || (r.route.includes('?') && !Object.keys(t.query ?? {}).length);
+  });
   return { total: routes.length, covered: routes.length - missing.length, missing };
 }

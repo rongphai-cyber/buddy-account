@@ -5,11 +5,11 @@
  * - InfoTip ⓘ: ชี้ = คำอธิบายสั้น · คลิก/แตะ/Enter = ข้อความเต็ม · ปิด ⓘ ได้รายผู้ใช้ (ui_style.hints)
  * - ไม่เปิดเอง: จุดเล็ก ๆ บนปุ่มผู้ช่วยครั้งแรกที่เข้าหน้าที่มีคำแนะนำใหม่ (จำรายผู้ใช้ในเครื่อง) เท่านั้น
  */
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as RKE, type MouseEvent as RME } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent as RME } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { findHelp, helpScreen, helpTopic, normalizeUserStyle, routeLabel, siblingRoutes, splitHint, type HelpTopic } from '@buddy/core';
+import { findHelp, helpScreen, helpTopic, normalizeUserStyle, routeLabel, siblingRoutes, type HelpTopic } from '@buddy/core';
 import { api } from './api';
-import { trUi } from './i18n';
+import { getLang } from './i18n';
 import { useSession } from './session';
 import { cx, toastError } from './ui';
 
@@ -37,11 +37,6 @@ export function closeHelp() { if (state.open) set({ open: false, topic: null, se
 export function toggleHelp() { if (state.open) closeHelp(); else openHelp(); }
 export const useHelpOpen = () => useHelpState().open;
 
-/** ผู้ใช้คนนี้เปิดคำแนะนำ ⓘ ไว้หรือไม่ (ค่าเริ่มต้น = เปิด) */
-export function useHintsOn() {
-  const { me } = useSession();
-  return normalizeUserStyle(me?.ui_style).hints !== 'off';
-}
 
 // ---- หัวข้อที่เคยเห็น (จุดบนปุ่มผู้ช่วย แสดงครั้งเดียว) — รายผู้ใช้ในเครื่องนี้ ----
 const seenKey = (uid: string) => `buddy.help.seen.${uid}`;
@@ -140,37 +135,62 @@ function HelpPanelBody({ st }: { st: HelpState }) {
         </section>
         {related.length > 0 && <section><h4>เกี่ยวข้อง</h4><ul className="help-links">{related.map((x) => <li key={x.r}><a href={x.r} onClick={go(x.r)}>{x.label}</a></li>)}</ul></section>}
       </div>
+      <AskBox uid={me?.user.id ?? ''} />
       <label className="help-foot"><input type="checkbox" checked={hintsOn} onChange={(e) => void setHints(e.target.checked)} /> แสดงคำแนะนำ ⓘ ในหน้าจอ</label>
     </aside>
   );
 }
 
 /**
- * ⓘ คำอธิบาย: ชี้ = ข้อความสั้น · คลิก/แตะ/Enter/Space = ข้อความเต็มใต้ช่อง · Esc ปิด
- * เป็น span (ไม่ใช่ปุ่ม) ให้ใช้ได้ใน fieldset ที่ปิดอยู่ (หน้าค่าเริ่มต้นก่อนกดแก้ไข) และไม่อยู่ในลำดับ Enter ไปช่องถัดไป
+ * ถามผู้ช่วย (ขั้น 2 · เจ้าของ 15/12/2569): พิมพ์คำถาม Enter ส่ง · AI ตอบจากคำแนะนำของ Buddy เท่านั้น
+ * ส่งเฉพาะคำถาม + หน้าที่เปิดอยู่ (เซิร์ฟเวอร์ลบตัวเลข/อีเมลก่อนส่ง) · คำถาม-คำตอบล่าสุดเก็บในแท็บนี้เท่านั้น (sessionStorage)
+ * AI ยังไม่เปิด/ครบเพดาน = ข้อความเป็นมิตร + หัวข้อที่เกี่ยวข้อง (คำแนะนำด้านบนยังใช้ได้)
  */
-export function InfoTip({ text, label = 'คำอธิบาย' }: { text: string; label?: string }) {
-  const on = useHintsOn();
-  const [open, setOpen] = useState(false);
-  if (!on || !text) return null;
-  const tip = text.length <= 120 ? text : `${splitHint(text, 117).short ?? text.slice(0, 117)} … (คลิกอ่านทั้งหมด)`;
-  const key = (e: RKE) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setOpen((x) => !x); }
-    else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); setOpen(false); }
+type QA = { q: string; ok: boolean; a: string; found?: boolean; links: Array<{ route: string; label: string }> };
+const QA_MAX = 5;
+const qaKey = (uid: string) => `buddy.help.qa.${uid}`;
+function readQa(uid: string): QA[] { try { return JSON.parse(sessionStorage.getItem(qaKey(uid)) ?? '[]') as QA[]; } catch { return []; } }
+
+function AskBox({ uid }: { uid: string }) {
+  const loc = useLocation();
+  const nav = useNavigate();
+  const [items, setItems] = useState<QA[]>(() => readQa(uid));
+  const [q, setQ] = useState('');
+  const [busy, setBusy] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => { try { sessionStorage.setItem(qaKey(uid), JSON.stringify(items.slice(-QA_MAX))); } catch { /* ไม่มีที่เก็บ */ } }, [items, uid]);
+  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }); }, [items.length, busy]);
+  const send = async () => {
+    const question = q.trim();
+    if (question.length < 2 || busy) return;
+    setBusy(true);
+    try {
+      const r = await api.post<{ ok: boolean; answer?: string; found?: boolean; message?: string; links: QA['links'] }>('/api/v1/help/ask', { question, path: loc.pathname, search: loc.search, lang: getLang() });
+      setItems((x) => [...x, { q: question, ok: r.ok, a: r.ok ? r.answer ?? '' : r.message ?? '', found: r.found, links: r.links ?? [] }].slice(-QA_MAX));
+      setQ('');
+    } catch (e) {
+      setItems((x) => [...x, { q: question, ok: false, a: (e as Error).message, links: [] }].slice(-QA_MAX));
+    } finally { setBusy(false); }
   };
   return (
-    <span className="info-tip">
-      <span className="info-tip-btn" role="button" tabIndex={0} aria-expanded={open} aria-label={label} title={tip}
-        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((x) => !x); }} onKeyDown={key}>ⓘ</span>
-      {open && <span className="info-tip-pop" role="note">{text}</span>}
-    </span>
+    <section className="help-ask" aria-label="ถามผู้ช่วย">
+      {(items.length > 0 || busy) && <div className="help-qa" ref={list} aria-live="polite">
+        {items.map((x, i) => <div key={i} className={cx('qa', !x.ok && 'off', x.ok && x.found === false && 'notfound')}>
+          <div className="qa-q">{x.q}</div>
+          <div className="qa-a">{x.a}</div>
+          {x.links.length > 0 && <div className="qa-links">{x.links.map((l) => <a key={l.route} href={l.route} onClick={(e) => { e.preventDefault(); nav(l.route); }}>{l.label} ›</a>)}</div>}
+        </div>)}
+        {busy && <div className="qa busy">กำลังหาคำตอบ…</div>}
+      </div>}
+      <div className="help-ask-row">
+        <input value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} placeholder="ถามผู้ช่วย เช่น ยกเลิกใบกำกับยังไง"
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); void send(); } }} aria-label="คำถามถึงผู้ช่วย" />
+        <button type="button" className="primary" onClick={() => void send()} disabled={busy || q.trim().length < 2}>ถาม</button>
+      </div>
+      <div className="help-ask-note muted small">ตอบจากคำแนะนำของ Buddy · ไม่ส่งข้อมูลบัญชีของกิจการ</div>
+    </section>
   );
 }
 
-/** คำอธิบายใต้ช่อง: บรรทัดสั้นแสดงเลย ที่เหลือหลัง ⓘ (แปลก่อนแบ่ง ให้ภาษาอังกฤษแบ่งได้เหมือนกัน) */
-export function HintLine({ text }: { text?: string | null }) {
-  const on = useHintsOn();
-  const h = splitHint(text ? trUi(text) : null);
-  if (!h.short && !(h.more && on)) return null;
-  return <div className="hint">{h.short}{h.more && <InfoTip text={h.more} />}</div>;
-}
+// ⓘ คำอธิบาย (InfoTip / HintLine / useHintsOn) อยู่ใน ui.tsx — ใช้ได้ทุกช่อง (Field) โดยไม่วนกัน
+export { HintLine, InfoTip, useHintsOn } from './ui';

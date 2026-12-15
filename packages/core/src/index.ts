@@ -66,3 +66,4 @@ export * from './party-identity.js';
 export * from './tax-filing.js';
 export * from './webauthn.js';
 export * from './help/index.js';
+export * from './help/ask.js';
