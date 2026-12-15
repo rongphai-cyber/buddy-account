@@ -41,14 +41,18 @@ export function settleColumns(ar: boolean, detail: boolean): ReportColumn[] {
   ];
 }
 
-export async function settleDetail(db: Db, a: Ctx, p: P, ar: boolean, heads: SettleHead[], opts: { detail: boolean }) {
+/**
+ * opts.balance = false: ไม่คำนวณคงค้างรวมของคู่ค้า (ทะเบียนขาย/ซื้อเงินสด มัดจำ รายได้/ค่าใช้จ่ายอื่น — ใช้เฉพาะช่องเงินตามวิธีชำระ + สรุป)
+ * opts.totalLabel: ชื่อบรรทัดยอดเอกสารในสรุป (ค่าเริ่มต้น "รวมตัดหนี้")
+ */
+export async function settleDetail(db: Db, a: Ctx, p: P, ar: boolean, heads: SettleHead[], opts: { detail: boolean; balance?: boolean; totalLabel?: string }) {
   const s = sideOf(ar);
   const ids = heads.map((h) => h.id);
   const live = heads.filter((h) => h.doc_status !== 'C');
 
   // ---- คงค้างรวมของคู่ค้าหลังแต่ละใบ (ไม่ขึ้นกับ "พิมพ์รายละเอียด")
   const bal = new Map<string, string>();
-  const parties = [...new Set(live.map((h) => h.party_id).filter((x): x is string => !!x))];
+  const parties = opts.balance === false ? [] : [...new Set(live.map((h) => h.party_id).filter((x): x is string => !!x))];
   if (parties.length) {
     const docs = (await sql<{ party_id: string; doc_date: string; amount: string }>`SELECT ${s.col} AS party_id, h.doc_date, CASE WHEN h.doc_class = ${s.minus} THEN -h.net_amount ELSE h.net_amount END AS amount
         FROM doc_header h WHERE h.company_id = ${a.companyId} AND h.module = ${s.module} AND h.doc_class IN (${sql.join(s.classes)}) AND h.doc_status <> 'C' AND h.deleted_at IS NULL
@@ -187,10 +191,13 @@ export async function settleDetail(db: Db, a: Ctx, p: P, ar: boolean, heads: Set
       rows.push({ c: { method: ar ? 'ตัดหนี้ใบกำกับ/ใบเพิ่มหนี้' : 'ตัดหนี้ใบรับสินค้า/ใบเพิ่มหนี้', amount: m2(plus) } });
       if (!minus.isZero()) rows.push({ c: { method: 'หักใบลดหนี้', amount: m2(minus) } });
     }
-    rows.push({ t: 'sub', c: { method: 'รวมตัดหนี้', n: ok.length, amount: m2(total) } });
+    const totalLabel = opts.totalLabel ?? 'รวมตัดหนี้';
+    rows.push({ t: 'sub', c: { method: totalLabel, n: ok.length, amount: m2(total) } });
     const gap = total.minus(methods);
-    if (!gap.abs().lt('0.005')) rows.push({ t: 'note', bad: true, c: { method: 'ผลต่าง', detail: `วิธีชำระรวมไม่เท่ายอดตัดหนี้ ผลต่าง ${m2(gap)} — ดูใบที่มีบรรทัดผลต่างตัวแดง`, amount: m2(gap) } });
+    if (!gap.abs().lt('0.005')) rows.push({ t: 'note', bad: true, c: { method: 'ผลต่าง', detail: opts.totalLabel ? `วิธีชำระรวมไม่เท่ายอดเอกสาร ผลต่าง ${m2(gap)} — ติ๊ก "พิมพ์รายละเอียด" เพื่อดูใบที่มีผลต่าง แล้วแก้วิธีชำระของใบนั้น` : `วิธีชำระรวมไม่เท่ายอดตัดหนี้ ผลต่าง ${m2(gap)} — ดูใบที่มีบรรทัดผลต่างตัวแดง`, amount: m2(gap) } });
     return { title, columns: sumCols, rows };
   };
-  return { bal, rowCells, moreRefs, detailRows, summary, paidLines: (id: string): PaidByLine[] => paid.get(id)?.lines ?? [] };
+  return { bal, rowCells, moreRefs, detailRows, summary, paidLines: (id: string): PaidByLine[] => paid.get(id)?.lines ?? [],
+    /** ผลต่างระหว่างยอดเอกสารกับวิธีชำระรวม (null = ตรงกัน) */
+    gapOf: (id: string): string | null => { const x = paid.get(id); return x && !x.ok ? x.gap : null; }, gapNote };
 }

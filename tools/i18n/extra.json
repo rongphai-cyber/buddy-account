@@ -8868,5 +8868,9 @@
  "ช่วงด่วน…": "Quick range…",
  "ช่วงเดือน": "Months",
  "เลือกช่วงวันที่ด่วน — แก้ช่องวันที่เองได้เหมือนเดิม": "Pick a quick date range — you can still edit the date fields yourself",
- "ไตรมาสก่อน": "Last quarter"
+ "ไตรมาสก่อน": "Last quarter",
+ "รวมยอดเอกสาร": "Total of documents",
+ "วิธีรับชำระรวมไม่เท่ายอดรวมทั้งสิ้น ผลต่าง {0} — เปิดเอกสารนี้ แก้ช่องวิธีชำระให้รวมเท่ายอด": "Receipt methods do not add up to the grand total, difference {0} — open this document and correct the payment method amounts so they add up to the total",
+ "วิธีจ่ายชำระรวมไม่เท่ายอดรวมทั้งสิ้น ผลต่าง {0} — เปิดเอกสารนี้ แก้ช่องวิธีชำระให้รวมเท่ายอด": "Payment methods do not add up to the grand total, difference {0} — open this document and correct the payment method amounts so they add up to the total",
+ "วิธีชำระรวมไม่เท่ายอดเอกสาร ผลต่าง {0} — ติ๊ก \"พิมพ์รายละเอียด\" เพื่อดูใบที่มีผลต่าง แล้วแก้วิธีชำระของใบนั้น": "Payment methods do not add up to the document total, difference {0} — tick \"Print details\" to see which documents differ, then correct their payment methods"
 }
