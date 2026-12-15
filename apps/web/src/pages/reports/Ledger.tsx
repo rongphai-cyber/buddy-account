@@ -39,6 +39,8 @@ export function LedgerPage() {
     setSp(Object.fromEntries(Object.entries({ from: f.from, to: f.to, account_id: f.scope.mode === 'one' ? f.scope.one : '', acc_from: f.scope.mode === 'range' ? f.scope.from : '', acc_to: f.scope.mode === 'range' ? f.scope.to : '', branch: f.branch, dept: f.dept, job: f.job }).filter(([, v]) => v)) as Record<string, string>, { replace: true });
   };
   useHotkeys({ F5: run }, [f]);
+  // ติ๊กตัวเลือกการแสดง ขณะมีรายงานอยู่ = แสดงใหม่ทันที (เจ้าของ 15/12/2569)
+  const now = (p: Partial<Cond>) => { const n = { ...f, ...p }; setF(n); if (applied && ready) setApplied(n); };
   const A = applied;
   const q = useQuery({
     enabled: !!A, queryKey: ['ledgers', A],
@@ -75,7 +77,7 @@ export function LedgerPage() {
         <BranchSelect value={f.branch} onChange={(branch) => set({ branch })} />
         <DeptSelect value={f.dept} onChange={(dept) => set({ dept })} />
         <JobFilter value={f.job} onChange={(job) => set({ job })} />
-        <label className="check"><input type="checkbox" checked={f.zero} onChange={(e) => set({ zero: e.target.checked })} /> แสดงบัญชีที่ไม่มียอด</label>
+        <label className="check"><input type="checkbox" checked={f.zero} onChange={(e) => now({ zero: e.target.checked })} /> แสดงบัญชีที่ไม่มียอด</label>
       </div>
       {changed && <p className="notebox no-print">เปลี่ยนเงื่อนไขแล้ว — กด แสดงรายงาน (F5) เพื่อแสดงตามเงื่อนไขใหม่</p>}
       <ErrorBox error={q.error} />

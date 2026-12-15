@@ -63,8 +63,9 @@ function FilterField({ f, v, set, quick }: { f: ReportFilter; v: Vals; set: (p: 
   if (f.kind === 'asOf') return <div className="rpt-f"><label>{f.label ?? 'ณ วันที่'}</label><DateInput value={s(f.key)} onChange={(x) => set({ [f.key]: x })} /></div>;
   if (f.kind === 'period') return <div className="rpt-f"><label>{f.label ?? 'สำหรับงวด (เดือน)'}</label><input type="month" value={s(f.key)} onChange={(e) => set({ [f.key]: e.target.value })} aria-label="งวด" /></div>;
   if (f.kind === 'dept') return <div className="rpt-f"><label>เลือกแผนก</label><input value={s(f.key)} maxLength={10} onChange={(e) => set({ [f.key]: e.target.value })} title="* = ทุกแผนก · A* = ขึ้นต้นด้วย A · ?A* = ตัวที่ 2 เป็น A" aria-label="แผนก" /></div>;
-  if (f.kind === 'check') return <div className="rpt-f"><label className="check"><input type="checkbox" checked={!!v[f.key]} onChange={(e) => set({ [f.key]: e.target.checked })} /> {f.label}</label></div>;
-  if (f.kind === 'select') return <div className="rpt-f"><label>{f.label}</label><select value={s(f.key)} onChange={(e) => set({ [f.key]: e.target.value })} aria-label={f.label}>{f.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>;
+  // ติ๊ก/เลือกตัวเลือก = แสดงรายงานใหม่ทันที เหมือนปุ่มช่วงวันที่ (เจ้าของ 15/12/2569 "คลิกเปลี่ยนแบบไม่ละเอียด แต่รายงานไม่เปลี่ยนทันที")
+  if (f.kind === 'check') return <div className="rpt-f"><label className="check"><input type="checkbox" checked={!!v[f.key]} onChange={(e) => quick({ [f.key]: e.target.checked })} /> {f.label}</label></div>;
+  if (f.kind === 'select') return <div className="rpt-f"><label>{f.label}</label><select value={s(f.key)} onChange={(e) => quick({ [f.key]: e.target.value })} aria-label={f.label}>{f.options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>;
   const label = f.kind === 'docNo' ? 'เลขที่เอกสาร' : f.label;
   const pk = f.kind === 'range' ? PICK[f.entity] : undefined;
   const box = (k: string) => pk

@@ -29,6 +29,8 @@ export function TrialBalancePage() {
   // เปิดหน้าครั้งแรก: แสดงงบทดลองของงวดเริ่มต้นทันที · เปลี่ยนเงื่อนไขแล้วกด แสดงรายงาน
   const onRange = useCallback((v: { from: string; to: string }) => setF((x) => { const n = { ...x, ...v }; setA((a) => a ?? n); return n; }), []);
   const run = () => { if (!f.from) return; setA(f); setSp({ from: f.from, to: f.to }, { replace: true }); };
+  // ติ๊ก/เลือกตัวเลือกการแสดง ขณะมีรายงานอยู่ = แสดงใหม่ทันที (เจ้าของ 15/12/2569)
+  const now = (p: Partial<Cond>) => { const n = { ...f, ...p }; setF(n); if (A && n.from) setA(n); };
   useHotkeys({ F5: run }, [f]);
   const range = { from: A?.from ?? f.from, to: A?.to ?? f.to };
   const level = A?.level ?? 0;
@@ -53,11 +55,11 @@ export function TrialBalancePage() {
       <div className="filters no-print">
         <AccountScope value={f.scope} onChange={(scope) => set({ scope })} allowOne={false} />
         <PeriodRange value={{ from: f.from, to: f.to }} onChange={onRange} />
-        <label className="inline">แสดง <select value={f.level} onChange={(e) => set({ level: Number(e.target.value) })}><option value={0}>บัญชีย่อยทั้งหมด</option>{[1, 2, 3, 4].map((l) => <option key={l} value={l}>ถึงระดับ {l}</option>)}</select></label>
+        <label className="inline">แสดง <select value={f.level} onChange={(e) => now({ level: Number(e.target.value) })}><option value={0}>บัญชีย่อยทั้งหมด</option>{[1, 2, 3, 4].map((l) => <option key={l} value={l}>ถึงระดับ {l}</option>)}</select></label>
         <BranchSelect value={f.branch} onChange={(branch) => set({ branch })} />
         <DeptSelect value={f.dept} onChange={(dept) => set({ dept })} />
         <JobFilter value={f.job} onChange={(job) => set({ job })} />
-        <label className="check"><input type="checkbox" checked={f.zero} onChange={(e) => set({ zero: e.target.checked })} /> แสดงบัญชีที่ไม่มียอด</label>
+        <label className="check"><input type="checkbox" checked={f.zero} onChange={(e) => now({ zero: e.target.checked })} /> แสดงบัญชีที่ไม่มียอด</label>
         {q.data && A?.job && <span className="pill" title="แสดงเฉพาะรายการที่ระบุ Job นี้ — ยอดรวมไม่ต้องดุล">เฉพาะ Job</span>}
         {q.data && !ranged && !A?.job && <span className={cx('pill', q.data.balanced ? 'st-m' : 'st-c')}>{q.data.balanced ? 'ดุล ✓' : 'ไม่ดุล'}</span>}
         {q.data && ranged && <span className="pill" title="แสดงเฉพาะช่วงบัญชี — ยอดรวมไม่ต้องดุล">เฉพาะช่วงบัญชี</span>}

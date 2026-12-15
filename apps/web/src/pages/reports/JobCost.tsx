@@ -62,7 +62,7 @@ export function JobCostPage() {
       <div className="filters no-print">
         <label className="inline">ช่วง <select value={f.mode} onChange={(e) => set({ mode: e.target.value as Cond['mode'] })}><option value="all">ยอดสะสมทั้งโครงการ</option><option value="range">ช่วงวันที่</option></select></label>
         {f.mode === 'range' && <><label className="inline">ตั้งแต่ <DateInput value={f.from} onChange={(v) => set({ from: v })} /></label><label className="inline">ถึง <DateInput value={f.to} onChange={(v) => set({ to: v })} /></label><RangePicks compact from={f.from} to={f.to} onChange={(r) => set({ from: r.from, to: r.to })} /></>}
-        {!jobId && <label className="inline">สถานะ <select value={f.status} onChange={(e) => set({ status: e.target.value as Cond['status'] })}><option value="all">ทุกสถานะ</option><option value="A">กำลังทำ</option><option value="I">ปิดแล้ว</option></select></label>}
+        {!jobId && <label className="inline">สถานะ <select value={f.status} onChange={(e) => { const n = { ...f, status: e.target.value as Cond['status'] }; setF(n); setA(n); }}><option value="all">ทุกสถานะ</option><option value="A">กำลังทำ</option><option value="I">ปิดแล้ว</option></select></label>}
         <BranchSelect value={f.branch} onChange={(branch) => set({ branch })} />
       </div>
       {changed && <p className="notebox no-print">เปลี่ยนเงื่อนไขแล้ว — กด แสดงรายงาน (F5) เพื่อแสดงตามเงื่อนไขใหม่</p>}
