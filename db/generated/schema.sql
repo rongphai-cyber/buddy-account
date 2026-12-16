@@ -695,6 +695,7 @@ CREATE TABLE sys_user_invite (
   expires_at timestamptz NOT NULL,
   used_at timestamptz,
   revoked_at timestamptz,
+  sent_to varchar(120),
   created_at timestamptz DEFAULT now() NOT NULL,
   created_by uuid,
   updated_at timestamptz DEFAULT now() NOT NULL,
@@ -712,6 +713,7 @@ COMMENT ON COLUMN sys_user_invite.token_hash IS 'SHA-256 ของ token ใน�
 COMMENT ON COLUMN sys_user_invite.expires_at IS 'ลิงก์หมดอายุ';
 COMMENT ON COLUMN sys_user_invite.used_at IS 'ใช้ลิงก์ตั้งรหัสผ่านแล้วเมื่อ (ใช้ได้ครั้งเดียว)';
 COMMENT ON COLUMN sys_user_invite.revoked_at IS 'ยกเลิกลิงก์เมื่อ (ผู้ดูแลยกเลิก หรือออกลิงก์ใหม่แทน)';
+COMMENT ON COLUMN sys_user_invite.sent_to IS 'ส่งลิงก์ไปที่อีเมลนี้ (อีเมลของผู้ใช้ · เจ้าของ 16/12/2569 "Link ควรจะส่งเข้าทางอีเมล์") — เปิดลิงก์ที่ส่งทางอีเมลนี้ = ยืนยันอีเมลของผู้ใช้ · ว่าง = คัดลอกส่งเอง';
 COMMENT ON COLUMN sys_user_invite.created_at IS 'เวลาสร้าง';
 COMMENT ON COLUMN sys_user_invite.created_by IS 'ผู้สร้าง [Express: CREBY]';
 COMMENT ON COLUMN sys_user_invite.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';

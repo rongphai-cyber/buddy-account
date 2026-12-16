@@ -217,4 +217,35 @@ describe('รหัสผ่าน + รหัสทางอีเมล · ล
     cookie = '';
     expect((await call('POST', '/api/v1/auth/login', { username: 'ema.staff', password: 'newPass1234' })).status).toBe(401);
   });
+  it('ลิงก์เชิญ: ผู้ใช้มีอีเมล = ส่งลิงก์ + รหัสผู้ใช้ทางอีเมล · เปิดลิงก์ = ยืนยันอีเมล · ไม่มีอีเมล = ไม่ส่ง', async () => {
+    await as('ema.admin', 'bossNew1234');
+    memoryMail.outbox = [];
+    expect((await call('POST', '/api/v1/users', { username: 'ema.new', display_name: 'พนักงานใหม่', invite: true, companies: [ids.co], email: 'new.hire@mail.test', signin_method: 'E' })).status).toBe(200);
+    const nu = (await call('GET', '/api/v1/users')).body.users.find((x: { username: string }) => x.username === 'ema.new');
+    const link = await call('POST', `/api/v1/users/${nu.id}/invite`);
+    expect([link.status, link.body.emailed_to, link.body.email_sent, link.body.signin_method]).toEqual([200, 'ne***@mail.test', true, 'E']);
+    const m = memoryMail.outbox.find((x) => x.to.includes('new.hire@mail.test'))!;
+    expect(m.subject).toContain('ema.new');
+    expect(m.text).toContain(link.body.url);
+    expect(m.text).toMatch(/รหัสผู้ใช้ของคุณ: ema\.new/);
+    cookie = '';
+    const token = link.body.url.split('/invite/')[1];
+    expect((await call('GET', `/api/v1/invite/${token}`)).body.signin).toBe('email');
+    const acc = await call('POST', `/api/v1/invite/${token}/accept`, { password: 'hirePass1234' });
+    // พนักงานวิธีอีเมล: ตั้งรหัสผ่านแล้วไม่เข้าระบบให้ — เข้าเองด้วยรหัสทางอีเมล
+    expect([acc.status, acc.body.signin, cookie]).toEqual([200, 'email', '']);
+    expect((await call('GET', '/api/v1/auth/me')).status).toBe(401);
+    const li = await call('POST', '/api/v1/auth/login', { username: 'ema.new', password: 'hirePass1234' });
+    expect([li.status, li.body.need_email_code]).toEqual([200, true]);
+    const v = await database.db.selectFrom('sys_user').select('email_verified_at').where('id', '=', nu.id as string).executeTakeFirstOrThrow();
+    expect(v.email_verified_at).not.toBeNull();
+    // ไม่มีอีเมล: ได้ลิงก์อย่างเดียว ไม่ส่งอีเมล
+    await as('ema.admin', 'bossNew1234');
+    memoryMail.outbox = [];
+    expect((await call('POST', '/api/v1/users', { username: 'ema.nomail', display_name: 'ไม่มีอีเมล', invite: true, companies: [ids.co] })).status).toBe(200);
+    const nm = (await call('GET', '/api/v1/users')).body.users.find((x: { username: string }) => x.username === 'ema.nomail');
+    const l2 = await call('POST', `/api/v1/users/${nm.id}/invite`);
+    expect([l2.status, l2.body.emailed_to, l2.body.email_sent]).toEqual([200, null, null]);
+    expect(memoryMail.outbox.length).toBe(0);
+  });
 });

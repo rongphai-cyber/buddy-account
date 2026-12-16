@@ -5153,7 +5153,7 @@ describe('ความปลอดภัยการเข้าระบบ (T0
       expect((await call('POST', `/api/v1/invite/${t2}/accept`, { password: 'Invitee1234' })).body.error.code).toBe('BOT_CHECK');
       process.env.BUDDY_REQUIRE_ADMIN_2FA = '1';
       const acc = await call('POST', `/api/v1/invite/${t2}/accept`, { password: 'Invitee1234', turnstile: 'human' });
-      expect(acc.body).toEqual({ ok: true, username: 'b.invitee' });
+      expect(acc.body).toEqual({ ok: true, username: 'b.invitee', signin: 'app' });
       expect((await call('GET', '/api/v1/auth/me')).body.user).toMatchObject({ username: 'b.invitee', mfa_setup_required: true });
       const blocked = await call('GET', '/api/v1/departments');
       expect([blocked.status, blocked.body.error.code]).toEqual([403, 'MFA_SETUP_REQUIRED']);

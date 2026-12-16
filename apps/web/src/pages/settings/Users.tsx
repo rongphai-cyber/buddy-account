@@ -99,7 +99,14 @@ function groupNeedsLevel(rights: GroupRight[]) {
   return { pay, high };
 }
 interface TenantSecurity { require_mfa: boolean; service_requires_mfa?: boolean; single_session?: boolean; users: number; without_mfa: number }
-type InviteLink = { url: string; expires_at: string; hours: number; username: string; display_name: string; reissued?: boolean };
+type InviteLink = { url: string; expires_at: string; hours: number; username: string; display_name: string; reissued?: boolean; emailed_to?: string | null; email_sent?: boolean | null; signin_method?: 'T' | 'E' };
+/** ขั้นหลังตั้งรหัสผ่าน: พนักงานวิธีอีเมลไม่ต้องตั้งแอป (16/12/2569) */
+function afterInvite(m?: 'T' | 'E') { return m === 'E' ? 'ครั้งต่อไปเข้าระบบด้วยรหัสผ่าน + รหัส 6 หลักทางอีเมล' : 'แล้วตั้งยืนยันตัวตนสองขั้นด้วยแอปในมือถือ'; }
+function mailNote(l: InviteLink) {
+  if (!l.emailed_to) return null;
+  return l.email_sent ? `ส่งลิงก์นี้ไปที่อีเมล ${l.emailed_to} แล้ว (พร้อมรหัสผู้ใช้และที่อยู่หน้าเข้าระบบ) — ให้พนักงานเปิดจากอีเมลได้เลย หรือส่งทาง LINE ซ้ำก็ได้`
+    : `ส่งอีเมลไปที่ ${l.emailed_to} ไม่สำเร็จ — คัดลอกลิงก์ด้านล่างส่งทาง LINE แทน`;
+}
 const when = (iso: string) => new Date(iso).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' });
 
 /**
@@ -110,7 +117,8 @@ function InviteDialog({ link, onClose }: { link: InviteLink; onClose: () => void
   const copy = (t: string, ok: string) => navigator.clipboard?.writeText(t).then(() => toast(ok)).catch(() => toast('คัดลอกไม่ได้ — เลือกข้อความในช่องแล้วกด Ctrl+C', 'warn'));
   return (
     <Modal title={`ลิงก์เชิญ ${link.username}`} onClose={onClose} footer={<button className="primary" autoFocus onClick={onClose}>ปิด</button>}>
-      <p>ส่งลิงก์นี้ให้ <b>{link.display_name}</b> ทาง LINE — เปิดแล้วตั้งรหัสผ่านเอง แล้วตั้งยืนยันตัวตนสองขั้นด้วยแอปในมือถือ · <b>ใช้ได้ครั้งเดียว ภายใน {link.hours} ชั่วโมง</b> (ถึง {when(link.expires_at)}){link.reissued && ' · ลิงก์เดิมใช้ไม่ได้แล้ว'}</p>
+      <p>ส่งลิงก์นี้ให้ <b>{link.display_name}</b> ทาง LINE หรืออีเมล — เปิดแล้วตั้งรหัสผ่านเอง {afterInvite(link.signin_method)} · <b>ใช้ได้ครั้งเดียว ภายใน {link.hours} ชั่วโมง</b> (ถึง {when(link.expires_at)}){link.reissued && ' · ลิงก์เดิมใช้ไม่ได้แล้ว'}</p>
+      {mailNote(link) && <p className={link.email_sent ? 'good' : 'bad'} role="status" data-testid="invite-mail">{mailNote(link)}</p>}
       <div className="invite-link">
         <input readOnly value={link.url} aria-label="ลิงก์เชิญ" onFocus={(e) => e.target.select()} />
         <button type="button" className="primary" onClick={() => copy(link.url, 'คัดลอกลิงก์แล้ว — วางในแชต LINE ได้เลย')}>คัดลอกลิงก์</button>
@@ -332,6 +340,10 @@ const SIGNIN_HINT = {
 };
 const SUSPEND_NOTE = 'ห้ามใช้งาน: เปลี่ยนสถานะเป็น "ระงับ" แล้วบันทึก — ผู้ใช้ถูกออกจากระบบทันที เปิดกลับได้ · ลบผู้ใช้ได้หลังระงับแล้ว';
 const DELETE_NOTE = 'ผู้ใช้นี้ถูกระงับ — เปลี่ยนสถานะเป็น "ใช้งาน" เพื่อเปิดกลับ หรือกด "ลบผู้ใช้นี้" ถ้าไม่ใช้อีกแล้ว';
+function inviteHint(email: string, m: 'T' | 'E') {
+  const send = email ? `บันทึกแล้วระบบส่งลิงก์ไปที่ ${email} ให้เอง และได้ลิงก์ + QR ให้ส่งทาง LINE ได้ด้วย` : 'บันทึกแล้วจะได้ลิงก์ + QR ให้คัดลอกส่ง (ใส่อีเมล = ส่งทางอีเมลให้เอง)';
+  return `${send} · ใช้ได้ครั้งเดียว ภายใน 72 ชั่วโมง · ผู้ใช้ตั้งรหัสผ่านเอง ${afterInvite(m)}`;
+}
 function emailHint(u: User | null, email: string) {
   if (!u?.email || u.email !== email.trim().toLowerCase()) return 'ผู้ใช้จะยืนยันอีเมลเองเมื่อใส่รหัสจากอีเมลถูกครั้งแรก · ใช้รับรหัสเข้าระบบและรหัสตั้งรหัสผ่านใหม่';
   return u.email_verified ? 'ยืนยันอีเมลแล้ว' : 'ยังไม่ยืนยันอีเมล — ผู้ใช้ยืนยันเมื่อใส่รหัสจากอีเมลถูกครั้งแรก (ลืมรหัสผ่านใช้ได้หลังยืนยันแล้ว)';
@@ -430,7 +442,7 @@ function UserForm({ u, groups, staff, tenantOne, onClose, onSaved, onLink }: { u
         {!u && <fieldset className="wide"><span className="lbl">รหัสผ่าน</span>
           <label className="inline chk"><input type="radio" name="pw-mode" checked={invite} onChange={() => setInvite(true)} /> ให้ผู้ใช้ตั้งรหัสผ่านเองจากลิงก์เชิญ (แนะนำ — ส่งทาง LINE · ผู้ดูแลไม่เห็นรหัสผ่าน)</label>
           <label className="inline chk"><input type="radio" name="pw-mode" checked={!invite} onChange={() => setInvite(false)} /> ตั้งรหัสผ่านเริ่มต้นเอง</label>
-          {invite && <p className="hint">บันทึกแล้วจะได้ลิงก์ + QR ให้คัดลอกส่ง · ใช้ได้ครั้งเดียว ภายใน 72 ชั่วโมง · ผู้ใช้ตั้งรหัสผ่านแล้วตั้งยืนยันตัวตนสองขั้นต่อทันที</p>}
+          {invite && <p className="hint">{inviteHint(f.email.trim(), isAdminGroup ? 'T' : f.signin_method)}</p>}
         </fieldset>}
         {!u && !invite && <Field label="รหัสผ่านเริ่มต้น" hint={PASSWORD_RULE} req><PasswordInput value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} autoComplete="new-password" /></Field>}
         {u && <Field label="รีเซ็ตรหัสผ่าน (ผู้ดูแลตั้งให้ใหม่ · ว่าง = ไม่เปลี่ยน)" hint={<>{PASSWORD_RULE}{u.id !== me?.user.id && <ResetLinkHint u={u} onLink={() => setSec('invite')} />}</>}>

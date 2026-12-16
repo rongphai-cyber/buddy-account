@@ -6352,6 +6352,16 @@
 ]
 },
 {
+"th": "กิจการ",
+"n": 5,
+"files": [
+"apps/web/src/pages/Invite.tsx",
+"apps/web/src/pages/settings/Signups.tsx",
+"apps/server/src/mail/templates.ts",
+"apps/server/src/modules/invite.ts"
+]
+},
+{
 "th": "กุญแจ",
 "n": 5,
 "files": [
@@ -7526,6 +7536,15 @@
 ]
 },
 {
+"th": "ไปหน้าเข้าระบบ",
+"n": 5,
+"files": [
+"apps/web/src/pages/Invite.tsx",
+"apps/web/src/pages/LoginEmail.tsx",
+"apps/web/src/pages/Signup.tsx"
+]
+},
+{
 "th": "ไม่ตรง",
 "n": 5,
 "files": [
@@ -7695,15 +7714,6 @@
 "apps/web/src/pages/settings/NewCompany.tsx",
 "packages/core/src/menu.ts",
 "packages/core/src/help/settings.ts"
-]
-},
-{
-"th": "กิจการ",
-"n": 4,
-"files": [
-"apps/web/src/pages/Invite.tsx",
-"apps/web/src/pages/settings/Signups.tsx",
-"apps/server/src/mail/templates.ts"
 ]
 },
 {
@@ -12848,6 +12858,14 @@
 ]
 },
 {
+"th": "เรียน {0}",
+"n": 3,
+"files": [
+"apps/server/src/modules/invite.ts",
+"apps/server/src/modules/provider.ts"
+]
+},
+{
 "th": "เรื่องทั่วไป",
 "n": 3,
 "files": [
@@ -13327,15 +13345,6 @@
 "n": 3,
 "files": [
 "apps/web/src/pages/docs/StockDocs.tsx"
-]
-},
-{
-"th": "ไปหน้าเข้าระบบ",
-"n": 3,
-"files": [
-"apps/web/src/pages/Invite.tsx",
-"apps/web/src/pages/LoginEmail.tsx",
-"apps/web/src/pages/Signup.tsx"
 ]
 },
 {
@@ -21967,13 +21976,6 @@
 ]
 },
 {
-"th": "เรียน {0}",
-"n": 2,
-"files": [
-"apps/server/src/modules/provider.ts"
-]
-},
-{
 "th": "เลขที่ ภ.พ.20",
 "n": 2,
 "files": [
@@ -25830,6 +25832,13 @@
 ]
 },
 {
+"th": "1) เปิดลิงก์นี้แล้วตั้งรหัสผ่านของคุณเอง (ใช้ได้ครั้งเดียว ภายใน {0} ชั่วโมง):",
+"n": 1,
+"files": [
+"apps/server/src/modules/invite.ts"
+]
+},
+{
 "th": "1. question_id ต้องเป็นรหัสในรายการที่ให้มาเท่านั้น ไม่ตรงข้อใดเลย (เช่น ถามวิธีใช้โปรแกรม ถามเรื่องอื่น หรือขอให้ทำรายการ) = \"none\"",
 "n": 1,
 "files": [
@@ -26121,6 +26130,20 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "2 เข้าระบบ + รหัสทางอีเมล",
+"n": 1,
+"files": [
+"apps/web/src/pages/Invite.tsx"
+]
+},
+{
+"th": "2) ครั้งต่อไปเข้าระบบที่ลิงก์นี้ ด้วยรหัสผู้ใช้และรหัสผ่าน {0}:",
+"n": 1,
+"files": [
+"apps/server/src/modules/invite.ts"
 ]
 },
 {
@@ -29029,6 +29052,13 @@
 ]
 },
 {
+"th": "{0} · ใช้ได้ครั้งเดียว ภายใน 72 ชั่วโมง · ผู้ใช้ตั้งรหัสผ่านเอง {1}",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
 "th": "{0} · ไม่มีบัญชีธนาคาร พร้อมเพย์ และข้อความเพิ่มเติม = ไม่พิมพ์กล่อง · เอกสารที่ยกเลิกไม่พิมพ์ QR",
 "n": 1,
 "files": [
@@ -31910,6 +31940,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/journal-import.ts"
+]
+},
+{
+"th": "กด \"ไปหน้าเข้าระบบ\" ใส่รหัสผู้ใช้ {0} และรหัสผ่านที่เพิ่งตั้ง แล้วใส่รหัส 6 หลักที่ระบบส่งไปอีเมลของคุณ (ไม่เห็นในกล่องจดหมาย ดูในจดหมายขยะ/Spam)",
+"n": 1,
+"files": [
+"apps/web/src/pages/Invite.tsx"
 ]
 },
 {
@@ -35126,6 +35163,20 @@
 ]
 },
 {
+"th": "ขั้นถัดไปเข้าระบบด้วยรหัสผ่านนี้ แล้วใส่รหัส 6 หลักที่ส่งไปอีเมลของคุณ",
+"n": 1,
+"files": [
+"apps/web/src/pages/Invite.tsx"
+]
+},
+{
+"th": "ขั้นถัดไปเตรียมมือถือที่ติดตั้ง Google Authenticator หรือ Microsoft Authenticator",
+"n": 1,
+"files": [
+"apps/web/src/pages/Invite.tsx"
+]
+},
+{
 "th": "ขั้นที่ {0}",
 "n": 1,
 "files": [
@@ -36740,6 +36791,13 @@
 "n": 1,
 "files": [
 "packages/core/src/starter-data.ts"
+]
+},
+{
+"th": "ครั้งต่อไปเข้าระบบด้วยรหัสผ่าน + รหัส 6 หลักทางอีเมล",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Users.tsx"
 ]
 },
 {
@@ -46081,6 +46139,13 @@
 ]
 },
 {
+"th": "ตั้งรหัสผ่าน",
+"n": 1,
+"files": [
+"apps/web/src/pages/Invite.tsx"
+]
+},
+{
 "th": "ตั้งรหัสผ่านของแฟ้ม",
 "n": 1,
 "files": [
@@ -46110,6 +46175,13 @@
 },
 {
 "th": "ตั้งรหัสผ่านและเข้าระบบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/Invite.tsx"
+]
+},
+{
+"th": "ตั้งรหัสผ่านแล้ว",
 "n": 1,
 "files": [
 "apps/web/src/pages/Invite.tsx"
@@ -48587,6 +48659,13 @@
 ]
 },
 {
+"th": "ถ้าคุณไม่รู้จักกิจการนี้ ไม่ต้องเปิดลิงก์ และลบอีเมลนี้ได้เลย",
+"n": 1,
+"files": [
+"apps/server/src/modules/invite.ts"
+]
+},
+{
 "th": "ถ้าคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร และแจ้งผู้ดูแลระบบของกิจการ (อาจมีผู้รู้รหัสผ่านของคุณ — ควรเปลี่ยนรหัสผ่าน)",
 "n": 1,
 "files": [
@@ -49112,7 +49191,7 @@
 ]
 },
 {
-"th": "ทาง LINE — เปิดแล้วตั้งรหัสผ่านเอง แล้วตั้งยืนยันตัวตนสองขั้นด้วยแอปในมือถือ ·",
+"th": "ทาง LINE หรืออีเมล — เปิดแล้วตั้งรหัสผ่านเอง {0} ·",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
@@ -54348,7 +54427,14 @@
 ]
 },
 {
-"th": "บันทึกแล้วจะได้ลิงก์ + QR ให้คัดลอกส่ง · ใช้ได้ครั้งเดียว ภายใน 72 ชั่วโมง · ผู้ใช้ตั้งรหัสผ่านแล้วตั้งยืนยันตัวตนสองขั้นต่อทันที",
+"th": "บันทึกแล้วจะได้ลิงก์ + QR ให้คัดลอกส่ง (ใส่อีเมล = ส่งทางอีเมลให้เอง)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "บันทึกแล้วระบบส่งลิงก์ไปที่ {0} ให้เอง และได้ลิงก์ + QR ให้ส่งทาง LINE ได้ด้วย",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
@@ -58384,6 +58470,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/MoveCompanies.tsx"
+]
+},
+{
+"th": "ผู้ดูแลระบบของ{0} เชิญคุณใช้โปรแกรมบัญชี Buddy Account",
+"n": 1,
+"files": [
+"apps/server/src/modules/invite.ts"
 ]
 },
 {
@@ -68824,6 +68917,13 @@
 ]
 },
 {
+"th": "รหัสผู้ใช้ของคุณ: {0}",
+"n": 1,
+"files": [
+"apps/server/src/modules/invite.ts"
+]
+},
+{
 "th": "รหัสผู้ใช้ที่ขอ",
 "n": 1,
 "files": [
@@ -74907,7 +75007,7 @@
 ]
 },
 {
-"th": "ลิงก์นี้ใช้ได้ครั้งเดียว ถึง {0} · ผู้ดูแลระบบไม่เห็นรหัสผ่านของคุณ · ขั้นถัดไปเตรียมมือถือที่ติดตั้ง Google Authenticator หรือ Microsoft Authenticator",
+"th": "ลิงก์นี้ใช้ได้ครั้งเดียว ถึง {0} · ผู้ดูแลระบบไม่เห็นรหัสผ่านของคุณ · {1}",
 "n": 1,
 "files": [
 "apps/web/src/pages/Invite.tsx"
@@ -74981,6 +75081,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/LoginEmail.tsx"
+]
+},
+{
+"th": "ลืมรหัสผ่าน: กด \"ลืมรหัสผ่าน?\" ที่หน้าเข้าระบบ ระบบส่งรหัสมาที่อีเมลนี้",
+"n": 1,
+"files": [
+"apps/server/src/modules/invite.ts"
 ]
 },
 {
@@ -79870,6 +79977,13 @@
 ]
 },
 {
+"th": "ส่งลิงก์ตั้งรหัสผ่าน ยืนยันอีเมลของผู้ใช้",
+"n": 1,
+"files": [
+"packages/core/src/pdpa.ts"
+]
+},
+{
 "th": "ส่งลิงก์ตั้งรหัสผ่านของ {0} ไปที่ {1}{2} — ผู้ให้บริการไม่เห็นลิงก์",
 "n": 1,
 "files": [
@@ -79909,6 +80023,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "ส่งลิงก์นี้ไปที่อีเมล {0} แล้ว (พร้อมรหัสผู้ใช้และที่อยู่หน้าเข้าระบบ) — ให้พนักงานเปิดจากอีเมลได้เลย หรือส่งทาง LINE ซ้ำก็ได้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "ส่งลิงก์เชิญทางอีเมลของผู้ใช้",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
 ]
 },
 {
@@ -80126,6 +80254,13 @@
 "n": 1,
 "files": [
 "packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "ส่งอีเมลไปที่ {0} ไม่สำเร็จ — คัดลอกลิงก์ด้านล่างส่งทาง LINE แทน",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Users.tsx"
 ]
 },
 {
@@ -82810,6 +82945,13 @@
 ]
 },
 {
+"th": "อีเมลที่ส่งลิงก์เชิญ",
+"n": 1,
+"files": [
+"packages/core/src/pdpa.ts"
+]
+},
+{
 "th": "อีเมลนี้ส่งอัตโนมัติจาก Buddy Account (WTS Solutions) — ตอบกลับอีเมลนี้เพื่อติดต่อผู้ให้บริการ",
 "n": 1,
 "files": [
@@ -85222,6 +85364,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "เชิญใช้ Buddy Account — รหัสผู้ใช้ {0}",
+"n": 1,
+"files": [
+"apps/server/src/modules/invite.ts"
 ]
 },
 {
@@ -97244,6 +97393,13 @@
 ]
 },
 {
+"th": "แล้วตั้งยืนยันตัวตนสองขั้นด้วยแอปในมือถือ",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
 "th": "แล้วปิด Ollama ที่ไอคอนมุมขวาล่าง (Quit Ollama) และเปิดใหม่",
 "n": 1,
 "files": [
@@ -97262,6 +97418,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Sync.tsx"
+]
+},
+{
+"th": "แล้วใส่รหัส 6 หลักจากแอป Authenticator ในมือถือ (ระบบพาไปตั้งหลังตั้งรหัสผ่าน)",
+"n": 1,
+"files": [
+"apps/server/src/modules/invite.ts"
+]
+},
+{
+"th": "แล้วใส่รหัส 6 หลักที่ระบบส่งมาทางอีเมลนี้",
+"n": 1,
+"files": [
+"apps/server/src/modules/invite.ts"
 ]
 },
 {

@@ -9,6 +9,7 @@ import { useSignupMode } from './Signup';
 import { LangSwitch } from '../components/LangSwitch';
 import { APP_VERSION } from '../version';
 import { markLanding } from './Hub';
+import { LOGIN_USER_KEY } from './Invite';
 import { loginWithPasskey, passkeyOnDevice, passkeySupported } from '../components/Passkey';
 import { EmailCodeStep, ForgotPassword } from './LoginEmail';
 
@@ -16,7 +17,7 @@ export function LoginPage() {
   const { refresh } = useSession();
   const signup = useSignupMode();
   const nav = useNavigate();
-  const [f, setF] = useState({ username: '', password: '' });
+  const [f, setF] = useState(() => { const u = sessionStorage.getItem(LOGIN_USER_KEY) ?? ''; sessionStorage.removeItem(LOGIN_USER_KEY); return { username: u, password: '' }; });
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState<string | null>(null); // เปิดยืนยันตัวตนสองขั้น → ขั้นที่ 2

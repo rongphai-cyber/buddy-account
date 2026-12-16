@@ -322,6 +322,7 @@ export async function purgeTenant(db: Db, tenantId: string) {
     count('sys_session', await sql`DELETE FROM sys_session WHERE user_id IN (${us})`.execute(tx));
     count('sys_user_security', await sql`DELETE FROM sys_user_security WHERE user_id IN (${us})`.execute(tx));
     count('sys_user_company', await sql`DELETE FROM sys_user_company WHERE user_id IN (${us})`.execute(tx));
+    count('sys_user_invite', await sql`UPDATE sys_user_invite SET sent_to = NULL WHERE user_id IN (${us}) AND sent_to IS NOT NULL`.execute(tx));
     count('sys_user', await sql`UPDATE sys_user SET username = 'purged_' || substr(replace(id::text, '-', ''), 1, 16), display_name = ${PDPA_ERASED}, password_hash = NULL, default_printer = NULL, email = NULL, email_verified_at = NULL,
         status = 'I', deleted_at = coalesce(deleted_at, now()) WHERE id IN (${us})`.execute(tx));
     count('sys_company', await sql`UPDATE sys_company SET name_th = ${PDPA_ERASED} || ' (' || code || ')', name_en = NULL, address_th = NULL, address_en = NULL, zip_code = NULL, ${addrNullSql()}, phone = NULL, tax_id = NULL,
