@@ -17,6 +17,7 @@ import { seedRightsForCompanies } from './permission-seed.js';
 import { payrollSource } from './wts.js';
 import { createTenantWithAdmin } from './signup.js';
 import { emailInvite, maskEmail, maskPhone, noticeCustomer, publicBase } from './provider.js';
+import { checkSigninMethod } from './email-code.js';
 import { packagePlan, tenantLimits, TENANT_PACKAGE_FIELDS } from './usage.js';
 import { companyYearCounts } from './year-counts.js';
 import { ensureStandardGroups, permissionCompanies } from '../standard-groups.js';
@@ -404,7 +405,7 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
     const a = requireAdmin(req);
     let uq = db.selectFrom('sys_user as u').leftJoin('sys_user_group as g', (j) => j.onRef('g.id', '=', 'u.user_group_id').on('g.deleted_at', 'is', null)).leftJoin('sys_tenant as t', 't.id', 'u.tenant_id')
       .select(['u.id', 'u.username', 'u.display_name', 'u.status', 'u.approval_level', 'u.check_rights', 'u.single_session', 'u.app_access', 'u.last_login_at', 'u.user_group_id', 'u.tenant_id', 't.code as tenant_code', 'g.code as group_code', 'g.name as group_name',
-        sql<boolean>`u.password_hash IS NOT NULL`.as('has_password')])
+        sql<boolean>`u.password_hash IS NOT NULL`.as('has_password'), 'u.email', 'u.signin_method', sql<boolean>`u.email_verified_at IS NOT NULL`.as('email_verified')])
       .where('u.deleted_at', 'is', null);
     let gq = db.selectFrom('sys_user_group as g').leftJoin('sys_tenant as t', 't.id', 'g.tenant_id').select(['g.id', 'g.code', 'g.name', 'g.tenant_id', 't.code as tenant_code']).where('g.deleted_at', 'is', null);
     /**
@@ -468,6 +469,9 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
     single_session: z.boolean().optional(),
     // เพิ่มผู้ใช้โดยไม่ตั้งรหัสผ่าน แล้วสร้างลิงก์เชิญให้ตั้งเอง (HANDOFF 184)
     invite: z.boolean().optional(),
+    // อีเมลของผู้ใช้ + วิธียืนยันตัวตนขั้นที่ 2 (เจ้าของ 16/12/2569): T = แอป Authenticator · E = รหัสทางอีเมล (ไม่ใช่กลุ่ม ADMIN) · ไม่ส่ง = คงค่าเดิม
+    email: z.union([z.literal(''), z.string().trim().toLowerCase().email('อีเมลไม่ถูกต้อง — เช่น somchai@gmail.com').max(120)]).nullable().optional().transform((v) => (v === undefined ? undefined : v || null)),
+    signin_method: z.enum(['T', 'E']).optional(),
     // โปรแกรมที่เปิดได้จาก Hub (09/11/2569): null = ทุกโปรแกรมของลูกค้า · [...] = เฉพาะที่ระบุ · ไม่ส่ง (หน้าจอรุ่นเก่า) = คงค่าเดิม
     app_access: z.array(z.string().refine(isTenantModuleKey, (k) => ({ message: `ไม่รู้จักโปรแกรม "${k}" — ใช้ได้: ${TENANT_MODULES.map((m) => m.key).join(' ')}` }))).max(TENANT_MODULES.length).nullable().optional(),
   });
@@ -480,7 +484,7 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
     const g = await tx.selectFrom('sys_user_group').select(['code', 'deleted_at']).where('id', '=', groupId).forShare().executeTakeFirst();
     if (!g || g.deleted_at) throw groupGone(g?.code ?? '');
   }
-  async function checkUserScope(tenantId: string | null, b: z.infer<typeof userBody>) {
+  async function checkUserScope(tenantId: string | null, b: z.infer<typeof userBody>): Promise<boolean> {
     let admin = false;
     if (b.user_group_id) {
       const g = await db.selectFrom('sys_user_group').select(['tenant_id', 'code', 'deleted_at']).where('id', '=', b.user_group_id).executeTakeFirst();
@@ -495,6 +499,7 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
       const cs = await db.selectFrom('sys_company').select(['id', 'tenant_id']).where('id', 'in', b.companies).execute();
       if (cs.length !== b.companies.length || cs.some((c) => c.tenant_id !== tenantId)) throw badRequest('บริษัทที่ให้สิทธิ์ต้องเป็นของลูกค้ารายเดียวกับผู้ใช้');
     }
+    return admin;
   }
   app.post('/api/v1/users', async (req) => {
     const a = requireAdmin(req);
@@ -503,7 +508,8 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
     if (!b.password && !b.invite) throw badRequest('ป้อนรหัสผ่านเริ่มต้น หรือเลือก "ให้ผู้ใช้ตั้งรหัสผ่านเองจากลิงก์เชิญ"', [{ field: 'password', message: 'ป้อนรหัสผ่าน' }]);
     const tenantId = await tenantFor(a, b.tenant_id, b.companies);
     if (tenantId) await requireDemoForProvider(db, a, tenantId);   // HANDOFF 204 ข้อ d2: ลูกค้าจริงสร้างผู้ใช้เองเท่านั้น
-    await checkUserScope(tenantId, b);
+    const adminGroup = await checkUserScope(tenantId, b);
+    checkSigninMethod(b.signin_method ?? 'T', b.email ?? null, adminGroup || !tenantId);
     if (tenantId) {
       const maxU = await maxOf(tenantId, 'users');
       if (maxU != null) {
@@ -513,7 +519,7 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
     }
     return db.transaction().execute(async (tx) => {
       await lockGroup(tx, b.user_group_id);
-      const u = await tx.insertInto('sys_user').values({ tenant_id: tenantId, username: b.username, display_name: b.display_name, password_hash: b.password ? await bcrypt.hash(b.password, 10) : null, user_group_id: b.user_group_id ?? null, approval_level: b.approval_level, check_rights: b.check_rights, single_session: b.single_session ?? false, app_access: appAccessValue(b.app_access), status: b.status, created_by: a.userId }).returning('id').executeTakeFirstOrThrow();
+      const u = await tx.insertInto('sys_user').values({ tenant_id: tenantId, username: b.username, display_name: b.display_name, password_hash: b.password ? await bcrypt.hash(b.password, 10) : null, email: b.email ?? null, signin_method: b.signin_method ?? 'T', user_group_id: b.user_group_id ?? null, approval_level: b.approval_level, check_rights: b.check_rights, single_session: b.single_session ?? false, app_access: appAccessValue(b.app_access), status: b.status, created_by: a.userId }).returning('id').executeTakeFirstOrThrow();
       for (const c of b.companies) await tx.insertInto('sys_user_company').values({ company_id: c, user_id: u.id, created_by: a.userId }).execute();
       const rights_copied = await seedRightsForCompanies(tx, a, { id: u.id, groupId: b.user_group_id ?? null }, b.companies);   // HANDOFF 233
       if (b.password) await markPasswordChanged(tx, u.id);
@@ -525,30 +531,58 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
     const a = requireAdmin(req);
     const { id } = parse(z.object({ id: uuid }), req.params);
     const b = parse(userBody, req.body);
-    const cur = await db.selectFrom('sys_user').select(['tenant_id', 'app_access']).where('id', '=', id).where('deleted_at', 'is', null).executeTakeFirst();
+    const cur = await db.selectFrom('sys_user').select(['tenant_id', 'app_access', 'email', 'signin_method']).where('id', '=', id).where('deleted_at', 'is', null).executeTakeFirst();
     if (!cur || (!a.isPlatform && cur.tenant_id !== a.tenantId)) throw notFound('ผู้ใช้');
     // HANDOFF 204 ข้อ d1/d2: ผู้ให้บริการแก้ผู้ใช้ของลูกค้าจริงไม่ได้ (รวมตั้งรหัสผ่าน) — ปลดล็อก/ล้าง 2FA/ส่งลิงก์ทางอีเมลที่ศูนย์ผู้ให้บริการ
     if (cur.tenant_id) await requireDemoForProvider(db, a, cur.tenant_id);
     if (id === a.userId && b.status === 'I') throw badRequest('ปิดการใช้งานบัญชีของตัวเองไม่ได้');
-    await checkUserScope(cur.tenant_id, b);
+    const adminGroup = await checkUserScope(cur.tenant_id, b);
+    const email = b.email === undefined ? cur.email : b.email;
+    const method = (b.signin_method ?? cur.signin_method) as 'T' | 'E';
+    checkSigninMethod(method, email, adminGroup || !cur.tenant_id);
+    const emailChanged = (email ?? '') !== (cur.email ?? '');
     const rights_copied = await db.transaction().execute(async (tx) => {
       await lockGroup(tx, b.user_group_id);
       const patch: Record<string, unknown> = { username: b.username, display_name: b.display_name, user_group_id: b.user_group_id ?? null, approval_level: b.approval_level, check_rights: b.check_rights, status: b.status, updated_by: a.userId };
       if (b.password) patch.password_hash = await bcrypt.hash(b.password, 10);
       if (b.app_access !== undefined) patch.app_access = appAccessValue(b.app_access);
       if (b.single_session !== undefined) patch.single_session = b.single_session;
+      patch.email = email; patch.signin_method = method;
+      if (emailChanged) patch.email_verified_at = null;   // อีเมลใหม่ต้องยืนยันอีกครั้ง (ใส่รหัสจากอีเมลถูกตอนเข้าระบบ)
       await tx.updateTable('sys_user').set(patch).where('id', '=', id).execute();
       if (b.password) await setSec(tx, id, { password_changed_at: new Date().toISOString(), failed_logins: 0, locked_until: null }); // ตั้งรหัสใหม่ = ปลดล็อกด้วย
       await tx.deleteFrom('sys_user_company').where('user_id', '=', id).execute();
       for (const c of b.companies) await tx.insertInto('sys_user_company').values({ company_id: c, user_id: id, created_by: a.userId }).execute();
       const copied = await seedRightsForCompanies(tx, a, { id, groupId: b.user_group_id ?? null }, b.companies);   // HANDOFF 233
       if (b.status === 'I' || b.password) await tx.updateTable('sys_session').set({ ended_at: sql`now()` as never }).where('user_id', '=', id).where('ended_at', 'is', null).where('id', '<>', a.sessionId).execute();
-      await logActivity(tx, a, { module: 'SYS', action: 'EDIT_USER', table: 'sys_user', rowId: id, detail: { password_changed: !!b.password, ...(b.app_access !== undefined ? { app_access: { before: normalizeAppAccess(cur.app_access), after: normalizeAppAccess(b.app_access) } } : {}) } });
+      await logActivity(tx, a, { module: 'SYS', action: 'EDIT_USER', table: 'sys_user', rowId: id, detail: { password_changed: !!b.password, ...(emailChanged ? { email_changed: true } : {}), ...(method !== cur.signin_method ? { signin_method: { before: cur.signin_method, after: method } } : {}), ...(b.app_access !== undefined ? { app_access: { before: normalizeAppAccess(cur.app_access), after: normalizeAppAccess(b.app_access) } } : {}) } });
       // ตั้งรหัสผ่านให้ผู้ใช้อื่น (S-SEC-06 กรณีลืมรหัสผ่าน) — แยกเหตุการณ์ไว้ในรายงานการใช้รหัสผ่าน
       if (b.password && id !== a.userId) await logActivity(tx, a, { module: 'SYS', action: 'RESET_PASSWORD', docNo: b.username, table: 'sys_user', rowId: id });
       return copied;
     });
     return { id, rights_copied };
+  });
+  /**
+   * ลบผู้ใช้ (เจ้าของ 16/12/2569 "ยกเลิกได้ หรือห้ามใช้งานได้"): ลบได้เฉพาะผู้ใช้ที่ระงับแล้ว — ตั้ง deleted_at (ชื่อยังอยู่ในประวัติเอกสารและแฟ้มบันทึกเหตุการณ์)
+   * รหัสผู้ใช้ว่างให้ใช้ใหม่ได้ · ปิด session/ลิงก์เชิญ/มือถือที่ผูก · ลบตัวเองไม่ได้
+   */
+  app.delete('/api/v1/users/:id', async (req) => {
+    const a = requireAdmin(req);
+    const { id } = parse(z.object({ id: uuid }), req.params);
+    const cur = await db.selectFrom('sys_user').select(['tenant_id', 'username', 'status']).where('id', '=', id).where('deleted_at', 'is', null).executeTakeFirst();
+    if (!cur || (!a.isPlatform && cur.tenant_id !== a.tenantId)) throw notFound('ผู้ใช้');
+    if (cur.tenant_id) await requireDemoForProvider(db, a, cur.tenant_id);
+    if (id === a.userId) throw badRequest('ลบบัญชีของตัวเองไม่ได้');
+    if (cur.status !== 'I') throw badRequest(`ลบได้เฉพาะผู้ใช้ที่ระงับแล้ว — เปลี่ยนสถานะของ ${cur.username} เป็น "ระงับ" แล้วบันทึกก่อน จากนั้นจึงกดลบ`);
+    await db.transaction().execute(async (tx) => {
+      await tx.updateTable('sys_user').set({ deleted_at: sql`now()` as never, updated_by: a.userId }).where('id', '=', id).execute();
+      await tx.updateTable('sys_session').set({ ended_at: sql`now()` as never }).where('user_id', '=', id).where('ended_at', 'is', null).execute();
+      await sql`UPDATE sys_user_invite SET revoked_at = now() WHERE user_id = ${id} AND used_at IS NULL AND revoked_at IS NULL AND deleted_at IS NULL`.execute(tx);
+      await sql`UPDATE sys_user_passkey SET deleted_at = now() WHERE user_id = ${id} AND deleted_at IS NULL`.execute(tx);
+      await sql`UPDATE sys_api_key SET status = 'I' WHERE user_id = ${id} AND status = 'A' AND deleted_at IS NULL`.execute(tx);
+      await logActivity(tx, a, { module: 'SYS', action: 'DELETE_USER', docNo: cur.username, table: 'sys_user', rowId: id });
+    });
+    return { ok: true };
   });
   app.post('/api/v1/user-groups', async (req) => {
     const a = requireAdmin(req);

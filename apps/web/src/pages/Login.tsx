@@ -10,6 +10,7 @@ import { LangSwitch } from '../components/LangSwitch';
 import { APP_VERSION } from '../version';
 import { markLanding } from './Hub';
 import { loginWithPasskey, passkeyOnDevice, passkeySupported } from '../components/Passkey';
+import { EmailCodeStep, ForgotPassword } from './LoginEmail';
 
 export function LoginPage() {
   const { refresh } = useSession();
@@ -20,6 +21,9 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState<string | null>(null); // เปิดยืนยันตัวตนสองขั้น → ขั้นที่ 2
   const [code, setCode] = useState('');
+  // รหัส 6 หลักทางอีเมล (พนักงานที่ผู้ดูแลตั้งวิธีนี้) · ลืมรหัสผ่าน (16/12/2569)
+  const [mailStep, setMailStep] = useState<{ ticket: string; email: string; wait: number } | null>(null);
+  const [forgot, setForgot] = useState(false);
   const [lost] = useState(() => { try { const w = sessionStorage.getItem('buddy.lostWork'); sessionStorage.removeItem('buddy.lostWork'); return w; } catch { return null; } });
   const [replaced] = useState(() => { try { const w = sessionStorage.getItem('buddy.replaced'); sessionStorage.removeItem('buddy.replaced'); return !!w; } catch { return false; } });
   const bot = useTurnstile();
@@ -27,8 +31,9 @@ export function LoginPage() {
     if (bot.required && !bot.token) { setErr(new Error('รอช่องตรวจสอบว่าไม่ใช่บอท (Cloudflare) ขึ้นเครื่องหมายถูกก่อน แล้วกดเข้าสู่ระบบอีกครั้ง')); return; }
     setBusy(true); setErr(null);
     try {
-      const r = await api.post<{ need_totp?: boolean; ticket?: string }>('/api/v1/auth/login', { ...f, work_date: new Date().toISOString().slice(0, 10), ...(bot.token ? { turnstile: bot.token } : {}) });
+      const r = await api.post<{ need_totp?: boolean; need_email_code?: boolean; ticket?: string; email?: string; resend_after?: number }>('/api/v1/auth/login', { ...f, work_date: new Date().toISOString().slice(0, 10), ...(bot.token ? { turnstile: bot.token } : {}) });
       if (r.need_totp && r.ticket) { setTicket(r.ticket); setCode(''); return; }
+      if (r.need_email_code && r.ticket) { setMailStep({ ticket: r.ticket, email: r.email ?? '', wait: r.resend_after ?? 60 }); return; }
       markLanding();
       await refresh();
     }
@@ -49,6 +54,8 @@ export function LoginPage() {
     catch (e) { setErr(e); if (e instanceof ApiError && (e.code === 'MFA_EXPIRED' || e.status === 423)) setTicket(null); }
     finally { setBusy(false); }
   };
+  if (forgot) return <ForgotPassword username={f.username} onBack={(u) => { setForgot(false); setErr(null); if (u) setF({ username: u, password: '' }); }} />;
+  if (mailStep) return <EmailCodeStep ticket={mailStep.ticket} email={mailStep.email} username={f.username} wait={mailStep.wait} onBack={() => setMailStep(null)} onDone={async () => { markLanding(); await refresh(); }} />;
   if (ticket) return (
     <div className="login" data-tone="home">
       <form className="login-card" onSubmit={(e) => { e.preventDefault(); go2(); }}>
@@ -74,7 +81,8 @@ export function LoginPage() {
         {bot.el}
         <button className={pkFirst ? '' : 'primary'} type="submit" disabled={busy}>{busy ? 'กำลังเข้าระบบ…' : 'เข้าสู่ระบบ'}</button>
         {pk && !pkFirst && pkButton(false)}
-        <p className="hint">Enter ไปช่องถัดไป · ลืมรหัสผ่านให้ผู้ดูแลระบบตั้งรหัสใหม่ให้</p>
+        <button type="button" className="link" onClick={() => { setErr(null); setForgot(true); }}>ลืมรหัสผ่าน?</button>
+        <p className="hint">Enter ไปช่องถัดไป · ลืมรหัสผ่าน: ตั้งใหม่เองทางอีเมล หรือให้ผู้ดูแลระบบของกิจการตั้งให้</p>
         {signup && signup !== 'off' && <button type="button" className="link" onClick={() => nav('/signup')}>ยังไม่มีบัญชี? สมัครใช้งาน</button>}
         {signup === 'off' && <p className="hint su-closed-note">ขณะนี้ปิดรับสมัครใช้งานใหม่ชั่วคราว — ติดต่อผู้ให้บริการเพื่อเปิดบัญชี</p>}
         <LangSwitch className="login-lang" />

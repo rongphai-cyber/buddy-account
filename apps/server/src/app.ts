@@ -74,6 +74,7 @@ import { helpAskRoutes } from './modules/help-ask.js';
 import { companyAskRoutes } from './modules/company-ask.js';
 import { substituteRoutes } from './modules/docs/substitute.js';
 import { securityRoutes } from './modules/security.js';
+import { emailCodeRoutes } from './modules/email-code.js';
 import { passkeyRoutes } from './modules/passkey.js';
 import { expressImportRoutes } from './modules/express-import.js';
 import { pdpaRoutes } from './modules/pdpa.js';
@@ -231,6 +232,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   companyAskRoutes(app, db);
   substituteRoutes(app, db);
   securityRoutes(app, db);
+  emailCodeRoutes(app, db);
   passkeyRoutes(app, db, cfg);
   expressImportRoutes(app, database);
   pdpaRoutes(app, db);

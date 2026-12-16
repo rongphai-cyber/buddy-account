@@ -289,7 +289,9 @@ const LOOKUP: Rule = { kind: 'lookup' }, SELF: Rule = { kind: 'self' }, OPEN: Ru
  * นอกจากนี้ทุก POST/PUT/PATCH/DELETE ต้องตอบ 403 ให้ผู้ใช้ที่ไม่มีสิทธิ์เพิ่ม/แก้/ยกเลิก/ลบ (ชุดทดสอบเรียกทุกเส้น)
  */
 export const VIEWER_OWN_ACCOUNT_ROUTES = [
-  'POST /api/v1/setup', 'POST /api/v1/auth/login', 'POST /api/v1/auth/login/totp', 'POST /api/v1/auth/logout', 'POST /api/v1/auth/password', 'POST /api/v1/auth/select',
+  'POST /api/v1/setup', 'POST /api/v1/auth/login', 'POST /api/v1/auth/login/totp', 'POST /api/v1/auth/logout',
+  // รหัสทางอีเมล + ลืมรหัสผ่าน (16/12/2569) — ไม่ต้องเข้าระบบ เขียนเฉพาะบัญชีของตัวเอง
+  'POST /api/v1/auth/login/email', 'POST /api/v1/auth/email-code/resend', 'POST /api/v1/auth/forgot', 'POST /api/v1/auth/forgot/reset', 'POST /api/v1/auth/password', 'POST /api/v1/auth/select',
   // HANDOFF 214: หน้าจอแจ้งเมนูที่เปิดอยู่ — เขียนเฉพาะ session ของตัวเอง ไม่ใช่ข้อมูลของบริษัท
   'POST /api/v1/auth/presence',
   // สไตล์หน้าจอของตัวเอง (HANDOFF 248) — เขียนเฉพาะแถวผู้ใช้ของตัวเอง
@@ -323,6 +325,7 @@ export const API_RULES: Record<string, Rule> = {
   // ผู้ช่วยข้อมูลบริษัท (แบบ ข): ตัวเลขจาก API รายงานเดิม เรียกภายในด้วย session ของผู้ใช้ → สิทธิ์อ่านของรายงานแต่ละตัวตรวจตามปกติ
   'POST /api/v1/company-ask': SELF,
   'GET /api/v1/health': OPEN, 'GET /api/v1/auth/bot-check': OPEN, 'GET /api/v1/setup/status': OPEN, 'POST /api/v1/setup': OPEN, 'POST /api/v1/auth/login': OPEN, 'POST /api/v1/auth/login/totp': OPEN,
+  'POST /api/v1/auth/login/email': OPEN, 'POST /api/v1/auth/email-code/resend': OPEN, 'POST /api/v1/auth/forgot': OPEN, 'POST /api/v1/auth/forgot/reset': OPEN,
   'GET /api/v1/tenant/security': SELF, 'PUT /api/v1/tenant/security': SELF,
   'GET /api/v1/auth/passkeys': SELF, 'POST /api/v1/auth/passkeys/register/start': SELF, 'POST /api/v1/auth/passkeys/register/finish': SELF, 'DELETE /api/v1/auth/passkeys/:id': SELF,
   'POST /api/v1/auth/passkey/login/start': OPEN, 'POST /api/v1/auth/passkey/login/finish': OPEN,
@@ -351,7 +354,7 @@ export const API_RULES: Record<string, Rule> = {
   'POST /api/v1/ai/read-bill-text': { kind: 'menu', menu: 'PU.RR', action: 'add', pick: async (req) => AI_BILL_TARGETS.find((k) => k.path === (req.body as { target?: string } | undefined)?.target)?.menu ?? 'PU.RR' },
   'GET /api/v1/etax/docs': M('FI.VAT.ETAX', 'read'), 'GET /api/v1/etax/doc/:id': M('FI.VAT.ETAX', 'print'), 'GET /api/v1/etax/export': M('FI.VAT.ETAX', 'print'),
   'GET /api/v1/api-keys': M('SET.API', 'read'), 'POST /api/v1/api-keys': M('SET.API', 'add'), 'POST /api/v1/api-keys/:id/revoke': M('SET.API', 'cancel'), 'PUT /api/v1/api-keys/:id/scope': M('SET.API', 'edit'), 'GET /api/v1/api-docs': M('SET.API', 'read'),
-  'GET /api/v1/users': SELF, 'POST /api/v1/users': SELF, 'PUT /api/v1/users/:id': SELF, 'POST /api/v1/user-groups': SELF, 'PUT /api/v1/user-groups/:id': SELF, 'DELETE /api/v1/user-groups/:id': SELF,
+  'GET /api/v1/users': SELF, 'POST /api/v1/users': SELF, 'PUT /api/v1/users/:id': SELF, 'DELETE /api/v1/users/:id': SELF, 'POST /api/v1/user-groups': SELF, 'PUT /api/v1/user-groups/:id': SELF, 'DELETE /api/v1/user-groups/:id': SELF,
   // สมัครใช้งานเอง: หน้าสมัครไม่ต้องเข้าระบบ · พิจารณาใบสมัคร = เจ้าหน้าที่ผู้ให้บริการ (ตรวจในตัว API)
   // ชื่อภาษาอังกฤษของข้อมูลบริษัทนี้ (โหมด EN)
   'GET /api/v1/i18n/names': LOOKUP,

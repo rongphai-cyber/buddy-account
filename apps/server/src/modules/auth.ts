@@ -14,6 +14,7 @@ import { hubOnly, isDefaultUserStyle, normalizeAppAccess, passwordProblem, norma
 import { mfaForAll, clearFails, finishSecondStep, lockedError, lockedUntil, markPasswordChanged, registerFail, secOf, startSecondStep } from './security.js';
 import { noteLoginFail } from '../alerts.js';
 import { ensureStandardGroups } from '../standard-groups.js';
+import { finishEmailLogin, startEmailLogin } from './email-code.js';
 
 export const SESSION_COOKIE = 'buddy_session';
 const ADMIN_GROUP = 'ADMIN';
@@ -27,7 +28,7 @@ export async function loadSession(db: Db, token: string | undefined): Promise<Au
     .leftJoin('sys_user_group as g', (j) => j.onRef('g.id', '=', 'u.user_group_id').on('g.deleted_at', 'is', null))
     .leftJoin('sys_tenant as t', 't.id', 'u.tenant_id')
     .leftJoin('sys_user_security as sec', (j) => j.onRef('sec.user_id', '=', 'u.id').on('sec.deleted_at', 'is', null))
-    .select(['sec.totp_enabled', 's.id', 's.user_id', 's.current_company_id', 's.current_branch_id', 's.work_date', 'u.username', 'u.display_name', 'u.status', 'u.tenant_id', 'u.approval_level', 'u.check_rights', 'u.user_group_id', 'u.app_access',
+    .select(['sec.totp_enabled', 's.id', 's.user_id', 's.current_company_id', 's.current_branch_id', 's.work_date', 'u.username', 'u.display_name', 'u.status', 'u.tenant_id', 'u.approval_level', 'u.check_rights', 'u.user_group_id', 'u.app_access', 'u.signin_method',
       'g.code as group_code', 'g.tenant_id as group_tenant_id', 't.status as tenant_status', 't.expires_on as tenant_expires', 't.require_mfa as tenant_require_mfa'])
     .where('s.token_hash', '=', sha(token))
     .where('s.ended_at', 'is', null)
@@ -45,7 +46,9 @@ export async function loadSession(db: Db, token: string | undefined): Promise<Au
     approvalLevel: row.approval_level, checkRights: row.check_rights, groupId: row.user_group_id, apps: normalizeAppAccess(row.app_access),
     // ยังไม่ตั้ง 2FA: ทุกผู้ใช้ (HANDOFF 184 · ชุดทดสอบปิดได้) · ผู้ใช้ของลูกค้าที่ตั้งบังคับทุกผู้ใช้ — อ่านทุกคำขอ session เดิมจึงถูกบังคับตั้งแต่คำขอถัดไป
     tenantRequireMfa: !!row.tenant_id && !!row.tenant_require_mfa,
-    mfaSetupRequired: !row.totp_enabled && (mfaForAll() || (!!row.tenant_id && !!row.tenant_require_mfa)),
+    // พนักงานที่ผู้ดูแลตั้งให้เข้าด้วยรหัสทางอีเมล (16/12/2569) ไม่ต้องตั้ง Authenticator · ผู้ดูแลระบบต้องตั้งเสมอ
+    emailSignin: row.signin_method === 'E' && !isAdmin,
+    mfaSetupRequired: !row.totp_enabled && !(row.signin_method === 'E' && !isAdmin) && (mfaForAll() || (!!row.tenant_id && !!row.tenant_require_mfa)),
   };
   // บริษัทที่ค้างใน session ต้องยังเข้าได้ (เช่น ถูกถอนสิทธิ์ หรือเป็นของ tenant อื่น)
   if (a.companyId && !(await canAccessCompany(db, a, a.companyId))) { a.providerLocked = a.isPlatform; a.companyId = null; a.branchId = null; }
@@ -181,7 +184,8 @@ export function authRoutes(app: FastifyInstance, db: Db, cfg: Config) {
     rateLimit('login-user', body.username, reply);
     await requireHuman(req);
     const u = await db.selectFrom('sys_user as u').leftJoin('sys_tenant as t', 't.id', 'u.tenant_id')
-      .select(['u.id', 'u.password_hash', 'u.status', 'u.tenant_id', 't.status as tenant_status', 't.expires_on', 't.moved_to', 't.suspend_reason', 't.purge_after']).where(sql`lower(u.username)`, '=', body.username.toLowerCase()).where('u.deleted_at', 'is', null).executeTakeFirst();
+      .leftJoin('sys_user_group as g', (j) => j.onRef('g.id', '=', 'u.user_group_id').on('g.deleted_at', 'is', null))
+      .select(['u.id', 'u.username', 'u.email', 'u.signin_method', 'g.code as group_code', 'g.tenant_id as group_tenant_id', 'u.password_hash', 'u.status', 'u.tenant_id', 't.status as tenant_status', 't.expires_on', 't.moved_to', 't.suspend_reason', 't.purge_after']).where(sql`lower(u.username)`, '=', body.username.toLowerCase()).where('u.deleted_at', 'is', null).executeTakeFirst();
     const sec = u ? await secOf(db, u.id) : undefined;
     const until = lockedUntil(sec);
     if (u && until) {
@@ -196,12 +200,15 @@ export function authRoutes(app: FastifyInstance, db: Db, cfg: Config) {
       if (locked) throw lockedError(locked);
       throw new AppError(401, 'LOGIN_FAILED', 'รหัสผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ใส่ผิด 5 ครั้งติดกัน บัญชีจะถูกล็อก 15 นาที)');
     }
+    // รหัสทางอีเมล (16/12/2569): พนักงานของลูกค้าที่ผู้ดูแลตั้งวิธี E และมีอีเมล — ผู้ดูแลระบบใช้ Authenticator เสมอ
+    const emailCode = u.signin_method === 'E' && !!u.email && !!u.tenant_id && !(u.group_code === ADMIN_GROUP && (u.group_tenant_id ?? null) === (u.tenant_id ?? null));
     // เปิด 2FA: ล้างตัวนับเมื่อผ่านขั้นที่ 2 เท่านั้น (กันเดารหัสจากแอปโดยใส่รหัสผ่านถูกสลับไปเรื่อย ๆ)
-    if (!sec?.totp_enabled) await clearFails(db, u.id);
+    if (!sec?.totp_enabled && !emailCode) await clearFails(db, u.id);
     if (u.tenant_id && u.moved_to) throw new AppError(403, 'TENANT_MOVED', `บัญชีของท่านย้ายไปใช้ที่ ${u.moved_to} แล้ว — เข้าระบบที่ที่อยู่ใหม่ด้วยรหัสผู้ใช้และรหัสผ่านเดิม`);
     // ระงับ/เลิกใช้/หมดอายุ: บอกวันลบข้อมูลถาวร (HANDOFF 186) และให้ติดต่อผู้ให้บริการเพื่อชำระเงินหรือขอสำเนาข้อมูล
     if (u.tenant_id && !tenantActive(u.tenant_status, u.expires_on)) throw new AppError(403, 'TENANT_SUSPENDED', tenantBlockedMessage({ status: u.tenant_status === 'A' ? null : u.tenant_status, suspend_reason: u.suspend_reason, purge_after: u.purge_after }));
     // เปิดยืนยันตัวตนสองขั้น: ยังไม่ออก session — ต้องใส่รหัสจากแอปก่อน (ภายใน 5 นาที)
+    if (emailCode) return startEmailLogin(db, req, { id: u.id, username: u.username, email: u.email! }, body.work_date);
     if (sec?.totp_enabled) return { need_totp: true, ticket: startSecondStep(u.id, body.work_date) };
     const token = await newSession(db, cfg, u.id, req, body.work_date);
     await db.updateTable('sys_user').set({ last_login_at: sql`now()` }).where('id', '=', u.id).execute();
@@ -218,6 +225,18 @@ export function authRoutes(app: FastifyInstance, db: Db, cfg: Config) {
     const token = await newSession(db, cfg, r.userId, req, r.workDate);
     await db.updateTable('sys_user').set({ last_login_at: sql`now()` }).where('id', '=', r.userId).execute();
     await logActivity(db, { companyId: null, userId: r.userId }, { module: 'SYS', action: 'LOGIN', detail: { ip: req.ip, mfa: r.via } });
+    reply.setCookie(SESSION_COOKIE, token, cookieOpts(req));
+    return { ok: true };
+  });
+
+  /** ขั้นที่ 2 แบบรหัส 6 หลักทางอีเมล (พนักงานวิธี E) */
+  app.post('/api/v1/auth/login/email', async (req, reply) => {
+    const b = parse(z.object({ ticket: z.string().min(10).max(100), code: z.string().trim().min(1, 'ป้อนรหัส 6 หลักจากอีเมล').max(12) }), req.body);
+    rateLimit('totp-ip', req.ip, reply);
+    const r = await finishEmailLogin(db, b.ticket, b.code, req.ip);
+    const token = await newSession(db, cfg, r.userId, req, r.workDate);
+    await db.updateTable('sys_user').set({ last_login_at: sql`now()` }).where('id', '=', r.userId).execute();
+    await logActivity(db, { companyId: null, userId: r.userId }, { module: 'SYS', action: 'LOGIN', detail: { ip: req.ip, mfa: 'email' } });
     reply.setCookie(SESSION_COOKIE, token, cookieOpts(req));
     return { ok: true };
   });
@@ -326,7 +345,7 @@ export function attachAuth(app: FastifyInstance, db: Db) {
     const token = req.cookies?.[SESSION_COOKIE];
     req.auth = await loadSession(db, token);
     // เครื่องสาขา (T7.8) ยืนยันด้วยรหัสเครื่องใน header x-buddy-device แทนการเข้าระบบ
-    const open = ['/api/v1/setup', '/api/v1/setup/status', '/api/v1/auth/bot-check', '/api/v1/auth/login', '/api/v1/auth/login/totp', '/api/v1/auth/passkey/login/start', '/api/v1/auth/passkey/login/finish', '/api/v1/health', '/api/v1/signup', '/api/v1/signup/config',
+    const open = ['/api/v1/setup', '/api/v1/setup/status', '/api/v1/auth/bot-check', '/api/v1/auth/login', '/api/v1/auth/login/totp', '/api/v1/auth/login/email', '/api/v1/auth/email-code/resend', '/api/v1/auth/forgot', '/api/v1/auth/forgot/reset', '/api/v1/auth/passkey/login/start', '/api/v1/auth/passkey/login/finish', '/api/v1/health', '/api/v1/signup', '/api/v1/signup/config',
       '/api/v1/sync/setup-branch', '/api/v1/sync/bootstrap', '/api/v1/sync/push', '/api/v1/sync/pull', '/api/v1/sso/jwks',
       // WTS-HR ขอรายชื่อบริษัทด้วยบัตรผ่าน (hub.ts) — บัตรผ่านคือการยืนยัน
       '/api/v1/sso/companies'];

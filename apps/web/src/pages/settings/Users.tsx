@@ -8,7 +8,7 @@ import { Confirm, cx, ErrorBox, Field, Modal, PageHead, PasswordInput, Pill, Tab
 import { MasterBar, useRowSelect } from '../../components/MasterBar';
 import { QrCode } from './TwoFactor';
 
-interface User { id: string; username: string; display_name: string; status: string; approval_level: number; check_rights: boolean; last_login_at: string | null; user_group_id: string | null; group_code: string | null; group_name: string | null; companies: string[]; mfa_enabled?: boolean; locked_until?: string | null; app_access?: TenantModuleKey[] | null; single_session?: boolean; rights_in?: string[]; has_password?: boolean; invite_expires_at?: string | null; tenant_id?: string | null; api_keys?: number }
+interface User { id: string; username: string; display_name: string; status: string; approval_level: number; check_rights: boolean; last_login_at: string | null; user_group_id: string | null; group_code: string | null; group_name: string | null; companies: string[]; mfa_enabled?: boolean; email?: string | null; signin_method?: 'T' | 'E'; email_verified?: boolean; locked_until?: string | null; app_access?: TenantModuleKey[] | null; single_session?: boolean; rights_in?: string[]; has_password?: boolean; invite_expires_at?: string | null; tenant_id?: string | null; api_keys?: number }
 type GroupRight = { menu: string; can_read: string; can_add: string; can_edit: string; can_cancel: string; can_delete: string; can_print: string; can_approve: string };
 interface Group { id: string; code: string; name: string; rights_in?: string[]; tenant_id?: string | null; tenant_code?: string | null; rights?: GroupRight[] }
 /**
@@ -234,7 +234,7 @@ export function UsersPage({ staff = false }: { staff?: boolean } = {}) {
       <MasterBar rs={rs} word="ผู้ใช้" label={(u) => `${u.username} ${u.display_name}`} onAdd={() => setEdit('new')} onEdit={(u) => setEdit(u)} />
       <div className="table-wrap">
         <table className="grid">
-          <thead><tr><th>รหัสผู้ใช้</th><th>ชื่อ</th><th>กลุ่ม</th><th className="c">ระดับอนุมัติ</th><th>สิทธิ์รายเมนู</th><th>บริษัทที่เข้าได้</th><th>โปรแกรมที่เปิดได้</th><th>เข้าระบบล่าสุด</th><th>ยืนยันสองขั้น</th><th>สถานะ</th></tr></thead>
+          <thead><tr><th>รหัสผู้ใช้</th><th>ชื่อ</th><th>กลุ่ม</th><th className="c">ระดับอนุมัติ</th><th>สิทธิ์รายเมนู</th><th>บริษัทที่เข้าได้</th><th>โปรแกรมที่เปิดได้</th><th>เข้าระบบล่าสุด</th><th>ยืนยันตัวตนขั้นที่ 2</th><th>สถานะ</th></tr></thead>
           <tbody>
             {!staff && tab === 'off' && q.data && !off.length && <tr><td colSpan={10} className="empty">ไม่มีผู้ใช้ที่ถูกระงับ</td></tr>}
             {shown?.map((u, i) => (
@@ -243,7 +243,8 @@ export function UsersPage({ staff = false }: { staff?: boolean } = {}) {
                 <td className="small">{u.group_code === 'ADMIN' ? 'ทุกบริษัท' : u.companies.map((c) => me.companies.find((x) => x.id === c)?.code ?? '?').join(', ')}</td>
                 <td className="small">{appsText(u)}</td>
                 <td className="small">{u.last_login_at ? new Date(u.last_login_at).toLocaleString('th-TH') : '—'}</td>
-                <td>{u.mfa_enabled ? <Pill tone="n">เปิด</Pill> : u.group_code === 'ADMIN' || mfaAll ? <Pill tone="d">ยังไม่ตั้ง</Pill> : <span className="muted">—</span>}</td>
+                <td>{u.signin_method === 'E' && u.group_code !== 'ADMIN' ? <Pill tone={u.email_verified ? 'n' : 'm'}>{u.email_verified ? 'รหัสทางอีเมล' : 'รหัสทางอีเมล (ยังไม่ยืนยันอีเมล)'}</Pill>
+                  : u.mfa_enabled ? <Pill tone="n">Authenticator</Pill> : u.group_code === 'ADMIN' || mfaAll ? <Pill tone="d">ยังไม่ตั้ง Authenticator</Pill> : <span className="muted">—</span>}</td>
                 <td>{u.status === 'A' ? 'ใช้งาน' : 'ระงับ'}{u.has_password === false && <> <Pill tone={u.invite_expires_at ? 'm' : 'd'}>{u.invite_expires_at ? `รอตั้งรหัสผ่าน (ลิงก์ถึง ${when(u.invite_expires_at)})` : 'ยังไม่ตั้งรหัสผ่าน — ออกลิงก์เชิญ'}</Pill></>}{u.locked_until &&<> <Pill tone="c">ล็อกถึง {new Date(u.locked_until).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</Pill></>}</td>
               </tr>
             ))}
@@ -325,14 +326,25 @@ function GroupsTab({ groups, users, onChanged }: { groups: Group[]; users: User[
   );
 }
 
+const SIGNIN_HINT = {
+  E: 'เข้าระบบด้วยรหัสผ่าน แล้วใส่รหัส 6 หลักที่ส่งไปอีเมล (ใช้ได้ 10 นาที) — ลืมรหัสผ่านตั้งใหม่เองได้ทางอีเมล',
+  T: 'เข้าระบบด้วยรหัสผ่าน แล้วใส่รหัส 6 หลักจากแอป Google/Microsoft Authenticator ในมือถือ',
+};
+const SUSPEND_NOTE = 'ห้ามใช้งาน: เปลี่ยนสถานะเป็น "ระงับ" แล้วบันทึก — ผู้ใช้ถูกออกจากระบบทันที เปิดกลับได้ · ลบผู้ใช้ได้หลังระงับแล้ว';
+const DELETE_NOTE = 'ผู้ใช้นี้ถูกระงับ — เปลี่ยนสถานะเป็น "ใช้งาน" เพื่อเปิดกลับ หรือกด "ลบผู้ใช้นี้" ถ้าไม่ใช้อีกแล้ว';
+function emailHint(u: User | null, email: string) {
+  if (!u?.email || u.email !== email.trim().toLowerCase()) return 'ผู้ใช้จะยืนยันอีเมลเองเมื่อใส่รหัสจากอีเมลถูกครั้งแรก · ใช้รับรหัสเข้าระบบและรหัสตั้งรหัสผ่านใหม่';
+  return u.email_verified ? 'ยืนยันอีเมลแล้ว' : 'ยังไม่ยืนยันอีเมล — ผู้ใช้ยืนยันเมื่อใส่รหัสจากอีเมลถูกครั้งแรก (ลืมรหัสผ่านใช้ได้หลังยืนยันแล้ว)';
+}
+
 function UserForm({ u, groups, staff, tenantOne, onClose, onSaved, onLink }: { u: User | null; groups: Group[]; staff?: boolean; tenantOne?: boolean; onClose: () => void; onSaved: () => void; onLink: (l: InviteLink) => void }) {
   // ผู้ใช้ใหม่: ค่าเริ่มต้น = ให้ตั้งรหัสผ่านเองจากลิงก์เชิญ (HANDOFF 184 — ผู้ดูแลไม่ต้องรู้รหัสผ่าน)
   const [invite, setInvite] = useState(!u);
   const { me } = useSession();
-  const [f, setF] = useState({ username: u?.username ?? '', display_name: u?.display_name ?? '', password: '', user_group_id: u ? u.user_group_id ?? '' : staff ? groups.find((g) => g.code === 'ADMIN' && !g.tenant_id)?.id ?? '' : '', approval_level: u?.approval_level ?? 0, check_rights: u?.check_rights ?? false, status: u?.status ?? 'A', companies: u?.companies ?? [] as string[], single_session: u?.single_session ?? false,
+  const [f, setF] = useState({ username: u?.username ?? '', display_name: u?.display_name ?? '', password: '', email: u?.email ?? '', signin_method: (u?.signin_method ?? 'T') as 'T' | 'E', user_group_id: u ? u.user_group_id ?? '' : staff ? groups.find((g) => g.code === 'ADMIN' && !g.tenant_id)?.id ?? '' : '', approval_level: u?.approval_level ?? 0, check_rights: u?.check_rights ?? false, status: u?.status ?? 'A', companies: u?.companies ?? [] as string[], single_session: u?.single_session ?? false,
     app_access: (u?.app_access ?? null) as TenantModuleKey[] | null });
   const [err, setErr] = useState<unknown>(null);
-  const [sec, setSec] = useState<null | 'unlock' | 'reset-2fa' | 'invite' | 'revoke'>(null);
+  const [sec, setSec] = useState<null | 'unlock' | 'reset-2fa' | 'invite' | 'revoke' | 'delete'>(null);
   const nav = useNavigate();
   // ตรวจก่อนบันทึก (HANDOFF 159 · ข้อกำหนดเจ้าของ: ช่องบังคับเตือนและให้เลือก)
   const [noCompany, setNoCompany] = useState(false);
@@ -365,12 +377,14 @@ function UserForm({ u, groups, staff, tenantOne, onClose, onSaved, onLink }: { u
   const runSec = () => {
     const k = sec; setSec(null);
     if (k === 'invite') { api.post<InviteLink>(`/api/v1/users/${u!.id}/invite`).then(onLink).catch(setErr); return; }
+    if (k === 'delete') { api.del(`/api/v1/users/${u!.id}`).then(() => { toast(`ลบผู้ใช้ ${u!.username} แล้ว — ชื่อยังอยู่ในประวัติเอกสารที่เคยทำ`); onSaved(); }).catch(setErr); return; }
     if (k === 'revoke') { api.del(`/api/v1/users/${u!.id}/invite`).then(() => { toast('ยกเลิกลิงก์เชิญแล้ว — ลิงก์เดิมใช้ไม่ได้'); onSaved(); }).catch(setErr); return; }
     api.post(`/api/v1/users/${u!.id}/${k}`).then(() => { toast(k === 'unlock' ? 'ปลดล็อกแล้ว' : 'ล้างยืนยันตัวตนสองขั้นแล้ว — ผู้ใช้ต้องเข้าระบบใหม่และตั้งใหม่'); onSaved(); }).catch(setErr);
   };
   type Saved = { id: string; rights_copied?: Array<{ company: string; from: string; subject: string }> };
-  const send = (body: typeof f) => (u ? api.put<Saved>(`/api/v1/users/${u.id}`, { ...body, password: body.password || undefined, user_group_id: body.user_group_id || null })
-    : api.post<Saved>('/api/v1/users', { ...body, password: invite ? undefined : body.password, invite, user_group_id: body.user_group_id || null, ...(staff ? { tenant_id: null, companies: [] } : {}) }));
+  const out = (body: typeof f) => (staff ? { email: undefined, signin_method: undefined } : { email: body.email.trim() || null, signin_method: isAdminGroup ? 'T' : body.signin_method });
+  const send = (body: typeof f) => (u ? api.put<Saved>(`/api/v1/users/${u.id}`, { ...body, ...out(body), password: body.password || undefined, user_group_id: body.user_group_id || null })
+    : api.post<Saved>('/api/v1/users', { ...body, ...out(body), password: invite ? undefined : body.password, invite, user_group_id: body.user_group_id || null, ...(staff ? { tenant_id: null, companies: [] } : {}) }));
   /** HANDOFF 233: บริษัทที่ติ๊กใหม่ได้สิทธิ์ของกลุ่ม/ผู้ใช้เหมือนบริษัทต้นแบบให้เอง — แจ้งว่าคัดลอกอะไรจากไหน */
   const copiedNote = (r?: Saved) => (r?.rights_copied?.length ? ` — คัดลอกสิทธิ์ให้บริษัทที่ยังไม่เคยตั้ง: ${r.rights_copied.map((c) => `${c.company} (${c.subject} จาก ${c.from})`).join(' · ')} · แก้เฉพาะบริษัทได้ที่สิทธิ์รายเมนู` : '');
   const done = (r?: Saved) => {
@@ -404,6 +418,15 @@ function UserForm({ u, groups, staff, tenantOne, onClose, onSaved, onLink }: { u
       <div className="form-grid">
         <Field label="รหัสผู้ใช้" req><input value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} /></Field>
         <Field label="ชื่อผู้ใช้" req><input value={f.display_name} onChange={(e) => setF({ ...f, display_name: e.target.value })} /></Field>
+        {!staff && <>
+          <Field label="อีเมลของผู้ใช้" req={f.signin_method === 'E'} hint={emailHint(u, f.email)}><input type="email" inputMode="email" autoComplete="off" placeholder="เช่น somchai@gmail.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
+          <Field label="วิธียืนยันตัวตนขั้นที่ 2" hint={isAdminGroup ? 'ผู้ดูแลระบบ (กลุ่ม ADMIN) ใช้แอป Authenticator เสมอ' : SIGNIN_HINT[f.signin_method]}>
+            <select aria-label="วิธียืนยันตัวตนขั้นที่ 2" disabled={isAdminGroup} value={isAdminGroup ? 'T' : f.signin_method} onChange={(e) => setF({ ...f, signin_method: e.target.value as 'T' | 'E' })}>
+              <option value="E">รหัส 6 หลักทางอีเมล (แนะนำ)</option>
+              <option value="T">แอป Authenticator ในมือถือ</option>
+            </select>
+          </Field>
+        </>}
         {!u && <fieldset className="wide"><span className="lbl">รหัสผ่าน</span>
           <label className="inline chk"><input type="radio" name="pw-mode" checked={invite} onChange={() => setInvite(true)} /> ให้ผู้ใช้ตั้งรหัสผ่านเองจากลิงก์เชิญ (แนะนำ — ส่งทาง LINE · ผู้ดูแลไม่เห็นรหัสผ่าน)</label>
           <label className="inline chk"><input type="radio" name="pw-mode" checked={!invite} onChange={() => setInvite(false)} /> ตั้งรหัสผ่านเริ่มต้นเอง</label>
@@ -452,7 +475,9 @@ function UserForm({ u, groups, staff, tenantOne, onClose, onSaved, onLink }: { u
             {u.locked_until && <button type="button" onClick={() => setSec('unlock')}>ปลดล็อก (ใส่รหัสผิดเกิน 5 ครั้ง)</button>}{' '}
             {u.mfa_enabled && <button type="button" className="danger" onClick={() => setSec('reset-2fa')}>ล้างยืนยันตัวตนสองขั้น (มือถือหาย)</button>}
             {u.invite_expires_at && <p className="small muted">มีลิงก์เชิญที่ยังไม่ใช้ ถึง {when(u.invite_expires_at)}</p>}
-            {!u.invite_expires_at && !u.locked_until && !u.mfa_enabled && <p className="small muted">ยังไม่ได้ตั้งยืนยันตัวตนสองขั้น — ผู้ใช้จะถูกพาไปตั้งเมื่อเข้าระบบ (ถ้าบังคับทุกผู้ใช้)</p>}
+            {u.status === 'I' && <button type="button" className="danger" onClick={() => setSec('delete')}>ลบผู้ใช้นี้</button>}
+            {!u.invite_expires_at && !u.locked_until && !u.mfa_enabled && u.signin_method !== 'E' && <p className="small muted">ยังไม่ได้ตั้งยืนยันตัวตนสองขั้น — ผู้ใช้จะถูกพาไปตั้งเมื่อเข้าระบบ (ถ้าบังคับทุกผู้ใช้)</p>}
+            <p className="small muted">{u.status === 'I' ? DELETE_NOTE : SUSPEND_NOTE}</p>
           </fieldset>
         )}
       </div>
@@ -468,13 +493,14 @@ function UserForm({ u, groups, staff, tenantOne, onClose, onSaved, onLink }: { u
           <li>หรือบันทึก แล้วกำหนดสิทธิ์รายเมนูของผู้ใช้นี้ต่อทันที</li>
         </ul>
       </Modal>}
-      {sec && <Confirm title={{ unlock: 'ปลดล็อกผู้ใช้', 'reset-2fa': 'ล้างยืนยันตัวตนสองขั้น', invite: u?.invite_expires_at ? 'ออกลิงก์เชิญใหม่' : 'สร้างลิงก์เชิญ', revoke: 'ยกเลิกลิงก์เชิญ' }[sec]}
-        danger={sec === 'reset-2fa' || sec === 'revoke'} onClose={() => setSec(null)} onOk={runSec}
+      {sec && <Confirm title={{ unlock: 'ปลดล็อกผู้ใช้', 'reset-2fa': 'ล้างยืนยันตัวตนสองขั้น', invite: u?.invite_expires_at ? 'ออกลิงก์เชิญใหม่' : 'สร้างลิงก์เชิญ', revoke: 'ยกเลิกลิงก์เชิญ', delete: 'ลบผู้ใช้' }[sec]}
+        danger={sec === 'reset-2fa' || sec === 'revoke' || sec === 'delete'} onClose={() => setSec(null)} onOk={runSec}
         text={{
           unlock: `ให้ ${u?.username} เข้าระบบได้ทันที`,
           'reset-2fa': `${u?.username} จะถูกออกจากระบบ มือถือที่ผูกเข้าด้วยสแกนนิ้ว/ใบหน้าใช้ไม่ได้อีก และต้องตั้งยืนยันตัวตนสองขั้นใหม่ด้วยมือถือเครื่องใหม่ทันทีที่เข้าระบบครั้งถัดไป — ตรวจว่าเป็นเจ้าของบัญชีจริงก่อน`,
           invite: `${u?.username} จะตั้งรหัสผ่านใหม่เองจากลิงก์ (ใช้ได้ครั้งเดียว ภายใน 72 ชั่วโมง)${u?.invite_expires_at ? ' · ลิงก์เดิมจะใช้ไม่ได้' : ''}${u?.has_password ? ' · รหัสผ่านเดิมใช้ได้จนกว่าจะตั้งใหม่' : ''}`,
           revoke: `ลิงก์เชิญของ ${u?.username} จะใช้ไม่ได้ทันที`,
+          delete: `ลบ ${u?.username} ออกจากรายชื่อผู้ใช้ — เข้าระบบไม่ได้อีก ชื่อยังอยู่ในประวัติเอกสารที่เคยทำ และรหัสผู้ใช้นี้ว่างให้ตั้งใหม่ได้ (ย้อนกลับไม่ได้)`,
         }[sec]} />}
     </Modal>
   );

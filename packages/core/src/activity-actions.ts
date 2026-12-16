@@ -15,7 +15,7 @@ export const ACTION_LABEL: Readonly<Record<string, string>> = {
   EXPORT_TENANT: 'ส่งออกแฟ้มย้ายลูกค้า', IMPORT_TENANT: 'นำเข้าแฟ้มย้ายลูกค้า', MOVE_REQUEST: 'ขอย้ายบริษัทข้ามลูกค้า', MOVE_REJECT: 'ปฏิเสธการย้ายบริษัท', MOVE_COMPANY: 'ย้ายบริษัทข้ามลูกค้า',
   TENANT_MFA_ON: 'บังคับยืนยันตัวตนสองขั้นทุกผู้ใช้', TENANT_MFA_OFF: 'เลิกบังคับยืนยันตัวตนสองขั้น', TENANT_CONTACT: 'แก้ไขผู้ติดต่อของกิจการ', SET_MODULES: 'ตั้งโปรแกรมที่ผู้ใช้เปิดได้',
   // ผู้ใช้และสิทธิ์
-  ADD_USER: 'เพิ่มผู้ใช้', EDIT_USER: 'แก้ไขผู้ใช้', RESET_PASSWORD: 'ตั้งรหัสผ่านให้ผู้ใช้', USER_RESET_PASSWORD: 'ตั้งรหัสผ่านใหม่ (ผู้ดูแลเซิร์ฟเวอร์)', USER_UNLOCK: 'ปลดล็อกผู้ใช้',
+  ADD_USER: 'เพิ่มผู้ใช้', EDIT_USER: 'แก้ไขผู้ใช้', RESET_PASSWORD: 'ตั้งรหัสผ่านให้ผู้ใช้', RESET_PASSWORD_SELF: 'ตั้งรหัสผ่านใหม่เอง (ลืมรหัสผ่าน · รหัสทางอีเมล)', DELETE_USER: 'ลบผู้ใช้', EMAIL_CODE_LOGIN: 'ส่งรหัสเข้าระบบทางอีเมล', EMAIL_CODE_RESET: 'ส่งรหัสตั้งรหัสผ่านใหม่ทางอีเมล', USER_RESET_PASSWORD: 'ตั้งรหัสผ่านใหม่ (ผู้ดูแลเซิร์ฟเวอร์)', USER_UNLOCK: 'ปลดล็อกผู้ใช้',
   USER_RESET_2FA: 'ล้างการยืนยันตัวตนสองขั้น (รหัส 6 หลักจากแอปในมือถือ)', INVITE_EMAIL: 'ส่งลิงก์ตั้งรหัสผ่านทางอีเมลของลูกค้า', INVITE_CREATE: 'สร้างลิงก์เชิญ', INVITE_REVOKE: 'ยกเลิกลิงก์เชิญ', INVITE_ACCEPT: 'ตั้งรหัสผ่านจากลิงก์เชิญ',
   EDIT_GROUP: 'แก้ไขกลุ่มผู้ใช้', DELETE_GROUP: 'ลบกลุ่มผู้ใช้', STANDARD_GROUPS: 'สร้างกลุ่มผู้ใช้ตั้งต้น', PERMISSION: 'แก้สิทธิ์', PERMISSION_COPY: 'คัดลอกสิทธิ์',
   API_KEY_CREATE: 'สร้างกุญแจ API', API_KEY_REVOKE: 'ยกเลิกกุญแจ API', API_KEY_SCOPE: 'แก้ขอบเขตกุญแจ API',
