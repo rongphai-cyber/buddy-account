@@ -14,7 +14,7 @@ const GUIDE_EXAMPLE = `ตัวอย่าง:
 - ค่าไฟฟ้า ค่าน้ำประปา ค่าโทรศัพท์ ลงรหัสค่าสาธารณูปโภค
 - อุปกรณ์สำนักงานราคาไม่เกิน 5,000 บาท ลงค่าใช้จ่ายวัสดุสิ้นเปลือง เกินกว่านั้นเป็นสินทรัพย์ (แจ้งให้ตรวจ)
 - บริษัท ABC จำกัด เป็นผู้ให้เช่าอาคาร — ลงค่าเช่า`;
-type Use = { created_at: string; status: string; model: string | null; input_tokens: number; output_tokens: number; cost_usd: string; file_name: string | null; message: string | null; username: string | null };
+type Use = { created_at: string; status: string; model: string | null; input_tokens: number; output_tokens: number; cost_usd: string; file_name: string | null; message: string | null; purpose?: string; username: string | null };
 
 /**
  * ตั้งค่า AI อ่านบิล (T7.7) — กุญแจ API ของ Anthropic (Claude) ต่อบริษัท + เพดานค่าใช้จ่ายรายเดือน + การใช้งานเดือนนี้
@@ -103,7 +103,7 @@ export function AiSettingsPage() {
         <tbody>{usage.data?.map((u, i) => <tr key={i}>
           <td><DateText v={u.created_at} /> <span className="muted small">{new Date(u.created_at).toLocaleTimeString('th-TH')}</span></td><td>{u.username}</td><td>{u.file_name}</td>
           <td>{u.status === 'OK' ? <><Pill tone="n">อ่านได้</Pill>{u.message && <span className="small muted"> {u.message}</span>}</> : <span title={u.message ?? ''}><Pill tone="x">{u.status === 'REFUSED' ? 'ปฏิเสธ' : 'ไม่สำเร็จ'}</Pill> <span className="small muted">{u.message}</span></span>}</td>
-          <td className="r">{fmt(String(u.input_tokens), { places: 0 })} / {fmt(String(u.output_tokens), { places: 0 })}</td><td className="r">{d(u.cost_usd).toFixed(4)}</td></tr>)}
+          <td className="r">{fmt(String(u.input_tokens), { places: 0 })} / {fmt(String(u.output_tokens), { places: 0 })}</td><td className="r">{u.purpose === 'HELP' ? <span className="muted" title="ถามวิธีใช้งาน — WTS ดูแลค่า AI ส่วนนี้ ไม่นับรวมยอดของกิจการ">WTS จ่าย</span> : d(u.cost_usd).toFixed(4)}</td></tr>)}
           {usage.data && !usage.data.length && <tr><td colSpan={6} className="empty">เดือนนี้ยังไม่มีการใช้งาน</td></tr>}</tbody>
       </table>
     </div>

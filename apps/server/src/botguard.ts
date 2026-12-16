@@ -44,7 +44,7 @@ export const LIMITS: Record<LimitName, { max: number; minutes: number; what: str
   'password-user': { max: 10, minutes: 10, what: 'เปลี่ยนรหัสผ่าน' },
   'invite-ip': { max: 20, minutes: 10, what: 'เปิดลิงก์เชิญจากเครื่องนี้' },
   // ผู้ช่วย Buddy ขั้น 2: ถามผู้ช่วย (AI) ต่อผู้ใช้ — กันค่าใช้จ่ายพุ่ง
-  'help-user': { max: 20, minutes: 10, what: 'ถามผู้ช่วย' },
+  'help-user': { max: 20, minutes: 10, what: 'ถามวิธีใช้งาน' },
   // ผู้ช่วยข้อมูลบริษัท (แบบ ข · 15/12/2569): AI + เรียกรายงานหลายตัวต่อคำถาม
   'ask-user': { max: 30, minutes: 10, what: 'ถามข้อมูลบริษัท' },
   // HANDOFF 336: ให้ AI ร่างใบสำคัญจาก Excel (ครั้งละ 60 แถว)

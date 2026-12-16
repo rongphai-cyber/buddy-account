@@ -8,10 +8,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent as RME } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { findHelp, matchAskQuestions, helpScreen, helpTopic, normalizeUserStyle, routeLabel, siblingRoutes, type HelpTopic } from '@buddy/core';
-import { DataAsk } from './ai-ask';
 import { api } from './api';
 import { getLang } from './i18n';
-import { useSession } from './session';
+import { useCan, useSession } from './session';
 import { cx, toastError } from './ui';
 
 type HelpState = { open: boolean; topic: string | null; path: string; section: 'fixes' | null; n: number };
@@ -63,7 +62,7 @@ function markSeen(uid: string, t: HelpTopic) {
   try { localStorage.setItem(seenKey(uid), JSON.stringify({ ...readSeen(uid), [t.id]: t.v })); } catch { /* เบราว์เซอร์ไม่ให้เก็บ = ไม่แสดงจุด */ }
 }
 
-/** ปุ่ม 💡 ผู้ช่วย บนแถบบน */
+/** ปุ่ม 💡 วิธีใช้งาน บนแถบบน (เดิม "ผู้ช่วย" — เจ้าของ 16/12/2569 HANDOFF 338: แยกจากงาน AI ที่เสียเงินในกลุ่ม AI ช่วยงาน) */
 export function HelpButton() {
   const st = useHelpState();
   const loc = useLocation();
@@ -80,8 +79,8 @@ export function HelpButton() {
   const isNew = !!dot && dot === topic?.id && !st.open;
   return (
     <button type="button" className={cx('help-btn', st.open && 'on')} aria-pressed={st.open} onClick={toggleHelp}
-      title={isNew ? 'ผู้ช่วย — มีคำแนะนำของหน้านี้ (F1)' : 'ผู้ช่วย — หน้านี้ใช้ทำอะไร ใช้อย่างไร (F1)'}>
-      💡<span className="lbl"> ผู้ช่วย</span>{isNew && <i className="help-dot" aria-label="มีคำแนะนำใหม่" />}
+      title={isNew ? 'วิธีใช้งาน — มีคำแนะนำของหน้านี้ (F1)' : 'วิธีใช้งาน — หน้านี้ใช้ทำอะไร ใช้อย่างไร (F1)'}>
+      💡<span className="lbl"> วิธีใช้งาน</span>{isNew && <i className="help-dot" aria-label="มีคำแนะนำใหม่" />}
     </button>
   );
 }
@@ -95,7 +94,7 @@ function readPageKeys(): Array<[string, string]> {
     return [k, (s.textContent ?? '').replace(k, '').trim()] as [string, string];
   }).filter(([k, t]) => k && t);
 }
-const GLOBAL_KEYS: Array<[string, string]> = [['F1', 'เปิด/ปิดผู้ช่วย'], ['Ctrl+K', 'ค้นหาเมนู'], ['Alt+H', 'หน้าแรก']];
+const GLOBAL_KEYS: Array<[string, string]> = [['F1', 'เปิด/ปิดวิธีใช้งาน'], ['Ctrl+K', 'ค้นหาเมนู'], ['Alt+H', 'หน้าแรก']];
 
 /** แผงผู้ช่วย — วางครั้งเดียวใน Shell */
 export function HelpPanel() {
@@ -132,10 +131,10 @@ function HelpPanelBody({ st }: { st: HelpState }) {
   };
   const go = useFollow();
   return (
-    <aside className="help-panel" aria-label="ผู้ช่วย" data-topic={topic?.id ?? ''}>
+    <aside className="help-panel" aria-label="วิธีใช้งาน" data-topic={topic?.id ?? ''}>
       <div className="help-head">
-        <h2 ref={head} tabIndex={-1}><span aria-hidden="true">💡</span> ผู้ช่วย</h2>
-        <button type="button" className="help-close" onClick={closeHelp} title="ปิด (Esc)" aria-label="ปิดผู้ช่วย">✕ <kbd>Esc</kbd></button>
+        <h2 ref={head} tabIndex={-1}><span aria-hidden="true">💡</span> วิธีใช้งาน</h2>
+        <button type="button" className="help-close" onClick={closeHelp} title="ปิด (Esc)" aria-label="ปิดวิธีใช้งาน">✕ <kbd>Esc</kbd></button>
       </div>
       <div className="help-body">
         <h3 className="help-title">{title}</h3>
@@ -167,32 +166,25 @@ const qaKey = (uid: string) => `buddy.help.qa.${uid}`;
 function readQa(uid: string): QA[] { try { return JSON.parse(sessionStorage.getItem(qaKey(uid)) ?? '[]') as QA[]; } catch { return []; } }
 
 /**
- * ผู้ช่วยมี 2 แท็บ: วิธีใช้โปรแกรม (คำแนะนำของ Buddy) · ข้อมูลบริษัท (แบบ ข — เจ้าของ 15/12/2569)
- * แท็บที่เลือกจำไว้ในแท็บเบราว์เซอร์นี้
+ * HANDOFF 338 (เจ้าของ 16/12/2569): แผงวิธีใช้งานถามได้เฉพาะวิธีใช้โปรแกรม (WTS จ่ายค่า AI ส่วนนี้ ไม่คิดกิจการ)
+ * ถามตัวเลขของบริษัทย้ายไปหน้า AI ช่วยงาน › ผู้ช่วยงานบัญชี (AI) — ที่นี่เหลือลิงก์ไปหน้านั้น (ถ้ามีสิทธิ์)
  */
-const modeKey = (uid: string) => `buddy.help.mode.${uid}`;
 function AskBox({ uid }: { uid: string }) {
-  const [mode, setMode] = useState<'help' | 'data'>(() => { try { return sessionStorage.getItem(modeKey(uid)) === 'data' ? 'data' : 'help'; } catch { return 'help'; } });
-  const pick = (m: 'help' | 'data') => { setMode(m); try { sessionStorage.setItem(modeKey(uid), m); } catch { /* ไม่มีที่เก็บ */ } };
-  const [pending, setPending] = useState<{ text: string; id: string } | null>(null);
+  const canDesk = useCan('RP.AI')('read');
+  const nav = useNavigate();
+  const toDesk = (text?: string, id?: string) => {
+    nav('/ai/desk', { state: text && id ? { ask: { text, id } } : null });
+    if (window.matchMedia('(max-width: 760px)').matches) closeHelp();
+  };
   return (
-    <section className="help-ask" aria-label="ถามผู้ช่วย">
-      <div className="help-ask-tabs" role="tablist" aria-label="เรื่องที่ถาม">
-        <button type="button" role="tab" aria-selected={mode === 'help'} className={cx(mode === 'help' && 'on')} onClick={() => pick('help')}>วิธีใช้โปรแกรม</button>
-        <button type="button" role="tab" aria-selected={mode === 'data'} className={cx(mode === 'data' && 'on')} onClick={() => pick('data')} data-testid="ask-data-tab">ข้อมูลบริษัท</button>
-      </div>
-      {mode === 'help' ? <HelpAsk uid={uid} toData={(text, id) => { setPending({ text, id }); pick('data'); }} />
-        : <DataAskInPanel uid={uid} pending={pending} done={() => setPending(null)} />}
+    <section className="help-ask" aria-label="ถามวิธีใช้งาน">
+      <HelpAsk uid={uid} toData={canDesk ? toDesk : null} />
+      {canDesk && <div className="help-ask-desk"><a href="/ai/desk" onClick={(e) => { e.preventDefault(); toDesk(); }} data-testid="help-to-desk">📊 ถามตัวเลขของบริษัท (ยอดขาย ลูกหนี้ สินค้า เอกสาร) › AI ช่วยงาน</a></div>}
     </section>
   );
 }
 
-function DataAskInPanel(p: { uid: string; pending: { text: string; id: string } | null; done: () => void }) {
-  const follow = useFollow();
-  return <DataAsk {...p} follow={follow} />;
-}
-
-function HelpAsk({ uid, toData }: { uid: string; toData: (text: string, id: string) => void }) {
+function HelpAsk({ uid, toData }: { uid: string; toData: ((text: string, id: string) => void) | null }) {
   const loc = useLocation();
   const follow = useFollow();
   const [items, setItems] = useState<QA[]>(() => readQa(uid));
@@ -220,25 +212,25 @@ function HelpAsk({ uid, toData }: { uid: string; toData: (text: string, id: stri
           <div className="qa-q">{x.q}</div>
           <div className="qa-a">{x.a}</div>
           {x.links.length > 0 && <div className="qa-links">{x.links.map((l) => <a key={l.route} href={l.route} onClick={follow(l.route)}>{l.label} ›</a>)}</div>}
-          <AskAsData q={x.q} toData={toData} />
+          {toData && <AskAsData q={x.q} toData={toData} />}
         </div>)}
         {busy && <div className="qa busy">กำลังหาคำตอบ…</div>}
       </div>}
       <div className="help-ask-row">
-        <input value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} placeholder="ถามผู้ช่วย เช่น ยกเลิกใบกำกับยังไง"
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); void send(); } }} aria-label="คำถามถึงผู้ช่วย" />
+        <input value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} placeholder="ถามวิธีใช้ เช่น ยกเลิกใบกำกับยังไง"
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); void send(); } }} aria-label="คำถามวิธีใช้งาน" />
         <button type="button" className="primary" onClick={() => void send()} disabled={busy || q.trim().length < 2}>ถาม</button>
       </div>
-      <div className="help-ask-note muted small">ตอบจากคำแนะนำของ Buddy · ไม่ส่งข้อมูลบัญชีของกิจการ</div>
+      <div className="help-ask-note muted small">ตอบจากคำแนะนำของ Buddy · ไม่ส่งข้อมูลบัญชีของกิจการ · ไม่คิดค่า AI (WTS ดูแลให้)</div>
     </div>
   );
 }
 
-/** คำถามในแท็บวิธีใช้ที่เป็นคำถามตัวเลข (เช่น ปีนี้มียอดขายเท่าไร) = ปุ่มถามในแท็บข้อมูลบริษัท (ไม่เรียก AI) */
+/** คำถามวิธีใช้ที่เป็นคำถามตัวเลข (เช่น ปีนี้มียอดขายเท่าไร) = ปุ่มไปถามที่หน้า ผู้ช่วยงานบัญชี (AI) — ถามตามรหัสคำถาม ไม่เรียก AI */
 function AskAsData({ q, toData }: { q: string; toData: (text: string, id: string) => void }) {
   const m = matchAskQuestions(q, 1)[0];
   if (!m) return null;
-  return <button type="button" className="qa-chip qa-todata" onClick={() => toData(q, m.question.id)} data-testid="ask-to-data">📊 ดูตัวเลขจริงในแท็บ ข้อมูลบริษัท: {m.question.title} ›</button>;
+  return <button type="button" className="qa-chip qa-todata" onClick={() => toData(q, m.question.id)} data-testid="ask-to-data">📊 ดูตัวเลขจริงที่ ผู้ช่วยงานบัญชี (AI): {m.question.title} ›</button>;
 }
 
 // ถามข้อมูลบริษัท (DataAsk) อยู่ใน ai-ask.tsx — ใช้ร่วมกับหน้า ผู้ช่วยงานบัญชี (AI) /ai/desk (HANDOFF 336)

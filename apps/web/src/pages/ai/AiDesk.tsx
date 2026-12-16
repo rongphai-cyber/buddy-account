@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState, type MouseEvent as RME } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState, type MouseEvent as RME } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { d, excelJournalRows, type ExcelJournalDraft } from '@buddy/core';
 import { api, type Book } from '../../api';
@@ -18,9 +18,14 @@ import { aiCostText, DataAsk, Spin } from '../../ai-ask';
 const TAB_KEY = 'buddy.ai-desk.tab';
 export function AiDeskPage() {
   const nav = useNavigate();
+  const loc = useLocation();
   const { me } = useSession();
   const canJnl = useCan('GL.JNL');
-  const [tab, setTab] = useState<'ask' | 'file'>(() => (sessionStorage.getItem(TAB_KEY) === 'file' ? 'file' : 'ask'));
+  // HANDOFF 338: คำถามตัวเลขจากแผงวิธีใช้งาน (ถามตามรหัสคำถาม ไม่เรียก AI) — ถามครั้งเดียวแล้วล้าง state
+  const handed = (loc.state as { ask?: { text: string; id: string } } | null)?.ask ?? null;
+  const [pending, setPending] = useState(handed);
+  const [tab, setTab] = useState<'ask' | 'file'>(() => (!handed && sessionStorage.getItem(TAB_KEY) === 'file' ? 'file' : 'ask'));
+  useEffect(() => { if (handed) { setPending(handed); setTab('ask'); } }, [loc.key]);   // eslint-disable-line react-hooks/exhaustive-deps
   const pick = (k: string) => { const t = k === 'file' ? 'file' : 'ask'; setTab(t); try { sessionStorage.setItem(TAB_KEY, t); } catch { /* ไม่มีที่เก็บ */ } };
   const follow = (route: string) => (e: RME) => { e.preventDefault(); nav(route); };
   return (
@@ -28,7 +33,7 @@ export function AiDeskPage() {
       <PageHead eyebrow="AI ช่วยงาน" title="ผู้ช่วยงานบัญชี (AI)"
         lead="ถามตัวเลขของบริษัท ค้นลูกค้า สินค้า เอกสาร หรือแนบแฟ้มให้ AI ร่างการลงบัญชี — AI ร่างและตอบเท่านั้น การบันทึกทุกครั้งคุณเป็นคนกดเอง" />
       <Tabs tabs={[{ key: 'ask', label: 'ถามข้อมูล' }, { key: 'file', label: 'ลงบัญชีจากแฟ้ม' }]} active={tab} onChange={pick} />
-      {tab === 'ask' ? <DataAsk uid={me?.user.id ?? ''} follow={follow} wide place="desk" />
+      {tab === 'ask' ? <DataAsk uid={me?.user.id ?? ''} follow={follow} wide place="desk" pending={pending} done={() => { setPending(null); nav('.', { replace: true, state: null }); }} />
         : canJnl('add') ? <FileDesk /> : <ErrorBox error={new Error('ไม่มีสิทธิ์เพิ่มใบสำคัญ — ขอสิทธิ์ "สมุดรายวัน › เพิ่ม" จากผู้ดูแล')} />}
     </div>
   );

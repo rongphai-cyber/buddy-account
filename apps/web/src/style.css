@@ -1530,6 +1530,7 @@ td.row-actions button { margin-right: 4px; }
 .help-ask-row { display: flex; gap: 6px; }
 .help-ask-row input { flex: 1; min-width: 0; }
 .help-ask-note { margin-top: 3px; }
+.help-ask-desk { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 0.9rem; }
 /* ผู้ช่วย: แท็บ วิธีใช้ / ข้อมูลบริษัท (แบบ ข · 15/12/2569) */
 .help-ask-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
 .help-ask-tabs button { flex: 1; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); font-size: 0.9rem; cursor: pointer; }

@@ -7,6 +7,7 @@ import { Confirm, DateText, ErrorBox, Field, Modal, PasswordInput, Pill, toast, 
 /** สถานะกุญแจ AI ของผู้ให้บริการ (GET /api/v1/platform/ai-key) — ไม่มีตัวกุญแจ เห็นเฉพาะ 4 ตัวท้าย */
 interface PlatformAi {
   has_key: boolean; key_broken: boolean; key_hint: string | null; updated_at: string | null; month_cost_usd: string;
+  help_month_cost_usd: string; help_month_count: number; help_limit_per_company_usd: string;
   tenants: Array<{ id: string; code: string; name: string; status: string; ai_limit_usd: string | null; month_cost_usd: string }>;
 }
 
@@ -57,8 +58,10 @@ export function PlatformAiKey({ onClose }: { onClose: () => void }) {
                 <td>{full ? <Pill tone="c">ครบเพดานแล้ว</Pill> : <Pill tone="m">ใช้ได้</Pill>}</td></tr>;
             })}
             {!c.tenants.length && <tr><td colSpan={5} className="empty">ยังไม่มีลูกค้าที่ WTS จ่ายค่า AI ให้ — ตั้งได้ที่ แก้ไขลูกค้า › ผู้จ่ายค่า AI</td></tr>}
+            {/* HANDOFF 338: ถามวิธีใช้งาน — WTS จ่ายให้ทุกลูกค้า เพดานต่อบริษัทต่อเดือน */}
+            <tr><td className="mono">—</td><td>ถามวิธีใช้งาน (ทุกลูกค้า {c.help_month_count} ครั้ง)</td><td className="r num">{d(c.help_month_cost_usd).toFixed(2)}</td><td className="r num">{fmt(c.help_limit_per_company_usd)} ต่อบริษัท</td><td><Pill tone="m">WTS จ่าย</Pill></td></tr>
           </tbody>
-          {c.tenants.length > 0 && <tfoot><tr><td colSpan={2}>รวม</td><td className="r num"><b>{d(c.month_cost_usd).toFixed(2)}</b></td><td colSpan={2} /></tr></tfoot>}
+          {<tfoot><tr><td colSpan={2}>รวม</td><td className="r num"><b>{d(c.month_cost_usd).toFixed(2)}</b></td><td colSpan={2} /></tr></tfoot>}
         </table></div>
       </>}
       {removing && <Confirm title="ลบกุญแจ AI ของ WTS" danger okText="ลบกุญแจ" text="ลูกค้าที่ WTS จ่ายค่า AI ให้จะอ่านบิลด้วย AI ไม่ได้จนกว่าจะใส่กุญแจใหม่ (ป้อนเองได้ตามปกติ) — ลบหรือไม่"

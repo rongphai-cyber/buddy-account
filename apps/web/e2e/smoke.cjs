@@ -386,9 +386,8 @@ require('fs').mkdirSync(OUT, { recursive: true });
       await page.waitForSelector('.help-panel', { state: 'detached', timeout: 5000 });
     }
     console.log('  help on', picks.join(' '));
-    // ถามผู้ช่วย: บริษัททดสอบเปิด AI ไว้ = ตอบแทนด้วยคำตอบปลอม (ไม่เสียค่าใช้จ่ายจริง) · ไม่เปิด = ข้อความ AI ยังไม่เปิด + หัวข้อที่เกี่ยวข้อง
-    const ai = await page.evaluate(() => fetch('/api/v1/ai/status').then((r) => r.json()));
-    if (ai.available) await page.route('**/api/v1/help/ask', (r) => r.fulfill({ json: { ok: false, code: 'AI_OFF', message: 'ผู้ช่วยตอบด้วย AI ยังไม่ได้เปิดใช้ในบริษัทนี้ (ทดสอบ)', links: [{ route: '/gl/journals', label: 'ใบสำคัญ' }] } }));
+    // ถามวิธีใช้งาน (HANDOFF 338: WTS จ่ายค่า AI ด้วยกุญแจผู้ให้บริการ) — ตอบแทนด้วยคำตอบปลอมเสมอ ไม่เรียก AI จริง
+    await page.route('**/api/v1/help/ask', (r) => r.fulfill({ json: { ok: false, code: 'AI_OFF', message: 'AI ตอบวิธีใช้งานยังไม่พร้อม (ทดสอบ)', links: [{ route: '/gl/journals', label: 'ใบสำคัญ' }] } }));
     await page.goto(BASE + '/gl/journals');
     await page.waitForSelector('.page h1', { timeout: 15000 });
     await page.keyboard.press('F1');
@@ -397,11 +396,11 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await page.locator('.help-ask input').press('Enter');
     await page.waitForSelector('.help-qa .qa.off .qa-links a', { timeout: 15000 });
     const ans = await page.locator('.help-qa .qa.off').first().innerText();
-    if (!/AI|ผู้ช่วย/.test(ans)) throw new Error('ask fallback text missing: ' + ans);
+    if (!/AI/.test(ans)) throw new Error('ask fallback text missing: ' + ans);
     await shot('15m-help-ask-fallback');
     await page.locator('.help-qa .qa-links a').first().click();
     await page.waitForURL(/\/gl\/journals/, { timeout: 10000 });
-    if (ai.available) await page.unroute('**/api/v1/help/ask');
+    await page.unroute('**/api/v1/help/ask');
     await page.keyboard.press('Escape');
     await page.waitForSelector('.help-panel', { state: 'detached', timeout: 5000 });
   });

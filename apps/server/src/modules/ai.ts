@@ -3,7 +3,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { AI_BILL_TARGETS, AI_BUSINESS_TYPES, AI_MODELS, aiCeilingReached, aiCost, aiModelOf, aiRequestOptions, type AiModelId, BILL_SCHEMA, buyerTaxCheck, BILL_SYSTEM_PROMPT, BILL_SYSTEM_PROMPT_OTHER, BILL_SYSTEM_PROMPT_SALES, aiBillSide, checkTaxId, d, normalizeBill, SUGGEST_SCHEMA, SUGGEST_SYSTEM_PROMPT, suggestPrompt, textSim, type BillDraft, type RawBill, type SuggestCandidate } from '@buddy/core';
+import { AI_BILL_TARGETS, AI_BUSINESS_TYPES, AI_MODEL, AI_MODELS, aiCeilingReached, aiCost, aiModelOf, aiRequestOptions, type AiModelId, BILL_SCHEMA, buyerTaxCheck, BILL_SYSTEM_PROMPT, BILL_SYSTEM_PROMPT_OTHER, BILL_SYSTEM_PROMPT_SALES, aiBillSide, checkTaxId, d, normalizeBill, SUGGEST_SCHEMA, SUGGEST_SYSTEM_PROMPT, suggestPrompt, textSim, type BillDraft, type RawBill, type SuggestCandidate } from '@buddy/core';
 import type { Db } from '../db.js';
 import { badRequest, forbidden, parse, requireAuth, requireCompany, type AuthContext } from '../http.js';
 import { logActivity } from '../audit.js';
@@ -53,7 +53,7 @@ async function limitOf(db: Db, companyId: string): Promise<number | null> {
 }
 async function monthUsage(db: Db, companyId: string) {
   const r = (await sql<{ cost: string; n: number }>`SELECT coalesce(sum(cost_usd), 0)::text AS cost, count(*) FILTER (WHERE status = 'OK' AND purpose = 'BILL')::int AS n FROM sys_ai_usage
-      WHERE company_id = ${companyId} AND deleted_at IS NULL AND created_at >= date_trunc('month', now())`.execute(db)).rows[0]!;
+      WHERE company_id = ${companyId} AND purpose <> 'HELP' AND deleted_at IS NULL AND created_at >= date_trunc('month', now())`.execute(db)).rows[0]!;
   return { cost: d(r.cost), count: r.n };
 }
 /** ค่า AI เดือนนี้รวมทุกบริษัทของลูกค้า (ฟังก์ชันในฐานข้อมูล — อ่านข้ามบริษัทของลูกค้าเดียวกันได้ ข้ามลูกค้าไม่ได้ · migration 0079) */
@@ -122,12 +122,26 @@ async function aiPrecheck(db: Db, companyId: string) {
   return { key: p.key as string, limit: limitNum(p.limit), used: p.used, payer: p.payer, model: await modelOf(db, companyId) };
 }
 /**
+ * ถามวิธีใช้งาน (HANDOFF 338 — เจ้าของ 16/12/2569 "ก. WTS จ่าย"): WTS จ่ายเสมอทุกลูกค้า (กุญแจของผู้ให้บริการ · รุ่นถูกที่สุด)
+ * ไม่นับเพดาน/ยอด AI ของลูกค้า (monthUsage และ sys_tenant_ai_month_cost ไม่รวม HELP — migration 0111)
+ * กันใช้เกิน: เพดานต่อบริษัทต่อเดือน + จำกัดจำนวนครั้งต่อผู้ใช้ (botguard help-user)
+ */
+export const HELP_MONTH_LIMIT_USD = '0.50';
+async function helpPrecheck(db: Db, companyId: string) {
+  const k = await platformKey(db);
+  if (!k?.key) throw badRequest('AI ตอบวิธีใช้งานยังไม่พร้อม — ผู้ให้บริการยังไม่ได้ตั้ง');
+  const used = d((await sql<{ v: string }>`SELECT coalesce(sum(cost_usd), 0)::text AS v FROM sys_ai_usage
+      WHERE company_id = ${companyId} AND purpose = 'HELP' AND deleted_at IS NULL AND created_at >= date_trunc('month', now())`.execute(db)).rows[0]!.v);
+  if (aiCeilingReached(used.toFixed(4), HELP_MONTH_LIMIT_USD)) throw badRequest('ถามวิธีใช้งานด้วย AI ครบโควตาของบริษัทนี้ในเดือนนี้แล้ว');
+  return { key: k.key, limit: Number(HELP_MONTH_LIMIT_USD), used, payer: 'P' as const, model: AI_MODEL };
+}
+/**
  * เรียก Claude ตอบตามโครงข้อมูล (structured outputs) — นำเข้า Excel: จับคู่คอลัมน์ / แนะนำรหัส (HANDOFF 168)
  * กุญแจ/เพดาน/รุ่นของบริษัทเดียวกับ AI อ่านบิล · บันทึกการใช้ (sys_ai_usage) ทุกครั้ง รวมเพดานเดือนเดียวกัน
  * ผิดพลาดหลังเรียก = คืน ok:false (ไม่ throw) ให้ผู้เรียกตอบโดยไม่ย้อนบันทึกการใช้
  */
 export async function aiStructured(db: Db, a: AuthContext & { companyId: string }, o: { purpose: 'MAP' | 'SUGGEST' | 'HELP' | 'ASK' | 'EXCEL'; file_name: string; file_size: number; system: string; prompt: string; schema: object; effort: 'low' | 'medium'; max_tokens: number }) {
-  const pre = await aiPrecheck(db, a.companyId);
+  const pre = o.purpose === 'HELP' ? await helpPrecheck(db, a.companyId) : await aiPrecheck(db, a.companyId);
   let res: Awaited<ReturnType<AiClient['beta']['messages']['parse']>>;
   try {
     res = await makeClient(pre.key).beta.messages.parse({
@@ -155,10 +169,14 @@ export function aiRoutes(app: FastifyInstance, db: Db) {
   const platformView = async () => {
     const k = await platformKey(db);
     const tenants = (await sql<{ id: string; code: string; name: string; status: string; ai_limit_usd: string | null; month_cost_usd: string }>`SELECT t.id, t.code, t.name, t.status, t.ai_limit_usd,
-        coalesce((SELECT sum(g.cost_usd) FROM sys_ai_usage g JOIN sys_company c ON c.id = g.company_id WHERE c.tenant_id = t.id AND g.deleted_at IS NULL AND g.created_at >= date_trunc('month', now())), 0)::text AS month_cost_usd
+        coalesce((SELECT sum(g.cost_usd) FROM sys_ai_usage g JOIN sys_company c ON c.id = g.company_id WHERE c.tenant_id = t.id AND g.purpose <> 'HELP' AND g.deleted_at IS NULL AND g.created_at >= date_trunc('month', now())), 0)::text AS month_cost_usd
        FROM sys_tenant t WHERE t.deleted_at IS NULL AND t.purged_at IS NULL AND t.ai_payer = 'P' ORDER BY t.code`.execute(db)).rows;
+    // HANDOFF 338: ถามวิธีใช้งาน — WTS จ่ายให้ทุกลูกค้า (รวมลูกค้าที่จ่าย AI เอง)
+    const help = (await sql<{ v: string; n: number }>`SELECT coalesce(sum(cost_usd), 0)::text AS v, count(*)::int AS n FROM sys_ai_usage
+        WHERE purpose = 'HELP' AND deleted_at IS NULL AND created_at >= date_trunc('month', now())`.execute(db)).rows[0]!;
     return { has_key: !!k?.key, key_broken: !!k && !k.key, key_hint: k?.hint ?? null, updated_at: k?.updated_at ?? null, tenants,
-      month_cost_usd: tenants.reduce((s, t) => s.plus(t.month_cost_usd), d(0)).toFixed(4) };
+      help_month_cost_usd: d(help.v).toFixed(4), help_month_count: help.n, help_limit_per_company_usd: HELP_MONTH_LIMIT_USD,
+      month_cost_usd: tenants.reduce((s, t) => s.plus(t.month_cost_usd), d(help.v)).toFixed(4) };
   };
   /** สถานะกุญแจ (เฉพาะ 4 ตัวท้าย — ไม่ส่งกุญแจกลับ) + ลูกค้าที่ WTS จ่ายให้และยอดใช้เดือนนี้ */
   app.get('/api/v1/platform/ai-key', async (req) => { platform(req); return platformView(); });
@@ -218,7 +236,7 @@ export function aiRoutes(app: FastifyInstance, db: Db) {
     const a = requireCompany(req);
     const q = parse(z.object({ month: z.string().regex(/^\d{4}-\d{2}$/).optional() }), req.query);
     const from = q.month ? `${q.month}-01` : null;
-    return (await sql<Record<string, unknown>>`SELECT g.created_at, g.status, g.model, g.input_tokens, g.output_tokens, g.cost_usd, g.file_name, g.message, u.username
+    return (await sql<Record<string, unknown>>`SELECT g.created_at, g.status, g.model, g.input_tokens, g.output_tokens, g.cost_usd, g.file_name, g.message, g.purpose, u.username
         FROM sys_ai_usage g LEFT JOIN sys_user u ON u.id = g.user_id
        WHERE g.company_id = ${a.companyId} AND g.deleted_at IS NULL
          AND g.created_at >= ${from ? sql`${from}::date` : sql`date_trunc('month', now())`} AND g.created_at < ${from ? sql`(${from}::date + interval '1 month')` : sql`date_trunc('month', now()) + interval '1 month'`}

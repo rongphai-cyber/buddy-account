@@ -2,6 +2,7 @@
  * ผู้ช่วย Buddy ขั้น 2 — ถามผู้ช่วย (เจ้าของ 15/12/2569)
  * - ส่งให้ AI เฉพาะคำถาม (ลบตัวเลข/เลขผู้เสียภาษี/อีเมล) ชื่อหน้าจอ และคำแนะนำ — ไม่มีชื่อบริษัท/คู่ค้า ยอดเงิน เลขผู้เสียภาษี
  * - AI ยังไม่ตั้ง / ครบเพดาน = ตอบหัวข้อที่ใกล้ที่สุด (ไม่ error) · บันทึกการใช้ไม่เก็บคำถาม
+ * - HANDOFF 338 (เจ้าของ 16/12/2569 "ก. WTS จ่าย"): ใช้กุญแจของผู้ให้บริการเสมอ ไม่ใช้กุญแจ/เพดานของลูกค้า · ไม่นับรวมยอด AI ของลูกค้า · โควตาต่อบริษัทต่อเดือน
  * - ลิงก์คำตอบเฉพาะที่อยู่หน้าจอจริง · ผู้ใช้ทุกคนในบริษัทถามได้ · ข้ามลูกค้า/บริษัทไม่ได้ (ค่า AI ตามบริษัทที่เลือกใน session)
  */
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
@@ -30,6 +31,7 @@ const as = async (u: string, p: string, company?: string) => {
   if (company) expect((await call('POST', '/api/v1/auth/select', { company_id: company })).status).toBe(200);
 };
 const KEY = 'sk-ant-api03-HELPKEY_' + 'x'.repeat(30) + 'cd34';
+const PKEY = 'sk-ant-api03-WTSPLAT_' + 'y'.repeat(30) + 'wt55';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sent: Array<Record<string, any>> = [];
 let reply: unknown = { answer: 'กด + ใหม่ แล้วเลือกสมุดรายวัน ใส่บรรทัดเดบิต/เครดิต กด F9 บันทึก', found: true, links: ['/gl/journals', '/not/a/screen', '/settings/defaults?s=GL'] };
@@ -65,7 +67,7 @@ describe('ถามผู้ช่วย (AI ตอบจากคำแนะ�
     const r = await ask('บันทึกใบสำคัญยังไง');
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ ok: false, code: 'AI_OFF' });
-    expect(r.body.message).toMatch(/ยังไม่ได้เปิดใช้ AI/);
+    expect(r.body.message).toMatch(/ยังไม่พร้อม/);
     expect(r.body.links[0]).toMatchObject({ route: '/gl/journals' });
     const routes = r.body.links.map((l: { route: string }) => l.route);
     expect(new Set(routes).size, 'ลิงก์ซ้ำ').toBe(routes.length);
@@ -78,6 +80,12 @@ describe('ถามผู้ช่วย (AI ตอบจากคำแนะ�
   it('ส่งเฉพาะคำถาม (ลบข้อมูลธุรกิจ) หน้าจอ และคำแนะนำ · ลิงก์เฉพาะหน้าจอจริง · บันทึกการใช้ไม่เก็บคำถาม', async () => {
     await as('hla.admin', 'passA1234', ids.co);
     expect((await call('PUT', '/api/v1/ai/config', { api_key: KEY, monthly_limit_usd: 20 })).status).toBe(200);
+    // กุญแจของกิจการอย่างเดียว (ผู้ให้บริการยังไม่ตั้ง) = ถามวิธีใช้งานด้วย AI ไม่ได้ — ไม่ใช้กุญแจของลูกค้า
+    expect((await ask('บันทึกใบสำคัญยังไง')).body).toMatchObject({ ok: false, code: 'AI_OFF' });
+    expect(sent).toHaveLength(0);
+    await as('admin', 'secret123');
+    expect((await call('PUT', '/api/v1/platform/ai-key', { api_key: PKEY })).status).toBe(200);
+    await as('hla.admin', 'passA1234', ids.co);
     const cus = await call('POST', '/api/v1/customers', { code: 'C-SECRET', name: 'ห้างลูกค้าลับเฉพาะ', tax_id: '0105537095903', tax_branch_no: '0' });
     expect(cus.status).toBe(200);
     await as('hla.clerk', 'clerk1234', ids.co);
@@ -90,7 +98,8 @@ describe('ถามผู้ช่วย (AI ตอบจากคำแนะ�
     expect(r.body.links[0].label).toBeTruthy();
     expect(sent).toHaveLength(1);
     const req = sent[0]!;
-    expect(req.apiKey).toBe(KEY);
+    expect(req.apiKey, 'WTS จ่าย = กุญแจผู้ให้บริการ').toBe(PKEY);
+    expect(req.model).toBe('claude-haiku-5-5');
     expect(req.system).toBe(HELP_ASK_SYSTEM);
     const body = JSON.stringify(req.messages);
     // ไม่มีข้อมูลธุรกิจ: เลขผู้เสียภาษี ยอดเงิน อีเมล ชื่อบริษัท ชื่อ/รหัสลูกค้า
@@ -104,24 +113,35 @@ describe('ถามผู้ช่วย (AI ตอบจากคำแนะ�
     expect(use).toHaveLength(1);
     expect(use[0]).toMatchObject({ purpose: 'HELP', file_name: 'help:/gl/journals/new', message: null, company_id: ids.co });
     expect(Number(use[0]!.cost_usd)).toBeGreaterThan(0);
+    // ไม่นับรวมยอด AI ของกิจการ · หน้าการใช้งานบอกว่า WTS จ่าย
+    await as('hla.admin', 'passA1234', ids.co);
+    expect((await call('GET', '/api/v1/ai/config')).body.month_cost_usd).toBe('0.0000');
+    expect((await call('GET', '/api/v1/ai/usage')).body.find((u: { purpose: string }) => u.purpose === 'HELP')).toBeTruthy();
+    await as('admin', 'secret123');
+    const pv = (await call('GET', '/api/v1/platform/ai-key')).body;
+    expect(pv).toMatchObject({ help_month_count: 1, help_limit_per_company_usd: '0.50' });
+    expect(Number(pv.help_month_cost_usd)).toBeGreaterThan(0);
+    await as('hla.clerk', 'clerk1234', ids.co);
   });
 
-  it('ครบเพดานเดือนนี้ = ไม่เรียก AI ตอบหัวข้อที่ใกล้ที่สุด · AI ตอบว่าไม่มีในคำแนะนำ = found false', async () => {
+  it('เพดานของลูกค้าเต็ม = ยังถามวิธีใช้งานได้ (WTS จ่าย) · โควตาวิธีใช้งานของบริษัทเต็ม = ไม่เรียก AI · AI ตอบว่าไม่มีในคำแนะนำ = found false', async () => {
     reply = { answer: 'ยังไม่มีคำแนะนำเรื่องนี้ ลองดูหน้าผังบัญชี', found: false, links: ['/gl/accounts'] };
     const r1 = await ask('โปรแกรมจองโรงแรมได้ไหม');
     expect(r1.body).toMatchObject({ ok: true, found: false });
     expect(r1.body.links[0].route).toBe('/gl/accounts');
     await sql`INSERT INTO sys_ai_usage (company_id, purpose, cost_usd, status, file_name) VALUES (${ids.co}, 'BILL', 25, 'OK', 'x.jpg')`.execute(database.raw);
+    expect((await ask('ปิดงวดยังไง', { path: '/settings/periods' })).body).toMatchObject({ ok: true });
+    await sql`INSERT INTO sys_ai_usage (company_id, purpose, cost_usd, status, file_name) VALUES (${ids.co}, 'HELP', 0.5, 'OK', 'help:/x')`.execute(database.raw);
     const n = sent.length;
     const r2 = await ask('ปิดงวดยังไง', { path: '/settings/periods' });
     expect(r2.status).toBe(200);
     expect(r2.body).toMatchObject({ ok: false, code: 'AI_OFF' });
-    expect(r2.body.message).toMatch(/ครบเพดาน/);
+    expect(r2.body.message).toMatch(/ครบโควตา/);
     expect(r2.body.links.length).toBeGreaterThan(0);
     expect(sent.length).toBe(n);
   });
 
-  it('ข้ามลูกค้าไม่ได้: ลูกค้าอื่นใช้กุญแจ/เพดานของตัวเอง (ยังไม่ตั้ง = ไม่เรียก AI) · เลือกบริษัทของลูกค้าอื่นไม่ได้', async () => {
+  it('ข้ามลูกค้าไม่ได้: ลูกค้าอื่นถามได้ด้วยกุญแจ WTS (ไม่ต้องตั้ง AI เอง) โควตาแยกบริษัท · เลือกบริษัทของลูกค้าอื่นไม่ได้', async () => {
     await as('admin', 'secret123');
     expect((await call('POST', '/api/v1/tenants', { is_demo: true, code: 'HLB', name: 'ลูกค้า B', admin_username: 'hlb.admin', admin_name: 'ผู้ดูแล B', admin_password: 'passB1234' })).status).toBe(200);
     await as('hlb.admin', 'passB1234');
@@ -130,9 +150,13 @@ describe('ถามผู้ช่วย (AI ตอบจากคำแนะ�
     expect((await call('POST', '/api/v1/auth/select', { company_id: co })).status).toBe(200);
     const n = sent.length;
     const r = await ask('บันทึกใบสำคัญยังไง');
-    expect(r.body).toMatchObject({ ok: false, code: 'AI_OFF' });
-    expect(sent.length).toBe(n);
-    const other = (await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_ai_usage WHERE company_id = ${co}`.execute(database.raw)).rows[0]!.n;
-    expect(other).toBe(0);
+    expect(r.body).toMatchObject({ ok: true });
+    expect(sent.length).toBe(n + 1);
+    expect(sent.at(-1)!.apiKey).toBe(PKEY);
+    const other = (await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_ai_usage WHERE company_id = ${co} AND purpose = 'HELP'`.execute(database.raw)).rows[0]!.n;
+    expect(other).toBe(1);
+    // ยอด AI ของลูกค้า B ยังเป็นศูนย์ (ไม่นับถามวิธีใช้งาน) · ฟังก์ชันยอดรวมของลูกค้าไม่รวม HELP
+    expect((await call('GET', '/api/v1/ai/config')).body.month_cost_usd).toBe('0.0000');
+    expect((await sql<{ v: string }>`SELECT sys_tenant_ai_month_cost(${co}::uuid)::text AS v`.execute(database.raw)).rows[0]!.v).toMatch(/^0(\.0+)?$/);
   });
 });

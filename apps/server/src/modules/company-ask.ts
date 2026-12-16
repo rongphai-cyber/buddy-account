@@ -157,7 +157,7 @@ async function findEntity(db: Db, companyId: string, type: EntityType, b: z.infe
 function notUnderstood(text: string, via: 'ai' | 'words', note: string | null) {
   const near = matchAskQuestions(text, 4).map((x) => x.question);
   const list = near.length ? near : ASK_QUESTIONS.slice(0, 6);
-  return { ok: false, code: 'NOT_UNDERSTOOD', via, note, message: 'ผู้ช่วยตอบได้เฉพาะคำถามข้อมูลบริษัทตามตัวอย่างด้านล่าง — เลือกคำถาม หรือพิมพ์ใหม่ (ถามวิธีใช้ เลือกแท็บ "วิธีใช้โปรแกรม")',
+  return { ok: false, code: 'NOT_UNDERSTOOD', via, note, message: 'ผู้ช่วยตอบได้เฉพาะคำถามข้อมูลบริษัทตามตัวอย่างด้านล่าง — เลือกคำถาม หรือพิมพ์ใหม่ (ถามวิธีใช้โปรแกรม กดปุ่ม 💡 วิธีใช้งาน บนแถบบน)',
     suggestions: list.map((x) => ({ id: x.id, title: x.title, example: x.example })), figures: [], lists: [], links: [] };
 }
 
