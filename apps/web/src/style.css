@@ -1549,6 +1549,26 @@ td.row-actions button { margin-right: 4px; }
 .qa-note { margin-top: 4px; }
 .qa-periods { align-items: center; }
 .qa-todata { display: block; margin-top: 6px; text-align: left; }
+/* ผู้ช่วยงานบัญชี (AI) HANDOFF 336: ป้ายเรื่องที่คุย · ค่า AI · หน้าเต็ม /ai/desk · ปุ่มหมุนขณะทำงาน */
+.qa-topic { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: -2px 0 6px; font-size: 0.88rem; }
+.qa-topic-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--tone); border-radius: 999px; padding: 1px 4px 1px 10px; background: var(--surface-2); }
+.qa-topic-chip button.link { text-decoration: none; padding: 0 4px; }
+.qa-cost { margin-top: 3px; text-align: right; }
+.qa-figs dt a { color: var(--tone); }
+.ask-wide .help-qa { max-height: none; min-height: 40vh; }
+.ask-wide .qa { font-size: 0.97rem; }
+.spinner { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 6px; vertical-align: -0.1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ai-desk { max-width: 1100px; }
+.ai-desk-note { margin: 0 0 10px; }
+.xj-drop { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; background: var(--surface-2); cursor: pointer; }
+.xj-drop.on { border-color: var(--tone); }
+.xj-v { border: 1px solid var(--line); border-left: 3px solid var(--tone); border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; background: var(--surface); }
+.xj-v.bad { border-left-color: var(--warn); background: var(--warn-soft); }
+.xj-v table { width: 100%; }
+.xj-v td.num, .xj-v th.num { text-align: right; white-space: nowrap; }
+.xj-v .xj-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 4px; }
+.xj-problems { color: var(--bad, #c0392b); font-size: 0.88rem; margin: 4px 0 0; padding-left: 18px; }
 @keyframes rptFlash { 0%, 60% { background: var(--surface-2); box-shadow: 0 0 0 3px var(--tone); } 100% { box-shadow: 0 0 0 0 transparent; } }
 .rpt-flash { animation: rptFlash 1.6s ease-out; border-radius: 6px; }
 @media (max-width: 760px) { .help-qa { max-height: 26vh; } }

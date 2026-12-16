@@ -85,7 +85,7 @@ async function status(db: Db, companyId: string) {
     available: !!p.key && !aiCeilingReached(p.used.toFixed(4), p.limit), business_type: (st['ai.business_type'] as string | null) ?? null, guidance: (st['ai.guidance'] as string | null) ?? null };
 }
 
-async function record(db: Db, a: AuthContext & { companyId: string }, v: { model?: string | null; usage?: Anthropic.Beta.BetaUsage | null; cost?: string; status: 'OK' | 'ERROR' | 'REFUSED'; file_name: string; file_size: number; message?: string | null; purpose?: 'BILL' | 'SUGGEST' | 'MAP' | 'HELP' | 'ASK' }) {
+async function record(db: Db, a: AuthContext & { companyId: string }, v: { model?: string | null; usage?: Anthropic.Beta.BetaUsage | null; cost?: string; status: 'OK' | 'ERROR' | 'REFUSED'; file_name: string; file_size: number; message?: string | null; purpose?: 'BILL' | 'SUGGEST' | 'MAP' | 'HELP' | 'ASK' | 'EXCEL' }) {
   await db.insertInto('sys_ai_usage').values({
     company_id: a.companyId, user_id: a.userId, purpose: v.purpose ?? 'BILL', model: v.model ?? null,
     input_tokens: v.usage?.input_tokens ?? 0, output_tokens: v.usage?.output_tokens ?? 0,
@@ -126,7 +126,7 @@ async function aiPrecheck(db: Db, companyId: string) {
  * กุญแจ/เพดาน/รุ่นของบริษัทเดียวกับ AI อ่านบิล · บันทึกการใช้ (sys_ai_usage) ทุกครั้ง รวมเพดานเดือนเดียวกัน
  * ผิดพลาดหลังเรียก = คืน ok:false (ไม่ throw) ให้ผู้เรียกตอบโดยไม่ย้อนบันทึกการใช้
  */
-export async function aiStructured(db: Db, a: AuthContext & { companyId: string }, o: { purpose: 'MAP' | 'SUGGEST' | 'HELP' | 'ASK'; file_name: string; file_size: number; system: string; prompt: string; schema: object; effort: 'low' | 'medium'; max_tokens: number }) {
+export async function aiStructured(db: Db, a: AuthContext & { companyId: string }, o: { purpose: 'MAP' | 'SUGGEST' | 'HELP' | 'ASK' | 'EXCEL'; file_name: string; file_size: number; system: string; prompt: string; schema: object; effort: 'low' | 'medium'; max_tokens: number }) {
   const pre = await aiPrecheck(db, a.companyId);
   let res: Awaited<ReturnType<AiClient['beta']['messages']['parse']>>;
   try {

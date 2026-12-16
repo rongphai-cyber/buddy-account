@@ -441,6 +441,8 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/gl/journal-import/template': M('GL.JNL', 'read'), 'POST /api/v1/gl/journal-import': M('GL.JNL', 'add'),
   // AI อ่านบิลหลายใบลงสมุดรายวัน (เจ้าของ 12/12/2569): สร้างแฟ้ม Excel ให้ตรวจก่อนนำเข้า
   'POST /api/v1/gl/journal-import/xlsx': M('GL.JNL', 'add'),
+  // HANDOFF 336: AI ร่างใบสำคัญจาก Excel (ไม่บันทึก — ผู้ใช้นำเข้าเองทางหน้านำเข้าใบสำคัญ)
+  'POST /api/v1/ai/excel-journal': M('GL.JNL', 'add'),
   // แนวทางลงบัญชี + แนะนำบัญชีให้บิลที่ AI อ่าน (เจ้าของ 12/12/2569): ดูแนวทาง = อ่าน · แนะนำ/สอน/ลบ = เพิ่มใบสำคัญ
   'GET /api/v1/gl/account-rules': M('GL.JNL', 'read'), 'POST /api/v1/gl/account-rules': M('GL.JNL', 'add'), 'DELETE /api/v1/gl/account-rules/:id': M('GL.JNL', 'add'),
   'POST /api/v1/gl/account-hints': M('GL.JNL', 'add'),   // ใช้ตอนอ่านบิล (ต้องมีสิทธิ์เพิ่ม) · ผู้ดูอย่างเดียวไม่มีคำขอ POST

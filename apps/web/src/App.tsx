@@ -24,6 +24,7 @@ import { AccountsPage } from './pages/gl/Accounts';
 import { JournalsPage } from './pages/gl/Journals';
 import { JournalImportPage } from './pages/gl/JournalImport';
 import { JournalAiReadPage } from './pages/gl/JournalAiRead';
+import { AiDeskPage } from './pages/ai/AiDesk';
 import { BillSnapPage } from './pages/gl/BillSnap';
 import { BillInboxPage } from './pages/gl/BillInbox';
 import { JournalFormRoute } from './pages/gl/JournalForm';
@@ -287,6 +288,7 @@ function Shell() {
           <Route path="/gl/journals/new" element={<JournalFormRoute />} />
           <Route path="/gl/journals/import" element={<JournalImportPage />} />
           <Route path="/gl/journals/ai-read" element={<JournalAiReadPage />} />
+          <Route path="/ai/desk" element={<AiDeskPage />} />
           <Route path="/gl/journals/bills" element={<BillInboxPage />} />
           <Route path="/gl/journals/:id" element={<JournalFormRoute />} />
           <Route path="/gl/books" element={<BooksPage />} />

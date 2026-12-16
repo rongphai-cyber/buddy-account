@@ -128,6 +128,8 @@ export const MENU: MenuItem[] = [
   ]),
   g('RP', 'รายงาน', 'P1', [
     m('RP.DASH', 'แดชบอร์ดผู้บริหาร', 'P7', '/reports/dashboard'),
+    // HANDOFF 336: ถามข้อมูล + ลงบัญชีจากแฟ้ม (AI ร่าง ผู้ใช้บันทึกเอง)
+    m('RP.AI', 'ผู้ช่วยงานบัญชี (AI)', 'P7', '/ai/desk'),
     m('RP.TB', 'งบทดลอง', 'P1', '/reports/trial-balance', ['ch08:S-OB-07']),
     m('RP.LEDGER', 'บัญชีแยกประเภท', 'P1', '/reports/ledger'),
     m('RP.JOB', 'ต้นทุน/กำไรตาม Job', 'P1', '/reports/jobs'),

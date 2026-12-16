@@ -3,8 +3,8 @@ import { sql } from 'kysely';
 import { z } from 'zod';
 import {
   ASK_MAX, ASK_QUESTIONS, ASK_SCHEMA, ASK_SYSTEM, REGISTER_GROUPS, answerFromDashboard, answerFromList, answerFromRegisters, answerFromVat, askAllZero, askFromAi, askOtherPeriods, askPrompt, askQuestion, askRangeFor,
-  d, findReport, matchAskQuestions, REPORT_TREE, readAskPeriod, scrubAskQuestion, ZERO,
-  type AskAnswer, type AskDashboard, type AskQuestion, type AskRange, type FiscalYear, type ReportNode, type ReportResult,
+  answerItemSales, answerOutstanding, answerPartyItems, answerPartyProfit, answerPartyTotals, askCodeTokens, askEntityText, d, docPath, findReport, formatDate, matchAskQuestions, REPORT_TREE, readAskPeriod, reportItemRows, scrubAskQuestion, ZERO,
+  type AskAnswer, type AskDashboard, type AskFigure, type AskQuestion, type AskRange, type FiscalYear, type ReportNode, type ReportResult, type YearSystem,
 } from '@buddy/core';
 import type { Db } from '../db.js';
 import { AppError, badRequest, parse, requireCompany, type AuthContext } from '../http.js';
@@ -23,11 +23,19 @@ import { requireDemoForProvider } from './auth.js';
  *    ไม่มีสิทธิ์รายงานนั้น = ตอบว่าไม่มีสิทธิ์ (ไม่ใช่ error) · ไม่ส่งข้อมูลบัญชีให้ AI
  */
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'วันที่ต้องเป็น ปปปป-ดด-วว');
+const optId = z.string().uuid().optional();
+const ENTITY_TYPES = ['customer', 'supplier', 'item'] as const;
 const body = z.object({
   question: z.string().trim().max(ASK_MAX, `คำถามยาวเกิน ${ASK_MAX} ตัวอักษร`).default(''),
   question_id: z.string().max(40).optional(),
   from: isoDate.optional(), to: isoDate.optional(),
+  // HANDOFF 336: ตัวตนที่ผู้ใช้เลือกจากรายการ (พบหลายราย) · เรื่องที่กำลังคุย (ป้ายบนจอ) · คำถามก่อนหน้า
+  entity_type: z.enum(ENTITY_TYPES).optional(), entity_id: optId,
+  context: z.object({ customer_id: optId, supplier_id: optId, item_id: optId }).default({}),
+  prev: z.string().trim().max(ASK_MAX).optional(),
 });
+type EntityType = (typeof ENTITY_TYPES)[number];
+export interface AskEntityRef { type: EntityType; id: string; code: string; name: string }
 type Link = { route: string; label: string };
 type Ctx = AuthContext & { companyId: string };
 /** วันนี้ตามเวลาประเทศไทย (ผู้ใช้ไม่ได้ตั้งวันทำการ) */
@@ -49,6 +57,7 @@ export function companyAskRoutes(app: FastifyInstance, db: Db) {
     let via: 'pick' | 'ai' | 'words' = 'pick';
     let note: string | null = null;
     let cost: string | null = null;
+    let entityText: string | null = null;
     if (b.question_id) {
       q = askQuestion(b.question_id);
       if (!q) throw badRequest('ไม่รู้จักคำถามนี้ — เลือกจากคำถามตัวอย่าง');
@@ -56,9 +65,12 @@ export function companyAskRoutes(app: FastifyInstance, db: Db) {
     } else {
       try {
         const text = scrubAskQuestion(b.question);
-        const res = await aiStructured(db, a, { purpose: 'ASK', file_name: 'company-ask', file_size: text.length, system: ASK_SYSTEM, prompt: askPrompt(text, today, fy), schema: ASK_SCHEMA, effort: 'low', max_tokens: 300 });
+        // ส่งให้ AI เฉพาะ "ชนิด" ของเรื่องที่คุยอยู่ (ไม่ส่งชื่อ/รหัส) + คำถามก่อนหน้า (ลบข้อมูลแล้ว)
+        const topics = ([['customer', b.context.customer_id], ['supplier', b.context.supplier_id], ['item', b.context.item_id]] as const).filter(([, id]) => !!id).map(([t]) => t);
+        const prompt = askPrompt(text, today, fy, { topics, prev: b.prev ? scrubAskQuestion(b.prev) : null });
+        const res = await aiStructured(db, a, { purpose: 'ASK', file_name: 'company-ask', file_size: text.length, system: ASK_SYSTEM, prompt, schema: ASK_SCHEMA, effort: 'low', max_tokens: 300 });
         if (res.ok) {
-          ({ question: q, range } = askFromAi(res.parsed, b.question, today, fy));
+          ({ question: q, range, entity: entityText } = askFromAi(res.parsed, b.question, today, fy));
           via = 'ai';
           cost = res.usage.cost_usd;
           if (!q) return notUnderstood(b.question, 'ai', null);
@@ -70,25 +82,76 @@ export function companyAskRoutes(app: FastifyInstance, db: Db) {
       }
       if (via !== 'ai') {
         via = 'words';
-        q = matchAskQuestions(b.question)[0]?.question ?? null;
+        // มีเรื่องที่คุยอยู่ = เลือกคำถามเจาะรายตัวของชนิดนั้นก่อน (เช่น "แล้วกำไรล่ะ" หลังถามยอดขายลูกค้า)
+        const ranked = matchAskQuestions(b.question, 8);
+        const topic = b.context.customer_id ? 'customer' : b.context.supplier_id ? 'supplier' : b.context.item_id ? 'item' : null;
+        q = (topic ? ranked.find((x) => x.question.entity === topic)?.question : null) ?? ranked[0]?.question ?? null;
         range = readAskPeriod(b.question, today, fy);
         if (!q) return notUnderstood(b.question, 'words', note);
+        if (q.entity) entityText = askEntityText(b.question);
       }
     }
+    // ถามเจาะรายตัว: ไม่ระบุช่วง = ปีบัญชีนี้ถึงวันนี้
+    if (!range && q!.entity && q!.kind === 'range') range = fy ? { from: fy.start, to: today < fy.end ? today : fy.end } : null;
     const r = askRangeFor(q!.kind, range, today);
     const head = { id: q!.id, title: q!.title, kind: q!.kind, from: r.from, to: r.to, via, note, ...(cost ? { usage: { cost_usd: cost } } : {}) };
+    let ent: AskEntityRef | null = null;
+    let search: string | null = null;
+    if (q!.entity === 'doc') {
+      search = askCodeTokens(b.question)[0] ?? entityText;
+      if (!search) return { ok: false, ...head, code: 'NEED_ENTITY', message: 'พิมพ์เลขที่เอกสาร หรือชื่อคู่ค้าที่ต้องการค้น เช่น ค้นหาเอกสาร IV6912001', figures: [], lists: [], links: [] };
+    } else if (q!.entity) {
+      const found = await findEntity(db, a.companyId, q!.entity, b, entityText);
+      if (found.kind === 'need') return { ok: false, ...head, code: 'NEED_ENTITY', message: found.message, figures: [], lists: [], links: [] };
+      if (found.kind === 'pick') return { ok: false, ...head, code: 'PICK_ENTITY', message: found.message, choices: found.rows, figures: [], lists: [], links: [] };
+      ent = found.row;
+    }
     try {
-      const out = await compute(app, req, a, q!, r);
+      const ys = ((await db.selectFrom('sys_company').select('year_system').where('id', '=', a.companyId).executeTakeFirst())?.year_system ?? 'B') as YearSystem;
+      const out = await compute(app, req, a, q!, r, ent, search, ys);
       // ช่วงนี้ไม่มีรายการ = บอกตรง ๆ แล้วให้กดดูช่วงอื่น (เจ้าของ 15/12/2569)
       const empty = q!.kind !== 'asof' && askAllZero(out) ? 'ช่วงนี้ยังไม่มีรายการ (ไม่นับเอกสารที่ยกเลิก) — กดดูช่วงอื่นด้านล่าง' : null;
       const notes = [note, out.note, empty].filter(Boolean).join(' · ') || null;
-      return { ok: true, ...head, ...out, note: notes, periods: askOtherPeriods(q!, r, today, fy) };
+      return { ok: true, ...head, ...(ent ? { entity: ent, title: `${q!.title} ${ent.code} ${ent.name}` } : {}), ...out, note: notes, periods: askOtherPeriods(q!, r, today, fy) };
     } catch (e) {
       // ไม่มีสิทธิ์รายงาน / ยังไม่ได้ตั้งค่า = บอกเหตุผล (ข้อความเดียวกับตอนเปิดรายงานเอง)
-      if (e instanceof AppError && e.status < 500) return { ok: false, ...head, code: e.code, message: e.message, figures: [], lists: [], links: [] };
+      if (e instanceof AppError && e.status < 500) return { ok: false, ...head, ...(ent ? { entity: ent } : {}), code: e.code, message: e.message, figures: [], lists: [], links: [] };
       throw e;
     }
   });
+}
+
+const ENTITY_WORD: Record<EntityType, string> = { customer: 'ลูกค้า', supplier: 'ผู้จำหน่าย', item: 'สินค้า' };
+type Found = { kind: 'one'; row: AskEntityRef } | { kind: 'pick'; rows: AskEntityRef[]; message: string } | { kind: 'need'; message: string };
+/**
+ * หาลูกค้า/ผู้จำหน่าย/สินค้าในคำถาม (บริษัทใน session เท่านั้น · ทะเบียนนี้ทุกคนค้นได้อยู่แล้วตอนคีย์เอกสาร)
+ * ลำดับ: เลือกจากรายการ (entity_id) → ชื่อ/รหัสที่พิมพ์ (รหัสตรงตัว → ชื่อ/รหัสมีคำนี้ → ทีละคำ) → เรื่องที่กำลังคุยอยู่
+ * พบรายเดียว = ใช้เลย · หลายราย = ให้เลือก (ชื่อตรงตัว = ใช้เลย) · ไม่พบ = บอกให้พิมพ์ใหม่
+ */
+async function findEntity(db: Db, companyId: string, type: EntityType, b: z.infer<typeof body>, text: string | null): Promise<Found> {
+  const t = type === 'customer' ? { table: 'md_customer', name: sql`m.name` } : type === 'supplier' ? { table: 'md_supplier', name: sql`m.name` } : { table: 'md_item', name: sql`m.name_th` };
+  const base = sql`FROM ${sql.table(t.table)} m WHERE m.company_id = ${companyId} AND m.deleted_at IS NULL`;
+  const get = async (where: ReturnType<typeof sql>, limit = 7) => (await sql<{ id: string; code: string; name: string }>`SELECT m.id, m.code, ${t.name} AS name ${base} AND ${where}
+      ORDER BY (m.status = 'A') DESC, m.code LIMIT ${limit}`.execute(db)).rows.map((r) => ({ type, ...r }));
+  const id = b.entity_type === type && b.entity_id ? b.entity_id : null;
+  if (id) { const one = (await get(sql`m.id = ${id}`, 1))[0]; if (one) return { kind: 'one', row: one }; }
+  const codes = askCodeTokens(b.question);
+  for (const c of codes) { const one = await get(sql`upper(m.code) = ${c.toUpperCase()}`, 2); if (one.length === 1) return { kind: 'one', row: one[0]! }; }
+  const words = text ? [text, ...text.split(' ').filter((w) => w.length >= 2 && w !== text)] : [];
+  for (const w of [...codes, ...words]) {
+    const like = `%${w.replace(/[%_\\]/g, (m) => `\\${m}`)}%`;
+    const rows = await get(sql`(${t.name} ILIKE ${like} OR m.code ILIKE ${like})`);
+    if (!rows.length) continue;
+    if (rows.length === 1) return { kind: 'one', row: rows[0]! };
+    const exact = rows.filter((r) => r.name.replace(/\s+/g, '') === w.replace(/\s+/g, ''));
+    if (exact.length === 1) return { kind: 'one', row: exact[0]! };
+    return { kind: 'pick', rows: rows.slice(0, 6), message: `พบ${ENTITY_WORD[type]}ที่ตรงกับ "${w}" หลายราย — เลือกรายที่ต้องการ` };
+  }
+  const ctx = type === 'customer' ? b.context.customer_id : type === 'supplier' ? b.context.supplier_id : b.context.item_id;
+  if (!text && !codes.length && ctx) { const one = (await get(sql`m.id = ${ctx}`, 1))[0]; if (one) return { kind: 'one', row: one }; }
+  return { kind: 'need', message: text || codes.length
+    ? `ไม่พบ${ENTITY_WORD[type]} "${text ?? codes[0]}" ในทะเบียน — พิมพ์ชื่อหรือรหัสใหม่ (บางส่วนของชื่อก็ได้)`
+    : `ระบุ${ENTITY_WORD[type]}ที่ต้องการ — พิมพ์ชื่อหรือรหัส เช่น ${type === 'item' ? 'สินค้า A001 ขายได้เท่าไร' : type === 'customer' ? 'ยอดขายให้ร้านสมใจ ปีนี้' : 'ปีนี้ซื้อจากร้านรุ่งเรือง เท่าไร'}` };
 }
 
 function notUnderstood(text: string, via: 'ai' | 'words', note: string | null) {
@@ -123,7 +186,7 @@ function reportName(code: string): string {
 const dashLink = (r: AskRange): Link => ({ route: `/reports/dashboard?${new URLSearchParams({ from: r.from, to: r.to })}`, label: 'แดชบอร์ดผู้บริหาร' });
 
 /** คำนวณคำตอบจาก API รายงานเดิม (session เดิมของผู้ใช้) */
-async function compute(app: FastifyInstance, req: FastifyRequest, a: Ctx, q: AskQuestion, r: AskRange): Promise<AskAnswer & { links: Link[] }> {
+async function compute(app: FastifyInstance, req: FastifyRequest, a: Ctx, q: AskQuestion, r: AskRange, ent: AskEntityRef | null = null, search: string | null = null, ys: YearSystem = 'B'): Promise<AskAnswer & { links: Link[] }> {
   const headers: Record<string, string> = {};
   for (const h of ['cookie', 'authorization', 'user-agent', 'x-buddy-device'] as const) { const v = req.headers[h]; if (typeof v === 'string') headers[h] = v; }
   const call = async <T>(method: 'GET' | 'POST', url: string, payload?: object): Promise<T> => {
@@ -145,7 +208,50 @@ async function compute(app: FastifyInstance, req: FastifyRequest, a: Ctx, q: Ask
     return { ...answerFromRegisters(parts), links: codes.map((c) => rptLink(c, dates, `ทะเบียน${REGISTER_GROUPS[c.slice(0, 3)]!.title}`)) };
   };
 
+  // ถามเจาะรายตัว (HANDOFF 336): รายงานเดิมกรองรหัสเดียว
+  const only = (key: 'customer' | 'supplier' | 'item') => (ent ? { [`${key}_from`]: ent.code, [`${key}_to`]: ent.code } : {});
   switch (q.id) {
+    case 'customer_sales': return { ...answerPartyTotals(await report('7.6', { ...dates, ...only('customer'), by: 'month' }), true),
+      links: [rptLink('7.6', { ...dates, ...only('customer'), by: 'item' }, 'สรุปยอดขายตามสินค้า (รายนี้)'), rptLink('7.1.1', { ...dates, ...only('customer') }, 'ประวัติการขาย (รายนี้)')] };
+    case 'customer_items': return { ...answerPartyItems(await report('7.6', { ...dates, ...only('customer'), by: 'item' })),
+      links: [rptLink('7.6', { ...dates, ...only('customer'), by: 'item' }, 'สรุปยอดขายตามสินค้า (รายนี้)'), rptLink('7.1.1', { ...dates, ...only('customer') }, 'ประวัติการขาย (รายนี้)')] };
+    case 'customer_profit': return { ...answerPartyProfit(await report('7.6', { ...dates, ...only('customer'), by: 'customer' }), await report('7.6', { ...dates, ...only('customer'), by: 'item' })),
+      links: [rptLink('7.6', { ...dates, ...only('customer'), by: 'item' }, 'กำไรขั้นต้นตามสินค้า (รายนี้)')] };
+    case 'customer_ar': return { ...answerOutstanding(await report('1.A.2', { as_of: r.to, ...only('customer') }), ys), links: [rptLink('1.A.2', { as_of: r.to, ...only('customer') }, 'บิลค้างรับ (รายนี้)'), rptLink('1.C.2', { as_of: r.to, ...only('customer') }, 'อายุหนี้ (รายนี้)')] };
+    case 'supplier_purchases': return { ...answerPartyTotals(await report('8.2', { ...dates, ...only('supplier'), by: 'month' }), false),
+      links: [rptLink('8.2', { ...dates, ...only('supplier'), by: 'item' }, 'สรุปยอดซื้อตามสินค้า (รายนี้)'), rptLink('8.1.1', { ...dates, ...only('supplier') }, 'ประวัติการซื้อ (รายนี้)')] };
+    case 'supplier_ap': return { ...answerOutstanding(await report('2.A.2', { as_of: r.to, ...only('supplier') }), ys), links: [rptLink('2.A.2', { as_of: r.to, ...only('supplier') }, 'บิลค้างจ่าย (รายนี้)'), rptLink('2.C.2', { as_of: r.to, ...only('supplier') }, 'อายุหนี้ (รายนี้)')] };
+    case 'item_sales': return { ...answerItemSales(await report('7.6', { ...dates, ...only('item'), by: 'item' }), await report('7.6', { ...dates, ...only('item'), by: 'customer' })),
+      links: [rptLink('7.1.2', { ...dates, ...only('item') }, 'ประวัติการขาย (สินค้านี้)'), rptLink('7.6', { ...dates, ...only('item'), by: 'customer' }, 'สรุปยอดขายตามลูกค้า (สินค้านี้)')] };
+    case 'item_info': {
+      const it = (await call<{ rows: Array<{ code: string; name_th: string; base_unit_code: string | null; price_1: string | null; price_2: string | null }> }>('GET', `/api/v1/item-search?${new URLSearchParams({ module: 'AR', q: ent!.code, limit: '5' })}`))
+        .rows.find((x) => x.code === ent!.code);
+      const figures: AskFigure[] = [{ label: 'ชื่อสินค้า', value: `${ent!.code} ${ent!.name}`, kind: 'text' }];
+      if (it?.price_1 != null) figures.push({ label: `ราคาขาย 1${it.base_unit_code ? ` (ต่อ ${it.base_unit_code})` : ''}`, value: it.price_1, kind: 'money' });
+      if (it?.price_2 != null && d(it.price_2).gt(0)) figures.push({ label: 'ราคาขาย 2', value: it.price_2, kind: 'money' });
+      let stockNote: string | undefined;
+      try {
+        const st = await report('4.2.1', { as_of: r.to, ...only('item'), zero: true });
+        const row = reportItemRows(st)[0];
+        figures.push({ label: 'คงเหลือ (ทุกคลัง)', value: row ? `${row.c.qty ?? 0}${row.c.unit ? ` ${row.c.unit}` : ''}` : '0', kind: 'text', ...(row && d(String(row.c.qty ?? 0)).isNegative() ? { warn: true } : {}) });
+      } catch (e) {
+        if (!(e instanceof AppError && e.status < 500)) throw e;
+        stockNote = `ดูยอดคงเหลือไม่ได้: ${e.message}`;
+      }
+      return { figures, lists: [], ...(stockNote ? { note: stockNote } : {}), links: [rptLink('4.2.1', { as_of: r.to, ...only('item') }, 'สินค้าคงเหลือ (สินค้านี้)'), rptLink('4.1.1', { date_from: `${r.to.slice(0, 4)}-01-01`, date_to: r.to, ...only('item') }, 'แจกแจงรับ-จ่าย (สินค้านี้)')] };
+    }
+    case 'find_doc': {
+      const f = await call<{ total: number; rows: Array<{ id: string; voucher_no: string; voucher_date: string; description: string | null; total_debit: string; doc_status: string; source_header_id: string | null; source_doc_no: string | null; source_doc_class: string | null }> }>('GET',
+        `/api/v1/gl/journals?${new URLSearchParams({ q: search!, limit: '10', ...(r.from && r.to ? { from: r.from, to: r.to } : {}) })}`);
+      return {
+        figures: [{ label: `พบเอกสารที่มีคำว่า "${search}"`, value: String(f.total), kind: 'int' }],
+        lists: f.rows.length ? [{ title: f.total > 10 ? 'ล่าสุด 10 รายการ (คลิกเปิดเอกสาร)' : 'คลิกเปิดเอกสาร', rows: f.rows.map((x) => ({
+          label: `${x.source_doc_no ?? x.voucher_no} · ${formatDate(String(x.voucher_date).slice(0, 10), ys)}${x.description ? ` · ${x.description.slice(0, 60)}` : ''}${x.doc_status === 'C' ? ' (ยกเลิก)' : ''}`,
+          value: x.total_debit, kind: 'money' as const, link: (x.source_header_id && x.source_doc_class ? docPath(x.source_doc_class, x.source_header_id) : null) ?? docPath('GL', x.id) ?? `/gl/journals/${x.id}` })) }] : [],
+        ...(f.total ? {} : { note: 'ไม่พบ — ลองพิมพ์เลขที่บางส่วน หรือชื่อคู่ค้า' }),
+        links: [],
+      };
+    }
     case 'sales': return { ...answerFromDashboard(q.id, await dash()), links: [dashLink(r), rptLink('7.6', { ...dates, by: 'customer' }, `${reportName('7.6')} (แยกตามลูกค้า)`), rptLink('7.6', { ...dates, by: 'item' }, `${reportName('7.6')} (แยกตามสินค้า)`)] };
     case 'purchases': return { ...answerFromDashboard(q.id, await dash()), links: [dashLink(r), rptLink('8.2', { ...dates, by: 'supplier' })] };
     case 'profit': return { ...answerFromDashboard(q.id, await dash()), links: [dashLink(r), { route: '/fs/statements', label: 'งบการเงิน' }] };

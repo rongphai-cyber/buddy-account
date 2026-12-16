@@ -299,8 +299,9 @@
 },
 {
 "th": "ลูกค้า",
-"n": 110,
+"n": 113,
 "files": [
+"apps/web/src/ai-ask.tsx",
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/ListExport.tsx",
 "apps/web/src/components/LkSelect.tsx",
@@ -333,6 +334,7 @@
 "apps/web/src/pages/tools/TradeImport.tsx",
 "apps/server/src/owned.ts",
 "apps/server/src/modules/ai.ts",
+"apps/server/src/modules/company-ask.ts",
 "apps/server/src/modules/doc-import.ts",
 "apps/server/src/modules/import-masters.ts",
 "apps/server/src/modules/parties.ts",
@@ -358,6 +360,7 @@
 "packages/core/src/printforms.ts",
 "packages/core/src/reports.ts",
 "packages/core/src/trade-import.ts",
+"packages/core/src/help/company-ask.ts",
 "packages/core/src/help/trade.ts"
 ]
 },
@@ -412,7 +415,7 @@
 },
 {
 "th": "รายการ",
-"n": 93,
+"n": 94,
 "files": [
 "apps/web/src/components/ListExport.tsx",
 "apps/web/src/components/LkSelect.tsx",
@@ -457,6 +460,7 @@
 "apps/server/src/modules/reports/stock.ts",
 "apps/server/src/modules/reports/tax.ts",
 "packages/core/src/printforms.ts",
+"packages/core/src/help/company-ask.ts",
 "packages/core/src/help/gl.ts"
 ]
 },
@@ -572,8 +576,9 @@
 },
 {
 "th": "ผู้จำหน่าย",
-"n": 77,
+"n": 80,
 "files": [
+"apps/web/src/ai-ask.tsx",
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/DocPrint.tsx",
 "apps/web/src/components/ListExport.tsx",
@@ -596,6 +601,7 @@
 "apps/web/src/pages/tools/TradeImport.tsx",
 "apps/server/src/owned.ts",
 "apps/server/src/modules/ai.ts",
+"apps/server/src/modules/company-ask.ts",
 "apps/server/src/modules/doc-import.ts",
 "apps/server/src/modules/import-masters.ts",
 "apps/server/src/modules/master-import.ts",
@@ -618,6 +624,7 @@
 "packages/core/src/printforms.ts",
 "packages/core/src/reports.ts",
 "packages/core/src/trade-import.ts",
+"packages/core/src/help/company-ask.ts",
 "packages/core/src/help/trade.ts"
 ]
 },
@@ -820,7 +827,7 @@
 },
 {
 "th": "เลขที่",
-"n": 60,
+"n": 61,
 "files": [
 "apps/web/src/components/AddressFields.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -861,7 +868,50 @@
 "packages/core/src/master-import.ts",
 "packages/core/src/payroll-forms.ts",
 "packages/core/src/payroll-import.ts",
-"packages/core/src/trade-import.ts"
+"packages/core/src/trade-import.ts",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "เอกสาร",
+"n": 57,
+"files": [
+"apps/web/src/unsaved.tsx",
+"apps/web/src/components/Attachments.tsx",
+"apps/web/src/components/DocEdit.tsx",
+"apps/web/src/components/FaRegister.tsx",
+"apps/web/src/components/YearCounts.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankRecon.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/settings/MoveCompanies.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/Sync.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/web/src/pages/tax/Wht50.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/modules/ai.ts",
+"apps/server/src/modules/attachments.ts",
+"apps/server/src/modules/neighbors.ts",
+"apps/server/src/modules/notes.ts",
+"apps/server/src/modules/print.ts",
+"apps/server/src/modules/docs/engine.ts",
+"apps/server/src/modules/docs/routes.ts",
+"apps/server/src/modules/docs/substitute.ts",
+"apps/server/src/modules/gl/fiscal-years.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/help/company-ask.ts",
+"packages/core/src/help/settings.ts"
 ]
 },
 {
@@ -905,47 +955,6 @@
 "packages/core/src/printforms.ts",
 "packages/core/src/prior-year-import.ts",
 "packages/core/src/reports.ts"
-]
-},
-{
-"th": "เอกสาร",
-"n": 55,
-"files": [
-"apps/web/src/unsaved.tsx",
-"apps/web/src/components/Attachments.tsx",
-"apps/web/src/components/DocEdit.tsx",
-"apps/web/src/components/FaRegister.tsx",
-"apps/web/src/components/YearCounts.tsx",
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankRecon.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx",
-"apps/web/src/pages/settings/MoveCompanies.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/settings/Sync.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"apps/web/src/pages/tax/TaxReconcile.tsx",
-"apps/web/src/pages/tax/Wht50.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx",
-"apps/server/src/owned.ts",
-"apps/server/src/modules/ai.ts",
-"apps/server/src/modules/attachments.ts",
-"apps/server/src/modules/neighbors.ts",
-"apps/server/src/modules/notes.ts",
-"apps/server/src/modules/print.ts",
-"apps/server/src/modules/docs/engine.ts",
-"apps/server/src/modules/docs/routes.ts",
-"apps/server/src/modules/docs/substitute.ts",
-"apps/server/src/modules/gl/fiscal-years.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/help/settings.ts"
 ]
 },
 {
@@ -1038,6 +1047,43 @@
 ]
 },
 {
+"th": "สินค้า",
+"n": 46,
+"files": [
+"apps/web/src/ai-ask.tsx",
+"apps/web/src/components/CopyChoices.tsx",
+"apps/web/src/components/LineEndPrompt.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/inventory/Counts.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/owned.ts",
+"apps/server/src/import/express/migrate.ts",
+"apps/server/src/modules/company-ask.ts",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/import-masters.ts",
+"apps/server/src/modules/items.ts",
+"apps/server/src/modules/serials.ts",
+"apps/server/src/modules/stock.ts",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/commission.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/etax.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/items.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/trade-import.ts",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "เลิกใช้",
 "n": 46,
 "files": [
@@ -1121,40 +1167,6 @@
 ]
 },
 {
-"th": "สินค้า",
-"n": 43,
-"files": [
-"apps/web/src/components/CopyChoices.tsx",
-"apps/web/src/components/LineEndPrompt.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/inventory/Counts.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/owned.ts",
-"apps/server/src/import/express/migrate.ts",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/import-masters.ts",
-"apps/server/src/modules/items.ts",
-"apps/server/src/modules/serials.ts",
-"apps/server/src/modules/stock.ts",
-"apps/server/src/modules/reports/analysis.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/commission.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/etax.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/items.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/reports.ts",
-"packages/core/src/trade-import.ts"
-]
-},
-{
 "th": "รายละเอียด",
 "n": 42,
 "files": [
@@ -1186,9 +1198,10 @@
 },
 {
 "th": "เครดิต",
-"n": 41,
+"n": 42,
 "files": [
 "apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/ai/AiDesk.tsx",
 "apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
 "apps/web/src/pages/docs/PostingTab.tsx",
@@ -1213,6 +1226,40 @@
 "packages/core/src/master-import.ts",
 "packages/core/src/printforms.ts",
 "packages/core/src/prior-year-import.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "คำอธิบาย",
+"n": 40,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Journals.tsx",
+"apps/web/src/pages/gl/Templates.tsx",
+"apps/web/src/pages/items/ItemTables.tsx",
+"apps/web/src/pages/reports/FsLayouts.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/web/src/pages/tools/MasterImport.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/master-import.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/payroll/files.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/doc-line-rules.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
 "packages/core/src/trade-import.ts"
 ]
 },
@@ -1281,39 +1328,6 @@
 "apps/web/src/pages/tax/Etax.tsx",
 "apps/web/src/pages/tax/TaxReconcile.tsx",
 "packages/core/src/payroll.ts"
-]
-},
-{
-"th": "คำอธิบาย",
-"n": 39,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Journals.tsx",
-"apps/web/src/pages/gl/Templates.tsx",
-"apps/web/src/pages/items/ItemTables.tsx",
-"apps/web/src/pages/reports/FsLayouts.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/web/src/pages/tools/MasterImport.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/master-import.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/gl/journal-import.ts",
-"apps/server/src/modules/gl/prior-year-import.ts",
-"apps/server/src/modules/payroll/files.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/doc-line-rules.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -1488,6 +1502,35 @@
 ]
 },
 {
+"th": "ทั้งหมด",
+"n": 36,
+"files": [
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/BillInbox.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/provider/ProviderActions.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/settings/Signups.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/commission.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/register.ts",
+"apps/server/src/modules/reports/stock.ts",
+"apps/server/src/modules/reports/tax.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "บริษัท",
 "n": 36,
 "files": [
@@ -1513,34 +1556,6 @@
 "packages/core/src/list-export.ts",
 "packages/core/src/menu.ts",
 "packages/core/src/usage.ts"
-]
-},
-{
-"th": "ทั้งหมด",
-"n": 35,
-"files": [
-"apps/web/src/components/ListExport.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/BillInbox.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/provider/ProviderActions.tsx",
-"apps/web/src/pages/provider/ProviderConsole.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/DocTypes.tsx",
-"apps/web/src/pages/settings/Signups.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/server/src/modules/reports/analysis.ts",
-"apps/server/src/modules/reports/commission.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/register.ts",
-"apps/server/src/modules/reports/stock.ts",
-"apps/server/src/modules/reports/tax.ts",
-"packages/core/src/reports.ts"
 ]
 },
 {
@@ -1585,10 +1600,11 @@
 },
 {
 "th": "บัญชี",
-"n": 33,
+"n": 34,
 "files": [
 "apps/web/src/components/ReportFilters.tsx",
 "apps/web/src/components/WtsConnect.tsx",
+"apps/web/src/pages/ai/AiDesk.tsx",
 "apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/finance/Banking.tsx",
 "apps/web/src/pages/gl/Accounts.tsx",
@@ -1660,6 +1676,55 @@
 ]
 },
 {
+"th": "เดบิต",
+"n": 32,
+"files": [
+"apps/web/src/components/DocPrint.tsx",
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/PostingTab.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/gl/JournalImport.tsx",
+"apps/web/src/pages/gl/Opening.tsx",
+"apps/web/src/pages/gl/PriorYear.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/reports/JournalBook.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"apps/server/src/modules/docs/opening.ts",
+"apps/server/src/modules/reports/gl.ts",
+"apps/server/src/modules/reports/parties.ts",
+"packages/core/src/bank-statement.ts",
+"packages/core/src/journal-import.ts",
+"packages/core/src/list-export.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "คงเหลือ",
+"n": 31,
+"files": [
+"apps/web/src/components/AuxTools.tsx",
+"apps/web/src/components/Movements.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/DepositPick.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/reports/Ledger.tsx",
+"apps/server/src/modules/reports/parties.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/help/bank.ts",
+"packages/core/src/help/company-ask.ts",
+"packages/core/src/help/inventory.ts",
+"packages/core/src/help/reports.ts"
+]
+},
+{
 "th": "ชื่อบัญชี",
 "n": 31,
 "files": [
@@ -1705,53 +1770,6 @@
 ]
 },
 {
-"th": "เดบิต",
-"n": 31,
-"files": [
-"apps/web/src/components/DocPrint.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/PostingTab.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/gl/JournalImport.tsx",
-"apps/web/src/pages/gl/Opening.tsx",
-"apps/web/src/pages/gl/PriorYear.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/reports/JournalBook.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"apps/server/src/modules/docs/opening.ts",
-"apps/server/src/modules/reports/gl.ts",
-"apps/server/src/modules/reports/parties.ts",
-"packages/core/src/bank-statement.ts",
-"packages/core/src/journal-import.ts",
-"packages/core/src/list-export.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/prior-year-import.ts"
-]
-},
-{
-"th": "คงเหลือ",
-"n": 30,
-"files": [
-"apps/web/src/components/AuxTools.tsx",
-"apps/web/src/components/Movements.tsx",
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/DepositPick.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/reports/Ledger.tsx",
-"apps/server/src/modules/reports/parties.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/help/bank.ts",
-"packages/core/src/help/inventory.ts",
-"packages/core/src/help/reports.ts"
-]
-},
-{
 "th": "ธนาคาร",
 "n": 29,
 "files": [
@@ -1770,6 +1788,28 @@
 "apps/server/src/modules/payroll/files.ts",
 "packages/core/src/menu.ts",
 "packages/core/src/payroll-import.ts"
+]
+},
+{
+"th": "บัญชีเงินฝาก",
+"n": 29,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankRecon.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/tools/DocImport.tsx",
+"apps/server/src/modules/bank-statements.ts",
+"apps/server/src/modules/banking.ts",
+"apps/server/src/modules/bankrecon.ts",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/docs/bankdocs.ts",
+"packages/core/src/doc-import.ts",
+"packages/core/src/printforms.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/help/bank.ts"
 ]
 },
 {
@@ -1811,27 +1851,6 @@
 "packages/core/src/gl-link.ts",
 "packages/core/src/trade-import.ts",
 "packages/core/src/help/company-ask.ts"
-]
-},
-{
-"th": "บัญชีเงินฝาก",
-"n": 28,
-"files": [
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankRecon.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/tools/DocImport.tsx",
-"apps/server/src/modules/bank-statements.ts",
-"apps/server/src/modules/banking.ts",
-"apps/server/src/modules/bankrecon.ts",
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/docs/bankdocs.ts",
-"packages/core/src/doc-import.ts",
-"packages/core/src/printforms.ts",
-"packages/core/src/reports.ts",
-"packages/core/src/help/bank.ts"
 ]
 },
 {
@@ -1923,6 +1942,30 @@
 ]
 },
 {
+"th": "ค้นหา",
+"n": 26,
+"files": [
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/components/LkSelect.tsx",
+"apps/web/src/pages/docs/BankDocs.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Cheques.tsx",
+"apps/web/src/pages/docs/DepositOpening.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/inventory/Counts.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/provider/OnlineUsers.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/web/src/pages/tax/VatRegister.tsx",
+"apps/web/src/pages/tax/WhtRegister.tsx",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "หน่วย",
 "n": 26,
 "files": [
@@ -1968,29 +2011,6 @@
 "packages/core/src/help/other.ts",
 "packages/core/src/help/purchase.ts",
 "packages/core/src/help/sales.ts"
-]
-},
-{
-"th": "ค้นหา",
-"n": 25,
-"files": [
-"apps/web/src/components/ListExport.tsx",
-"apps/web/src/components/LkSelect.tsx",
-"apps/web/src/pages/docs/BankDocs.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/docs/Cheques.tsx",
-"apps/web/src/pages/docs/DepositOpening.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/inventory/Counts.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/provider/OnlineUsers.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/web/src/pages/tax/VatRegister.tsx",
-"apps/web/src/pages/tax/WhtRegister.tsx"
 ]
 },
 {
@@ -3037,6 +3057,20 @@
 ]
 },
 {
+"th": "ค้างชำระ",
+"n": 14,
+"files": [
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/OpeningDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"apps/server/src/modules/reports/register.ts",
+"packages/core/src/pdpa.ts",
+"packages/core/src/help/company-ask.ts",
+"packages/core/src/help/purchase.ts",
+"packages/core/src/help/trade.ts"
+]
+},
+{
 "th": "งบประมาณ",
 "n": 14,
 "files": [
@@ -3165,16 +3199,19 @@
 ]
 },
 {
-"th": "ค้างชำระ",
+"th": "ชื่อสินค้า",
 "n": 13,
 "files": [
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/OpeningDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
-"apps/server/src/modules/reports/register.ts",
-"packages/core/src/pdpa.ts",
-"packages/core/src/help/purchase.ts",
-"packages/core/src/help/trade.ts"
+"apps/web/src/pages/inventory/Counts.tsx",
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/inventory/Stock.tsx",
+"apps/web/src/pages/inventory/StockOpening.tsx",
+"apps/server/src/modules/company-ask.ts",
+"apps/server/src/modules/import-masters.ts",
+"apps/server/src/modules/reports/check.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -3345,21 +3382,6 @@
 "apps/server/src/modules/reports/parties.ts",
 "apps/server/src/modules/reports/register.ts",
 "packages/core/src/printforms.ts"
-]
-},
-{
-"th": "ชื่อสินค้า",
-"n": 12,
-"files": [
-"apps/web/src/pages/inventory/Counts.tsx",
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/inventory/Stock.tsx",
-"apps/web/src/pages/inventory/StockOpening.tsx",
-"apps/server/src/modules/import-masters.ts",
-"apps/server/src/modules/reports/check.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -4703,6 +4725,17 @@
 ]
 },
 {
+"th": "ราคาขาย",
+"n": 8,
+"files": [
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/server/src/modules/items.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "วันที่นำฝาก",
 "n": 8,
 "files": [
@@ -4833,6 +4866,19 @@
 "apps/web/src/pages/payroll/Forms.tsx",
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
+"th": "เลือกแฟ้ม",
+"n": 8,
+"files": [
+"apps/server/src/modules/ai-desk.ts",
+"apps/server/src/modules/doc-import.ts",
+"apps/server/src/modules/import-map.ts",
+"apps/server/src/modules/master-import.ts",
+"apps/server/src/modules/trade-import.ts",
+"apps/server/src/modules/gl/journal-import.ts",
+"apps/server/src/modules/payroll/files.ts"
 ]
 },
 {
@@ -4969,6 +5015,19 @@
 "apps/server/src/modules/reports/stock.ts",
 "apps/server/src/modules/reports/tax.ts",
 "packages/core/src/items.ts"
+]
+},
+{
+"th": "ค้นหาเอกสาร",
+"n": 7,
+"files": [
+"apps/web/src/pages/docs/BillDocs.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/DepositRefunds.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/docs/SettleDocs.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -5226,16 +5285,6 @@
 ]
 },
 {
-"th": "ราคาขาย",
-"n": 7,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/server/src/modules/items.ts",
-"packages/core/src/master-import.ts"
-]
-},
-{
 "th": "รายการทรัพย์สิน",
 "n": 7,
 "files": [
@@ -5244,6 +5293,18 @@
 "packages/core/src/menu.ts",
 "packages/core/src/reports.ts",
 "packages/core/src/help/fa.ts"
+]
+},
+{
+"th": "รายงาน",
+"n": 7,
+"files": [
+"apps/web/src/App.tsx",
+"apps/web/src/components/ExcelExport.tsx",
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/reports/ReportCenter.tsx",
+"apps/server/src/modules/reports/index.ts",
+"packages/core/src/menu.ts"
 ]
 },
 {
@@ -5452,6 +5513,14 @@
 ]
 },
 {
+"th": "กำไรขั้นต้น",
+"n": 6,
+"files": [
+"apps/server/src/modules/reports/analysis.ts",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ข้อมูล",
 "n": 6,
 "files": [
@@ -5539,18 +5608,6 @@
 ]
 },
 {
-"th": "ค้นหาเอกสาร",
-"n": 6,
-"files": [
-"apps/web/src/pages/docs/BillDocs.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/DepositRefunds.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/docs/SettleDocs.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx"
-]
-},
-{
 "th": "จับคู่แล้ว",
 "n": 6,
 "files": [
@@ -5621,7 +5678,7 @@
 "th": "ณ วันที่",
 "n": 6,
 "files": [
-"apps/web/src/help.tsx",
+"apps/web/src/ai-ask.tsx",
 "apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/reports/AccountDetail.tsx",
 "apps/web/src/pages/reports/ReportCenter.tsx",
@@ -5647,6 +5704,17 @@
 "files": [
 "apps/web/src/pages/docs/Commissions.tsx",
 "apps/server/src/modules/reports/commission.ts"
+]
+},
+{
+"th": "ต้นทุน",
+"n": 6,
+"files": [
+"apps/web/src/pages/reports/JobCost.tsx",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/help/company-ask.ts",
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -5875,17 +5943,6 @@
 ]
 },
 {
-"th": "รายงาน",
-"n": 6,
-"files": [
-"apps/web/src/App.tsx",
-"apps/web/src/components/ExcelExport.tsx",
-"apps/web/src/pages/reports/ReportCenter.tsx",
-"apps/server/src/modules/reports/index.ts",
-"packages/core/src/menu.ts"
-]
-},
-{
 "th": "รายเดือน",
 "n": 6,
 "files": [
@@ -6111,18 +6168,6 @@
 ]
 },
 {
-"th": "เลือกแฟ้ม",
-"n": 6,
-"files": [
-"apps/server/src/modules/doc-import.ts",
-"apps/server/src/modules/import-map.ts",
-"apps/server/src/modules/master-import.ts",
-"apps/server/src/modules/trade-import.ts",
-"apps/server/src/modules/gl/journal-import.ts",
-"apps/server/src/modules/payroll/files.ts"
-]
-},
-{
 "th": "เอกสารนี้ถูกยกเลิกแล้ว",
 "n": 6,
 "files": [
@@ -6201,6 +6246,26 @@
 "apps/web/src/pages/payroll/Employees.tsx",
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
+"th": "(ยกเลิก)",
+"n": 5,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx",
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
+"th": "(ว่าง)",
+"n": 5,
+"files": [
+"apps/web/src/components/ImportMapping.tsx",
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/settings/PrintForms.tsx",
+"packages/core/src/ai-excel-journal.ts"
 ]
 },
 {
@@ -6506,16 +6571,6 @@
 ]
 },
 {
-"th": "ต้นทุน",
-"n": 5,
-"files": [
-"apps/web/src/pages/reports/JobCost.tsx",
-"apps/server/src/modules/reports/analysis.ts",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/help/reports.ts"
-]
-},
-{
 "th": "ต้องเลือก",
 "n": 5,
 "files": [
@@ -6789,6 +6844,16 @@
 "apps/web/src/pages/docs/PettyCash.tsx",
 "apps/web/src/pages/docs/StockDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
+"th": "ยอดขาย",
+"n": 5,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/modules/reports/analysis.ts",
+"apps/server/src/modules/reports/parties.ts",
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -7625,15 +7690,6 @@
 ]
 },
 {
-"th": "(ยกเลิก)",
-"n": 4,
-"files": [
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/tax/TaxReconcile.tsx"
-]
-},
-{
 "th": "3 หรือ 53",
 "n": 4,
 "files": [
@@ -7884,6 +7940,15 @@
 "apps/web/src/App.tsx",
 "apps/web/src/help.tsx",
 "apps/web/src/components/MenuSearch.tsx"
+]
+},
+{
+"th": "ค้างจ่าย",
+"n": 4,
+"files": [
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/server/src/modules/reports/commission.ts",
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -8287,6 +8352,15 @@
 ]
 },
 {
+"th": "นำเข้า Excel",
+"n": 4,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/gl/JournalAiRead.tsx",
+"apps/server/src/modules/import-map.ts"
+]
+},
+{
 "th": "นำเข้าไม่ได้ — {0} (แถว {1})",
 "n": 4,
 "files": [
@@ -8650,10 +8724,9 @@
 ]
 },
 {
-"th": "ยอดขาย",
+"th": "ยอดซื้อ",
 "n": 4,
 "files": [
-"apps/web/src/pages/docs/Commissions.tsx",
 "apps/server/src/modules/reports/analysis.ts",
 "apps/server/src/modules/reports/parties.ts",
 "packages/core/src/help/company-ask.ts"
@@ -8820,6 +8893,16 @@
 "apps/web/src/pages/settings/DocTypes.tsx",
 "packages/core/src/settings.ts",
 "packages/core/src/help/gl-more.ts"
+]
+},
+{
+"th": "ราคา",
+"n": 4,
+"files": [
+"apps/web/src/components/AiBill.tsx",
+"apps/web/src/pages/docs/TradeDocs.tsx",
+"packages/core/src/trade-import.ts",
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -9483,6 +9566,16 @@
 "apps/web/src/pages/tools/DocImport.tsx",
 "apps/web/src/pages/tools/MasterImport.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
+"th": "แฟ้มใหญ่เกิน 10 MB — แบ่งเป็นหลายแฟ้ม",
+"n": 4,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/payroll/Filing.tsx",
+"apps/server/src/modules/ai-desk.ts",
+"apps/server/src/modules/trade-import.ts"
 ]
 },
 {
@@ -10220,14 +10313,6 @@
 ]
 },
 {
-"th": "ค้างจ่าย",
-"n": 3,
-"files": [
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/server/src/modules/reports/commission.ts"
-]
-},
-{
 "th": "จาก",
 "n": 3,
 "files": [
@@ -10571,6 +10656,15 @@
 ]
 },
 {
+"th": "ต้นทุนขาย",
+"n": 3,
+"files": [
+"packages/core/src/gl-link.ts",
+"packages/core/src/posting-desc.ts",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ต้องก่อนวันเริ่มใช้โปรแกรม",
 "n": 3,
 "files": [
@@ -10720,14 +10814,6 @@
 "apps/web/src/pages/settings/ActivityLog.tsx",
 "apps/web/src/pages/settings/Backup.tsx",
 "packages/core/src/activity-actions.ts"
-]
-},
-{
-"th": "นำเข้า Excel",
-"n": 3,
-"files": [
-"apps/web/src/pages/gl/JournalAiRead.tsx",
-"apps/server/src/modules/import-map.ts"
 ]
 },
 {
@@ -11023,6 +11109,15 @@
 "n": 3,
 "files": [
 "apps/web/src/help.tsx"
+]
+},
+{
+"th": "ผู้ช่วยงานบัญชี (AI)",
+"n": 3,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx",
+"packages/core/src/menu.ts",
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -11343,21 +11438,20 @@
 ]
 },
 {
+"th": "ยอดขาย (ก่อน VAT)",
+"n": 3,
+"files": [
+"apps/web/src/pages/reports/Dashboard.tsx",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ยอดคงเหลือ / สต๊อกการ์ด",
 "n": 3,
 "files": [
 "apps/web/src/pages/inventory/Stock.tsx",
 "packages/core/src/menu.ts",
 "packages/core/src/help/inventory.ts"
-]
-},
-{
-"th": "ยอดซื้อ",
-"n": 3,
-"files": [
-"apps/server/src/modules/reports/analysis.ts",
-"apps/server/src/modules/reports/parties.ts",
-"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -11699,15 +11793,6 @@
 "files": [
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/web/src/pages/items/ItemTables.tsx",
-"packages/core/src/trade-import.ts"
-]
-},
-{
-"th": "ราคา",
-"n": 3,
-"files": [
-"apps/web/src/components/AiBill.tsx",
-"apps/web/src/pages/docs/TradeDocs.tsx",
 "packages/core/src/trade-import.ts"
 ]
 },
@@ -12137,6 +12222,15 @@
 "files": [
 "apps/web/src/pages/docs/BillDocs.tsx",
 "packages/core/src/help/sales.ts"
+]
+},
+{
+"th": "วันนี้: {0}",
+"n": 3,
+"files": [
+"apps/web/src/components/VatHistory.tsx",
+"packages/core/src/ai-excel-journal.ts",
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -12981,6 +13075,15 @@
 ]
 },
 {
+"th": "เลือกสมุดรายวัน",
+"n": 3,
+"files": [
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/server/src/modules/ai-desk.ts",
+"packages/core/src/help/reports.ts"
+]
+},
+{
 "th": "เลือกเดือนภาษี",
 "n": 3,
 "files": [
@@ -13051,6 +13154,15 @@
 "files": [
 "apps/web/src/components/MasterBar.tsx",
 "apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
+"th": "แถว {0}: {1}",
+"n": 3,
+"files": [
+"apps/web/src/components/ImportMapping.tsx",
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx"
 ]
 },
 {
@@ -13639,14 +13751,6 @@
 ]
 },
 {
-"th": "(ว่าง)",
-"n": 2,
-"files": [
-"apps/web/src/components/ImportMapping.tsx",
-"apps/web/src/pages/settings/PrintForms.tsx"
-]
-},
-{
 "th": "(เครื่องนี้ไม่ได้ส่งอีเมลจริง)",
 "n": 2,
 "files": [
@@ -13919,6 +14023,14 @@
 "n": 2,
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
+"th": "AI อ่านบิล",
+"n": 2,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx"
 ]
 },
 {
@@ -14427,13 +14539,6 @@
 "files": [
 "apps/server/src/modules/gl/reports.ts",
 "packages/core/src/help/company-ask.ts"
-]
-},
-{
-"th": "กำไรขั้นต้น",
-"n": 2,
-"files": [
-"apps/server/src/modules/reports/analysis.ts"
 ]
 },
 {
@@ -15382,6 +15487,21 @@
 ]
 },
 {
+"th": "จำนวนเอกสาร",
+"n": 2,
+"files": [
+"apps/server/src/modules/reports/analysis.ts",
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "จำนวนเอกสารขาย",
+"n": 2,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "จำนวนใบ",
 "n": 2,
 "files": [
@@ -15780,6 +15900,14 @@
 ]
 },
 {
+"th": "ดาวน์โหลด {0} แล้ว — ตรวจ/แก้ใน Excel แล้วนำเข้าที่ \"นำเข้า Excel\" ของสมุดรายวัน",
+"n": 2,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/gl/JournalAiRead.tsx"
+]
+},
+{
 "th": "ดึงค่าจาก Buddy",
 "n": 2,
 "files": [
@@ -16134,14 +16262,6 @@
 ]
 },
 {
-"th": "ต้นทุนขาย",
-"n": 2,
-"files": [
-"packages/core/src/gl-link.ts",
-"packages/core/src/posting-desc.ts"
-]
-},
-{
 "th": "ต้นทุนบริการต่อหน่วย",
 "n": 2,
 "files": [
@@ -16245,6 +16365,7 @@
 "th": "ถาม",
 "n": 2,
 "files": [
+"apps/web/src/ai-ask.tsx",
 "apps/web/src/help.tsx"
 ]
 },
@@ -16765,6 +16886,14 @@
 ]
 },
 {
+"th": "บัญชี {0} ไม่มีในผังที่ลงบัญชีได้ — เลือกบัญชีใหม่",
+"n": 2,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx",
+"packages/core/src/ai-excel-journal.ts"
+]
+},
+{
 "th": "บัญชี {0}{1} ซ้ำกับแถว {2} — รวมเป็นแถวเดียว",
 "n": 2,
 "files": [
@@ -17213,6 +17342,13 @@
 "files": [
 "apps/web/src/components/AiBill.tsx",
 "apps/web/src/components/ImportMapping.tsx"
+]
+},
+{
+"th": "ประวัติการขาย (รายนี้)",
+"n": 2,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -18559,6 +18695,13 @@
 ]
 },
 {
+"th": "ยอดขาย (ก่อน VAT หักลดหนี้แล้ว)",
+"n": 2,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ยอดขายรวมช่วงนี้",
 "n": 2,
 "files": [
@@ -18637,6 +18780,13 @@
 "n": 2,
 "files": [
 "packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ยอดซื้อ (ก่อน VAT หักส่งคืนแล้ว)",
+"n": 2,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -20333,14 +20483,6 @@
 ]
 },
 {
-"th": "วันนี้: {0}",
-"n": 2,
-"files": [
-"apps/web/src/components/VatHistory.tsx",
-"packages/core/src/help/company-ask.ts"
-]
-},
-{
 "th": "วันสิ้นสุดก่อนวันเริ่ม",
 "n": 2,
 "files": [
@@ -20569,6 +20711,13 @@
 "files": [
 "apps/server/src/modules/reports/analysis.ts",
 "packages/core/src/reports.ts"
+]
+},
+{
+"th": "สรุปยอดขายตามสินค้า (รายนี้)",
+"n": 2,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -21249,6 +21398,13 @@
 "files": [
 "apps/web/src/components/AssetForm.tsx",
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "อายุหนี้ (รายนี้)",
+"n": 2,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -22226,6 +22382,13 @@
 ]
 },
 {
+"th": "เลิกคุยเรื่องนี้",
+"n": 2,
+"files": [
+"apps/web/src/ai-ask.tsx"
+]
+},
+{
 "th": "เลิกบังคับยืนยันตัวตนสองขั้น",
 "n": 2,
 "files": [
@@ -22372,14 +22535,6 @@
 "n": 2,
 "files": [
 "packages/core/src/help/sales.ts"
-]
-},
-{
-"th": "เลือกสมุดรายวัน",
-"n": 2,
-"files": [
-"apps/web/src/pages/gl/JournalForm.tsx",
-"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -22635,14 +22790,6 @@
 ]
 },
 {
-"th": "แถว {0}: {1}",
-"n": 2,
-"files": [
-"apps/web/src/components/ImportMapping.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx"
-]
-},
-{
 "th": "แถวที่ {0} ({1}): {2}",
 "n": 2,
 "files": [
@@ -22840,14 +22987,6 @@
 ]
 },
 {
-"th": "แฟ้มใหญ่เกิน 10 MB — แบ่งเป็นหลายแฟ้ม",
-"n": 2,
-"files": [
-"apps/web/src/pages/payroll/Filing.tsx",
-"apps/server/src/modules/trade-import.ts"
-]
-},
-{
 "th": "แยก VAT",
 "n": 2,
 "files": [
@@ -22897,6 +23036,14 @@
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx",
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "และ",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/JournalImport.tsx",
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -23732,6 +23879,14 @@
 "files": [
 "apps/web/src/pages/payroll/Employees.tsx",
 "apps/web/src/pages/payroll/Runs.tsx"
+]
+},
+{
+"th": "⬇ Excel ไปตรวจ",
+"n": 2,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/gl/JournalAiRead.tsx"
 ]
 },
 {
@@ -25434,7 +25589,7 @@
 ]
 },
 {
-"th": "- {0}: {1} · {2} · เช่น \"{3}\"",
+"th": "- {0}: {1} · {2}{3} · เช่น \"{4}\"",
 "n": 1,
 "files": [
 "packages/core/src/help/company-ask.ts"
@@ -26610,6 +26765,13 @@
 ]
 },
 {
+"th": "5. entity = ชื่อหรือรหัสลูกค้า ผู้จำหน่าย สินค้า หรือคำที่ใช้ค้นเอกสาร ตามที่ผู้ใช้พิมพ์ (คัดลอกคำเดิม ไม่แปล ไม่เติมคำว่า ลูกค้า/บริษัท ที่ผู้ใช้ไม่ได้พิมพ์) · คำถามที่ไม่ต้องระบุตัวตน หรือผู้ใช้หมายถึงรายที่กำลังคุยอยู่ (เขา รายนี้ ลูกค้าคนนี้ สินค้านี้) = \"\"",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "5. ค่าจ้างทำของ ค่าบริการ ค่าเช่า ค่าขนส่ง ค่าโฆษณา ฯลฯ (ม.3 เตรส)",
 "n": 1,
 "files": [
@@ -26768,6 +26930,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "6. \"คำถามก่อนหน้า\" ให้มาเพื่อเข้าใจคำถามต่อเนื่อง เช่น ก่อนหน้าถามยอดขายของลูกค้า แล้วถาม \"แล้วกำไรล่ะ\" = กำไรขั้นต้นจากลูกค้ารายเดิม (entity \"\")",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -27282,6 +27451,13 @@
 ]
 },
 {
+"th": "AI กำลังร่าง {0} {1}",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "AI จับคู่คอลัมน์แล้ว — ตรวจแล้วกด \"ใช้การจับคู่นี้\" · ค่าใช้ AI ${0}",
 "n": 1,
 "files": [
@@ -27292,7 +27468,7 @@
 "th": "AI ช่วยเข้าใจคำถามเท่านั้น · ตัวเลขคำนวณในโปรแกรมตามสิทธิ์ของคุณ ไม่ส่งข้อมูลบัญชีให้ AI",
 "n": 1,
 "files": [
-"apps/web/src/help.tsx"
+"apps/web/src/ai-ask.tsx"
 ]
 },
 {
@@ -27345,10 +27521,10 @@
 ]
 },
 {
-"th": "AI อ่านบิล",
+"th": "AI ร่างไม่สำเร็จ",
 "n": 1,
 "files": [
-"apps/web/src/pages/settings/Pdpa.tsx"
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -27363,6 +27539,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/MoveCompanies.tsx"
+]
+},
+{
+"th": "AI เสนอ: {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -27748,6 +27931,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/sales.ts"
+]
+},
+{
+"th": "Excel ทั่วไป: AI ร่างใบสำคัญทีละ 60 แถว → ตรวจทุกใบ แก้เลขที่บัญชีที่ช่องบัญชีได้ → กด ไปตรวจและนำเข้า (F9) → หน้านำเข้าใบสำคัญ ตรวจอีกชั้นแล้วกดบันทึก",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -28661,6 +28851,13 @@
 ]
 },
 {
+"th": "{0} (อ่านถึงแถว {1})",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "{0} (เพดานรวม)",
 "n": 1,
 "files": [
@@ -29484,6 +29681,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/docs/deposits.ts"
+]
+},
+{
+"th": "{0} ลงวันที่ {1}{2}",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -31164,6 +31368,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/PriorYear.tsx"
+]
+},
+{
+"th": "· จำนวน {0}",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -33851,7 +34062,21 @@
 "th": "กำลังคำนวณจากรายงาน…",
 "n": 1,
 "files": [
-"apps/web/src/help.tsx"
+"apps/web/src/ai-ask.tsx"
+]
+},
+{
+"th": "กำลังคุยเรื่อง: {0} (โปรแกรมจำไว้แล้ว)",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "กำลังคุยเรื่อง{0}:",
+"n": 1,
+"files": [
+"apps/web/src/ai-ask.tsx"
 ]
 },
 {
@@ -34422,6 +34647,13 @@
 ]
 },
 {
+"th": "กำไร",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "กำไร (ขาดทุน) ของ Job = รายได้ − ต้นทุน {0}",
 "n": 1,
 "files": [
@@ -34471,6 +34703,20 @@
 ]
 },
 {
+"th": "กำไรขั้นต้นจากลูกค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "กำไรขั้นต้นตามสินค้า (รายนี้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "กำไรขาดทุน Cr",
 "n": 1,
 "files": [
@@ -34482,6 +34728,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/gl.ts"
+]
+},
+{
+"th": "กำไรจากลูกค้า ขายลูกค้ากำไร กำไรขั้นต้นลูกค้า ต้นทุนขายลูกค้า มีกำไร",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -34552,6 +34805,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/help-ask.ts"
+]
+},
+{
+"th": "กิจการยังไม่ได้เปิดใช้ AI",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -35108,6 +35368,13 @@
 ]
 },
 {
+"th": "ขอดู",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ขอดู/ขอรับสำเนา",
 "n": 1,
 "files": [
@@ -35472,6 +35739,27 @@
 ]
 },
 {
+"th": "ขายอะไรให้",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ขายอะไรให้ ลูกค้าซื้ออะไร สินค้าที่ลูกค้าซื้อ ซื้ออะไรไปบ้าง",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ขายอะไรให้ลูกค้า (ชื่อหรือรหัส) บ้าง",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ขายอาหาร",
 "n": 1,
 "files": [
@@ -35612,10 +35900,38 @@
 ]
 },
 {
+"th": "ขายให้",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ขายให้ ยอดขายของลูกค้า ลูกค้าซื้อไป ลูกค้าซื้อเท่าไร ยอดขายลูกค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ขายให้ลูกค้า (ชื่อหรือรหัส) กำไรเท่าไร",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ขายให้ลูกค้าที่ถูกระงับต้องระดับ {0}",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "ขายได้",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -36179,6 +36495,13 @@
 ]
 },
 {
+"th": "ข้อมูลที่ส่งให้ AI",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
 "th": "ข้อมูลที่ห้ามซ้ำ",
 "n": 1,
 "files": [
@@ -36648,6 +36971,13 @@
 ]
 },
 {
+"th": "คงเหลือ (ทุกคลัง)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "คงเหลือ · ใช้หมดแล้ว · ไม่ลงบัญชี · ยกเลิก",
 "n": 1,
 "files": [
@@ -36743,6 +37073,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/inventory.ts"
+]
+},
+{
+"th": "คนนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -37173,10 +37510,24 @@
 ]
 },
 {
+"th": "คลิกหรือลากแฟ้มมาวาง — Excel (.xlsx .csv) 1 แฟ้ม หรือรูป/PDF หลายแฟ้ม ไม่เกิน 10 MB ต่อแฟ้ม",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "คลิกหัวคอลัมน์เพื่อเรียง · คลิกแถวเพื่อดูรายละเอียด",
 "n": 1,
 "files": [
 "packages/core/src/help/settings.ts"
+]
+},
+{
+"th": "คลิกเปิดเอกสาร",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -38076,6 +38427,13 @@
 ]
 },
 {
+"th": "คำค้น",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "คำตอบ (ข้อความธรรมดา ขึ้นบรรทัดใหม่ได้)",
 "n": 1,
 "files": [
@@ -38090,6 +38448,13 @@
 ]
 },
 {
+"th": "คำถามก่อนหน้า: {0}",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "คำถามของผู้ใช้: {0}",
 "n": 1,
 "files": [
@@ -38100,7 +38465,7 @@
 "th": "คำถามข้อมูลบริษัท",
 "n": 1,
 "files": [
-"apps/web/src/help.tsx"
+"apps/web/src/ai-ask.tsx"
 ]
 },
 {
@@ -38381,6 +38746,20 @@
 "n": 1,
 "files": [
 "apps/server/src/cli.ts"
+]
+},
+{
+"th": "คำสั่งเพิ่มสำหรับแฟ้มนี้ เช่น \"จ่ายด้วยเงินสดทั้งหมด\" \"ยอดในแฟ้มรวม VAT แล้ว\"",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "คำสั่งเพิ่มเติมจากผู้ใช้: {0}",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
 ]
 },
 {
@@ -39025,6 +39404,27 @@
 "n": 1,
 "files": [
 "packages/core/src/payroll.ts"
+]
+},
+{
+"th": "ค่า AI",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "ค่า AI ครั้งนี้ ประมาณ {0} บาท",
+"n": 1,
+"files": [
+"apps/web/src/ai-ask.tsx"
+]
+},
+{
+"th": "ค่า AI ทั้งแฟ้ม ประมาณ {0} บาท",
+"n": 1,
+"files": [
+"apps/web/src/ai-ask.tsx"
 ]
 },
 {
@@ -40386,6 +40786,13 @@
 ]
 },
 {
+"th": "ค้นหาสินค้า (ชื่อหรือรหัส) ราคาและคงเหลือ",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ค้นหาหมวด ตัวนำหน้า หรือชื่อเอกสาร",
 "n": 1,
 "files": [
@@ -40519,6 +40926,20 @@
 ]
 },
 {
+"th": "ค้นหาเอกสาร (เลขที่หรือชื่อคู่ค้า)",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ค้นหาเอกสาร หาเอกสาร เลขที่ หาบิล หาใบกำกับ หาใบสำคัญ เอกสารเลขที่",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ค้นเลขที่บิล / ใบวางบิล",
 "n": 1,
 "files": [
@@ -40544,6 +40965,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
+"th": "ค้างจ่าย ค้างจ่ายร้าน ติดเงินร้าน ต้องจ่ายให้ หนี้ผู้จำหน่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ค้างจ่ายผู้จำหน่าย (ชื่อหรือรหัส) เท่าไร",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -41478,6 +41913,13 @@
 ]
 },
 {
+"th": "จำนวนที่ขาย",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "จำนวนที่ยกเลิก",
 "n": 1,
 "files": [
@@ -41524,6 +41966,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/PackageFields.tsx"
+]
+},
+{
+"th": "จำนวนบิลที่ค้าง",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -41594,6 +42043,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalImport.tsx"
+]
+},
+{
+"th": "จำนวนรายการสินค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -41954,13 +42410,6 @@
 ]
 },
 {
-"th": "จำนวนเอกสาร",
-"n": 1,
-"files": [
-"apps/server/src/modules/reports/analysis.ts"
-]
-},
-{
 "th": "จำนวนเอกสารของประเภทนี้ — มีแล้วลบประเภทไม่ได้",
 "n": 1,
 "files": [
@@ -41968,14 +42417,14 @@
 ]
 },
 {
-"th": "จำนวนเอกสารขาย",
+"th": "จำนวนเอกสารขายที่คีย์",
 "n": 1,
 "files": [
 "packages/core/src/help/company-ask.ts"
 ]
 },
 {
-"th": "จำนวนเอกสารขายที่คีย์",
+"th": "จำนวนเอกสารซื้อ",
 "n": 1,
 "files": [
 "packages/core/src/help/company-ask.ts"
@@ -42808,6 +43257,13 @@
 ]
 },
 {
+"th": "ชื่อ/รหัส/คำค้น ตามที่ผู้ใช้พิมพ์ หรือ \"\"",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ชื่อ{0} \"{1}\" ตรงกับหลายรหัส ({2}) — ใส่รหัส{3}ในแฟ้ม",
 "n": 1,
 "files": [
@@ -43431,6 +43887,13 @@
 ]
 },
 {
+"th": "ช่วงวันที่ถ้าผู้ใช้ระบุ",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ช่วงวันที่ยาวเกิน 3 ปี",
 "n": 1,
 "files": [
@@ -43596,6 +44059,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Cheques.tsx"
+]
+},
+{
+"th": "ช่วยหา",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -43781,6 +44251,13 @@
 ]
 },
 {
+"th": "ซัพพลายเออร์",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ซิงก์กับสำนักงานใหญ่ · {0}",
 "n": 1,
 "files": [
@@ -43858,6 +44335,20 @@
 ]
 },
 {
+"th": "ซื้อจาก",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ซื้อจาก ยอดซื้อจาก ซื้อร้าน ซื้อกับ ซัพพลายเออร์",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ซื้อจากร้านที่ไม่มีใบกำกับ ระบุพนักงานที่จ่ายและพิมพ์ใบรับรองแทนใบเสร็จ",
 "n": 1,
 "files": [
@@ -43918,6 +44409,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "ซื้ออะไร",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -44002,6 +44500,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/trade.ts"
+]
+},
+{
+"th": "ซื้อไป",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -44355,13 +44860,6 @@
 ]
 },
 {
-"th": "ดาวน์โหลด {0} แล้ว — ตรวจ/แก้ใน Excel แล้วนำเข้าที่ \"นำเข้า Excel\" ของสมุดรายวัน",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JournalAiRead.tsx"
-]
-},
-{
 "th": "ดาวน์โหลดทั้งหมด (F9) เป็น zip · ติ๊กเฉพาะบางฉบับ หรือกดปุ่ม XML ทีละฉบับ",
 "n": 1,
 "files": [
@@ -44519,7 +45017,7 @@
 "th": "ดูช่วงอื่น:",
 "n": 1,
 "files": [
-"apps/web/src/help.tsx"
+"apps/web/src/ai-ask.tsx"
 ]
 },
 {
@@ -44653,6 +45151,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/inventory.ts"
+]
+},
+{
+"th": "ดูยอดคงเหลือไม่ได้: {0}",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -45678,6 +46183,13 @@
 ]
 },
 {
+"th": "ตัวนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ตัวส่งอีเมล:",
 "n": 1,
 "files": [
@@ -45689,6 +46201,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
+"th": "ตัวหนึ่ง",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -46966,6 +47485,13 @@
 ]
 },
 {
+"th": "ตารางจากแฟ้ม {0} (คอลัมน์คั่นด้วย | เลขหน้าสุดคือเลขแถว):",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
+]
+},
+{
 "th": "ตารางด้านบนคือบรรทัดที่ยังไม่ลงทะเบียน — คลิกเลือกรายการที่จะกรอก",
 "n": 1,
 "files": [
@@ -47841,6 +48367,13 @@
 ]
 },
 {
+"th": "ต้นทุน = ต้นทุนสินค้าที่ตัดสต๊อก · บริการ/รายการที่ไม่ตัดสต๊อกไม่มีต้นทุน",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ต้นทุน Job {0}",
 "n": 1,
 "files": [
@@ -48534,6 +49067,20 @@
 ]
 },
 {
+"th": "ถามข้อมูล",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
+"th": "ถามข้อมูล: ส่งเฉพาะคำถาม (ลบเลขยาว ยอดเงิน อีเมลออกก่อน) — ตัวเลขคำนวณในโปรแกรมจากรายงานตามสิทธิ์ของคุณ · ลงบัญชีจากแฟ้ม: ส่งเฉพาะแฟ้มที่แนบ ผังบัญชีที่ลงบัญชีได้ และแนวทางลงบัญชีที่สอนไว้",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
 "th": "ถามข้อมูลบริษัท",
 "n": 1,
 "files": [
@@ -48541,17 +49088,38 @@
 ]
 },
 {
-"th": "ถามข้อมูลบริษัท เช่น เดือนนี้คีย์ขายไปกี่ใบ",
+"th": "ถามข้อมูลบริษัท เช่น ยอดขายให้ร้านสมใจ ปีนี้",
 "n": 1,
 "files": [
-"apps/web/src/help.tsx"
+"apps/web/src/ai-ask.tsx"
+]
+},
+{
+"th": "ถามข้อมูลยังตอบจากคำสำคัญได้ (พิมพ์ให้ตรงตัวอย่าง) · ลงบัญชีจากแฟ้มต้องเปิดใช้ AI ที่ ตั้งค่า › AI ก่อน",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "ถามตัวเลขของบริษัท ค้นลูกค้า ผู้จำหน่าย สินค้า และเอกสาร หรือแนบแฟ้มให้ AI ร่างการลงบัญชี — AI ร่างและตอบเท่านั้น การบันทึกทุกครั้งคุณเป็นคนกดเอง",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "ถามตัวเลขของบริษัท ค้นลูกค้า สินค้า เอกสาร หรือแนบแฟ้มให้ AI ร่างการลงบัญชี — AI ร่างและตอบเท่านั้น การบันทึกทุกครั้งคุณเป็นคนกดเอง",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
 "th": "ถามตัวเลขของบริษัทที่เปิดอยู่ เช่น",
 "n": 1,
 "files": [
-"apps/web/src/help.tsx"
+"apps/web/src/ai-ask.tsx"
 ]
 },
 {
@@ -48559,6 +49127,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "ถามต่อเรื่อง {0} เช่น แล้วกำไรล่ะ",
+"n": 1,
+"files": [
+"apps/web/src/ai-ask.tsx"
 ]
 },
 {
@@ -50655,6 +51230,13 @@
 ]
 },
 {
+"th": "นำเข้า Statement",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "นำเข้า {0} คนแล้ว — คำนวณใหม่เรียบร้อย",
 "n": 1,
 "files": [
@@ -52132,6 +52714,20 @@
 ]
 },
 {
+"th": "บอก AI เพิ่ม",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "บอก AI เพิ่ม (ถ้ามี)",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "บอกว่ามีรอบบัญชีปีถัดไปแล้ว หรือจะสร้างให้อัตโนมัติ",
 "n": 1,
 "files": [
@@ -52346,6 +52942,13 @@
 "n": 1,
 "files": [
 "packages/core/src/hub.ts"
+]
+},
+{
+"th": "บัญชี ใบที่ {0} บรรทัด {1}",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -53207,6 +53810,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/bank.ts"
+]
+},
+{
+"th": "บัญชีไม่มีในผัง ยอดเดบิตไม่เท่าเครดิต หรือไม่มีวันที่ — แก้บนจอ หรือไม่เลือกใบนั้น หน้านำเข้าจะไม่ให้บันทึกใบที่ผิด",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -54841,6 +55451,13 @@
 ]
 },
 {
+"th": "บิลค้างจ่าย (รายนี้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "บิลค้างจ่าย ณ วันเริ่มใช้โปรแกรม ที่ยกมาจ่ายชำระต่อ · ไม่ลงบัญชี — ยอดบัญชีป้อนที่ บันทึกยอดยกมา",
 "n": 1,
 "files": [
@@ -54852,6 +55469,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "บิลค้างรับ (รายนี้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -54904,10 +55528,24 @@
 ]
 },
 {
+"th": "บิลที่ค้าง",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "บิลที่ค้าง ณ วันเริ่มใช้โปรแกรม{0}",
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/OpeningDocs.tsx"
+]
+},
+{
+"th": "บิลที่ค้างนานสุด 8 ใบ (จาก {0} ใบ)",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -55380,6 +56018,13 @@
 ]
 },
 {
+"th": "ประวัติการขาย (สินค้านี้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "ประวัติการจดทะเบียน VAT (แถวแรก = ค่าตั้งเดิม)",
 "n": 1,
 "files": [
@@ -55405,6 +56050,13 @@
 "n": 1,
 "files": [
 "packages/core/src/reports.ts"
+]
+},
+{
+"th": "ประวัติการซื้อ (รายนี้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -56472,10 +57124,24 @@
 ]
 },
 {
+"th": "ปีนี้ซื้อจากผู้จำหน่าย (ชื่อหรือรหัส) เท่าไร",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ปีนี้ซื้อจากผู้จำหน่ายรายไหนมากสุด",
 "n": 1,
 "files": [
 "packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ปีนี้ซื้อจากร้านรุ่งเรือง เท่าไร",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -58075,6 +58741,13 @@
 ]
 },
 {
+"th": "ผังบัญชีที่ลงบัญชีได้ (เลขที่บัญชี ชื่อ):\\n{0}",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
+]
+},
+{
 "th": "ผังบัญชีมาตรฐาน · ผังไทย–อังกฤษ · คัดลอกจากบริษัทอื่น · ไม่มี (สร้างเอง)",
 "n": 1,
 "files": [
@@ -58352,6 +59025,13 @@
 "n": 1,
 "files": [
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "ผู้จำหน่ายรายหนึ่ง",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -59657,10 +60337,24 @@
 ]
 },
 {
+"th": "พบ{0}ที่ตรงกับ \"{1}\" หลายราย — เลือกรายที่ต้องการ",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "พบข้อมูล{0} รายการ เกิน {1} รายการต่อแฟ้ม — เลือกช่วงเวลาให้สั้นลง (เช่น ทีละเดือน) หรือเลือกลูกค้า/ผู้จำหน่าย แล้วส่งออกอีกครั้ง",
 "n": 1,
 "files": [
 "packages/core/src/list-export.ts"
+]
+},
+{
+"th": "พบชื่อที่ตรงหลายราย = กดเลือกรายที่ต้องการ · ป้าย \"กำลังคุยเรื่อง\" บอกว่ากำลังถามถึงใคร กด ✕ หรือ \"เริ่มเรื่องใหม่\" เพื่อเปลี่ยนเรื่อง",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -59689,6 +60383,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/YearFix.tsx"
+]
+},
+{
+"th": "พบเอกสารที่มีคำว่า \"{0}\"",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -60007,6 +60708,13 @@
 ]
 },
 {
+"th": "พิมพ์บางส่วนของชื่อ หรือรหัส เช่น \"ยอดขายให้ C-0012\"",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
 "th": "พิมพ์ภาษาอังกฤษ = ข้อความนี้บรรทัดเดียว · ว่าง = ใช้ข้อความไทย",
 "n": 1,
 "files": [
@@ -60228,6 +60936,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/JournalPicker.tsx"
+]
+},
+{
+"th": "พิมพ์เลขที่เอกสาร หรือชื่อคู่ค้าที่ต้องการค้น เช่น ค้นหาเอกสาร IV6912001",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -61754,6 +62469,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/DepositOpening.tsx"
+]
+},
+{
+"th": "มี {0} ใบที่ต้องแก้ — หน้านำเข้าจะไม่ให้บันทึกใบนั้นจนกว่าจะแก้",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -63591,20 +64313,6 @@
 ]
 },
 {
-"th": "ยอดขาย (ก่อน VAT หักลดหนี้แล้ว)",
-"n": 1,
-"files": [
-"packages/core/src/help/company-ask.ts"
-]
-},
-{
-"th": "ยอดขาย (ก่อน VAT)",
-"n": 1,
-"files": [
-"apps/web/src/pages/reports/Dashboard.tsx"
-]
-},
-{
 "th": "ยอดขาย (ข้อ 1)",
 "n": 1,
 "files": [
@@ -63647,6 +64355,13 @@
 ]
 },
 {
+"th": "ยอดขายของสินค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ยอดขายตามช่วงเวลา",
 "n": 1,
 "files": [
@@ -63675,6 +64390,13 @@
 ]
 },
 {
+"th": "ยอดขายรวม (ก่อน VAT)",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ยอดขายเดือนนี้ (ก่อน VAT)",
 "n": 1,
 "files": [
@@ -63693,6 +64415,34 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/tax.ts"
+]
+},
+{
+"th": "ยอดขายให้",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ยอดขายให้ร้านสมใจ ปีนี้",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
+"th": "ยอดขายให้ลูกค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ยอดขายให้ลูกค้า (ชื่อหรือรหัส) ปีนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -63906,10 +64656,31 @@
 ]
 },
 {
+"th": "ยอดค้างจ่ายผู้จำหน่าย",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ยอดค้างชำระของลูกค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ยอดค้างปัจจุบัน",
 "n": 1,
 "files": [
 "apps/web/src/components/Movements.tsx"
+]
+},
+{
+"th": "ยอดค้างรวม",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -64102,13 +64873,6 @@
 ]
 },
 {
-"th": "ยอดซื้อ (ก่อน VAT หักส่งคืนแล้ว)",
-"n": 1,
-"files": [
-"packages/core/src/help/company-ask.ts"
-]
-},
-{
 "th": "ยอดซื้อ (ก่อน VAT)",
 "n": 1,
 "files": [
@@ -64117,6 +64881,20 @@
 },
 {
 "th": "ยอดซื้อ ซื้อไป ซื้อเท่าไร ยอดซื้อรวม",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ยอดซื้อจาก",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ยอดซื้อจากผู้จำหน่าย",
 "n": 1,
 "files": [
 "packages/core/src/help/company-ask.ts"
@@ -65222,6 +66000,13 @@
 ]
 },
 {
+"th": "ยอดเงินอ่านไม่ได้: {0} / {1}",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
+]
+},
+{
 "th": "ยอดเงินแก้ที่เอกสารต้นทาง (ปุ่ม เปิดเอกสาร) · ค่าที่แก้ที่นี่ยังอยู่เมื่อบันทึกเอกสารซ้ำ",
 "n": 1,
 "files": [
@@ -65964,6 +66749,13 @@
 ]
 },
 {
+"th": "ยังไม่มีผังบัญชีที่ลงบัญชีได้ — ตั้งผังบัญชีก่อน",
+"n": 1,
+"files": [
+"apps/server/src/modules/ai-desk.ts"
+]
+},
+{
 "th": "ยังไม่มีผู้ติดต่อ",
 "n": 1,
 "files": [
@@ -66164,6 +66956,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/parties/Parties.tsx"
+]
+},
+{
+"th": "ยังไม่มีสมุดรายวัน — ตั้งสมุดรายวันก่อน",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -70752,6 +71551,13 @@
 ]
 },
 {
+"th": "ระบุ{0}ที่ต้องการ — พิมพ์ชื่อหรือรหัส เช่น {1}",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "ระบุชนิดตาราง เช่น 40,41",
 "n": 1,
 "files": [
@@ -71263,6 +72069,20 @@
 ]
 },
 {
+"th": "ราคาขาย 1{0}",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
+"th": "ราคาขาย 2",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "ราคาขายที่ {0}",
 "n": 1,
 "files": [
@@ -71389,6 +72209,13 @@
 ]
 },
 {
+"th": "ราคาสินค้า ราคาขาย คงเหลือ สต็อก มีของ เหลือกี่ ค้นหาสินค้า หาสินค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ราคาสุทธิ \"{0}\" ไม่ใช่ตัวเลข (คอลัมน์ \"ราคาสุทธิ\")",
 "n": 1,
 "files": [
@@ -71449,6 +72276,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/items.ts"
+]
+},
+{
+"th": "ราคาและคงเหลือของสินค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -72544,6 +73378,13 @@
 ]
 },
 {
+"th": "รายนี้",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "รายปี",
 "n": 1,
 "files": [
@@ -72709,6 +73550,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "รายหนึ่ง",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -72891,6 +73739,20 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ItemImages.tsx"
+]
+},
+{
+"th": "รูปบิล/PDF ไปหน้า AI อ่านบิล · Excel ที่ตรงแบบฟอร์มนำเข้าใบสำคัญอยู่แล้ว ไปหน้านำเข้าโดยไม่ใช้ AI",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "รูปบิล/ใบเสร็จ/PDF → ไปหน้า \"AI อ่านบิล\" · Excel แบบฟอร์มนำเข้าใบสำคัญ → ไปหน้านำเข้าโดยไม่ใช้ AI · Excel อื่น ๆ (เช่น สรุปค่าใช้จ่าย รายการขาย) → AI ร่างใบสำคัญให้ตรวจที่นี่ · รายการเดินบัญชีธนาคาร ใช้ \"นำเข้า Statement\" ที่หน้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -73241,6 +74103,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/fa/Assets.tsx"
+]
+},
+{
+"th": "ลงบัญชีจากแฟ้ม",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -75176,6 +76045,13 @@
 ]
 },
 {
+"th": "ลูกค้า (ชื่อหรือรหัส) ค้างชำระเท่าไร",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ลูกค้า + สินค้า",
 "n": 1,
 "files": [
@@ -75344,6 +76220,13 @@
 ]
 },
 {
+"th": "ลูกค้าค้างชำระ ค้างชำระ บิลค้าง ยังไม่จ่ายเรา ลูกค้าติดเงิน",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "ลูกค้าจริง — ข้อมูลเป็นความลับ",
 "n": 1,
 "files": [
@@ -75467,6 +76350,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PlatformAiKey.tsx"
+]
+},
+{
+"th": "ลูกค้าที่ซื้อมากสุด",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -75614,6 +76504,13 @@
 "n": 1,
 "files": [
 "packages/core/src/starter-data.ts"
+]
+},
+{
+"th": "ลูกค้ารายหนึ่ง",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -75932,6 +76829,13 @@
 ]
 },
 {
+"th": "ล่าสุด 10 รายการ (คลิกเปิดเอกสาร)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "ล้าง",
 "n": 1,
 "files": [
@@ -76244,6 +77148,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/stock.ts"
+]
+},
+{
+"th": "วันที่ของรายการก่อนหน้าช่วงนี้: {0}",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
 ]
 },
 {
@@ -77731,6 +78642,13 @@
 ]
 },
 {
+"th": "สต็อก",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "สต๊อกการ์ด",
 "n": 1,
 "files": [
@@ -78046,6 +78964,13 @@
 ]
 },
 {
+"th": "สมุดรายวันที่ลง",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "สมุดรายวันสำรองตามประเภทรายการ (ใช้เมื่อประเภทเอกสารไม่ได้กำหนดสมุด)",
 "n": 1,
 "files": [
@@ -78106,6 +79031,20 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/register.ts"
+]
+},
+{
+"th": "สรุปยอดขายตามลูกค้า (สินค้านี้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
+"th": "สรุปยอดซื้อตามสินค้า (รายนี้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -79257,6 +80196,13 @@
 ]
 },
 {
+"th": "สินค้า (ชื่อหรือรหัส) ขายได้เท่าไร",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "สินค้า / หมวดสินค้า",
 "n": 1,
 "files": [
@@ -79264,10 +80210,24 @@
 ]
 },
 {
+"th": "สินค้า 10 อันดับแรก (จาก {0} รายการ)",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "สินค้า 5 อันดับแรก (ยอดก่อน VAT · จำนวน)",
 "n": 1,
 "files": [
 "packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "สินค้า A001 ขายได้เท่าไร",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -79362,6 +80322,13 @@
 ]
 },
 {
+"th": "สินค้าคงเหลือ (สินค้านี้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "สินค้าคงเหลือ แยกตามคลัง",
 "n": 1,
 "files": [
@@ -79446,6 +80413,13 @@
 ]
 },
 {
+"th": "สินค้าตัวหนึ่ง",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "สินค้าตัวอย่าง",
 "n": 1,
 "files": [
@@ -79495,10 +80469,31 @@
 ]
 },
 {
+"th": "สินค้าที่ขาย",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "สินค้าที่ขายให้ลูกค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "สินค้าที่คงเหลือต่ำกว่าจุดสั่งซื้อที่ตั้งไว้",
 "n": 1,
 "files": [
 "packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "สินค้าที่ทำกำไรขั้นต้นมากสุด",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -79541,6 +80536,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/purchase.ts"
+]
+},
+{
+"th": "สินค้านี้ขายได้ ขายได้กี่ชิ้น ใครซื้อสินค้า ยอดขายสินค้า ขายสินค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -81301,6 +82303,13 @@
 ]
 },
 {
+"th": "หมายเหตุจาก AI: {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "หมายเหตุบรรทัดที่ {0}",
 "n": 1,
 "files": [
@@ -81378,6 +82387,13 @@
 ]
 },
 {
+"th": "หยุด (Esc)",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "หยุด (อัปโหลดไฟล์/อ่านบิลด้วย AI ไม่ได้)",
 "n": 1,
 "files": [
@@ -81389,6 +82405,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/other.ts"
+]
+},
+{
+"th": "หยุดอ่าน",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -81945,6 +82968,13 @@
 ]
 },
 {
+"th": "หัวตาราง: {0}",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
+]
+},
+{
 "th": "หัวตารางของแฟ้มไม่ตรงแบบฟอร์มของโปรแกรม",
 "n": 1,
 "files": [
@@ -82061,6 +83091,13 @@
 "n": 1,
 "files": [
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "หาเอกสาร",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -82652,6 +83689,13 @@
 ]
 },
 {
+"th": "อัตรากำไรขั้นต้น",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "อัตรากำไรสุทธิ",
 "n": 1,
 "files": [
@@ -83191,6 +84235,13 @@
 ]
 },
 {
+"th": "อ่าน {0} แล้ว {1}/{2} แถว · ร่างได้ {3} ใบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "อ่าน เพิ่ม แก้ไข พิมพ์ — ตัวเลขใช้กับเงื่อนไขอนุมัติที่ตั้งไว้ เช่น รับรองเอกสารก่อนพิมพ์ พิมพ์ซ้ำ ขายเกินวงเงิน ขายให้ลูกค้าที่ระงับ",
 "n": 1,
 "files": [
@@ -83590,6 +84641,13 @@
 ]
 },
 {
+"th": "อ้างเลขแถวนอกช่วงที่อ่าน — ตรวจกับแฟ้มต้นทาง",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
+]
+},
+{
 "th": "฿",
 "n": 1,
 "files": [
@@ -83664,6 +84722,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/reports/parties.ts"
+]
+},
+{
+"th": "เกินกำหนดแล้ว {0} ใบ",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -86348,6 +87413,13 @@
 ]
 },
 {
+"th": "เช่น จ่ายด้วยเงินสดทั้งหมด · ยอดในแฟ้มรวม VAT แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "เช่น ชิ้น = 1 · โหล = 12",
 "n": 1,
 "files": [
@@ -86597,6 +87669,20 @@
 "n": 1,
 "files": [
 "packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "เดบิต {0} ไม่เท่าเครดิต {1} — แก้ยอดก่อนนำเข้า",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
+]
+},
+{
+"th": "เดบิต {0} ไม่เท่าเครดิต {1} — แก้ในแฟ้มหลังดาวน์โหลด หรือไม่เลือกใบนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -90006,6 +91092,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Backup.tsx"
+]
+},
+{
+"th": "เริ่มเรื่องใหม่",
+"n": 1,
+"files": [
+"apps/web/src/ai-ask.tsx"
 ]
 },
 {
@@ -95294,6 +96387,13 @@
 ]
 },
 {
+"th": "แจกแจงรับ-จ่าย (สินค้านี้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "แจกแจงรับ-จ่าย แยกตามคลัง",
 "n": 1,
 "files": [
@@ -95476,6 +96576,13 @@
 ]
 },
 {
+"th": "แถว {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "แถว {0} {1}: {2}",
 "n": 1,
 "files": [
@@ -95515,6 +96622,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "แถวที่ AI ไม่ได้ลงบัญชี {0} รายการ",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -95578,6 +96692,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ImportMapping.tsx"
+]
+},
+{
+"th": "แถวในแฟ้ม",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -95812,6 +96933,13 @@
 ]
 },
 {
+"th": "แท็บ ถามข้อมูล: พิมพ์คำถาม เช่น \"ยอดขายให้ร้านสมใจ ปีนี้\" แล้วกด Enter — ถามต่อได้ เช่น \"ขายอะไรให้เขาบ้าง\" \"แล้วกำไรล่ะ\"",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
 "th": "แท็บ ทดสอบ / นำข้อมูลสำรองมาใช้: เลือกแฟ้ม ใส่รหัสผ่านของแฟ้ม แล้วกด ทดสอบข้อมูลสำรอง",
 "n": 1,
 "files": [
@@ -95966,6 +97094,20 @@
 ]
 },
 {
+"th": "แท็บ ลงบัญชีจากแฟ้ม ใช้สิทธิ์ \"สมุดรายวัน › เพิ่ม\" — ขอจากผู้ดูแล",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "แท็บ ลงบัญชีจากแฟ้ม: เลือกสมุดรายวัน แล้วกด ＋ แนบแฟ้ม (หรือลากแฟ้มมาวาง)",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
 "th": "แท็บ วิธีคิด: เลือก คิดเมื่อ ฐาน และอัตรา",
 "n": 1,
 "files": [
@@ -96071,6 +97213,13 @@
 ]
 },
 {
+"th": "แนบ Excel ครั้งละ 1 แฟ้ม (รูป/PDF แนบแยกได้หลายแฟ้มพร้อมกัน)",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "แนบแฟ้ม",
 "n": 1,
 "files": [
@@ -96117,6 +97266,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/AiSettings.tsx"
+]
+},
+{
+"th": "แนวทางที่ผู้ใช้สอน (คำในชื่อ/รายการ → บัญชี):\\n{0}",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
 ]
 },
 {
@@ -96806,6 +97962,13 @@
 ]
 },
 {
+"th": "แฟ้มตรงแบบฟอร์มนำเข้าใบสำคัญ — นำเข้าได้เลย",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "แฟ้มที่จะส่ง ({0})",
 "n": 1,
 "files": [
@@ -96824,6 +97987,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/import-map.ts"
+]
+},
+{
+"th": "แฟ้มนี้ตรงแบบฟอร์มนำเข้าใบสำคัญอยู่แล้ว — นำเข้าได้เลย ไม่ต้องใช้ AI",
+"n": 1,
+"files": [
+"apps/server/src/modules/ai-desk.ts"
 ]
 },
 {
@@ -96866,6 +98036,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/import-map.ts"
+]
+},
+{
+"th": "แฟ้มนี้ไม่มีข้อมูล — ตรวจว่าข้อมูลอยู่ในแผ่นแรกของแฟ้ม",
+"n": 1,
+"files": [
+"apps/server/src/modules/ai-desk.ts"
 ]
 },
 {
@@ -96999,6 +98176,13 @@
 "n": 1,
 "files": [
 "packages/core/src/prior-year-import.ts"
+]
+},
+{
+"th": "แฟ้มยาวเกิน 1,500 แถว — อ่าน 1,500 แถวแรก แบ่งแฟ้มที่เหลือแล้วแนบใหม่",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -97380,6 +98564,13 @@
 ]
 },
 {
+"th": "แยกตามเดือน",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
+]
+},
+{
 "th": "แยกทุกสาขา",
 "n": 1,
 "files": [
@@ -97419,13 +98610,6 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ReportFilters.tsx"
-]
-},
-{
-"th": "และ",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JournalImport.tsx"
 ]
 },
 {
@@ -97510,6 +98694,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/Passkey.tsx"
+]
+},
+{
+"th": "แล้วล่ะ",
+"n": 1,
+"files": [
+"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -97811,6 +99002,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/other.ts"
+]
+},
+{
+"th": "แสดงใต้คำตอบและหลังอ่านแฟ้ม (ประมาณเป็นบาท) · ยอดจริงและเพดานรายเดือนดูที่ ตั้งค่า › AI",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -99760,10 +100958,24 @@
 ]
 },
 {
+"th": "ใบที่ {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "ใบที่ซ้ำกับใบที่มีอยู่: เลือก ไม่นำเข้า / ทับเอกสารเดิม / สร้างเป็นเอกสารใหม่",
 "n": 1,
 "files": [
 "packages/core/src/help/other.ts"
+]
+},
+{
+"th": "ใบที่ต้องแก้ (กรอบสีส้ม)",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -100422,6 +101634,13 @@
 "n": 1,
 "files": [
 "packages/core/src/journal.ts"
+]
+},
+{
+"th": "ใบสำคัญต้องมีอย่างน้อย 2 บรรทัด (เดบิตและเครดิต)",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
 ]
 },
 {
@@ -101797,6 +103016,13 @@
 ]
 },
 {
+"th": "ให้ AI ร่างใบสำคัญจากแฟ้ม",
+"n": 1,
+"files": [
+"apps/server/src/botguard.ts"
+]
+},
+{
 "th": "ให้ AI อ่านบิลหลายใบหรือทั้งโฟลเดอร์ แนะนำบัญชี แล้วลงสมุดรายวันโดยตรง (ไม่ตั้งเจ้าหนี้) · ตรวจบนจอก่อนนำเข้า",
 "n": 1,
 "files": [
@@ -102025,6 +103251,20 @@
 "n": 1,
 "files": [
 "packages/core/src/range-presets.ts"
+]
+},
+{
+"th": "ไปตรวจและนำเข้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
+"th": "ไปตรวจและนำเข้า {0} ใบ (F9)",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {
@@ -102497,10 +103737,24 @@
 ]
 },
 {
+"th": "ไม่พบ — ลองพิมพ์เลขที่บางส่วน หรือชื่อคู่ค้า",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
+]
+},
+{
 "th": "ไม่พบ{0} \"{1}\" (คอลัมน์ \"{2}\") — ใส่รหัสหรือชื่อที่มีในโปรแกรม",
 "n": 1,
 "files": [
 "apps/server/src/modules/master-import.ts"
+]
+},
+{
+"th": "ไม่พบ{0} \"{1}\" ในทะเบียน — พิมพ์ชื่อหรือรหัสใหม่ (บางส่วนของชื่อก็ได้)",
+"n": 1,
+"files": [
+"apps/server/src/modules/company-ask.ts"
 ]
 },
 {
@@ -102921,6 +104175,13 @@
 "n": 1,
 "files": [
 "apps/server/src/cli.ts"
+]
+},
+{
+"th": "ไม่พบลูกค้า/สินค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -103876,10 +105137,24 @@
 ]
 },
 {
+"th": "ไม่มีวันที่ — ใส่วันที่ในแฟ้มก่อนนำเข้า",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
+]
+},
+{
 "th": "ไม่มีวันที่ต้องแก้",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/YearFix.tsx"
+]
+},
+{
+"th": "ไม่มีวันที่ในแถวนี้ — ใช้วันที่ของรายการก่อนหน้า ตรวจอีกครั้ง",
+"n": 1,
+"files": [
+"packages/core/src/ai-excel-journal.ts"
 ]
 },
 {
@@ -103992,6 +105267,27 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/import-masters.ts"
+]
+},
+{
+"th": "ไม่มีสิทธิ์เพิ่มใบสำคัญ",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "ไม่มีสิทธิ์เพิ่มใบสำคัญ — ขอสิทธิ์ \"สมุดรายวัน › เพิ่ม\" จากผู้ดูแล",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
+"th": "ไม่มีสิทธิ์เพิ่มใบสำคัญ — ให้ AI ร่างใบสำคัญไม่ได้",
+"n": 1,
+"files": [
+"apps/server/src/modules/ai-desk.ts"
 ]
 },
 {
@@ -105451,6 +106747,13 @@
 ]
 },
 {
+"th": "— อ่านแล้ว {0}/{1} แถว",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
 "th": "— เก่ากว่ารายการล่าสุด",
 "n": 1,
 "files": [
@@ -106571,13 +107874,6 @@
 ]
 },
 {
-"th": "⬇ Excel ไปตรวจ",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/JournalAiRead.tsx"
-]
-},
-{
 "th": "⬇ Excel ไปแก้",
 "n": 1,
 "files": [
@@ -106666,6 +107962,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/Attachments.tsx"
+]
+},
+{
+"th": "＋ แนบแฟ้ม",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx"
 ]
 },
 {

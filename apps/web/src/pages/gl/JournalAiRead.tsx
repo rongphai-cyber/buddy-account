@@ -58,16 +58,20 @@ export function JournalAiReadPage() {
   const stop = useRef(false);
   useEffect(() => () => items.forEach((x) => URL.revokeObjectURL(x.url)), []); // eslint-disable-line react-hooks/exhaustive-deps
   // กล่องบิล (เจ้าของ 13/12/2569): หน้ากล่องบิลส่งบิลที่รอลงบัญชี + สมุด/บัญชีที่จ่ายของหมวดมา → ดึงไฟล์จากกล่องบิลเข้ารายการ
-  const handed = (useLocation().state as InboxHandoff | null) ?? null;
+  // ผู้ช่วยงานบัญชี (AI) /ai/desk ส่งรูป/PDF ที่แนบมา (HANDOFF 336)
+  const handed = (useLocation().state as (Partial<InboxHandoff> & { files?: File[] }) | null) ?? null;
   const tookInbox = useRef(false);
   useEffect(() => {
-    if (!handed?.inbox?.length || tookInbox.current) return;
+    if (tookInbox.current) return;
+    if (handed?.files?.length) { tookInbox.current = true; add(handed.files); return; }
+    const inbox = handed?.inbox;
+    if (!inbox?.length) return;
     tookInbox.current = true;
-    if (handed.book) setBookId(handed.book);
+    if (handed?.book) setBookId(handed.book);
     void (async () => {
-      setStep(`กำลังดึงบิลจากกล่องบิล ${handed.inbox.length} ใบ…`);
+      setStep(`กำลังดึงบิลจากกล่องบิล ${inbox.length} ใบ…`);
       const got: Item[] = [];
-      for (const [i, b] of handed.inbox.entries()) {
+      for (const [i, b] of inbox.entries()) {
         try {
           const r = await fetch(`/api/v1/bill-inbox/${b.id}/file`, { credentials: 'same-origin' });
           if (!r.ok) throw new Error(String(r.status));
@@ -78,7 +82,7 @@ export function JournalAiReadPage() {
       setItems((xs) => [...xs, ...got.filter((g) => !xs.some((x) => x.inboxId === g.inboxId))]);
       setStep(null);
     })();
-  }, [handed]);
+  }, [handed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (handed?.credit && book) pickCredit(handed.credit); }, [book?.code]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const noOf = (id: string | null | undefined) => (id ? accts.data?.find((a) => a.id === id)?.account_no ?? '' : '');
@@ -86,7 +90,7 @@ export function JournalAiReadPage() {
   const role = (r: string) => noOf(roles.data?.find((x) => x.role === r)?.account_id);
 
   /** เพิ่มแฟ้ม (เลือกหลายแฟ้ม / ทั้งโฟลเดอร์) — รับเฉพาะรูปและ PDF ไม่เกิน 10 MB · แฟ้มเดิมชื่อและขนาดเท่ากันไม่เพิ่มซ้ำ */
-  const add = (list: FileList | null) => {
+  const add = (list: FileList | File[] | null) => {
     if (!list) return;
     const all = [...list];
     const ok = all.filter((f) => MEDIA.includes(f.type) && f.size <= MAX);

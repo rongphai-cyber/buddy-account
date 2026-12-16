@@ -72,6 +72,7 @@ import { etaxRoutes } from './modules/etax.js';
 import { aiRoutes } from './modules/ai.js';
 import { helpAskRoutes } from './modules/help-ask.js';
 import { companyAskRoutes } from './modules/company-ask.js';
+import { aiDeskRoutes } from './modules/ai-desk.js';
 import { substituteRoutes } from './modules/docs/substitute.js';
 import { securityRoutes } from './modules/security.js';
 import { emailCodeRoutes } from './modules/email-code.js';
@@ -230,6 +231,7 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   aiRoutes(app, db);
   helpAskRoutes(app, db);
   companyAskRoutes(app, db);
+  aiDeskRoutes(app, db);
   substituteRoutes(app, db);
   securityRoutes(app, db);
   emailCodeRoutes(app, db);

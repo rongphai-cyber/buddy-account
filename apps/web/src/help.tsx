@@ -7,11 +7,12 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent as RME } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ASK_QUESTIONS, findHelp, matchAskQuestions, helpScreen, helpTopic, normalizeUserStyle, routeLabel, siblingRoutes, type AskFigure, type HelpTopic } from '@buddy/core';
+import { findHelp, matchAskQuestions, helpScreen, helpTopic, normalizeUserStyle, routeLabel, siblingRoutes, type HelpTopic } from '@buddy/core';
+import { DataAsk } from './ai-ask';
 import { api } from './api';
 import { getLang } from './i18n';
 import { useSession } from './session';
-import { cx, DateText, Money, toastError } from './ui';
+import { cx, toastError } from './ui';
 
 type HelpState = { open: boolean; topic: string | null; path: string; section: 'fixes' | null; n: number };
 let state: HelpState = { open: false, topic: null, path: '', section: null, n: 0 };
@@ -181,9 +182,14 @@ function AskBox({ uid }: { uid: string }) {
         <button type="button" role="tab" aria-selected={mode === 'data'} className={cx(mode === 'data' && 'on')} onClick={() => pick('data')} data-testid="ask-data-tab">ข้อมูลบริษัท</button>
       </div>
       {mode === 'help' ? <HelpAsk uid={uid} toData={(text, id) => { setPending({ text, id }); pick('data'); }} />
-        : <DataAsk uid={uid} pending={pending} done={() => setPending(null)} />}
+        : <DataAskInPanel uid={uid} pending={pending} done={() => setPending(null)} />}
     </section>
   );
+}
+
+function DataAskInPanel(p: { uid: string; pending: { text: string; id: string } | null; done: () => void }) {
+  const follow = useFollow();
+  return <DataAsk {...p} follow={follow} />;
 }
 
 function HelpAsk({ uid, toData }: { uid: string; toData: (text: string, id: string) => void }) {
@@ -235,90 +241,7 @@ function AskAsData({ q, toData }: { q: string; toData: (text: string, id: string
   return <button type="button" className="qa-chip qa-todata" onClick={() => toData(q, m.question.id)} data-testid="ask-to-data">📊 ดูตัวเลขจริงในแท็บ ข้อมูลบริษัท: {m.question.title} ›</button>;
 }
 
-/**
- * ถามข้อมูลบริษัท (แบบ ข · เจ้าของ 15/12/2569): AI ช่วยเข้าใจคำถามเท่านั้น — ตัวเลขคำนวณในโปรแกรมจากรายงานเดิม ด้วยสิทธิ์ของผู้ใช้
- * ยังไม่มีคำถาม = ตัวอย่างคำถามให้กด · ตอบไม่ได้ = คำถามที่ใกล้เคียงให้กด · คำถาม-คำตอบล่าสุดเก็บในแท็บนี้เท่านั้น
- */
-type AskLink = { route: string; label: string };
-type DataAnswer = {
-  ok: boolean; id?: string; title?: string; kind?: 'range' | 'asof' | 'month'; from?: string; to?: string; via?: 'pick' | 'ai' | 'words'; note?: string | null; message?: string; code?: string;
-  figures: AskFigure[]; lists: Array<{ title: string; rows: AskFigure[] }>; links: AskLink[]; suggestions?: Array<{ id: string; title: string; example: string }>;
-  periods?: Array<{ id: string; label: string; example: string }>;
-};
-type DA = { q: string; r: DataAnswer };
-const daKey = (uid: string) => `buddy.help.data.${uid}`;
-function readDa(uid: string): DA[] { try { return JSON.parse(sessionStorage.getItem(daKey(uid)) ?? '[]') as DA[]; } catch { return []; } }
-const EXAMPLES = ASK_QUESTIONS.slice(0, 8);
-
-function FigValue({ f }: { f: AskFigure }) {
-  if (f.value === null || f.value === '') return <span className="muted">—</span>;
-  if (f.kind === 'money') return <Money v={f.value} />;
-  if (f.kind === 'int') return <span className="num">{Number(f.value).toLocaleString('th-TH')}</span>;
-  if (f.kind === 'pct') return <span className="num">{f.value}%</span>;
-  return <span>{f.value}</span>;
-}
-function Figs({ rows }: { rows: AskFigure[] }) {
-  return <dl className="qa-figs">{rows.map((f, i) => <div key={i} className={cx(f.warn && 'warn')}><dt>{f.label}</dt><dd>{f.kind === 'text' && f.value === null ? null : <FigValue f={f} />}</dd></div>)}</dl>;
-}
-function AskPeriod({ r }: { r: DataAnswer }) {
-  if (!r.from || !r.to) return null;
-  if (r.kind === 'asof') return <span className="qa-period">ณ วันที่ <DateText v={r.to} /></span>;
-  return <span className="qa-period"><DateText v={r.from} /> – <DateText v={r.to} /></span>;
-}
-
-function DataAsk({ uid, pending, done }: { uid: string; pending: { text: string; id: string } | null; done: () => void }) {
-  const follow = useFollow();
-  const [items, setItems] = useState<DA[]>(() => readDa(uid));
-  const [q, setQ] = useState('');
-  const [busy, setBusy] = useState(false);
-  const list = useRef<HTMLDivElement>(null);
-  useEffect(() => { try { sessionStorage.setItem(daKey(uid), JSON.stringify(items.slice(-QA_MAX))); } catch { /* ไม่มีที่เก็บ */ } }, [items, uid]);
-  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }); }, [items.length, busy]);
-  const send = async (text: string, questionId?: string) => {
-    const question = text.trim();
-    if ((!questionId && question.length < 2) || busy) return;
-    setBusy(true);
-    try {
-      const r = await api.post<DataAnswer>('/api/v1/company-ask', questionId ? { question_id: questionId, question } : { question });
-      setItems((x) => [...x, { q: question, r }].slice(-QA_MAX));
-      if (!questionId) setQ('');
-    } catch (e) {
-      setItems((x) => [...x, { q: question, r: { ok: false, message: (e as Error).message, figures: [], lists: [], links: [] } }].slice(-QA_MAX));
-    } finally { setBusy(false); }
-  };
-  // คำถามที่ส่งมาจากแท็บวิธีใช้
-  useEffect(() => { if (pending) { done(); void send(pending.text, pending.id); } }, [pending]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const chip = (x: { id: string; example: string }) => <button key={x.id} type="button" className="qa-chip" onClick={() => void send(x.example, x.id)} disabled={busy}>{x.example}</button>;
-  return (
-    <div data-testid="ask-data">
-      <div className="help-qa" ref={list} aria-live="polite">
-        {!items.length && !busy && <div className="qa-start">
-          <div className="muted small">ถามตัวเลขของบริษัทที่เปิดอยู่ เช่น</div>
-          <div className="qa-chips">{EXAMPLES.map(chip)}</div>
-        </div>}
-        {items.map((x, i) => <div key={i} className={cx('qa', !x.r.ok && 'off')}>
-          <div className="qa-q">{x.q}</div>
-          {x.r.ok ? <>
-            <div className="qa-head"><b>{x.r.title}</b> <AskPeriod r={x.r} /></div>
-            <Figs rows={x.r.figures} />
-            {x.r.lists.map((l, j) => <div key={j} className="qa-list"><div className="qa-list-title">{l.title}</div><Figs rows={l.rows} /></div>)}
-          </> : <div className="qa-a">{x.r.message}</div>}
-          {!!x.r.suggestions?.length && <div className="qa-chips">{x.r.suggestions.map(chip)}</div>}
-          {!!x.r.note && <div className="qa-note muted small">{x.r.note}</div>}
-          {!!x.r.periods?.length && <div className="qa-chips qa-periods"><span className="muted small">ดูช่วงอื่น:</span>{x.r.periods.map((p) => <button key={p.label} type="button" className="qa-chip" onClick={() => void send(p.example, p.id)} disabled={busy}>{p.label}</button>)}</div>}
-          {x.r.links.length > 0 && <div className="qa-links">{x.r.links.map((l) => <a key={l.route} href={l.route} onClick={follow(l.route)}>{l.label} ›</a>)}</div>}
-        </div>)}
-        {busy && <div className="qa busy">กำลังคำนวณจากรายงาน…</div>}
-      </div>
-      <div className="help-ask-row">
-        <input value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} placeholder="ถามข้อมูลบริษัท เช่น เดือนนี้คีย์ขายไปกี่ใบ"
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.stopPropagation(); void send(q); } }} aria-label="คำถามข้อมูลบริษัท" data-testid="ask-data-input" />
-        <button type="button" className="primary" onClick={() => void send(q)} disabled={busy || q.trim().length < 2}>ถาม</button>
-      </div>
-      <div className="help-ask-note muted small">AI ช่วยเข้าใจคำถามเท่านั้น · ตัวเลขคำนวณในโปรแกรมตามสิทธิ์ของคุณ ไม่ส่งข้อมูลบัญชีให้ AI</div>
-    </div>
-  );
-}
+// ถามข้อมูลบริษัท (DataAsk) อยู่ใน ai-ask.tsx — ใช้ร่วมกับหน้า ผู้ช่วยงานบัญชี (AI) /ai/desk (HANDOFF 336)
 
 // ⓘ คำอธิบาย (InfoTip / HintLine / useHintsOn) อยู่ใน ui.tsx — ใช้ได้ทุกช่อง (Field) โดยไม่วนกัน
 export { HintLine, InfoTip, useHintsOn } from './ui';

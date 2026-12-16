@@ -36,6 +36,7 @@ export * from './work-year.js';
 export * from './range-presets.js';
 export * from './journal-import.js';
 export * from './ai-journal.js';
+export * from './ai-excel-journal.js';
 export * from './account-hints.js';
 export * from './prior-year-import.js';
 export * from './import-mapping.js';

@@ -141,7 +141,7 @@ describe('ผู้ช่วยข้อมูลบริษัท (แบบ �
 
   it('ทุกคำถามสำเร็จรูปตอบได้ (รายงาน/ขอบเขตถูกต้อง)', async () => {
     await as('asa.admin', 'passAsk1234', S.coA);
-    for (const q of ASK_QUESTIONS) {
+    for (const q of ASK_QUESTIONS.filter((x) => !x.entity)) {
       const r = await ask({ question_id: q.id, from: '2026-11-01', to: '2026-11-30' });
       expect(r.status, `${q.id} ${r.raw}`).toBe(200);
       expect(r.body.ok, `${q.id} ${r.raw}`).toBe(true);
@@ -156,6 +156,103 @@ describe('ผู้ช่วยข้อมูลบริษัท (แบบ �
     expect(String(none.body.note), JSON.stringify(none.body)).toMatch(/ช่วงนี้ยังไม่มีรายการ/);
     expect(none.body.periods.map((p: { label: string }) => p.label)).toContain('ปีนี้');
     expect(none.body.links.map((l: { label: string }) => l.label).join('|')).toMatch(/แยกตามสินค้า/);
+  });
+
+  it('HANDOFF 336 ถามเจาะรายตัว: ลูกค้า/สินค้า/เอกสาร · ถามต่อจากเรื่องที่คุย · พบหลายรายให้เลือก · AI ไม่เห็นรหัส/ตัวเลข', async () => {
+    await as('asa.admin', 'passAsk1234', S.coA);
+    const cus = (await sql<{ id: string }>`SELECT id FROM md_customer WHERE code = 'CSECRETA'`.execute(database.raw)).rows[0]!.id;
+    S.cusA = cus;
+    reply = { question_id: 'customer_sales', from: '2026-01-01', to: '2026-12-31', as_of: '', entity: 'ห้างลูกค้าลับ' };
+    const a1 = await ask({ question: 'ยอดขายให้ห้างลูกค้าลับ ปีนี้' });
+    expect(a1.body, a1.raw).toMatchObject({ ok: true, id: 'customer_sales', via: 'ai', entity: { type: 'customer', id: cus, code: 'CSECRETA' } });
+    expect(a1.body.figures.map((f: { value: string }) => f.value)).toEqual(['1051.00', '2', '1051.00']);   // บริการไม่มีต้นทุน = กำไรขั้นต้นเท่ายอดขาย
+    expect(a1.body.links[0].route).toContain('customer_from=CSECRETA');
+    // ถามต่อ "เขา" = รายเดิม (ส่งให้ AI แค่ว่ากำลังคุยเรื่องลูกค้ารายหนึ่ง)
+    reply = { question_id: 'customer_items', from: '', to: '', as_of: '', entity: '' };
+    const a2 = await ask({ question: 'ขายอะไรให้เขาบ้าง', context: { customer_id: cus }, prev: 'ยอดขายให้ห้างลูกค้าลับ ปีนี้' });
+    expect(a2.body, a2.raw).toMatchObject({ ok: true, id: 'customer_items', from: '2026-01-01', entity: { id: cus } });
+    expect(a2.body.lists[0].rows[0].label).toMatch(/บริการ A/);
+    const last = JSON.stringify(sent.at(-1)!.messages);
+    expect(last).toContain('กำลังคุยเรื่อง: ลูกค้ารายหนึ่ง');
+    expect(last).toContain('คำถามก่อนหน้า: ยอดขายให้ห้างลูกค้าลับ ปีนี้');
+    for (const secret of ['CSECRETA', cus, '1051', 'ความลับ']) expect(last.includes(secret), secret).toBe(false);
+    // กดคำถามสำเร็จรูป + เรื่องที่คุยอยู่ (ไม่เรียก AI)
+    const n0 = sent.length;
+    const a3 = await ask({ question_id: 'customer_profit', question: 'กำไรขั้นต้นจากลูกค้า', context: { customer_id: cus } });
+    expect(a3.body, a3.raw).toMatchObject({ ok: true, id: 'customer_profit' });
+    expect(a3.body.figures[2].value).toBe('1051.00');
+    const a4 = await ask({ question_id: 'customer_ar', question: 'ค้างชำระ ณ 30/11/2569', context: { customer_id: cus } });
+    expect(a4.body, a4.raw).toMatchObject({ ok: true, id: 'customer_ar', to: '2026-11-30' });
+    expect(a4.body.figures[1].value).toBe('2');
+    expect(a4.body.lists[0].rows[0].link).toMatch(/^\/sa\/invoices\//);
+    expect(sent.length).toBe(n0);
+    // ไม่ระบุตัวตนและไม่มีเรื่องที่คุย = บอกให้พิมพ์ชื่อ/รหัส
+    const need = await ask({ question_id: 'customer_sales', question: 'ยอดขายให้ลูกค้า (ชื่อหรือรหัส) ปีนี้' });
+    expect(need.body).toMatchObject({ ok: false, code: 'NEED_ENTITY' });
+    // พบหลายราย = ให้เลือก แล้วส่งรายที่เลือกกลับมา
+    expect((await call('POST', '/api/v1/customers', { code: 'CSECRETA2', name: 'ห้างลูกค้าลับ สาขาสอง', tax_id: tid(9) })).status).toBe(200);
+    reply = { question_id: 'customer_sales', from: '2026-01-01', to: '2026-12-31', as_of: '', entity: 'ห้างลูกค้าลับ' };
+    const pick = await ask({ question: 'ยอดขายให้ห้างลูกค้าลับ ปีนี้' });
+    expect(pick.body).toMatchObject({ ok: false, code: 'PICK_ENTITY' });
+    expect(pick.body.choices.map((c: { code: string }) => c.code)).toEqual(['CSECRETA', 'CSECRETA2']);
+    const chosen = await ask({ question_id: 'customer_sales', question: 'ยอดขายให้ห้างลูกค้าลับ ปีนี้', from: '2026-01-01', to: '2026-12-31', entity_type: 'customer', entity_id: pick.body.choices[1].id });
+    expect(chosen.body).toMatchObject({ ok: true, entity: { code: 'CSECRETA2' } });
+    expect(chosen.body.figures[0].value).toBe('0.00');
+    // สินค้า: ชื่อ · รหัสที่พิมพ์ (โปรแกรมค้นเอง ไม่ส่ง AI)
+    reply = { question_id: 'item_sales', from: '2026-01-01', to: '2026-12-31', as_of: '', entity: 'บริการ A' };
+    const it1 = await ask({ question: 'บริการ A ขายได้เท่าไร ปีนี้' });
+    expect(it1.body, it1.raw).toMatchObject({ ok: true, id: 'item_sales', entity: { type: 'item', code: '11-SERV-000001' } });
+    expect(it1.body.figures[0].value).toBe('1051.00');
+    expect(it1.body.lists[0].rows[0].label).toMatch(/CSECRETA/);
+    reply = { question_id: 'item_info', from: '', to: '', as_of: '', entity: '[ตัวเลข]' };
+    const it2 = await ask({ question: 'ค้นหาสินค้า 11-SERV-000001 ราคาและคงเหลือ' });
+    expect(it2.body, it2.raw).toMatchObject({ ok: true, id: 'item_info', entity: { code: '11-SERV-000001' } });
+    expect(JSON.stringify(sent.at(-1)!.messages).includes('11-SERV-000001')).toBe(false);
+    // ค้นเอกสารด้วยเลขที่ → คลิกเปิดเอกสาร
+    const j = (await call('GET', '/api/v1/gl/journals?source=other&limit=1')).body.rows[0] as { source_doc_no: string; source_header_id: string };
+    reply = { question_id: 'find_doc', from: '', to: '', as_of: '', entity: '[ตัวเลข]' };
+    const f = await ask({ question: `หาเอกสาร ${j.source_doc_no}` });
+    expect(f.body, f.raw).toMatchObject({ ok: true, id: 'find_doc' });
+    expect(f.body.figures[0].value).toBe('1');
+    expect(f.body.lists[0].rows[0].link).toContain(j.source_header_id);
+  });
+
+  it('HANDOFF 336 ระยะ 2: AI ร่างใบสำคัญจาก Excel — ส่งเฉพาะแถวที่แนบ+ผัง · ตรวจบัญชี/ดุล · แบบฟอร์มเดิมไม่เรียก AI · ไม่บันทึกเอง', async () => {
+    await as('asa.admin', 'passAsk1234', S.coA);
+    const acc = (await call('GET', '/api/v1/gl/accounts')).body as Array<{ account_no: string; account_group: string; is_control: boolean; status: string }>;
+    const post = acc.filter((x) => !x.is_control && x.status === 'A');
+    const cash = post.find((x) => x.account_group === '1')!.account_no, exp = post.find((x) => x.account_group === '5')!.account_no;
+    const csv = (rows: string[]) => ({ file_name: 'ค่าใช้จ่าย.csv', data: Buffer.from(rows.join('\r\n'), 'utf8').toString('base64') });
+    const file = csv(['วันที่,รายการ,จำนวนเงิน', '01/12/2569,ค่าน้ำมัน ร้านลับมาก,500', '02/12/2569,ค่าทางด่วน,60', 'รวม,,560']);
+    const before = (await sql<{ n: number }>`SELECT count(*)::int AS n FROM gl_journal WHERE company_id = ${S.coA}`.execute(database.raw)).rows[0]!.n;
+    reply = { vouchers: [
+      { rows: '2', date: '2026-12-01', ref: '', description: 'ค่าน้ำมัน', note: '', lines: [{ account: exp, description: 'น้ำมัน', debit: '500', credit: '' }, { account: cash, description: '', debit: '', credit: '500.00' }] },
+      { rows: '3', date: '2026-12-02', ref: '', description: 'ทางด่วน', note: 'ไม่แน่ใจบัญชี', lines: [{ account: 'ZZZ-99', description: '', debit: '60', credit: '' }, { account: cash, description: '', debit: '', credit: '60' }] },
+    ], skipped: [{ rows: '4', reason: 'แถวยอดรวม' }], notes: '' };
+    const n0 = sent.length;
+    const r = await call('POST', '/api/v1/ai/excel-journal', { ...file, book: 'JV', first_group: 1 });
+    expect(r.status, r.raw).toBe(200);
+    expect(r.body).toMatchObject({ template: false, ok: true, next_offset: null, total_rows: 4, read_to: 4 });
+    expect(r.body.vouchers[0]).toMatchObject({ group: '1', debit: '500.00', credit: '500.00', problems: [] });
+    expect(r.body.vouchers[1].problems.join(' ')).toMatch(/ZZZ-99 ไม่มีในผัง/);
+    expect(r.body.rows[0]).toMatchObject({ book: 'JV', group: '1', date: '01/12/2569', account: exp, debit: '500.00' });
+    expect(r.body.usage.cost_usd).toBeTruthy();
+    expect(sent.length).toBe(n0 + 1);
+    const msg = JSON.stringify(sent.at(-1)!.messages);
+    for (const keep of ['ค่าน้ำมัน ร้านลับมาก', `${exp} `, '2| 01/12/2569']) expect(msg.includes(keep), keep).toBe(true);
+    for (const secret of ['1051', 'CSECRETA', 'ห้างลูกค้าลับ', 'ความลับ']) expect(msg.includes(secret), secret).toBe(false);
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM gl_journal WHERE company_id = ${S.coA}`.execute(database.raw)).rows[0]!.n).toBe(before);
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_ai_usage WHERE purpose = 'EXCEL' AND company_id = ${S.coA}`.execute(database.raw)).rows[0]!.n).toBe(1);
+    // แฟ้มตรงแบบฟอร์มนำเข้าใบสำคัญ = ไม่เรียก AI
+    const tpl = csv(['สมุด,เลขที่กลุ่ม,วันที่,เลขที่บัญชี,เดบิต,เครดิต', `JV,1,01/12/2569,${exp},10,`, `JV,1,01/12/2569,${cash},,10`]);
+    const t = await call('POST', '/api/v1/ai/excel-journal', { ...tpl, book: 'JV' });
+    expect(t.body, t.raw).toMatchObject({ template: true, vouchers: 1 });
+    expect(sent.length).toBe(n0 + 1);
+    // ไม่มีสิทธิ์เพิ่มใบสำคัญ = ห้าม
+    await as('asa.admin', 'passAsk1234', S.coA);
+    expect((await call('POST', '/api/v1/users', { username: 'asa.viewer', display_name: 'ดูอย่างเดียว', password: 'viewer1234', companies: [S.coA], check_rights: true })).status).toBe(200);
+    await as('asa.viewer', 'viewer1234', S.coA);
+    expect((await call('POST', '/api/v1/ai/excel-journal', { ...file, book: 'JV' })).status).toBe(403);
   });
 
   it('ตัวเลขตามสิทธิ์ของผู้ใช้: ไม่มีสิทธิ์รายงาน = ตอบว่าไม่มีสิทธิ์ (ไม่ใช่ error)', async () => {
@@ -181,5 +278,19 @@ describe('ผู้ช่วยข้อมูลบริษัท (แบบ �
     expect(r.body.figures[0].value).toBe('2');   // ของบริษัท B เอง: พ.ย. 1 ใบ (อีกใบยกเลิก) + ต.ค. 1 ใบ
     expect(sent.length).toBe(n);
     expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_ai_usage WHERE company_id = ${coB}`.execute(database.raw)).rows[0]!.n).toBe(0);
+    // HANDOFF 336: ลูกค้าของบริษัทอื่น (ส่ง id มาเอง / เรื่องที่คุย) = ไม่พบ ไม่บอกชื่อ
+    const x = await ask({ question_id: 'customer_sales', question: 'ยอดขาย', entity_type: 'customer', entity_id: S.cusA, context: { customer_id: S.cusA } });
+    expect(x.body).toMatchObject({ ok: false, code: 'NEED_ENTITY' });
+    expect(x.raw.includes('CSECRETA')).toBe(false);
+    const y = await ask({ question: 'ยอดขายให้ CSECRETA ปีนี้' });
+    expect(y.raw.includes('ห้างลูกค้าลับ A')).toBe(false);
+    // ไม่มี AI (คำสำคัญ): ถามเจาะรายตัว แล้วถามต่อด้วยสรรพนาม = รายเดิม
+    const w1 = await ask({ question: 'ยอดขายให้ห้างลูกค้าลับ B ปีนี้' });
+    expect(w1.body, w1.raw).toMatchObject({ ok: true, id: 'customer_sales', via: 'words', entity: { code: 'CSECRETB' } });
+    const w2 = await ask({ question: 'ขายอะไรให้เขาบ้าง', context: { customer_id: w1.body.entity.id } });
+    expect(w2.body, w2.raw).toMatchObject({ ok: true, id: 'customer_items', via: 'words', entity: { code: 'CSECRETB' } });
+    const w3 = await ask({ question: 'แล้วกำไรล่ะ', context: { customer_id: w1.body.entity.id } });
+    expect(w3.body, w3.raw).toMatchObject({ ok: true, id: 'customer_profit', entity: { code: 'CSECRETB' } });
+    expect(sent.length).toBe(n);
   });
 });

@@ -6,14 +6,16 @@
  * - ตัวเลขคำนวณใน server จากรายงานเดิมของโปรแกรม ด้วยสิทธิ์ของผู้ใช้คนนั้น — ไม่ส่งข้อมูลบัญชีให้ AI
  * - AI ใช้ไม่ได้ (ยังไม่ตั้ง / ครบเพดาน / ขัดข้อง) = จับคำถามด้วยคำสำคัญ (matchAskQuestions) + อ่านช่วงวันที่เอง (askPeriod)
  */
-import { addDays, addMonths, endOfMonth } from '../date.js';
+import { addDays, addMonths, endOfMonth, formatDate, type YearSystem } from '../date.js';
 import { d, ZERO } from '../money.js';
 import type { ReportResult, ReportRow } from '../reports.js';
 import { grams } from './ask.js';
 
 /** range = ช่วงวันที่ · asof = ณ วันที่ · month = เดือนภาษี */
-export type AskKind = 'range' | 'asof' | 'month';
-export interface AskQuestion { id: string; title: string; kind: AskKind; /** คำสำคัญสำหรับจับคำถามเมื่อไม่ใช้ AI */ keys: string; /** ตัวอย่างคำถาม */ example: string }
+export type AskKind = 'range' | 'asof' | 'month' | 'any';
+/** คำถามที่ต้องระบุตัวตน (HANDOFF 336): ลูกค้า ผู้จำหน่าย สินค้า หรือคำค้นเอกสาร */
+export type AskEntity = 'customer' | 'supplier' | 'item' | 'doc';
+export interface AskQuestion { id: string; title: string; kind: AskKind; /** คำสำคัญสำหรับจับคำถามเมื่อไม่ใช้ AI */ keys: string; /** ตัวอย่างคำถาม */ example: string; entity?: AskEntity }
 
 /** คำถามสำเร็จรูป (ลำดับ = ลำดับที่แสดงเป็นตัวอย่าง) */
 export const ASK_QUESTIONS: AskQuestion[] = [
@@ -34,6 +36,16 @@ export const ASK_QUESTIONS: AskQuestion[] = [
   { id: 'vat', title: 'ภาษีขาย ภาษีซื้อ และภาษีที่ต้องชำระ', kind: 'month', keys: 'ภาษีมูลค่าเพิ่ม vat แวต ภาษีขาย ภาษีซื้อ ภพ30 ภ.พ.30 ภาษีที่ต้องชำระ ภาษีที่ต้องจ่าย ต้องจ่ายภาษี ยื่นภาษี', example: 'VAT เดือนที่แล้วต้องจ่ายเท่าไร' },
   { id: 'low_stock', title: 'สินค้าต่ำกว่าจุดสั่งซื้อ', kind: 'asof', keys: 'สินค้าใกล้หมด ต่ำกว่าจุดสั่งซื้อ ต้องสั่งซื้อ สต็อกน้อย สินค้าหมด ของใกล้หมด', example: 'สินค้าไหนใกล้หมด' },
   { id: 'cheques', title: 'เช็ครับในมือ และเช็คจ่ายยังไม่ผ่าน', kind: 'asof', keys: 'เช็ค เช็ครับ เช็คจ่าย เช็คในมือ เช็คยังไม่ผ่าน', example: 'มีเช็ครับในมือเท่าไร' },
+  // ถามเจาะรายตัว (HANDOFF 336 · ผู้ช่วยงานบัญชี ระยะ 1): ไม่ระบุช่วง = ปีบัญชีนี้ถึงวันนี้ · ตัวตนหาด้วยทะเบียนของโปรแกรม (AI ไม่เห็นข้อมูล)
+  { id: 'customer_sales', title: 'ยอดขายให้ลูกค้า', kind: 'range', entity: 'customer', keys: 'ขายให้ ยอดขายของลูกค้า ลูกค้าซื้อไป ลูกค้าซื้อเท่าไร ยอดขายลูกค้า', example: 'ยอดขายให้ลูกค้า (ชื่อหรือรหัส) ปีนี้' },
+  { id: 'customer_items', title: 'สินค้าที่ขายให้ลูกค้า', kind: 'range', entity: 'customer', keys: 'ขายอะไรให้ ลูกค้าซื้ออะไร สินค้าที่ลูกค้าซื้อ ซื้ออะไรไปบ้าง', example: 'ขายอะไรให้ลูกค้า (ชื่อหรือรหัส) บ้าง' },
+  { id: 'customer_profit', title: 'กำไรขั้นต้นจากลูกค้า', kind: 'range', entity: 'customer', keys: 'กำไรจากลูกค้า ขายลูกค้ากำไร กำไรขั้นต้นลูกค้า ต้นทุนขายลูกค้า มีกำไร', example: 'ขายให้ลูกค้า (ชื่อหรือรหัส) กำไรเท่าไร' },
+  { id: 'customer_ar', title: 'ยอดค้างชำระของลูกค้า', kind: 'asof', entity: 'customer', keys: 'ลูกค้าค้างชำระ ค้างชำระ บิลค้าง ยังไม่จ่ายเรา ลูกค้าติดเงิน', example: 'ลูกค้า (ชื่อหรือรหัส) ค้างชำระเท่าไร' },
+  { id: 'supplier_purchases', title: 'ยอดซื้อจากผู้จำหน่าย', kind: 'range', entity: 'supplier', keys: 'ซื้อจาก ยอดซื้อจาก ซื้อร้าน ซื้อกับ ซัพพลายเออร์', example: 'ปีนี้ซื้อจากผู้จำหน่าย (ชื่อหรือรหัส) เท่าไร' },
+  { id: 'supplier_ap', title: 'ยอดค้างจ่ายผู้จำหน่าย', kind: 'asof', entity: 'supplier', keys: 'ค้างจ่าย ค้างจ่ายร้าน ติดเงินร้าน ต้องจ่ายให้ หนี้ผู้จำหน่าย', example: 'ค้างจ่ายผู้จำหน่าย (ชื่อหรือรหัส) เท่าไร' },
+  { id: 'item_sales', title: 'ยอดขายของสินค้า', kind: 'range', entity: 'item', keys: 'สินค้านี้ขายได้ ขายได้กี่ชิ้น ใครซื้อสินค้า ยอดขายสินค้า ขายสินค้า', example: 'สินค้า (ชื่อหรือรหัส) ขายได้เท่าไร' },
+  { id: 'item_info', title: 'ราคาและคงเหลือของสินค้า', kind: 'asof', entity: 'item', keys: 'ราคาสินค้า ราคาขาย คงเหลือ สต็อก มีของ เหลือกี่ ค้นหาสินค้า หาสินค้า', example: 'ค้นหาสินค้า (ชื่อหรือรหัส) ราคาและคงเหลือ' },
+  { id: 'find_doc', title: 'ค้นหาเอกสาร', kind: 'any', entity: 'doc', keys: 'ค้นหาเอกสาร หาเอกสาร เลขที่ หาบิล หาใบกำกับ หาใบสำคัญ เอกสารเลขที่', example: 'ค้นหาเอกสาร (เลขที่หรือชื่อคู่ค้า)' },
 ];
 const BY_ID = new Map(ASK_QUESTIONS.map((q) => [q.id, q]));
 export const askQuestion = (id: string | null | undefined): AskQuestion | null => (id ? BY_ID.get(id) ?? null : null);
@@ -135,6 +147,7 @@ export function readAskPeriod(text: string, today: string, fy: FiscalYear | null
 /** ช่วงวันที่ที่ใช้จริงตามชนิดคำถาม — ไม่ระบุ: ช่วง = ต้นเดือนถึงวันนี้ · ณ วันที่ = วันนี้ · เดือนภาษี = เดือนนี้ */
 export function askRangeFor(kind: AskKind, r: AskRange | null, today: string): AskRange {
   const monthStart = `${today.slice(0, 7)}-01`;
+  if (kind === 'any') return r ?? { from: '', to: '' };   // ค้นหาเอกสาร: ไม่ระบุ = ทุกวันที่
   if (kind === 'asof') { const to = r ? r.to : today; return { from: to, to }; }
   if (kind === 'month') { const from = r ? `${r.to.slice(0, 7)}-01` : monthStart; return { from, to: endOfMonth(from) }; }
   if (!r) return { from: monthStart, to: today };
@@ -149,7 +162,7 @@ export function askRangeFor(kind: AskKind, r: AskRange | null, today: string): A
  * ข้อความที่ส่ง = ชื่อคำถาม + ช่วง (เซิร์ฟเวอร์อ่านช่วงจากข้อความ ไม่เรียก AI)
  */
 export function askOtherPeriods(q: AskQuestion, current: AskRange, today: string, fy: FiscalYear | null): Array<{ id: string; label: string; example: string }> {
-  if (q.kind === 'asof') return [];
+  if (q.kind === 'asof' || q.kind === 'any') return [];
   const words = q.kind === 'month' ? ['เดือนนี้', 'เดือนที่แล้ว'] : ['เดือนนี้', 'เดือนที่แล้ว', 'ปีนี้', 'ปีที่แล้ว'];
   const out: Array<{ id: string; label: string; example: string }> = [];
   for (const w of words) {
@@ -169,6 +182,8 @@ export const ASK_SYSTEM = [
   '2. วันที่ตอบเป็น ปปปป-ดด-วว แบบ ค.ศ. เสมอ (ปี พ.ศ. ลบ 543) · ไม่ระบุช่วงเวลา = from/to/as_of เป็น "" (โปรแกรมใช้ค่าเริ่มต้นเอง)',
   '3. "ปีนี้/ปีที่แล้ว" = ปีบัญชีที่ให้มา · "เดือนนี้" = ต้นเดือนถึงวันนี้ · คำถาม ณ วันที่ (ยอดคงค้าง ยอดคงเหลือ) ใช้ as_of · คำถามช่วงเวลาใช้ from/to',
   '4. ข้อความ [ตัวเลข] [อีเมล] คือข้อมูลที่โปรแกรมลบออกก่อนส่งมา — ไม่ต้องเดา',
+  '5. entity = ชื่อหรือรหัสลูกค้า ผู้จำหน่าย สินค้า หรือคำที่ใช้ค้นเอกสาร ตามที่ผู้ใช้พิมพ์ (คัดลอกคำเดิม ไม่แปล ไม่เติมคำว่า ลูกค้า/บริษัท ที่ผู้ใช้ไม่ได้พิมพ์) · คำถามที่ไม่ต้องระบุตัวตน หรือผู้ใช้หมายถึงรายที่กำลังคุยอยู่ (เขา รายนี้ ลูกค้าคนนี้ สินค้านี้) = ""',
+  '6. "คำถามก่อนหน้า" ให้มาเพื่อเข้าใจคำถามต่อเนื่อง เช่น ก่อนหน้าถามยอดขายของลูกค้า แล้วถาม "แล้วกำไรล่ะ" = กำไรขั้นต้นจากลูกค้ารายเดิม (entity "")',
 ].join('\n');
 export const ASK_SCHEMA = {
   type: 'object',
@@ -177,35 +192,77 @@ export const ASK_SCHEMA = {
     from: { type: 'string', description: 'วันเริ่ม ปปปป-ดด-วว (ค.ศ.) หรือ ""' },
     to: { type: 'string', description: 'วันสิ้นสุด ปปปป-ดด-วว (ค.ศ.) หรือ ""' },
     as_of: { type: 'string', description: 'ณ วันที่ ปปปป-ดด-วว (ค.ศ.) หรือ ""' },
+    entity: { type: 'string', description: 'ชื่อ/รหัส/คำค้น ตามที่ผู้ใช้พิมพ์ หรือ ""' },
   },
-  required: ['question_id', 'from', 'to', 'as_of'],
+  required: ['question_id', 'from', 'to', 'as_of', 'entity'],
   additionalProperties: false,
 } as const;
 /** ข้อความที่ส่งให้ AI — คำถาม (ลบข้อมูลแล้ว) วันนี้ ปีบัญชี และรายการคำถามสำเร็จรูป · ไม่มีข้อมูลบริษัท */
-export function askPrompt(question: string, today: string, fy: FiscalYear | null): string {
+export interface AskTalk {
+  /** ชนิดของตัวตนที่กำลังคุยอยู่ (ไม่ส่งชื่อ/รหัสให้ AI) */
+  topics?: AskEntity[];
+  /** คำถามก่อนหน้า (ลบข้อมูลแล้ว) */
+  prev?: string | null;
+}
+const ENTITY_TH: Record<AskEntity, string> = { customer: 'ลูกค้ารายหนึ่ง', supplier: 'ผู้จำหน่ายรายหนึ่ง', item: 'สินค้าตัวหนึ่ง', doc: 'เอกสาร' };
+const KIND_TH = (k: AskKind) => (k === 'asof' ? 'ณ วันที่' : k === 'month' ? 'เดือนภาษี (from/to = ทั้งเดือน)' : k === 'any' ? 'ช่วงวันที่ถ้าผู้ใช้ระบุ' : 'ช่วงวันที่');
+export function askPrompt(question: string, today: string, fy: FiscalYear | null, talk: AskTalk = {}): string {
+  const topics = (talk.topics ?? []).filter((t) => t !== 'doc');
   return [
     `วันนี้: ${today}`,
     `ปีบัญชีปัจจุบัน: ${fy ? `${fy.start} ถึง ${fy.end}` : 'ไม่ทราบ (ใช้ปีปฏิทิน)'}`,
     'คำถามสำเร็จรูป (รหัส: ความหมาย · ชนิดช่วงวันที่):',
-    ...ASK_QUESTIONS.map((q) => `- ${q.id}: ${q.title} · ${q.kind === 'asof' ? 'ณ วันที่' : q.kind === 'month' ? 'เดือนภาษี (from/to = ทั้งเดือน)' : 'ช่วงวันที่'} · เช่น "${q.example}"`),
+    ...ASK_QUESTIONS.map((q) => `- ${q.id}: ${q.title} · ${KIND_TH(q.kind)}${q.entity ? ` · ต้องระบุ${q.entity === 'doc' ? 'คำค้น' : ENTITY_TH[q.entity].replace('รายหนึ่ง', '').replace('ตัวหนึ่ง', '')}` : ''} · เช่น "${q.example}"`),
     '',
+    ...(topics.length ? [`กำลังคุยเรื่อง: ${topics.map((t) => ENTITY_TH[t]).join(' และ ')} (โปรแกรมจำไว้แล้ว)`] : []),
+    ...(talk.prev ? [`คำถามก่อนหน้า: ${talk.prev}`] : []),
     `คำถามของผู้ใช้: ${question}`,
   ].join('\n');
 }
 /** ผลจาก AI → คำถาม + ช่วงวันที่ (ตรวจรูปแบบวันที่ · ผิด = ใช้ค่าที่อ่านเอง) */
-export function askFromAi(out: unknown, text: string, today: string, fy: FiscalYear | null): { question: AskQuestion | null; range: AskRange | null } {
-  const o = (out ?? {}) as { question_id?: unknown; from?: unknown; to?: unknown; as_of?: unknown };
+export function askFromAi(out: unknown, text: string, today: string, fy: FiscalYear | null): { question: AskQuestion | null; range: AskRange | null; entity: string | null } {
+  const o = (out ?? {}) as { question_id?: unknown; from?: unknown; to?: unknown; as_of?: unknown; entity?: unknown };
   const question = typeof o.question_id === 'string' ? askQuestion(o.question_id) : null;
-  if (!question) return { question: null, range: null };
+  if (!question) return { question: null, range: null, entity: null };
+  const ent = typeof o.entity === 'string' ? o.entity.replace(/\[(ตัวเลข|อีเมล)\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+  const entity = question.entity && ent.length >= 2 ? ent : null;
   const own = readAskPeriod(text, today, fy);
-  if (question.kind === 'asof') return { question, range: isIsoDate(o.as_of) ? { from: o.as_of, to: o.as_of } : isIsoDate(o.to) ? { from: o.to, to: o.to } : own };
-  if (isIsoDate(o.from) && isIsoDate(o.to) && o.from <= o.to) return { question, range: { from: o.from, to: o.to } };
-  return { question, range: own };
+  if (question.kind === 'asof') return { question, entity, range: isIsoDate(o.as_of) ? { from: o.as_of, to: o.as_of } : isIsoDate(o.to) ? { from: o.to, to: o.to } : own };
+  if (isIsoDate(o.from) && isIsoDate(o.to) && o.from <= o.to) return { question, entity, range: { from: o.from, to: o.to } };
+  return { question, entity, range: own };
 }
+
+/* ------------------------------------------------------------------ ตัวตนในคำถาม (ไม่ใช้ AI) */
+/** รหัส/เลขที่ที่พิมพ์มา (มีตัวเลข) เช่น IV6912001 C-0012 A100 — โปรแกรมค้นเอง (ถูกลบออกก่อนส่ง AI) */
+export function askCodeTokens(text: string): string[] {
+  const out = new Set<string>();
+  // รหัสมีขีด/ทับ (11-SERV-000001 C-0012) · ตัวอักษรปนตัวเลข (IV6912001 A100 12AB) · ตัวเลขล้วน 5 หลักขึ้นไป — ไม่รวมวันที่ 1/3/2569
+  for (const m of text.normalize('NFC').matchAll(/[A-Za-z0-9]+(?:[-/][A-Za-z0-9]+)+|[A-Za-z]+\d[A-Za-z0-9]*|\d+[A-Za-z][A-Za-z0-9]*|\b\d{5,}\b/g)) {
+    const t = m[0];
+    if (t.length >= 3 && /\d/.test(t) && !/^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}$/.test(t)) out.add(t);
+  }
+  return [...out].slice(0, 5);
+}
+/** คำที่ไม่ใช่ชื่อ (ตัดออกเมื่อหาชื่อจากคำถามเอง) */
+const NOT_NAME = new RegExp(['ลูกค้า', 'ผู้จำหน่าย', 'ซัพพลายเออร์', 'สินค้า', 'ยอดขายให้', 'ยอดขาย', 'ยอดซื้อจาก', 'ยอดซื้อ', 'ขายอะไรให้', 'ขายให้', 'ขายได้', 'ซื้อจาก', 'ซื้ออะไร', 'ซื้อไป',
+  'กำไรขั้นต้น', 'กำไร', 'ต้นทุน', 'ค้างชำระ', 'ค้างจ่าย', 'ค้นหา', 'หาเอกสาร', 'เอกสาร', 'เลขที่', 'ราคาขาย', 'ราคา', 'คงเหลือ', 'สต็อก', 'รายนี้', 'คนนี้', 'ตัวนี้', 'แล้วล่ะ', 'ทั้งหมด', 'รายการ', 'ขอดู', 'ช่วยหา']
+  .sort((x, y) => y.length - x.length).join('|'), 'g');
+/** ชื่อ/คำค้นจากคำถาม (ไม่ใช้ AI): ตัดคำบอกช่วงเวลา คำถาม และวันที่ — สั้นกว่า 2 ตัว = null */
+export function askEntityText(text: string): string | null {
+  const t = stripPeriodWords(text.normalize('NFC'))
+    .replace(/\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b/g, ' ').replace(/(?:ปี|พ\.ศ\.|ค\.ศ\.)\s*\d{4}/g, ' ')
+    .replace(/มกรา\S*|กุมภา\S*|มีนา\S*|เมษา\S*|พฤษภา\S*|มิถุนา\S*|กรกฎา\S*|สิงหา\S*|กันยา\S*|ตุลา\S*|พฤศจิกา\S*|ธันวา\S*/g, ' ')
+    .replace(NOT_NAME, ' ').replace(/[?？!,:;()"'“”]/g, ' ')
+    .replace(/(บ้าง|เท่าไร|เท่าไหร่|ล่ะ|ครับ|ค่ะ|คะ|หน่อย|ไหม|มั้ย)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  // สรรพนาม/รายเดิม = หมายถึงเรื่องที่กำลังคุย (ไม่ใช่ชื่อ)
+  if (TOPIC_WORDS.test(t)) return null;
+  return t.length >= 2 ? t.slice(0, 80) : null;
+}
+const TOPIC_WORDS = /^(?:แล้ว\s*)?(?:เขา|เค้า|เธอ|มัน|ท่าน|รายนี้|รายเดิม|คนนี้|คนเดิม|ตัวนี้|ตัวเดิม|ร้านนี้|บริษัทนี้|อันนี้|แล้ว)?$/;
 
 /* ------------------------------------------------------------------ คำตอบ (ตัวเลขจากรายงานของโปรแกรม) */
 export type AskValueKind = 'money' | 'int' | 'pct' | 'text';
-export interface AskFigure { label: string; value: string | null; kind: AskValueKind; /** ตัวเลขที่ควรสังเกต (ติดลบ/เกินกำหนด) */ warn?: boolean }
+export interface AskFigure { label: string; value: string | null; kind: AskValueKind; /** ตัวเลขที่ควรสังเกต (ติดลบ/เกินกำหนด) */ warn?: boolean; /** เปิดเอกสาร/หน้าจอ (คลิกที่ชื่อ) */ link?: string }
 export interface AskList { title: string; rows: AskFigure[] }
 export interface AskAnswer { figures: AskFigure[]; lists: AskList[]; note?: string }
 
@@ -291,5 +348,65 @@ export function answerFromList(title: string, r: Pick<ReportResult, 'rows' | 'co
   return {
     title, count: rows.length, total: mKey ? reportTotal(r, mKey) ?? (sum(rows.map((x) => (x.c[mKey] === null || x.c[mKey] === undefined ? null : String(x.c[mKey])))).toFixed(2)) : null,
     rows: rows.slice(0, 5).map((x) => fig(textCols.map((c) => String(x.c[c] ?? '')).filter(Boolean).join(' '), mKey && x.c[mKey] != null ? String(x.c[mKey]) : null, mKey ? 'money' : 'text')),
+  };
+}
+
+/* ------------------------------------------------------------------ ถามเจาะรายตัว (HANDOFF 336) */
+const str = (v: unknown) => (v === null || v === undefined || v === '' ? null : String(v));
+/** แถวข้อมูลของสรุปยอดขาย/ซื้อ (7.6 / 8.2) เรียงตามยอดมากไปน้อย */
+const byNet = (r: Pick<ReportResult, 'rows'>) => reportItemRows(r).sort((x, y) => d(str(y.c.net) ?? 0).cmp(d(str(x.c.net) ?? 0)));
+const docsOf = (r: Pick<ReportResult, 'rows'>) => reportItemRows(r).reduce((n, x) => n + Number(x.c.docs ?? 0), 0);
+const qtyText = (v: unknown) => { const q = str(v); return q === null ? '' : ` · จำนวน ${d(q).toDecimalPlaces(4).toString()}`; };
+
+/** ยอดขาย/ซื้อของคู่ค้ารายเดียว — สรุปยอดตามเดือน (7.6/8.2 by=month กรองรหัส) */
+export function answerPartyTotals(r: Pick<ReportResult, 'rows'>, sales: boolean): AskAnswer {
+  const months = reportItemRows(r);
+  const gp = reportTotal(r, 'gp');
+  return {
+    figures: [fig(sales ? 'ยอดขาย (ก่อน VAT หักลดหนี้แล้ว)' : 'ยอดซื้อ (ก่อน VAT หักส่งคืนแล้ว)', reportTotal(r, 'net') ?? '0.00'), fig(sales ? 'จำนวนเอกสารขาย' : 'จำนวนเอกสารซื้อ', String(docsOf(r)), 'int'),
+      ...(sales ? [fig('กำไรขั้นต้น', gp ?? '0.00', 'money', neg(gp))] : [])],
+    lists: months.length > 1 ? [{ title: 'แยกตามเดือน', rows: months.slice(-12).map((x) => fig(String(x.c.code ?? ''), str(x.c.net))) }] : [],
+  };
+}
+/** สินค้าที่ขายให้ลูกค้า — สรุปยอดขายตามสินค้า (7.6 by=item กรองลูกค้า) 10 อันดับตามยอด */
+export function answerPartyItems(r: Pick<ReportResult, 'rows'>): AskAnswer {
+  const rows = byNet(r);
+  return {
+    figures: [fig('ยอดขายรวม (ก่อน VAT)', reportTotal(r, 'net') ?? '0.00'), fig('จำนวนรายการสินค้า', String(rows.length), 'int')],
+    lists: rows.length ? [{ title: rows.length > 10 ? `สินค้า 10 อันดับแรก (จาก ${rows.length} รายการ)` : 'สินค้าที่ขาย', rows: rows.slice(0, 10).map((x) => fig(`${x.c.code ?? ''} ${x.c.name ?? ''}${qtyText(x.c.qty)}`.trim(), str(x.c.net))) }] : [],
+  };
+}
+/** กำไรขั้นต้นจากลูกค้า (7.6 by=customer) + สินค้าที่ทำกำไรมากสุด (7.6 by=item) */
+export function answerPartyProfit(total: Pick<ReportResult, 'rows'>, items: Pick<ReportResult, 'rows'>): AskAnswer {
+  const gp = reportTotal(total, 'gp'), pct = reportTotal(total, 'pct');
+  const best = reportItemRows(items).sort((x, y) => d(str(y.c.gp) ?? 0).cmp(d(str(x.c.gp) ?? 0)));
+  return {
+    figures: [fig('ยอดขาย (ก่อน VAT)', reportTotal(total, 'net') ?? '0.00'), fig('ต้นทุนขาย', reportTotal(total, 'cost') ?? '0.00'), fig('กำไรขั้นต้น', gp ?? '0.00', 'money', neg(gp)), fig('อัตรากำไรขั้นต้น', pct, 'pct')],
+    lists: best.length ? [{ title: 'สินค้าที่ทำกำไรขั้นต้นมากสุด', rows: best.slice(0, 5).map((x) => fig(`${x.c.code ?? ''} ${x.c.name ?? ''}`.trim(), str(x.c.gp), 'money', neg(str(x.c.gp)))) }] : [],
+    note: 'ต้นทุน = ต้นทุนสินค้าที่ตัดสต๊อก · บริการ/รายการที่ไม่ตัดสต๊อกไม่มีต้นทุน',
+  };
+}
+/** ยอดขายของสินค้า: ยอดรวม จำนวน กำไรขั้นต้น (7.6 by=item กรองสินค้า) + ลูกค้าที่ซื้อมากสุด (7.6 by=customer) */
+export function answerItemSales(item: Pick<ReportResult, 'rows'>, customers: Pick<ReportResult, 'rows'>): AskAnswer {
+  const row = reportItemRows(item)[0];
+  const gp = reportTotal(item, 'gp');
+  const top5 = byNet(customers).slice(0, 5);
+  return {
+    figures: [fig('ยอดขาย (ก่อน VAT)', reportTotal(item, 'net') ?? '0.00'), fig('จำนวนที่ขาย', row ? str(row.c.qty) : '0', 'text'), fig('จำนวนเอกสาร', String(docsOf(item)), 'int'), fig('กำไรขั้นต้น', gp ?? '0.00', 'money', neg(gp))],
+    lists: top5.length ? [{ title: 'ลูกค้าที่ซื้อมากสุด', rows: top5.map((x) => fig(`${x.c.code ?? ''} ${x.c.name ?? ''}`.trim(), str(x.c.net))) }] : [],
+  };
+}
+/** บิลค้างของคู่ค้ารายเดียว (1.A.2 / 2.A.2 แบบละเอียด) — ยอดค้าง จำนวนใบ เกินกำหนด + 8 ใบที่ค้างนานสุด (คลิกเปิดเอกสาร) */
+export function answerOutstanding(r: Pick<ReportResult, 'rows'>, ys: YearSystem): AskAnswer {
+  const bills = reportItemRows(r);
+  const over = bills.filter((x) => Number(x.c.days ?? 0) > 0);
+  const overSum = sum(over.map((x) => str(x.c.out)));
+  const oldest = [...bills].sort((x, y) => String(x.c.due ?? x.c.date ?? '').localeCompare(String(y.c.due ?? y.c.date ?? ''))).slice(0, 8);
+  return {
+    figures: [fig('ยอดค้างรวม', reportTotal(r, 'out') ?? '0.00'), fig('จำนวนบิลที่ค้าง', String(bills.length), 'int'), fig(`เกินกำหนดแล้ว ${over.length} ใบ`, overSum.toFixed(2), 'money', overSum.gt(0))],
+    lists: oldest.length ? [{ title: bills.length > 8 ? `บิลที่ค้างนานสุด 8 ใบ (จาก ${bills.length} ใบ)` : 'บิลที่ค้าง', rows: oldest.map((x) => ({
+      ...fig(`${x.c.no ?? ''} ลงวันที่ ${x.c.date ? formatDate(String(x.c.date).slice(0, 10), ys) : '-'}${Number(x.c.days ?? 0) > 0 ? ` · เกินกำหนด ${x.c.days} วัน` : ''}`, str(x.c.out), 'money', Number(x.c.days ?? 0) > 0),
+      ...(x.link ? { link: x.link } : {}),
+    })) }] : [],
   };
 }

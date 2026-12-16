@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ASK_QUESTIONS, ASK_SCHEMA, ASK_SYSTEM, answerFromDashboard, answerFromList, answerFromRegisters, answerFromVat, askAllZero, askFromAi, askOtherPeriods, askPrompt, askRangeFor, matchAskQuestions, readAskPeriod, scrubAskQuestion, type AskDashboard } from './company-ask.js';
+import { ASK_QUESTIONS, ASK_SCHEMA, ASK_SYSTEM, answerFromDashboard, answerFromList, answerFromRegisters, answerFromVat, askAllZero, askFromAi, askOtherPeriods, askPrompt, askRangeFor, matchAskQuestions, readAskPeriod, scrubAskQuestion, type AskDashboard,
+  answerItemSales, answerOutstanding, answerPartyItems, answerPartyProfit, answerPartyTotals, askCodeTokens, askEntityText } from './company-ask.js';
 import type { ReportResult } from '../reports.js';
 
 const FY = { start: '2026-01-01', end: '2026-12-31' };
@@ -118,5 +119,55 @@ describe('ผู้ช่วยข้อมูลบริษัท (แบบ �
     expect(askAllZero({ figures: [{ label: 'ยอดขาย', value: '0.00', kind: 'money' }, { label: 'ใบ', value: '0', kind: 'int' }], lists: [] })).toBe(true);
     expect(askAllZero({ figures: [{ label: 'ยอดขาย', value: null, kind: 'money' }, { label: 'ใบ', value: '1', kind: 'int' }], lists: [] })).toBe(false);
     expect(askAllZero({ figures: [], lists: [] })).toBe(false);
+  });
+  it('HANDOFF 336 ถามเจาะรายตัว: รหัส/เลขที่ในคำถาม · ชื่อจากคำถาม (ไม่ใช้ AI) · AI ตอบ entity', () => {
+    expect(askCodeTokens('ค้นหาเอกสาร IV6912001 ของ C-0012 วันที่ 1/3/2569')).toEqual(['IV6912001', 'C-0012']);
+    expect(askCodeTokens('ยอดขายให้ร้านสมใจ ปีนี้ 2569 ยอด 1,070.54')).toEqual([]);
+    expect(askCodeTokens('ค้นหาสินค้า 11-SERV-000001 ราคา')).toEqual(['11-SERV-000001']);
+    expect(askEntityText('ยอดขายให้ร้านสมใจ ปีนี้')).toBe('ร้านสมใจ');
+    expect(askEntityText('ลูกค้า บริษัท ทองดี จำกัด ค้างชำระเท่าไร')).toBe('บริษัท ทองดี จำกัด');
+    expect(askEntityText('ขายอะไรให้เขาบ้าง')).toBeNull();   // สรรพนาม = เรื่องที่คุยอยู่
+    expect(askEntityText('แล้วกำไรล่ะ')).toBeNull();
+    expect(askEntityText('ร้านนี้ค้างชำระเท่าไร')).toBeNull();
+    // ไม่มี AI: ถามต่อเรื่องลูกค้า — มีคำถามเจาะรายตัวของลูกค้าในรายการที่จับได้ (server เลือกตามเรื่องที่คุย)
+    for (const [t, id] of [['แล้วกำไรล่ะ', 'customer_profit'], ['ขายอะไรให้เขาบ้าง', 'customer_items'], ['ค้างชำระเท่าไร', 'customer_ar']] as const)
+      expect(matchAskQuestions(t, 8).map((x) => x.question.id), t).toContain(id);
+    expect(askEntityText('สินค้าขายได้เท่าไร เดือนนี้')).toBeNull();
+    const ai = askFromAi({ question_id: 'customer_items', from: '', to: '', as_of: '', entity: 'ร้านสมใจ' }, 'ขายอะไรให้ร้านสมใจ', TODAY, FY);
+    expect(ai.question?.id).toBe('customer_items');
+    expect(ai.entity).toBe('ร้านสมใจ');
+    expect(askFromAi({ question_id: 'customer_profit', from: '', to: '', as_of: '', entity: '' }, 'แล้วกำไรล่ะ', TODAY, FY).entity).toBeNull();
+    expect(askFromAi({ question_id: 'sales', from: '', to: '', as_of: '', entity: 'ร้านสมใจ' }, 'ยอดขาย', TODAY, FY).entity).toBeNull();   // คำถามไม่ต้องมีตัวตน
+    expect(askFromAi({ question_id: 'find_doc', from: '', to: '', as_of: '', entity: '[ตัวเลข]' }, 'หา IV6912001', TODAY, FY).entity).toBeNull();
+    expect(ASK_SCHEMA.required).toContain('entity');
+    const p = askPrompt('แล้วกำไรล่ะ', TODAY, FY, { topics: ['customer'], prev: 'ยอดขายให้ร้านสมใจ ปีนี้' });
+    expect(p).toContain('กำลังคุยเรื่อง: ลูกค้ารายหนึ่ง');
+    expect(p).toContain('คำถามก่อนหน้า: ยอดขายให้ร้านสมใจ ปีนี้');
+    expect(askRangeFor('any', null, TODAY)).toEqual({ from: '', to: '' });
+    expect(askOtherPeriods(ASK_QUESTIONS.find((q) => q.id === 'find_doc')!, { from: '', to: '' }, TODAY, FY)).toEqual([]);
+  });
+  type R = Pick<ReportResult, 'rows'>;
+  it('HANDOFF 336 คำตอบจากรายงานเดิม: ยอดคู่ค้ารายเดือน สินค้าที่ขาย กำไรขั้นต้น ยอดสินค้า บิลค้าง', () => {
+    const month: R = { rows: [{ c: { code: '11/2569', docs: 2, net: '100.00', gp: '30.00' } }, { c: { code: '12/2569', docs: 1, net: '50.00', gp: '-5.00' } }, { t: 'total' as const, c: { net: '150.00', cost: '125.00', gp: '25.00', pct: '16.67' } }] };
+    const t = answerPartyTotals(month, true);
+    expect(t.figures.map((f) => f.value)).toEqual(['150.00', '3', '25.00']);
+    expect(t.lists[0]!.rows.map((r) => r.label)).toEqual(['11/2569', '12/2569']);
+    expect(answerPartyTotals(month, false).figures).toHaveLength(2);
+    const items: R = { rows: [{ c: { code: 'A', name: 'ข้าว', qty: '2', net: '20.00', gp: '5.00' } }, { c: { code: 'B', name: 'น้ำ', qty: '1.5000', net: '80.00', gp: '1.00' } }, { t: 'total' as const, c: { net: '100.00' } }] };
+    const it = answerPartyItems(items);
+    expect(it.figures.map((f) => f.value)).toEqual(['100.00', '2']);
+    expect(it.lists[0]!.rows[0]).toMatchObject({ label: 'B น้ำ · จำนวน 1.5', value: '80.00' });
+    const pr = answerPartyProfit(month, items);
+    expect(pr.figures.map((f) => f.value)).toEqual(['150.00', '125.00', '25.00', '16.67']);
+    expect(pr.lists[0]!.rows[0]!.label).toBe('A ข้าว');
+    const is = answerItemSales(<R>{ rows: [{ c: { code: 'A', name: 'ข้าว', docs: 3, qty: '7', net: '70.00' } }, { t: 'total' as const, c: { net: '70.00', gp: '-1.00' } }] }, <R>{ rows: [{ c: { code: 'C1', name: 'ร้าน ก', net: '10.00' } }, { c: { code: 'C2', name: 'ร้าน ข', net: '60.00' } }] });
+    expect(is.figures.map((f) => f.value)).toEqual(['70.00', '7', '3', '-1.00']);
+    expect(is.figures[3]!.warn).toBe(true);
+    expect(is.lists[0]!.rows[0]!.label).toBe('C2 ร้าน ข');
+    const out = answerOutstanding(<R>{ rows: [{ t: 'group' as const, c: { no: 'C1' } }, { c: { no: 'IV2', date: '2026-12-01', due: '2026-12-31', out: '40.00', days: null }, link: '/sa/invoices/2' },
+      { c: { no: 'IV1', date: '2026-10-01', due: '2026-10-31', out: '60.00', days: 46 }, link: '/sa/invoices/1' }, { t: 'total' as const, c: { out: '100.00' } }] }, 'B');
+    expect(out.figures.map((f) => f.value)).toEqual(['100.00', '2', '60.00']);
+    expect(out.figures[2]).toMatchObject({ label: 'เกินกำหนดแล้ว 1 ใบ', warn: true });
+    expect(out.lists[0]!.rows[0]).toMatchObject({ label: 'IV1 ลงวันที่ 01/10/2569 · เกินกำหนด 46 วัน', value: '60.00', link: '/sa/invoices/1', warn: true });
   });
 });

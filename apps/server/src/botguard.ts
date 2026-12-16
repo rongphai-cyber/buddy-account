@@ -34,7 +34,7 @@ export async function requireHuman(req: FastifyRequest) {
 }
 
 /* ------------------------------------------------------------------ Rate limit */
-export type LimitName = 'login-ip' | 'login-user' | 'totp-ip' | 'signup-ip' | 'password-user' | 'invite-ip' | 'help-user' | 'ask-user';
+export type LimitName = 'login-ip' | 'login-user' | 'totp-ip' | 'signup-ip' | 'password-user' | 'invite-ip' | 'help-user' | 'ask-user' | 'excel-user';
 /** จำนวนครั้งที่ยอม ต่อช่วงเวลา (นาที) — เกินแล้วรอจนครั้งแรกในช่วงพ้นไป */
 export const LIMITS: Record<LimitName, { max: number; minutes: number; what: string }> = {
   'login-ip': { max: 30, minutes: 10, what: 'เข้าระบบจากเครื่องนี้' },
@@ -47,6 +47,8 @@ export const LIMITS: Record<LimitName, { max: number; minutes: number; what: str
   'help-user': { max: 20, minutes: 10, what: 'ถามผู้ช่วย' },
   // ผู้ช่วยข้อมูลบริษัท (แบบ ข · 15/12/2569): AI + เรียกรายงานหลายตัวต่อคำถาม
   'ask-user': { max: 30, minutes: 10, what: 'ถามข้อมูลบริษัท' },
+  // HANDOFF 336: ให้ AI ร่างใบสำคัญจาก Excel (ครั้งละ 60 แถว)
+  'excel-user': { max: 60, minutes: 10, what: 'ให้ AI ร่างใบสำคัญจากแฟ้ม' },
 };
 const hits = new Map<string, number[]>();
 /** ปิดในชุดทดสอบเดิม (เข้าระบบซ้ำจาก IP เดียวหลายร้อยครั้ง) — ชุดทดสอบของข้อนี้เปิดด้วย BUDDY_RATE_LIMIT=on */
