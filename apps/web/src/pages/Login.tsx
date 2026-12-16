@@ -10,8 +10,16 @@ import { LangSwitch } from '../components/LangSwitch';
 import { APP_VERSION } from '../version';
 import { markLanding } from './Hub';
 import { LOGIN_USER_KEY } from './Invite';
+import { idleLength } from '../idle';
 import { loginWithPasskey, passkeyOnDevice, passkeySupported } from '../components/Passkey';
 import { EmailCodeStep, ForgotPassword } from './LoginEmail';
+
+/** หน้าเข้าระบบบอกเหตุที่ออกจากระบบเอง: จำนวนนาที (หน้าจอออกเอง) หรือ "1" (เซิร์ฟเวอร์ปิด session) */
+function idleNote(idle: string) {
+  const m = Number(idle);
+  if (m > 1) return `ออกจากระบบอัตโนมัติแล้ว เพราะไม่ได้ใช้งานครบ ${idleLength(m)} — เข้าระบบใหม่ได้เลย`;
+  return 'ออกจากระบบอัตโนมัติแล้ว เพราะไม่ได้ใช้งานนานเกินเวลาที่ผู้ดูแลระบบของกิจการตั้งไว้ — เข้าระบบใหม่ได้เลย';
+}
 
 export function LoginPage() {
   const { refresh } = useSession();
@@ -26,6 +34,8 @@ export function LoginPage() {
   const [mailStep, setMailStep] = useState<{ ticket: string; email: string; wait: number } | null>(null);
   const [forgot, setForgot] = useState(false);
   const [lost] = useState(() => { try { const w = sessionStorage.getItem('buddy.lostWork'); sessionStorage.removeItem('buddy.lostWork'); return w; } catch { return null; } });
+  // ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน (16/12/2569): ค่า = จำนวนนาที (หน้าจอออกเอง) หรือ '1' (เซิร์ฟเวอร์ปิด session)
+  const [idle] = useState(() => { try { const w = sessionStorage.getItem('buddy.idle'); sessionStorage.removeItem('buddy.idle'); return w; } catch { return null; } });
   const [replaced] = useState(() => { try { const w = sessionStorage.getItem('buddy.replaced'); sessionStorage.removeItem('buddy.replaced'); return !!w; } catch { return false; } });
   const bot = useTurnstile();
   const go = async () => {
@@ -74,6 +84,7 @@ export function LoginPage() {
       <form className="login-card" onKeyDown={navKey} onSubmit={(e) => { e.preventDefault(); go(); }}>
         <div className="login-brand"><img className="login-logo" src="/brand/buddy-logo-80.png" srcSet="/brand/buddy-logo-160.png 2x" alt="Buddy Account" width={152} height={80} /><span>โปรแกรมบัญชีสำหรับกิจการไทย</span></div>
         {replaced && <p className="bad" role="alert">รหัสผู้ใช้นี้เข้าระบบจากเครื่องอื่นแล้ว (ตั้งไว้ 1 รหัสเข้าได้ทีละ 1 เครื่อง) — ถ้าเป็นคุณ เข้าระบบใหม่ที่เครื่องนี้ได้ เครื่องอื่นจะออกจากระบบแทน · ถ้าไม่ใช่คุณ เปลี่ยนรหัสผ่านทันที</p>}
+        {idle && <p className="bad" role="alert" data-testid="idle-note">{idleNote(idle)}</p>}
         {lost && <p className="bad" role="alert">หมดเวลาเข้าระบบระหว่างคีย์ — {lost} ที่ยังไม่บันทึกไม่ได้เก็บไว้ เข้าระบบแล้วคีย์ใหม่</p>}
         <ErrorBox error={err} />
         {pkFirst && <>{pkButton(true)}<p className="passkey-or"><span>หรือเข้าด้วยรหัสผ่าน</span></p></>}

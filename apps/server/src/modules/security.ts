@@ -10,6 +10,7 @@ import { decryptSecret, encryptSecret } from '../secret.js';
 import { requireDemoForProvider, tenantIsDemo } from './auth.js';
 import { noticeCustomer, publicBase } from './provider.js';
 import { noteLoginFail } from '../alerts.js';
+import { validIdleMinutes } from '@buddy/core';
 
 /**
  * ความปลอดภัยการเข้าระบบ (T0.16) — ใส่รหัสผิด 5 ครั้งล็อก 15 นาที · ไม่บังคับเปลี่ยนรหัสตามรอบ
@@ -235,17 +236,28 @@ export function securityRoutes(app: FastifyInstance, db: Db) {
     return { ...a, tenantId: a.tenantId };
   };
   const tenantSecurity = async (tid: string) => {
-    const t = await db.selectFrom('sys_tenant').select(['require_mfa', 'single_session']).where('id', '=', tid).executeTakeFirstOrThrow();
+    const t = await db.selectFrom('sys_tenant').select(['require_mfa', 'single_session', 'idle_logout_minutes']).where('id', '=', tid).executeTakeFirstOrThrow();
     const u = (await sql<{ users: number; without: number }>`SELECT count(*)::int AS users, count(*) FILTER (WHERE NOT coalesce(s.totp_enabled, false) AND x.signin_method = 'T')::int AS without
         FROM sys_user x LEFT JOIN sys_user_security s ON s.user_id = x.id AND s.deleted_at IS NULL WHERE x.tenant_id = ${tid} AND x.deleted_at IS NULL AND x.status = 'A'`.execute(db)).rows[0]!;
-    return { require_mfa: t.require_mfa, service_requires_mfa: mfaForAll(), single_session: t.single_session, users: u.users, without_mfa: u.without };
+    return { require_mfa: t.require_mfa, service_requires_mfa: mfaForAll(), single_session: t.single_session, idle_logout_minutes: t.idle_logout_minutes, users: u.users, without_mfa: u.without };
   };
   app.get('/api/v1/tenant/security', async (req) => tenantSecurity((await tenantAdmin(req)).tenantId));
   app.put('/api/v1/tenant/security', async (req) => {
     const a = await tenantAdmin(req);
-    const { require_mfa } = parse(z.object({ require_mfa: z.boolean() }), req.body);
-    await db.updateTable('sys_tenant').set({ require_mfa, updated_by: a.userId }).where('id', '=', a.tenantId).execute();
-    await logActivity(db, a, { module: 'SET.SEC', action: require_mfa ? 'TENANT_MFA_ON' : 'TENANT_MFA_OFF', table: 'sys_tenant', rowId: a.tenantId });
+    // ส่งเฉพาะข้อที่เปลี่ยน: บังคับยืนยันตัวตนสองขั้น และ/หรือ ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน (16/12/2569)
+    const b = parse(z.object({
+      require_mfa: z.boolean().optional(),
+      idle_logout_minutes: z.number().int().refine(validIdleMinutes, 'เลือกจำนวนนาทีจากรายการ (15 30 60 120 240 480 หรือ ไม่ออกเอง)').optional(),
+    }), req.body);
+    if (b.require_mfa !== undefined) {
+      await db.updateTable('sys_tenant').set({ require_mfa: b.require_mfa, updated_by: a.userId }).where('id', '=', a.tenantId).execute();
+      await logActivity(db, a, { module: 'SET.SEC', action: b.require_mfa ? 'TENANT_MFA_ON' : 'TENANT_MFA_OFF', table: 'sys_tenant', rowId: a.tenantId });
+    }
+    if (b.idle_logout_minutes !== undefined) {
+      const old = (await db.selectFrom('sys_tenant').select('idle_logout_minutes').where('id', '=', a.tenantId).executeTakeFirstOrThrow()).idle_logout_minutes;
+      await db.updateTable('sys_tenant').set({ idle_logout_minutes: b.idle_logout_minutes, updated_by: a.userId }).where('id', '=', a.tenantId).execute();
+      await logActivity(db, a, { module: 'SET.SEC', action: 'TENANT_IDLE_LOGOUT', table: 'sys_tenant', rowId: a.tenantId, detail: { from: old, to: b.idle_logout_minutes } });
+    }
     return tenantSecurity(a.tenantId);
   });
 

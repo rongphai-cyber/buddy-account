@@ -3,10 +3,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { useSession } from '../../session';
-import { flattenMenu, HUB_APPS, PASSWORD_RULE, TENANT_MODULES, type TenantModuleKey } from '@buddy/core';
+import { flattenMenu, HUB_APPS, IDLE_LOGOUT_CHOICES, IDLE_LOGOUT_DEFAULT, PASSWORD_RULE, TENANT_MODULES, type TenantModuleKey } from '@buddy/core';
 import { Confirm, cx, ErrorBox, Field, Modal, PageHead, PasswordInput, Pill, Tabs, toast, toastError, useHotkeys } from '../../ui';
 import { MasterBar, useRowSelect } from '../../components/MasterBar';
 import { QrCode } from './TwoFactor';
+import { idleLength } from '../../idle';
 
 interface User { id: string; username: string; display_name: string; status: string; approval_level: number; check_rights: boolean; last_login_at: string | null; user_group_id: string | null; group_code: string | null; group_name: string | null; companies: string[]; mfa_enabled?: boolean; email?: string | null; signin_method?: 'T' | 'E'; email_verified?: boolean; locked_until?: string | null; app_access?: TenantModuleKey[] | null; single_session?: boolean; rights_in?: string[]; has_password?: boolean; invite_expires_at?: string | null; tenant_id?: string | null; api_keys?: number }
 type GroupRight = { menu: string; can_read: string; can_add: string; can_edit: string; can_cancel: string; can_delete: string; can_print: string; can_approve: string };
@@ -98,7 +99,7 @@ function groupNeedsLevel(rights: GroupRight[]) {
   const high = rights.some((r) => on(r.can_cancel) || on(r.can_delete) || on(r.can_approve));
   return { pay, high };
 }
-interface TenantSecurity { require_mfa: boolean; service_requires_mfa?: boolean; single_session?: boolean; users: number; without_mfa: number }
+interface TenantSecurity { require_mfa: boolean; service_requires_mfa?: boolean; single_session?: boolean; idle_logout_minutes?: number; users: number; without_mfa: number }
 type InviteLink = { url: string; expires_at: string; hours: number; username: string; display_name: string; reissued?: boolean; emailed_to?: string | null; email_sent?: boolean | null; signin_method?: 'T' | 'E' };
 /** ขั้นหลังตั้งรหัสผ่าน: พนักงานวิธีอีเมลไม่ต้องตั้งแอป (16/12/2569) */
 function afterInvite(m?: 'T' | 'E') { return m === 'E' ? 'ครั้งต่อไปเข้าระบบด้วยรหัสผ่าน + รหัส 6 หลักทางอีเมล' : 'แล้วตั้งยืนยันตัวตนสองขั้นด้วยแอปในมือถือ'; }
@@ -177,6 +178,7 @@ function TenantMfaBox() {
     <fieldset className="box"><legend>ความปลอดภัยการเข้าระบบ</legend>
       <p>✅ <b>ทุกผู้ใช้ต้องตั้งยืนยันตัวตนสองขั้น</b> (แอป Google/Microsoft Authenticator บนมือถือ) — ผู้ที่ยังไม่ตั้ง ({q.data.without_mfa} จาก {q.data.users} คน) จะถูกพาไปหน้าตั้งค่าเมื่อเข้าระบบครั้งถัดไป · มือถือหาย: เปิดผู้ใช้นั้นแล้วกด "ล้างยืนยันตัวตนสองขั้น"</p>
       {q.data.single_session && <p className="small">ลูกค้านี้ตั้งไว้ 1 รหัสเข้าได้ทีละ 1 เครื่อง ทุกผู้ใช้ — เข้าระบบจากเครื่องใหม่ เครื่องเดิมจะออกจากระบบ (ผู้ให้บริการตั้ง)</p>}
+      <IdleLogoutSetting minutes={q.data.idle_logout_minutes ?? IDLE_LOGOUT_DEFAULT} />
     </fieldset>
   );
   return (
@@ -184,12 +186,42 @@ function TenantMfaBox() {
       <label className="check"><input type="checkbox" checked={q.data.require_mfa} disabled={busy} onChange={(e) => setAsk(e.target.checked)} aria-label="บังคับยืนยันตัวตนสองขั้นทุกผู้ใช้" /> บังคับยืนยันตัวตนสองขั้นทุกผู้ใช้</label>
       <p className="small muted">{q.data.require_mfa ? `เปิดอยู่ — ผู้ใช้ที่ยังไม่ตั้ง (${q.data.without_mfa} จาก ${q.data.users} คน) จะถูกพาไปหน้าตั้งค่าทันทีหลังเข้าระบบ ก่อนใช้งานอื่น` : `ปิดอยู่ — บังคับเฉพาะผู้ดูแลระบบ · ผู้ใช้ที่ยังไม่ตั้ง ${q.data.without_mfa} จาก ${q.data.users} คน`} · ใช้แอป Google/Microsoft Authenticator บนมือถือ</p>
       {q.data.single_session && <p className="small">ลูกค้านี้ตั้งไว้ 1 รหัสเข้าได้ทีละ 1 เครื่อง ทุกผู้ใช้ — เข้าระบบจากเครื่องใหม่ เครื่องเดิมจะออกจากระบบ (ผู้ให้บริการตั้ง)</p>}
+      <IdleLogoutSetting minutes={q.data.idle_logout_minutes ?? IDLE_LOGOUT_DEFAULT} />
       <ErrorBox error={err} />
       {ask !== null && <Modal title={ask ? 'บังคับยืนยันตัวตนสองขั้นทุกผู้ใช้' : 'เลิกบังคับยืนยันตัวตนสองขั้น'} size="confirm" onClose={() => setAsk(null)}
         footer={<><button onClick={() => setAsk(null)}>ยกเลิก</button><button className="primary" autoFocus disabled={busy} onClick={() => save(ask)}>{busy ? 'กำลังบันทึก…' : 'ยืนยัน'}</button></>}>
         <p>{ask ? `ผู้ใช้ทุกคนของกิจการต้องตั้งยืนยันตัวตนสองขั้น — ผู้ที่ยังไม่ตั้ง (${q.data.without_mfa} คน) และ session ที่เปิดอยู่ จะถูกพาไปหน้าตั้งค่าทันทีในการใช้งานครั้งถัดไป · ถ้าคุณเองยังไม่ตั้ง ต้องตั้งก่อนใช้งานต่อ` : 'ผู้ใช้ทั่วไปจะเลือกเปิด/ปิดยืนยันตัวตนสองขั้นเองได้ · ผู้ดูแลระบบยังบังคับเหมือนเดิม'}</p>
       </Modal>}
     </fieldset>
+  );
+}
+
+/**
+ * ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน (เจ้าของ 16/12/2569) — ผู้ดูแลระบบของลูกค้าเลือก ใช้กับทุกผู้ใช้ของกิจการ
+ * เปลี่ยนแล้วมีผลกับ session ที่เปิดอยู่ทันที (เซิร์ฟเวอร์อ่านทุกคำขอ · หน้าจออ่านเมื่อโหลดข้อมูลผู้ใช้ใหม่ ภายใน 1 นาที)
+ */
+function IdleLogoutSetting({ minutes }: { minutes: number }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<unknown>(null);
+  const save = async (m: number) => {
+    setBusy(true); setErr(null);
+    try {
+      await api.put('/api/v1/tenant/security', { idle_logout_minutes: m });
+      toast(m ? `ตั้งแล้ว: ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน ${idleLength(m)}` : 'ตั้งแล้ว: ไม่ออกจากระบบเอง (ใช้ได้ครบ 12 ชั่วโมงหลังเข้าระบบ)');
+      qc.invalidateQueries({ queryKey: ['tenant-security'] }); qc.invalidateQueries({ queryKey: ['me'] });
+    } catch (e) { setErr(e); } finally { setBusy(false); }
+  };
+  return (
+    <div className="idle-setting">
+      <Field label="ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน">
+        <select value={minutes} disabled={busy} onChange={(e) => void save(Number(e.target.value))} data-testid="idle-minutes" aria-label="ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน">
+          {IDLE_LOGOUT_CHOICES.map((m) => <option key={m} value={m}>{m ? idleLength(m) : 'ไม่ออกเอง'}{m === IDLE_LOGOUT_DEFAULT ? ' (ค่าเริ่มต้น)' : ''}</option>)}
+        </select>
+      </Field>
+      <p className="small muted">ใช้กับทุกผู้ใช้ของกิจการ — ไม่ได้ขยับเมาส์ กดแป้น หรือแตะจอครบเวลานี้ ระบบเตือนก่อน 1 นาที แล้วออกจากระบบเอง (กันคนอื่นใช้รหัสที่เครื่องที่ลืมออก) · เครื่องที่ปิดฝาหรือปิดเบราว์เซอร์ค้างไว้ก็ออกเช่นกัน · ไม่ออกเอง = ใช้ได้ครบ 12 ชั่วโมงหลังเข้าระบบ</p>
+      <ErrorBox error={err} />
+    </div>
   );
 }
 

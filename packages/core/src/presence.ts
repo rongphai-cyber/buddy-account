@@ -74,3 +74,24 @@ export function agoText(from: When, now: When = Date.now()): string {
   const h = Math.floor(min / 60), m = min % 60;
   return m ? `${h} ชม. ${m} นาทีที่แล้ว` : `${h} ชม.ที่แล้ว`;
 }
+
+/**
+ * ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน (เจ้าของ 16/12/2569 "พนักงานลืมปิด หรือ logout โปรแกรม จะมีผลอย่างไร ... มีวิธีจัดการอย่างไร" → "ทำต่อเลย")
+ * ผู้ดูแลระบบของลูกค้าเลือกจำนวนนาที (sys_tenant.idle_logout_minutes · 0 = ไม่ออกเอง ใช้ได้ครบ 12 ชม. ตามเดิม)
+ * "ใช้งาน" = ขยับเมาส์ คลิก กดแป้น แตะจอ เลื่อนหน้า ในแท็บใดแท็บหนึ่งของ Buddy — ตัวจับเวลาแจ้งทุก 60 วินาทีเฉย ๆ ไม่นับ
+ */
+export const IDLE_LOGOUT_DEFAULT = 60;
+export const IDLE_LOGOUT_CHOICES = [15, 30, 60, 120, 240, 480, 0] as const;
+/** เตือนก่อนออก 60 วินาที (กดใช้งานต่อ/ขยับเมาส์ = นับใหม่) */
+export const IDLE_WARN_SECONDS = 60;
+/** เซิร์ฟเวอร์ปิด session เมื่อเกินเวลาที่ตั้ง + 2 นาที (เผื่อรอบแจ้งของหน้าจอ) — กันเครื่องที่ปิดฝา/ปิดเบราว์เซอร์ค้างไว้ */
+export const IDLE_SERVER_GRACE_SECONDS = 120;
+export const validIdleMinutes = (m: number) => (IDLE_LOGOUT_CHOICES as readonly number[]).includes(m);
+/** หน้าจอ: ok = ใช้งานอยู่ · warn = ขึ้นเตือน (เหลือ ≤ 60 วินาที) · out = ออกจากระบบ · minutes 0 = ไม่ออกเอง */
+export function idleState(lastActive: When, now: When, minutes: number): { state: 'ok' | 'warn' | 'out'; secondsLeft: number } {
+  if (!minutes || minutes <= 0) return { state: 'ok', secondsLeft: Infinity };
+  const left = Math.ceil((minutes * 60_000 - (ms(now) - ms(lastActive))) / 1000);
+  if (!Number.isFinite(left)) return { state: 'ok', secondsLeft: Infinity };
+  if (left <= 0) return { state: 'out', secondsLeft: 0 };
+  return { state: left <= IDLE_WARN_SECONDS ? 'warn' : 'ok', secondsLeft: left };
+}

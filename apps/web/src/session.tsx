@@ -22,6 +22,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const w = dirtyWords(); if (w.length) { try { sessionStorage.setItem('buddy.lostWork', w.join(', ')); } catch { /* ไม่มีที่เก็บ */ } }
       // 1 รหัส 1 เครื่อง (HANDOFF 156): เครื่องนี้ถูกแทนด้วยการเข้าระบบจากเครื่องอื่น — หน้าเข้าระบบบอกเหตุ
       if ((ev as CustomEvent<{ code?: string }>).detail?.code === 'SESSION_REPLACED') { try { sessionStorage.setItem('buddy.replaced', '1'); } catch { /* ไม่มีที่เก็บ */ } }
+      // ไม่ได้ใช้งานนานเกินเวลาที่ผู้ดูแลตั้ง (เซิร์ฟเวอร์ปิด session — เช่น เครื่องปิดฝาค้างไว้) — หน้าเข้าระบบบอกเหตุ
+      if ((ev as CustomEvent<{ code?: string }>).detail?.code === 'SESSION_IDLE') { try { sessionStorage.setItem('buddy.idle', '1'); } catch { /* ไม่มีที่เก็บ */ } }
       qc.setQueryData(['me'], null);
     };
     window.addEventListener('buddy:unauthorized', h);

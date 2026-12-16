@@ -10,7 +10,7 @@ import { logActivity } from '../audit.js';
 import { rateLimit, requireHuman, turnstileSiteKey } from '../botguard.js';
 import type { Config } from '../config.js';
 import { loadApiKey } from './apikeys.js';
-import { hubOnly, isDefaultUserStyle, normalizeAppAccess, passwordProblem, normalizeUiTheme, normalizeUserStyle, tenantBlockedMessage } from '@buddy/core';
+import { hubOnly, IDLE_LOGOUT_DEFAULT, IDLE_SERVER_GRACE_SECONDS, isDefaultUserStyle, normalizeAppAccess, passwordProblem, normalizeUiTheme, normalizeUserStyle, tenantBlockedMessage } from '@buddy/core';
 import { mfaForAll, clearFails, finishSecondStep, lockedError, lockedUntil, markPasswordChanged, registerFail, secOf, startSecondStep } from './security.js';
 import { noteLoginFail } from '../alerts.js';
 import { ensureStandardGroups } from '../standard-groups.js';
@@ -29,7 +29,11 @@ export async function loadSession(db: Db, token: string | undefined): Promise<Au
     .leftJoin('sys_tenant as t', 't.id', 'u.tenant_id')
     .leftJoin('sys_user_security as sec', (j) => j.onRef('sec.user_id', '=', 'u.id').on('sec.deleted_at', 'is', null))
     .select(['sec.totp_enabled', 's.id', 's.user_id', 's.current_company_id', 's.current_branch_id', 's.work_date', 'u.username', 'u.display_name', 'u.status', 'u.tenant_id', 'u.approval_level', 'u.check_rights', 'u.user_group_id', 'u.app_access', 'u.signin_method',
-      'g.code as group_code', 'g.tenant_id as group_tenant_id', 't.status as tenant_status', 't.expires_on as tenant_expires', 't.require_mfa as tenant_require_mfa'])
+      'g.code as group_code', 'g.tenant_id as group_tenant_id', 't.status as tenant_status', 't.expires_on as tenant_expires', 't.require_mfa as tenant_require_mfa',
+      sql<number>`coalesce(t.idle_logout_minutes, ${IDLE_LOGOUT_DEFAULT})`.as('idle_minutes'),
+      // ไม่ได้ใช้งานเกินเวลาที่ผู้ดูแลตั้ง + 2 นาที (16/12/2569) — นับจากการใช้งานจริงล่าสุด (เข้าระบบ/เมาส์/แป้นพิมพ์) ไม่ใช่ตัวจับเวลาของหน้าจอ
+      // (session ที่เปิดก่อนรุ่นนี้ยังไม่มี last_active_at — ใช้เวลาแจ้งล่าสุดแทน ไม่ให้ถูกออกทันทีหลังขึ้นรุ่น · หมดอายุ 12 ชม. ตามเดิม)
+      sql<boolean>`(coalesce(t.idle_logout_minutes, ${IDLE_LOGOUT_DEFAULT}) > 0 AND coalesce(s.last_active_at, s.last_seen_at, s.created_at) < now() - (coalesce(t.idle_logout_minutes, ${IDLE_LOGOUT_DEFAULT}) * 60 + ${IDLE_SERVER_GRACE_SECONDS}) * interval '1 second')`.as('idle_expired')])
     .where('s.token_hash', '=', sha(token))
     .where('s.ended_at', 'is', null)
     .where('s.expires_at', '>', sql<string>`now()`)
@@ -37,6 +41,11 @@ export async function loadSession(db: Db, token: string | undefined): Promise<Au
     .executeTakeFirst();
   if (!row || row.status !== 'A') return undefined;
   if (row.tenant_id && !tenantActive(row.tenant_status, row.tenant_expires)) return undefined;
+  // เครื่องที่เปิดค้างไว้ (ลืมออก ปิดฝา ปิดเบราว์เซอร์) — ปิด session ที่นี่ แม้หน้าจอไม่ได้สั่งออกเอง · IDLE = หน้าเข้าระบบบอกเหตุ
+  if (row.idle_expired) {
+    await db.updateTable('sys_session').set({ ended_at: sql`now()` as never, end_reason: SESSION_IDLE }).where('id', '=', row.id).where('ended_at', 'is', null).execute();
+    return undefined;
+  }
   // กลุ่ม ADMIN นับเฉพาะกลุ่มของ tenant เดียวกับผู้ใช้ (กันการผูกกลุ่มข้าม tenant)
   const isAdmin = row.group_code === ADMIN_GROUP && (row.group_tenant_id ?? null) === (row.tenant_id ?? null);
   const a: AuthContext = {
@@ -46,6 +55,7 @@ export async function loadSession(db: Db, token: string | undefined): Promise<Au
     approvalLevel: row.approval_level, checkRights: row.check_rights, groupId: row.user_group_id, apps: normalizeAppAccess(row.app_access),
     // ยังไม่ตั้ง 2FA: ทุกผู้ใช้ (HANDOFF 184 · ชุดทดสอบปิดได้) · ผู้ใช้ของลูกค้าที่ตั้งบังคับทุกผู้ใช้ — อ่านทุกคำขอ session เดิมจึงถูกบังคับตั้งแต่คำขอถัดไป
     tenantRequireMfa: !!row.tenant_id && !!row.tenant_require_mfa,
+    idleMinutes: Number(row.idle_minutes),
     // พนักงานที่ผู้ดูแลตั้งให้เข้าด้วยรหัสทางอีเมล (16/12/2569) ไม่ต้องตั้ง Authenticator · ผู้ดูแลระบบต้องตั้งเสมอ
     emailSignin: row.signin_method === 'E' && !isAdmin,
     mfaSetupRequired: !row.totp_enabled && !(row.signin_method === 'E' && !isAdmin) && (mfaForAll() || (!!row.tenant_id && !!row.tenant_require_mfa)),
@@ -107,6 +117,8 @@ export async function newSession(db: Db, cfg: Config, userId: string, req: Fasti
     current_branch_id: last?.current_branch_id ?? null, work_date: workDate ?? null,
     // HANDOFF 214: เพิ่งเข้าระบบ = ใช้งานอยู่ (หน้าจอแจ้งเมนูเมื่อเปิดหน้าแรก)
     last_seen_at: sql`now()` as never,
+    // เพิ่งเข้าระบบ = ใช้งานจริง (ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน นับจากตอนนี้)
+    last_active_at: sql`now()` as never,
   }).returning('id').executeTakeFirstOrThrow();
   // 1 รหัสเข้าได้ทีละ 1 เครื่อง (HANDOFF 156): ลูกค้าเปิดทุกผู้ใช้ หรือผู้ใช้นี้เปิดเอง → เครื่องอื่นที่เปิดค้างอยู่ออกจากระบบ (REPLACED = บอกเหตุที่เครื่องเดิม)
   if (await singleSession(db, userId)) {
@@ -118,6 +130,8 @@ export async function newSession(db: Db, cfg: Config, userId: string, req: Fasti
 }
 
 export const SESSION_REPLACED = 'REPLACED';
+/** ออกจากระบบอัตโนมัติเพราะไม่ได้ใช้งานครบเวลาที่ผู้ดูแลระบบของลูกค้าตั้ง (16/12/2569) */
+export const SESSION_IDLE = 'IDLE';
 /** ผู้ใช้นี้ถูกจำกัด 1 เครื่อง: ค่าของลูกค้า (ผู้ให้บริการตั้ง) หรือค่าของผู้ใช้ — ผู้ใช้เข้มกว่าได้ ผ่อนค่าของลูกค้าไม่ได้ */
 async function singleSession(db: Db, userId: string) {
   const r = await db.selectFrom('sys_user as u').leftJoin('sys_tenant as t', 't.id', 'u.tenant_id').select(['u.single_session as own', 't.single_session as tenant']).where('u.id', '=', userId).executeTakeFirst();
@@ -125,7 +139,8 @@ async function singleSession(db: Db, userId: string) {
 }
 /** cookie ของ session ที่ถูกแทนด้วยการเข้าระบบจากเครื่องอื่น → ข้อความชัดเจนแทน "กรุณาเข้าสู่ระบบ" */
 async function replacedError(db: Db, token: string) {
-  const r = await db.selectFrom('sys_session').select('id').where('token_hash', '=', sha(token)).where('end_reason', '=', SESSION_REPLACED).where('deleted_at', 'is', null).executeTakeFirst();
+  const r = await db.selectFrom('sys_session').select(['id', 'end_reason']).where('token_hash', '=', sha(token)).where('end_reason', 'in', [SESSION_REPLACED, SESSION_IDLE]).where('deleted_at', 'is', null).executeTakeFirst();
+  if (r?.end_reason === SESSION_IDLE) return new AppError(401, 'SESSION_IDLE', 'ออกจากระบบอัตโนมัติแล้ว เพราะไม่ได้ใช้งานนานเกินเวลาที่ผู้ดูแลระบบของกิจการตั้งไว้ — เข้าระบบใหม่ได้เลย');
   return r ? new AppError(401, 'SESSION_REPLACED', 'รหัสผู้ใช้นี้เข้าระบบจากเครื่องอื่นแล้ว (ตั้งไว้ 1 รหัสเข้าได้ทีละ 1 เครื่อง) — ถ้าเป็นคุณ เข้าระบบใหม่ที่เครื่องนี้ได้ เครื่องอื่นจะออกจากระบบแทน · ถ้าไม่ใช่คุณ เปลี่ยนรหัสผ่านทันที') : null;
 }
 
@@ -268,6 +283,8 @@ export function authRoutes(app: FastifyInstance, db: Db, cfg: Config) {
     const tenantOff = a.isPlatform ? [] : company ? await companyTenantOff(db, company.id) : await tenantOffMenus(db, a.tenantId);
     return {
       user: { id: a.userId, username: a.username, display_name: a.displayName, is_admin: a.isAdmin, is_platform: a.isPlatform, tenant_id: a.tenantId, approval_level: a.approvalLevel, check_rights: a.checkRights, mfa_setup_required: !!a.mfaSetupRequired,
+        // ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งานครบกี่นาที (0 = ไม่ออกเอง · กุญแจ API ไม่มี session = 0)
+        idle_logout_minutes: a.apiKeyId ? 0 : a.idleMinutes ?? IDLE_LOGOUT_DEFAULT,
         // โปรแกรมที่เปิดได้ (null = ทุกโปรแกรมของลูกค้า) · hub_only = ไม่มีสิทธิ์ Buddy → หน้าจอพาไปหน้าเปิดโปรแกรม
         apps: a.apps ?? null, hub_only: hubOnly(a.apps, a.isAdmin) },
       company, branch, branches, companies, work_date: a.workDate,

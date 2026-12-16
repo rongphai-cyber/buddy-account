@@ -68,6 +68,8 @@ export const api = {
 /* ---------------------------------------------------------------- ชนิดข้อมูลที่ใช้บ่อย */
 export interface Me {
   user: { id: string; username: string; display_name: string; is_admin: boolean; is_platform: boolean; tenant_id: string | null; approval_level: number; check_rights: boolean; mfa_setup_required?: boolean;
+    /** ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งานครบกี่นาที (0 = ไม่ออกเอง · ผู้ดูแลระบบของลูกค้าตั้ง) */
+    idle_logout_minutes?: number;
     /** โปรแกรมที่เปิดได้ (null = ทุกโปรแกรมของลูกค้า) · hub_only = ไม่มีสิทธิ์ Buddy → เห็นเฉพาะหน้าเปิดโปรแกรม */
     apps?: string[] | null; hub_only?: boolean };
   company: { id: string; code: string; name_th: string; name_en: string | null; year_system: 'B' | 'C' } | null;

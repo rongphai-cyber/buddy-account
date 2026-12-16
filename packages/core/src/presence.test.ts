@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agoText, deviceKind, IDLE_MINUTES, ONLINE_MINUTES, PLATFORM_MENUS, presenceMenu, presenceMenuInfo, presenceState, PROVIDER_ROUTES, providerOnly } from './index.js';
+import { agoText, deviceKind, IDLE_LOGOUT_CHOICES, IDLE_LOGOUT_DEFAULT, IDLE_MINUTES, idleState, validIdleMinutes, ONLINE_MINUTES, PLATFORM_MENUS, presenceMenu, presenceMenuInfo, presenceState, PROVIDER_ROUTES, providerOnly } from './index.js';
 
 describe('who is online (HANDOFF 214)', () => {
   it('route → menu code only: ids, query strings and hashes never come back', () => {
@@ -62,5 +62,20 @@ describe('who is online (HANDOFF 214)', () => {
     expect(PLATFORM_MENUS.has('PV.ONLINE')).toBe(true);
     expect(providerOnly(presenceMenu('/provider/online')!)).toBe(true);
     expect(PROVIDER_ROUTES).toContain('/provider/online');
+  });
+  it('auto sign-out when idle: warn in the last minute, sign out at the set minutes, 0 = never', () => {
+    const now = Date.parse('2026-12-16T10:00:00Z');
+    const ago = (sec: number) => now - sec * 1000;
+    expect(IDLE_LOGOUT_DEFAULT).toBe(60);
+    expect(validIdleMinutes(60) && validIdleMinutes(0) && validIdleMinutes(480)).toBe(true);
+    expect(validIdleMinutes(7) || validIdleMinutes(-1) || validIdleMinutes(1000)).toBe(false);
+    expect(IDLE_LOGOUT_CHOICES).toContain(IDLE_LOGOUT_DEFAULT);
+    expect(idleState(ago(10), now, 60)).toEqual({ state: 'ok', secondsLeft: 3590 });
+    expect(idleState(ago(59 * 60 - 1), now, 60).state).toBe('ok');
+    expect(idleState(ago(59 * 60), now, 60)).toEqual({ state: 'warn', secondsLeft: 60 });
+    expect(idleState(ago(60 * 60 - 5), now, 60)).toEqual({ state: 'warn', secondsLeft: 5 });
+    expect(idleState(ago(60 * 60), now, 60)).toEqual({ state: 'out', secondsLeft: 0 });
+    expect(idleState(ago(15 * 60 + 30), now, 15).state).toBe('out');
+    expect(idleState(ago(999 * 60), now, 0).state).toBe('ok');
   });
 });

@@ -24,11 +24,15 @@ export function onlineRoutes(app: FastifyInstance, db: Db) {
     const a = requireAuth(req);
     // กุญแจ API ไม่มี session (ระบบอื่นเรียก ไม่ใช่คนใช้หน้าจอ)
     if (a.apiKeyId || !a.sessionId) return { ok: true };
-    const b = parse(z.object({ path: z.string().max(2000) }), req.body);
+    // active = ผู้ใช้ขยับเมาส์/กดแป้น/แตะจอ ตั้งแต่แจ้งครั้งก่อน (ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน · 16/12/2569) — แจ้งตามรอบเฉย ๆ ไม่นับ
+    const b = parse(z.object({ path: z.string().max(2000), active: z.boolean().optional() }), req.body);
     const menu = presenceMenu(b.path);
-    await sql`UPDATE sys_session SET last_seen_at = now(), current_menu = ${menu}
+    const active = !!b.active;
+    await sql`UPDATE sys_session SET last_seen_at = now(), current_menu = ${menu},
+        last_active_at = CASE WHEN ${active}::boolean THEN now() ELSE last_active_at END
       WHERE id = ${a.sessionId} AND ended_at IS NULL AND deleted_at IS NULL
-        AND (current_menu IS DISTINCT FROM ${menu}::varchar OR last_seen_at IS NULL OR last_seen_at < now() - ${PRESENCE_MIN_WRITE_SECONDS}::int * interval '1 second')`.execute(db);
+        AND (current_menu IS DISTINCT FROM ${menu}::varchar OR last_seen_at IS NULL OR last_seen_at < now() - ${PRESENCE_MIN_WRITE_SECONDS}::int * interval '1 second'
+          OR (${active}::boolean AND (last_active_at IS NULL OR last_active_at < now() - ${PRESENCE_MIN_WRITE_SECONDS}::int * interval '1 second')))`.execute(db);
     return { ok: true };
   });
 

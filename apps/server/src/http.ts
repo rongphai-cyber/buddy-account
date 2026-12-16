@@ -62,6 +62,8 @@ export interface AuthContext {
   emailSignin?: boolean;
   /** ลูกค้าตั้ง "บังคับยืนยันตัวตนสองขั้นทุกผู้ใช้" (sys_tenant.require_mfa · HANDOFF 146) — ไม่ใช้กับเจ้าหน้าที่ผู้ให้บริการ */
   tenantRequireMfa?: boolean;
+  /** ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งานครบกี่นาที (sys_tenant.idle_logout_minutes · ผู้ให้บริการ = 60 · 0 = ไม่ออกเอง · 16/12/2569) */
+  idleMinutes?: number;
   /** เข้าด้วยกุญแจ API (T7.5): รหัสกุญแจ · อ่านอย่างเดียว */
   apiKeyId?: string;
   apiKeyReadOnly?: boolean;

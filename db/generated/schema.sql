@@ -77,6 +77,7 @@ CREATE TABLE sys_tenant (
   purge_after date,
   purged_at timestamptz,
   moved_to varchar(200),
+  idle_logout_minutes integer DEFAULT 60 NOT NULL CHECK (idle_logout_minutes IN (0,15,30,60,120,240,480)),
   require_mfa boolean DEFAULT false NOT NULL,
   single_session boolean DEFAULT false NOT NULL,
   is_demo boolean DEFAULT false NOT NULL,
@@ -114,6 +115,7 @@ COMMENT ON COLUMN sys_tenant.terminated_on IS 'วันที่เลิกใ
 COMMENT ON COLUMN sys_tenant.purge_after IS 'ลบข้อมูลได้ตั้งแต่วันนี้ (เลิกใช้บริการ หรือระงับเพราะค้างชำระ + 30 วัน · HANDOFF 186 — ระหว่างนี้ลูกค้าขอสำเนาข้อมูลได้ · ผู้ให้บริการลบเองพร้อมพิมพ์รหัสยืนยัน)';
 COMMENT ON COLUMN sys_tenant.purged_at IS 'ลบข้อมูลทั้งหมดของลูกค้าแล้วเมื่อ (เหลือเฉพาะรหัสและแฟ้มบันทึกเหตุการณ์)';
 COMMENT ON COLUMN sys_tenant.moved_to IS 'ย้ายไปใช้เซิร์ฟเวอร์/ฐานข้อมูลแยกแล้ว: ที่อยู่ใหม่ (T0.18) — ผู้ใช้เข้าระบบที่นี่ไม่ได้ ระบบบอกที่อยู่ใหม่';
+COMMENT ON COLUMN sys_tenant.idle_logout_minutes IS 'ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งานครบกี่นาที (ผู้ดูแลระบบของลูกค้าตั้ง · ค่าเริ่มต้น 60 · 0 = ไม่ออกเอง ใช้ได้ครบอายุ session) — หน้าจอเตือนก่อน 1 นาที · เซิร์ฟเวอร์ปิด session ที่เกินเวลา + 2 นาที (เจ้าของ 16/12/2569)';
 COMMENT ON COLUMN sys_tenant.require_mfa IS 'บังคับยืนยันตัวตนสองขั้นทุกผู้ใช้ของลูกค้านี้ (ผู้ดูแลระบบของลูกค้าตั้ง · ค่าเริ่มต้น ปิด — ผู้ดูแลระบบบังคับเสมอ · ไม่ใช้กับเจ้าหน้าที่ผู้ให้บริการ · HANDOFF 146)';
 COMMENT ON COLUMN sys_tenant.single_session IS '1 รหัสเข้าได้ทีละ 1 เครื่อง ทุกผู้ใช้ของลูกค้านี้ (ผู้ให้บริการตั้งที่หน้า ลูกค้าผู้ใช้บริการ · ค่าเริ่มต้น ปิด) — เข้าระบบจากเครื่องใหม่ = เครื่องเดิมออกจากระบบ · HANDOFF 156';
 COMMENT ON COLUMN sys_tenant.is_demo IS 'ข้อมูลตัวอย่าง/ทดลอง (HANDOFF 204): เจ้าหน้าที่ผู้ให้บริการเข้าบริษัทของลูกค้านี้ได้ · ไม่ใช่ = ผู้ให้บริการเห็นเฉพาะข้อมูลภาพรวม (บริษัท ผู้ใช้ การใช้งาน) ไม่เห็น/ไม่แก้ข้อมูลบัญชี · ผู้ให้บริการตั้งที่ศูนย์ผู้ให้บริการเท่านั้น (บันทึกเหตุการณ์)';
@@ -738,6 +740,7 @@ CREATE TABLE sys_session (
   end_reason varchar(20),
   last_seen_at timestamptz,
   current_menu varchar(30),
+  last_active_at timestamptz,
   created_at timestamptz DEFAULT now() NOT NULL,
   created_by uuid,
   updated_at timestamptz DEFAULT now() NOT NULL,
@@ -758,9 +761,10 @@ COMMENT ON COLUMN sys_session.expires_at IS 'หมดอายุ';
 COMMENT ON COLUMN sys_session.ip_address IS 'IP ที่เข้าระบบ';
 COMMENT ON COLUMN sys_session.user_agent IS 'เบราว์เซอร์';
 COMMENT ON COLUMN sys_session.ended_at IS 'ออกจากระบบเมื่อ';
-COMMENT ON COLUMN sys_session.end_reason IS 'เหตุที่สิ้นสุด: ว่าง = ออกจากระบบเอง · REPLACED = เข้าระบบจากเครื่องอื่น (1 รหัส 1 เครื่อง · HANDOFF 156)';
+COMMENT ON COLUMN sys_session.end_reason IS 'เหตุที่สิ้นสุด: ว่าง = ออกจากระบบเอง · REPLACED = เข้าระบบจากเครื่องอื่น (1 รหัส 1 เครื่อง · HANDOFF 156) · IDLE = ไม่ได้ใช้งานครบเวลาที่ผู้ดูแลตั้ง (16/12/2569)';
 COMMENT ON COLUMN sys_session.last_seen_at IS 'ใช้งานล่าสุดเมื่อ (หน้าจอแจ้งทุกครั้งที่เปลี่ยนเมนู + ทุกราว 1 นาทีขณะเปิดแท็บอยู่ · HANDOFF 214)';
 COMMENT ON COLUMN sys_session.current_menu IS 'รหัสเมนูที่เปิดอยู่ (จาก menu.ts เท่านั้น ไม่เก็บที่อยู่/เลขที่เอกสาร · HANDOFF 214)';
+COMMENT ON COLUMN sys_session.last_active_at IS 'ผู้ใช้ใช้งานจริงล่าสุดเมื่อ (เข้าระบบ · เมาส์/แป้นพิมพ์/แตะจอ ที่หน้าจอแจ้งมา — ไม่นับตัวจับเวลา) ใช้ตัดสินออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน · end_reason IDLE (16/12/2569)';
 COMMENT ON COLUMN sys_session.created_at IS 'เวลาสร้าง';
 COMMENT ON COLUMN sys_session.created_by IS 'ผู้สร้าง [Express: CREBY]';
 COMMENT ON COLUMN sys_session.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
