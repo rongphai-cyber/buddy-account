@@ -141,7 +141,7 @@ function AiBillDialog({ target, party, textLines, onClose, onApply }: { target: 
     if (!file) return;
     setBusy(true); setErr(null); setLocal(null); setFallback(null);
     try {
-      // อ่านในเครื่องนี้ก่อน (เปิดที่ เริ่มระบบ › AI อ่านบิล) — ใช้ไม่ได้ก็ให้ Claude อ่านภาพ พร้อมบอกเหตุ
+      // อ่านในเครื่องนี้ก่อน (เปิดที่ AI ช่วยงาน › AI อ่านบิล) — ใช้ไม่ได้ก็ให้ Claude อ่านภาพ พร้อมบอกเหตุ
       let lr: LocalRead | null = null;
       if (localMode) {
         setStep('กำลังตรวจ Ollama ในเครื่องนี้…');
@@ -178,7 +178,7 @@ function AiBillDialog({ target, party, textLines, onClose, onApply }: { target: 
         <div className="ai-bill-file">
           <input type="file" accept={MEDIA.join(',')} disabled={busy} onChange={(e) => pick(e.target.files?.[0] ?? null)} aria-label="แฟ้มบิล" />
           {url ? <img src={url} alt="บิลที่เลือก" style={{ maxWidth: '100%', maxHeight: 420, marginTop: 8, border: '1px solid var(--line, #ccc)' }} /> : file && <p className="muted">📄 {file.name} ({Math.ceil(file.size / 1024)} KB)</p>}
-          {localMode ? <p className="hint">โหมดอ่านในเครื่องนี้ก่อน: Typhoon-OCR อ่านภาพในเครื่องนี้ แล้วส่ง<b>เฉพาะข้อความ</b>ให้ Claude (Anthropic) จัดร่าง — ภาพไม่ออกจากเครื่อง · ถ้าอ่านในเครื่องไม่ได้ จะส่งภาพให้ Claude อ่านแทน (เปลี่ยนได้ที่ เริ่มระบบ › AI อ่านบิล)</p>
+          {localMode ? <p className="hint">โหมดอ่านในเครื่องนี้ก่อน: Typhoon-OCR อ่านภาพในเครื่องนี้ แล้วส่ง<b>เฉพาะข้อความ</b>ให้ Claude (Anthropic) จัดร่าง — ภาพไม่ออกจากเครื่อง · ถ้าอ่านในเครื่องไม่ได้ จะส่งภาพให้ Claude อ่านแทน (เปลี่ยนได้ที่ AI ช่วยงาน › AI อ่านบิล)</p>
             : <p className="hint">ส่งแฟ้มไปให้ Claude (Anthropic) อ่าน — ใช้เฉพาะบิลของกิจการ · ค่าใช้จ่ายคิดตามจริงประมาณ 1–3 บาทต่อใบ</p>}
         </div>
         {fallback && !res && <p className="muted small">ไม่ได้อ่านในเครื่อง: {fallback} — ส่งภาพให้ Claude อ่านแทน</p>}
@@ -237,7 +237,7 @@ function AiBillDialog({ target, party, textLines, onClose, onApply }: { target: 
                 <td className="r">{d(l.qty).toString()} {l.unit}</td><td className="r">{l.unit_price ? fmt(l.unit_price, { places: 2 }) : ''}</td><td className="r">{l.amount ? fmt(l.amount) : ''}</td></tr>;
             })}</tbody>
           </table>
-          {textLines ? <p className="hint">บรรทัดเป็นคำอธิบายและจำนวนเงินตามเอกสาร — ตรวจยอดก่อนบันทึก</p> : <p className="hint">คำแนะนำมาจากประวัติการลงบัญชีของกิจการนี้ แฟ้มรหัส และแนวทางที่ตั้งไว้ (เริ่มระบบ › AI อ่านบิล) — พนักงานบัญชีตรวจและยืนยันทุกบรรทัด · เมื่อบันทึกเอกสารแล้ว ครั้งต่อไปจะแนะนำตามที่บันทึกนี้</p>}
+          {textLines ? <p className="hint">บรรทัดเป็นคำอธิบายและจำนวนเงินตามเอกสาร — ตรวจยอดก่อนบันทึก</p> : <p className="hint">คำแนะนำมาจากประวัติการลงบัญชีของกิจการนี้ แฟ้มรหัส และแนวทางที่ตั้งไว้ (AI ช่วยงาน › AI อ่านบิล) — พนักงานบัญชีตรวจและยืนยันทุกบรรทัด · เมื่อบันทึกเอกสารแล้ว ครั้งต่อไปจะแนะนำตามที่บันทึกนี้</p>}
           <p className="muted small">ค่าใช้จ่ายครั้งนี้ ${res.usage.cost_usd} · เดือนนี้ ${d(res.usage.month_cost_usd).toFixed(2)}{res.usage.monthly_limit_usd !== null ? ` / เพดาน $${res.usage.monthly_limit_usd}` : ''} · {aiModelLabel(res.usage.model)}</p>
         </div>}
       </div>

@@ -77,7 +77,7 @@ export function ImportMapPanel({ im, busy }: { im: ImportMap; busy?: boolean }) 
   const est = aiCost({ input_tokens: 5000, output_tokens: 900 }, a.ai.model).toFixed(4);
   // WTS จ่ายให้ (HANDOFF 190): เพดาน/กุญแจเป็นของผู้ให้บริการ — บอกให้ติดต่อผู้ให้บริการ
   const aiNote = a.ai.available ? null : a.ai.payer === 'P' ? (a.ai.has_key ? `ใช้ AI ที่ WTS ดูแลให้ครบเพดานเดือนนี้แล้ว ($${a.ai.month_cost_usd} รวมทุกบริษัท) — ติดต่อผู้ให้บริการเพื่อเพิ่มเพดาน หรือจับคู่เองด้านล่าง` : 'AI ที่ WTS ดูแลให้ยังไม่พร้อม — แจ้งผู้ให้บริการ หรือจับคู่เองด้านล่าง')
-    : a.ai.has_key ? `ใช้ AI เดือนนี้ครบเพดานแล้ว ($${a.ai.month_cost_usd}) — ผู้ดูแลเพิ่มเพดานได้ที่ เริ่มระบบ › AI อ่านบิล หรือจับคู่เองด้านล่าง` : 'ยังไม่ได้เปิดใช้ AI — ผู้ดูแลเปิดได้ที่ เริ่มระบบ › AI อ่านบิล (ใส่กุญแจ API) หรือจับคู่เองด้านล่าง';
+    : a.ai.has_key ? `ใช้ AI เดือนนี้ครบเพดานแล้ว ($${a.ai.month_cost_usd}) — ผู้ดูแลเพิ่มเพดานได้ที่ AI ช่วยงาน › AI อ่านบิล หรือจับคู่เองด้านล่าง` : 'ยังไม่ได้เปิดใช้ AI — ผู้ดูแลเปิดได้ที่ AI ช่วยงาน › AI อ่านบิล (ใส่กุญแจ API) หรือจับคู่เองด้านล่าง';
   if (!im.review) {
     if (a.matches && !im.mapping) return <div className="im-bar muted small">แฟ้มตรงแบบฟอร์มของโปรแกรม <button type="button" className="link" onClick={im.edit}>จับคู่คอลัมน์เอง / ให้ AI จัดรูปแบบ</button></div>;
     if (!im.mapping) return null;

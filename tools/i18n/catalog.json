@@ -5296,18 +5296,6 @@
 ]
 },
 {
-"th": "รายงาน",
-"n": 7,
-"files": [
-"apps/web/src/App.tsx",
-"apps/web/src/components/ExcelExport.tsx",
-"apps/web/src/pages/ai/AiDesk.tsx",
-"apps/web/src/pages/reports/ReportCenter.tsx",
-"apps/server/src/modules/reports/index.ts",
-"packages/core/src/menu.ts"
-]
-},
-{
 "th": "วันที่ขาย",
 "n": 7,
 "files": [
@@ -5940,6 +5928,17 @@
 "apps/web/src/pages/docs/PettyCash.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "apps/server/src/modules/wht.ts"
+]
+},
+{
+"th": "รายงาน",
+"n": 6,
+"files": [
+"apps/web/src/App.tsx",
+"apps/web/src/components/ExcelExport.tsx",
+"apps/web/src/pages/reports/ReportCenter.tsx",
+"apps/server/src/modules/reports/index.ts",
+"packages/core/src/menu.ts"
 ]
 },
 {
@@ -7425,17 +7424,6 @@
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "packages/core/src/date.ts"
-]
-},
-{
-"th": "เริ่มระบบ",
-"n": 5,
-"files": [
-"apps/web/src/pages/provider/ProviderActions.tsx",
-"apps/web/src/pages/settings/AiSettings.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/Usage.tsx",
-"packages/core/src/menu.ts"
 ]
 },
 {
@@ -9401,6 +9389,16 @@
 ]
 },
 {
+"th": "เริ่มระบบ",
+"n": 4,
+"files": [
+"apps/web/src/pages/provider/ProviderActions.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"packages/core/src/menu.ts"
+]
+},
+{
 "th": "เรียน คุณ{0}",
 "n": 4,
 "files": [
@@ -9782,6 +9780,15 @@
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx"
+]
+},
+{
+"th": "AI ช่วยงาน",
+"n": 3,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/settings/AiSettings.tsx",
+"packages/core/src/menu.ts"
 ]
 },
 {
@@ -34892,7 +34899,7 @@
 ]
 },
 {
-"th": "กุญแจ API ที่เก็บไว้ถอดรหัสไม่ได้ (ย้ายเครื่อง?) — ผู้ดูแลใส่กุญแจใหม่ที่ เริ่มระบบ › AI อ่านบิล",
+"th": "กุญแจ API ที่เก็บไว้ถอดรหัสไม่ได้ (ย้ายเครื่อง?) — ผู้ดูแลใส่กุญแจใหม่ที่ AI ช่วยงาน › AI อ่านบิล",
 "n": 1,
 "files": [
 "apps/server/src/modules/ai.ts"
@@ -38875,7 +38882,7 @@
 ]
 },
 {
-"th": "คำแนะนำมาจากประวัติการลงบัญชีของกิจการนี้ แฟ้มรหัส และแนวทางที่ตั้งไว้ (เริ่มระบบ › AI อ่านบิล) — พนักงานบัญชีตรวจและยืนยันทุกบรรทัด · เมื่อบันทึกเอกสารแล้ว ครั้งต่อไปจะแนะนำตามที่บันทึกนี้",
+"th": "คำแนะนำมาจากประวัติการลงบัญชีของกิจการนี้ แฟ้มรหัส และแนวทางที่ตั้งไว้ (AI ช่วยงาน › AI อ่านบิล) — พนักงานบัญชีตรวจและยืนยันทุกบรรทัด · เมื่อบันทึกเอกสารแล้ว ครั้งต่อไปจะแนะนำตามที่บันทึกนี้",
 "n": 1,
 "files": [
 "apps/web/src/components/AiBill.tsx"
@@ -59161,14 +59168,14 @@
 ]
 },
 {
-"th": "ผู้ดูแลตั้งค่าที่ เริ่มระบบ › AI อ่านบิล",
+"th": "ผู้ดูแลตั้งค่าที่ AI ช่วยงาน › AI อ่านบิล",
 "n": 1,
 "files": [
 "packages/core/src/help/gl-more.ts"
 ]
 },
 {
-"th": "ผู้ดูแลตั้งค่าหรือเพิ่มเพดานที่ เริ่มระบบ › AI อ่านบิล หรือคีย์เอง",
+"th": "ผู้ดูแลตั้งค่าหรือเพิ่มเพดานที่ AI ช่วยงาน › AI อ่านบิล หรือคีย์เอง",
 "n": 1,
 "files": [
 "packages/core/src/help/gl-more.ts"
@@ -59287,7 +59294,7 @@
 ]
 },
 {
-"th": "ผู้ดูแลเพิ่มเพดานที่ เริ่มระบบ › AI อ่านบิล หรือคีย์ใบสำคัญเอง",
+"th": "ผู้ดูแลเพิ่มเพดานที่ AI ช่วยงาน › AI อ่านบิล หรือคีย์ใบสำคัญเอง",
 "n": 1,
 "files": [
 "packages/core/src/help/gl-more.ts"
@@ -66266,7 +66273,7 @@
 ]
 },
 {
-"th": "ยังใช้ AI อ่านบิลไม่ได้ — ตั้งที่ เริ่มระบบ › AI อ่านบิล ·",
+"th": "ยังใช้ AI อ่านบิลไม่ได้ — ตั้งที่ AI ช่วยงาน › AI อ่านบิล ·",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/JournalAiRead.tsx"
@@ -67505,7 +67512,7 @@
 ]
 },
 {
-"th": "ยังไม่ได้ตั้งค่า AI อ่านบิล — ผู้ดูแลใส่กุญแจ API ที่ เริ่มระบบ › AI อ่านบิล",
+"th": "ยังไม่ได้ตั้งค่า AI อ่านบิล — ผู้ดูแลใส่กุญแจ API ที่ AI ช่วยงาน › AI อ่านบิล",
 "n": 1,
 "files": [
 "apps/server/src/modules/ai.ts"
@@ -67694,7 +67701,7 @@
 ]
 },
 {
-"th": "ยังไม่ได้เปิดใช้ AI — ผู้ดูแลเปิดได้ที่ เริ่มระบบ › AI อ่านบิล (ใส่กุญแจ API) หรือจับคู่เองด้านล่าง",
+"th": "ยังไม่ได้เปิดใช้ AI — ผู้ดูแลเปิดได้ที่ AI ช่วยงาน › AI อ่านบิล (ใส่กุญแจ API) หรือจับคู่เองด้านล่าง",
 "n": 1,
 "files": [
 "apps/web/src/components/ImportMapping.tsx"
@@ -76584,7 +76591,7 @@
 ]
 },
 {
-"th": "ลูกค้าใส่กุญแจ API ของตัวเองที่ เริ่มระบบ › AI อ่านบิล · ค่าใช้จ่ายเรียกเก็บกับบัญชี Anthropic ของลูกค้า — ไม่นับโควตา AI ไม่คิดส่วนเกิน AI",
+"th": "ลูกค้าใส่กุญแจ API ของตัวเองที่ AI ช่วยงาน › AI อ่านบิล · ค่าใช้จ่ายเรียกเก็บกับบัญชี Anthropic ของลูกค้า — ไม่นับโควตา AI ไม่คิดส่วนเกิน AI",
 "n": 1,
 "files": [
 "apps/web/src/components/PackageFields.tsx"
@@ -99558,14 +99565,14 @@
 ]
 },
 {
-"th": "ใช้ AI เดือนนี้ครบเพดาน {0} ดอลลาร์แล้ว (ใช้ไป {1}) — ผู้ดูแลเพิ่มเพดานได้ที่ เริ่มระบบ › AI อ่านบิล หรือป้อนเอง",
+"th": "ใช้ AI เดือนนี้ครบเพดาน {0} ดอลลาร์แล้ว (ใช้ไป {1}) — ผู้ดูแลเพิ่มเพดานได้ที่ AI ช่วยงาน › AI อ่านบิล หรือป้อนเอง",
 "n": 1,
 "files": [
 "apps/server/src/modules/ai.ts"
 ]
 },
 {
-"th": "ใช้ AI เดือนนี้ครบเพดานแล้ว (${0}) — ผู้ดูแลเพิ่มเพดานได้ที่ เริ่มระบบ › AI อ่านบิล หรือจับคู่เองด้านล่าง",
+"th": "ใช้ AI เดือนนี้ครบเพดานแล้ว (${0}) — ผู้ดูแลเพิ่มเพดานได้ที่ AI ช่วยงาน › AI อ่านบิล หรือจับคู่เองด้านล่าง",
 "n": 1,
 "files": [
 "apps/web/src/components/ImportMapping.tsx"
@@ -103044,7 +103051,7 @@
 ]
 },
 {
-"th": "ให้ Claude (Anthropic) จัดร่าง — ภาพไม่ออกจากเครื่อง · ถ้าอ่านในเครื่องไม่ได้ จะส่งภาพให้ Claude อ่านแทน (เปลี่ยนได้ที่ เริ่มระบบ › AI อ่านบิล)",
+"th": "ให้ Claude (Anthropic) จัดร่าง — ภาพไม่ออกจากเครื่อง · ถ้าอ่านในเครื่องไม่ได้ จะส่งภาพให้ Claude อ่านแทน (เปลี่ยนได้ที่ AI ช่วยงาน › AI อ่านบิล)",
 "n": 1,
 "files": [
 "apps/web/src/components/AiBill.tsx"

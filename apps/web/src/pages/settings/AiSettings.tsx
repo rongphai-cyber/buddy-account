@@ -110,7 +110,7 @@ export function AiSettingsPage() {
   );
   return (
     <div className="page" data-tone="settings">
-      <PageHead eyebrow="เริ่มระบบ" title="AI อ่านบิล (Claude)"
+      <PageHead eyebrow="AI ช่วยงาน" title="AI อ่านบิล (Claude)"
         lead={<>ให้ AI ของ Anthropic (Claude) อ่านรูปหรือ PDF ของบิลผู้จำหน่าย แล้วเติมเป็นร่างในหน้าซื้อเงินเชื่อ/เงินสด และบันทึกค่าใช้จ่ายอื่น ๆ ของ <b>{me?.company?.name_th}</b> — ผู้ใช้ตรวจแล้วบันทึกเองทุกครั้ง</>}
         actions={c && <button className="primary" disabled={busy || !can('edit')} onClick={() => save(key.trim() ? { api_key: key.trim() } : {})}>บันทึก <kbd>F9</kbd></button>} />
       <ErrorBox error={err ?? cfg.error} />

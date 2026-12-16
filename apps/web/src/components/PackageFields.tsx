@@ -46,7 +46,7 @@ export function PackageFields({ value: v, onChange }: { value: PackageValues; on
       <Field label="จำนวนผู้ใช้สูงสุด" hint={hint}><input className="num" inputMode="numeric" value={v.max_users} placeholder={ph(p?.max_users)} onChange={num('max_users')} /></Field>
       <Field label="เอกสารต่อเดือน" hint="เกินแล้วไม่หยุด (ออกใบกำกับภาษีได้เสมอ) — คิดส่วนเกิน"><input className="num" inputMode="numeric" value={v.docs_per_month} placeholder={ph(p?.docs_per_month)} onChange={num('docs_per_month')} /></Field>
       <Field label="พื้นที่ไฟล์ (MB)" hint="1 GB = 1,024 MB"><input className="num" inputMode="numeric" value={v.file_quota_mb} placeholder={ph(p?.file_quota_mb, ' MB')} onChange={num('file_quota_mb')} /></Field>
-      <Field label="ผู้จ่ายค่า AI" req hint={v.ai_payer === 'P' ? 'ใช้กุญแจ AI ของ WTS (ตั้งที่ปุ่ม "AI ที่ WTS จ่ายให้…") · นับโควตาและคิดส่วนเกิน AI ตามแพ็กเกจ · ลูกค้าไม่ต้องใส่กุญแจ' : 'ลูกค้าใส่กุญแจ API ของตัวเองที่ เริ่มระบบ › AI อ่านบิล · ค่าใช้จ่ายเรียกเก็บกับบัญชี Anthropic ของลูกค้า — ไม่นับโควตา AI ไม่คิดส่วนเกิน AI'}>
+      <Field label="ผู้จ่ายค่า AI" req hint={v.ai_payer === 'P' ? 'ใช้กุญแจ AI ของ WTS (ตั้งที่ปุ่ม "AI ที่ WTS จ่ายให้…") · นับโควตาและคิดส่วนเกิน AI ตามแพ็กเกจ · ลูกค้าไม่ต้องใส่กุญแจ' : 'ลูกค้าใส่กุญแจ API ของตัวเองที่ AI ช่วยงาน › AI อ่านบิล · ค่าใช้จ่ายเรียกเก็บกับบัญชี Anthropic ของลูกค้า — ไม่นับโควตา AI ไม่คิดส่วนเกิน AI'}>
         <select value={v.ai_payer} onChange={(e) => onChange({ ...v, ai_payer: e.target.value as 'C' | 'P' })} aria-label="ผู้จ่ายค่า AI">
           <option value="C">{AI_PAYER_TH.C} (ใส่กุญแจ API ของลูกค้า)</option><option value="P">{AI_PAYER_TH.P} (ใช้กุญแจของ WTS)</option>
         </select>

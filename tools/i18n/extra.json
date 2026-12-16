@@ -9242,5 +9242,18 @@
  "แสดงใต้คำตอบและหลังอ่านแฟ้ม (ประมาณเป็นบาท) · ยอดจริงและเพดานรายเดือนดูที่ ตั้งค่า › AI": "Shown under each answer and after reading a file (approximate, in baht) · actual cost and the monthly ceiling are in Settings › AI",
  "ใบที่ต้องแก้ (กรอบสีส้ม)": "Vouchers to fix (orange frame)",
  "ไม่พบลูกค้า/สินค้า": "Customer/product not found",
- "ไม่มีสิทธิ์เพิ่มใบสำคัญ": "No right to add vouchers"
+ "ไม่มีสิทธิ์เพิ่มใบสำคัญ": "No right to add vouchers",
+ "AI ช่วยงาน": "AI tools",
+ "กุญแจ API ที่เก็บไว้ถอดรหัสไม่ได้ (ย้ายเครื่อง?) — ผู้ดูแลใส่กุญแจใหม่ที่ AI ช่วยงาน › AI อ่านบิล": "The stored API key cannot be decrypted (moved machine?) — the administrator should enter a new key at AI tools › AI Bill Reader",
+ "คำแนะนำมาจากประวัติการลงบัญชีของกิจการนี้ แฟ้มรหัส และแนวทางที่ตั้งไว้ (AI ช่วยงาน › AI อ่านบิล) — พนักงานบัญชีตรวจและยืนยันทุกบรรทัด · เมื่อบันทึกเอกสารแล้ว ครั้งต่อไปจะแนะนำตามที่บันทึกนี้": "Suggestions come from this business's posting history, the code files, and the guidelines you set (AI tools › AI Bill Reader) — the accountant reviews and confirms every line · Once the document is saved, future suggestions will follow what was saved.",
+ "ผู้ดูแลตั้งค่าที่ AI ช่วยงาน › AI อ่านบิล": "The administrator sets this under AI tools › AI Bill Reading",
+ "ผู้ดูแลตั้งค่าหรือเพิ่มเพดานที่ AI ช่วยงาน › AI อ่านบิล หรือคีย์เอง": "The administrator sets this or raises the limit under AI tools › AI Bill Reading, or enter the voucher manually",
+ "ผู้ดูแลเพิ่มเพดานที่ AI ช่วยงาน › AI อ่านบิล หรือคีย์ใบสำคัญเอง": "The administrator raises the limit under AI tools › AI Bill Reading, or enter the voucher manually",
+ "ยังใช้ AI อ่านบิลไม่ได้ — ตั้งที่ AI ช่วยงาน › AI อ่านบิล ·": "AI bill reading is not available yet — set it up at AI tools › AI bill reading ·",
+ "ยังไม่ได้ตั้งค่า AI อ่านบิล — ผู้ดูแลใส่กุญแจ API ที่ AI ช่วยงาน › AI อ่านบิล": "AI Bill Reader is not set up yet — an administrator must enter the API key at AI tools › AI Bill Reader",
+ "ยังไม่ได้เปิดใช้ AI — ผู้ดูแลเปิดได้ที่ AI ช่วยงาน › AI อ่านบิล (ใส่กุญแจ API) หรือจับคู่เองด้านล่าง": "AI is not enabled — an administrator can enable it at AI tools › AI bill reading (enter an API key), or map by hand below",
+ "ลูกค้าใส่กุญแจ API ของตัวเองที่ AI ช่วยงาน › AI อ่านบิล · ค่าใช้จ่ายเรียกเก็บกับบัญชี Anthropic ของลูกค้า — ไม่นับโควตา AI ไม่คิดส่วนเกิน AI": "The customer enters their own API key in AI tools › AI bill reading · the cost is billed to the customer's Anthropic account — not counted toward the AI quota and no AI overage",
+ "ใช้ AI เดือนนี้ครบเพดาน {0} ดอลลาร์แล้ว (ใช้ไป {1}) — ผู้ดูแลเพิ่มเพดานได้ที่ AI ช่วยงาน › AI อ่านบิล หรือป้อนเอง": "This month's AI usage has reached the {0} dollar cap (used {1}) — the administrator can raise the cap at AI tools › AI Bill Reader, or enter manually",
+ "ใช้ AI เดือนนี้ครบเพดานแล้ว (${0}) — ผู้ดูแลเพิ่มเพดานได้ที่ AI ช่วยงาน › AI อ่านบิล หรือจับคู่เองด้านล่าง": "This month's AI limit is reached (${0}) — an administrator can raise it at AI tools › AI bill reading, or map by hand below",
+ "ให้ Claude (Anthropic) จัดร่าง — ภาพไม่ออกจากเครื่อง · ถ้าอ่านในเครื่องไม่ได้ จะส่งภาพให้ Claude อ่านแทน (เปลี่ยนได้ที่ AI ช่วยงาน › AI อ่านบิล)": "to Claude (Anthropic) to draft — the image stays on the computer · if it cannot read here, the image is sent to Claude instead (change at AI tools › AI bill reading)"
 }

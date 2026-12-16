@@ -734,12 +734,23 @@ export async function syncMenus(db: Db) {
     if (!h) { have.set(w.code, { ...(await db.insertInto('sys_menu').values({ code: w.code, name_th: w.name_th, sort_order: w.sort }).returning(['id', 'code', 'name_th', 'sort_order', 'parent_id']).executeTakeFirstOrThrow()) }); created.add(w.code); }
     else if (h.name_th !== w.name_th || h.sort_order !== w.sort) await db.updateTable('sys_menu').set({ name_th: w.name_th, sort_order: w.sort }).where('id', '=', h.id).execute();
   }
+  // HANDOFF 337: กลุ่มใหม่ที่รับเมนูมาจากหลายกลุ่มเดิม (AI ช่วยงาน ← รายงาน + เริ่มระบบ) คัดลอกสิทธิ์ไปที่ตัวเมนูแทนกลุ่ม
+  // — สิทธิ์ของกลุ่มรายงานจะไม่ไหลไปถึงเมนูตั้งค่าที่มาจากเริ่มระบบ (ทุกคนได้สิทธิ์เท่าเดิมทุกเมนู)
+  const sources = new Map<string, Set<string>>();
+  const live = new Set([...have.values()].map((r) => r.id));
+  for (const w of want) {
+    const h = have.get(w.code)!;
+    if (!w.parent || !created.has(w.parent) || created.has(w.code) || !h.parent_id || !live.has(h.parent_id)) continue;
+    const set = sources.get(w.parent) ?? new Set<string>();
+    set.add(h.parent_id);
+    sources.set(w.parent, set);
+  }
   for (const w of want) {
     const h = have.get(w.code)!;
     const parentId = w.parent ? have.get(w.parent)!.id : null;
     if ((h.parent_id ?? null) === parentId) continue;
     // ย้ายเมนูออกจากกลุ่มเดิม (เช่น ธนาคาร/ภาษี ออกจาก การเงิน): สิทธิ์ที่ตั้งไว้ที่กลุ่มเดิมคัดลอกไปที่กลุ่มใหม่ หรือที่เมนูนั้นเองเมื่อกลายเป็นเมนูหลัก
-    const target = !created.has(w.code) && h.parent_id ? (w.parent ? (created.has(w.parent) ? parentId : null) : h.id) : null;
+    const target = !created.has(w.code) && h.parent_id ? (w.parent ? (created.has(w.parent) ? ((sources.get(w.parent)?.size ?? 0) > 1 ? h.id : parentId) : null) : h.id) : null;
     if (target) await sql`INSERT INTO sys_permission (company_id, subject_type, subject_id, menu_id, can_read, can_add, can_edit, can_cancel, can_delete, can_print, can_approve)
         SELECT p.company_id, p.subject_type, p.subject_id, ${target}, p.can_read, p.can_add, p.can_edit, p.can_cancel, p.can_delete, p.can_print, p.can_approve FROM sys_permission p
          WHERE p.menu_id = ${h.parent_id} AND p.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM sys_permission q WHERE q.company_id = p.company_id AND q.subject_type = p.subject_type

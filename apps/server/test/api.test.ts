@@ -4644,6 +4644,27 @@ describe('Buddy Account API (PGlite)', () => {
     await syncMenus(database.db);
     expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_permission WHERE subject_id = ${grp} AND deleted_at IS NULL`.execute(database.db)).rows[0]!.n).toBe(rows.length);
   });
+  it('menu move (HANDOFF 337): new group AI ช่วยงาน takes menus from รายงาน and เริ่มระบบ; rights are copied per menu, never across', async () => {
+    const id = async (code: string) => (await sql<{ id: string; parent_id: string | null }>`SELECT id, parent_id FROM sys_menu WHERE code = ${code} AND deleted_at IS NULL`.execute(database.db)).rows[0];
+    const rp = (await id('RP'))!.id, set = (await id('SET'))!.id;
+    // จำลองโครงเดิม: ผู้ช่วยงานบัญชีอยู่ใต้ รายงาน · AI อ่านบิลอยู่ใต้ เริ่มระบบ · ยังไม่มีกลุ่ม AI
+    await sql`UPDATE sys_menu SET parent_id = ${rp} WHERE code = 'RP.AI'`.execute(database.db);
+    await sql`UPDATE sys_menu SET parent_id = ${set} WHERE code = 'SET.AI'`.execute(database.db);
+    await sql`UPDATE sys_menu SET deleted_at = now(), code = code || '-old' WHERE code = 'AI'`.execute(database.db);
+    const tenant_id = (await call('GET', '/api/v1/tenants')).body.find((t: { code: string }) => t.code === 'DEFAULT').id;
+    const grp = (await call('POST', '/api/v1/user-groups', { code: 'RPONLY', name: 'ดูรายงานอย่างเดียว', tenant_id })).body.id;
+    const put = (menu: string, v: string) => sql`INSERT INTO sys_permission (company_id, subject_type, subject_id, menu_id, can_read, can_add, can_edit, can_cancel, can_delete, can_print, can_approve)
+      VALUES (${companyId}, 'G', ${grp}, ${menu}, ${v}, ${v}, ${v}, ${v}, ${v}, ${v}, ${v})`.execute(database.db);
+    await put(rp, 'Y'); await put(set, 'N');
+    await syncMenus(database.db);
+    const ai = (await id('AI'))!;
+    expect([ai.parent_id, (await id('RP.AI'))!.parent_id, (await id('SET.AI'))!.parent_id]).toEqual([null, ai.id, ai.id]);
+    const rows = (await sql<{ code: string; can_read: string }>`SELECT m.code, p.can_read FROM sys_permission p JOIN sys_menu m ON m.id = p.menu_id
+      WHERE p.subject_id = ${grp} AND p.deleted_at IS NULL ORDER BY m.code`.execute(database.db)).rows;
+    expect(rows.map((r) => `${r.code}:${r.can_read}`)).toEqual(['RP:Y', 'RP.AI:Y', 'SET:N', 'SET.AI:N']);
+    await syncMenus(database.db);
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_permission WHERE subject_id = ${grp} AND deleted_at IS NULL`.execute(database.db)).rows[0]!.n).toBe(4);
+  });
   it('documents refuse department/salesperson/warehouse/unit/ship-to/bank/payment method/journal book ids of another company (กติกาข้อ 7)', async () => {
     await call('POST', '/api/v1/auth/select', { company_id: companyId });
     // ข้อมูลหลักของบริษัทอื่น — FK ผ่านแต่ต้องไม่ถูกบันทึกลงเอกสารของบริษัทนี้

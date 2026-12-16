@@ -25,7 +25,7 @@ export function AiDeskPage() {
   const follow = (route: string) => (e: RME) => { e.preventDefault(); nav(route); };
   return (
     <div className="page ai-desk" data-tone="rp">
-      <PageHead eyebrow="รายงาน" title="ผู้ช่วยงานบัญชี (AI)"
+      <PageHead eyebrow="AI ช่วยงาน" title="ผู้ช่วยงานบัญชี (AI)"
         lead="ถามตัวเลขของบริษัท ค้นลูกค้า สินค้า เอกสาร หรือแนบแฟ้มให้ AI ร่างการลงบัญชี — AI ร่างและตอบเท่านั้น การบันทึกทุกครั้งคุณเป็นคนกดเอง" />
       <Tabs tabs={[{ key: 'ask', label: 'ถามข้อมูล' }, { key: 'file', label: 'ลงบัญชีจากแฟ้ม' }]} active={tab} onChange={pick} />
       {tab === 'ask' ? <DataAsk uid={me?.user.id ?? ''} follow={follow} wide place="desk" />

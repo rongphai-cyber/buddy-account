@@ -287,7 +287,7 @@ export function JournalAiReadPage() {
           {step && <span className="muted small">{step}</span>}
         </div>
         <p className="hint">
-          {ai.data && !ai.data.available && <b className="warn-text">ยังใช้ AI อ่านบิลไม่ได้ — ตั้งที่ เริ่มระบบ › AI อ่านบิล · </b>}
+          {ai.data && !ai.data.available && <b className="warn-text">ยังใช้ AI อ่านบิลไม่ได้ — ตั้งที่ AI ช่วยงาน › AI อ่านบิล · </b>}
           <span>รับรูป JPG PNG WEBP GIF และ PDF (ไม่เกิน 10 MB ต่อแฟ้ม) · บิลละหนึ่งใบสำคัญ · ค่าใช้จ่ายประมาณ 1–3 บาทต่อใบ</span>
           {ai.data && <span>{` · เดือนนี้ใช้ไป $${d(ai.data.month_cost_usd).toFixed(2)}${ai.data.monthly_limit_usd != null ? ` / เพดาน $${ai.data.monthly_limit_usd}` : ''}`}</span>}
           {cost.gt(0) && <span>{` · ชุดนี้ $${cost.toFixed(4)}`}</span>}

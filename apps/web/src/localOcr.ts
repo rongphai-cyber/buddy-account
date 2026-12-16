@@ -3,7 +3,7 @@ import { billOcrReadable, nextPenalty, OCR_MAX_PAGES, OLLAMA_URL, ocrRepetitive,
 /**
  * อ่านบิลแบบผสม (เจ้าของ 18/11/2569 เลือก "ข"): อ่านภาพในเครื่องนี้ด้วย Typhoon-OCR ผ่าน Ollama (http://localhost:11434)
  * แล้วส่งเฉพาะข้อความให้ Claude จัดร่าง — ภาพไม่ออกจากเครื่อง · ใช้ไม่ได้ (ไม่มี Ollama/โมเดล/เบราว์เซอร์ไม่ให้ต่อ/อ่านไม่ชัด) → Claude อ่านภาพตามเดิม
- * เปิด/ปิดต่อเบราว์เซอร์ (localStorage) ที่หน้า เริ่มระบบ › AI อ่านบิล — ค่าเริ่มต้นปิด (เครื่องที่ไม่มี Ollama จะได้ไม่ต้องลองต่อทุกครั้ง)
+ * เปิด/ปิดต่อเบราว์เซอร์ (localStorage) ที่หน้า AI ช่วยงาน › AI อ่านบิล — ค่าเริ่มต้นปิด (เครื่องที่ไม่มี Ollama จะได้ไม่ต้องลองต่อทุกครั้ง)
  */
 const PREF = 'buddy.ai.localOcr';
 export function localOcrOn(): boolean {

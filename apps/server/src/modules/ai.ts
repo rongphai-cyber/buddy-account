@@ -116,8 +116,8 @@ async function aiPrecheck(db: Db, companyId: string) {
     if (!p.key) throw badRequest(p.broken ? 'กุญแจ AI ของผู้ให้บริการถอดรหัสไม่ได้ — แจ้งผู้ให้บริการ (WTS) ให้ใส่กุญแจใหม่ หรือป้อนเอง' : 'AI ที่ WTS ดูแลให้ยังไม่พร้อม (ผู้ให้บริการยังไม่ได้ตั้งกุญแจ) — แจ้งผู้ให้บริการ (WTS) หรือป้อนเอง');
     if (aiCeilingReached(p.used.toFixed(4), p.limit)) throw badRequest(`ใช้ AI ที่ WTS ดูแลให้ครบเพดานเดือนนี้แล้ว (${d(p.limit!).toFixed(2)} ดอลลาร์ รวมทุกบริษัทของกิจการ · ใช้ไป ${p.used.toFixed(2)}) — ป้อนเอง หรือติดต่อผู้ให้บริการเพื่อเพิ่มเพดาน`);
   } else {
-    if (!p.key) throw badRequest(p.broken ? 'กุญแจ API ที่เก็บไว้ถอดรหัสไม่ได้ (ย้ายเครื่อง?) — ผู้ดูแลใส่กุญแจใหม่ที่ เริ่มระบบ › AI อ่านบิล' : 'ยังไม่ได้ตั้งค่า AI อ่านบิล — ผู้ดูแลใส่กุญแจ API ที่ เริ่มระบบ › AI อ่านบิล');
-    if (aiCeilingReached(p.used.toFixed(4), p.limit)) throw badRequest(`ใช้ AI เดือนนี้ครบเพดาน ${limitNum(p.limit)} ดอลลาร์แล้ว (ใช้ไป ${p.used.toFixed(2)}) — ผู้ดูแลเพิ่มเพดานได้ที่ เริ่มระบบ › AI อ่านบิล หรือป้อนเอง`);
+    if (!p.key) throw badRequest(p.broken ? 'กุญแจ API ที่เก็บไว้ถอดรหัสไม่ได้ (ย้ายเครื่อง?) — ผู้ดูแลใส่กุญแจใหม่ที่ AI ช่วยงาน › AI อ่านบิล' : 'ยังไม่ได้ตั้งค่า AI อ่านบิล — ผู้ดูแลใส่กุญแจ API ที่ AI ช่วยงาน › AI อ่านบิล');
+    if (aiCeilingReached(p.used.toFixed(4), p.limit)) throw badRequest(`ใช้ AI เดือนนี้ครบเพดาน ${limitNum(p.limit)} ดอลลาร์แล้ว (ใช้ไป ${p.used.toFixed(2)}) — ผู้ดูแลเพิ่มเพดานได้ที่ AI ช่วยงาน › AI อ่านบิล หรือป้อนเอง`);
   }
   return { key: p.key as string, limit: limitNum(p.limit), used: p.used, payer: p.payer, model: await modelOf(db, companyId) };
 }
@@ -387,7 +387,7 @@ const pickOf = (c: Cat) => ({ id: c.id, code: c.code, name_th: c.name_th, item_t
  * แนะนำรหัส (สินค้า/ค่าใช้จ่าย) รายบรรทัด จากข้อมูลของบริษัทนี้เท่านั้น:
  * 1) ประวัติ: บรรทัดซื้อ/ค่าใช้จ่ายที่บันทึกแล้ว (ผ่านการยืนยันของพนักงานบัญชี) ที่คำอธิบายคล้ายกัน — ผู้จำหน่ายรายเดียวกันได้น้ำหนักมากกว่า
  * 2) แฟ้มรหัส: ชื่อ/หมายเหตุของรหัสสินค้าและรหัสค่าใช้จ่ายที่คล้ายกัน
- * 3) Claude เลือกจากรายการข้อ 1–2 ตามประเภทธุรกิจและแนวทางของบริษัท (ตั้งที่ เริ่มระบบ › AI อ่านบิล) — ผิดพลาดใช้ประวัติแทน
+ * 3) Claude เลือกจากรายการข้อ 1–2 ตามประเภทธุรกิจและแนวทางของบริษัท (ตั้งที่ AI ช่วยงาน › AI อ่านบิล) — ผิดพลาดใช้ประวัติแทน
  */
 async function suggestLines(db: Db, a: AuthContext & { companyId: string }, apiKey: string, model: AiModelId, mode: 'purchase' | 'expense' | 'sale' | 'income' | 'stock', bill: BillDraft, sup: Sup | null, fileName: string, size: number) {
   const expenseOnly = mode === 'expense', sale = mode === 'sale' || mode === 'income';

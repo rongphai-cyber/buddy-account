@@ -116,13 +116,13 @@ import { ProviderOnlinePage } from './pages/provider/OnlineUsers';
 /** หน้าในศูนย์ผู้ให้บริการที่มีเมนูของตัวเอง — ลิงก์ "ลูกค้าทั้งหมด" (/provider) ไม่ติดสถานะเลือก */
 const ownProviderPage = (p: string) => p.startsWith('/provider/actions') || p.startsWith('/provider/staff') || p.startsWith('/provider/online');
 
-export const TONE: Record<string, string> = { PU: 'purchase', SA: 'sales', FI: 'finance', 'FI.BK': 'bank', TX: 'tax', IC: 'inventory', GL: 'gl', PAY: 'payroll', RP: 'reports', SET: 'setup', OT: 'home' };
+export const TONE: Record<string, string> = { PU: 'purchase', SA: 'sales', FI: 'finance', 'FI.BK': 'bank', TX: 'tax', IC: 'inventory', GL: 'gl', PAY: 'payroll', RP: 'reports', SET: 'setup', AI: 'ai', OT: 'home' };
 /**
  * ไอคอนเมนูหลัก — ชุดไอคอน WTS ของเจ้าของ (15/12/2569 · apps/web/public/icons/menu/*.webp 128px โปร่งใส)
  * ความหมายเดียวกันใช้ไอคอนเดียวกันทุกโปรแกรม WTS (docs/18) · เมนูที่ยังไม่มีไอคอนในชุด (ศูนย์ผู้ให้บริการ) ใช้สัญลักษณ์แทนจนกว่าเจ้าของส่งไอคอนมา
  */
 const ICON: Record<string, string> = { PU: 'purchases', SA: 'sales', FI: 'finance', 'FI.BK': 'bank', TX: 'tax', IC: 'inventory', GL: 'accounting', PAY: 'payroll', RP: 'reports', SET: 'system-setup', OT: 'others' };
-const ICON_FALLBACK: Record<string, string> = { PV: '🛎️' };
+const ICON_FALLBACK: Record<string, string> = { PV: '🛎️', AI: '✨' };
 /** ไอคอนในกล่องสีพาสเทลของเมนู · alt ว่าง (ชื่อเมนูอยู่ที่ aria-label ของปุ่ม) */
 function MenuIcon({ name, fallback = '•' }: { name?: string; fallback?: string }) {
   if (!name) return <span className="hot" aria-hidden="true">{fallback}</span>;
