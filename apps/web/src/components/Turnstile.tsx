@@ -24,19 +24,21 @@ function loadScript() {
 export function useTurnstile() {
   const cfg = useQuery({ queryKey: ['bot-check'], queryFn: () => api.get<{ site_key: string | null }>('/api/v1/auth/bot-check'), staleTime: Infinity, retry: 1 });
   const siteKey = cfg.data?.site_key ?? null;
-  const box = useRef<HTMLDivElement>(null);
+  // ช่องวาดตาม element จริง (callback ref) — หน้าเข้าระบบสลับไป "ลืมรหัสผ่าน?"/ขั้นรหัสทางอีเมล แล้วกลับมา
+  // ฟอร์มถูกสร้างใหม่ ต้องวาดช่องใหม่ด้วย (เดิมวาดครั้งเดียว กลับมาแล้วช่องหาย กดเข้าระบบไม่ได้ · เจ้าของ 16/12/2569)
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
   const wid = useRef<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!siteKey || !box.current) return;
+    if (!siteKey || !box) return;
     let gone = false;
     loadScript().then(() => {
-      if (gone || !box.current || !window.turnstile) return;
-      wid.current = window.turnstile.render(box.current, { sitekey: siteKey, language: 'th', callback: (t: string) => setToken(t), 'expired-callback': () => setToken(null), 'error-callback': () => setToken(null) });
+      if (gone || !window.turnstile) return;
+      wid.current = window.turnstile.render(box, { sitekey: siteKey, language: 'th', callback: (t: string) => setToken(t), 'expired-callback': () => setToken(null), 'error-callback': () => setToken(null) });
     }).catch(() => setFailed(true));
-    return () => { gone = true; if (wid.current) window.turnstile?.remove(wid.current); wid.current = null; };
-  }, [siteKey]);
+    return () => { gone = true; if (wid.current) window.turnstile?.remove(wid.current); wid.current = null; setToken(null); };
+  }, [siteKey, box]);
   return {
     required: !!siteKey,
     token,
@@ -44,7 +46,7 @@ export function useTurnstile() {
     reset: () => { setToken(null); if (wid.current) window.turnstile?.reset(wid.current); },
     el: siteKey ? (
       <div className="bot-check">
-        <div ref={box} />
+        <div ref={setBox} />
         {failed && <p className="bad small" role="alert">โหลดช่องตรวจสอบของ Cloudflare ไม่ได้ — ตรวจอินเทอร์เน็ต แล้วโหลดหน้านี้ใหม่</p>}
       </div>
     ) : null,
