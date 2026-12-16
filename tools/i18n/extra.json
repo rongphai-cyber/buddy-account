@@ -9003,7 +9003,7 @@
  "เครื่องที่เข้าระบบอยู่ของผู้ใช้นี้ถูกออกจากระบบแล้ว — ถ้าผู้ใช้ไม่ได้ทำเอง ให้ระงับผู้ใช้ที่ ตั้งค่า › ผู้ใช้งาน แล้วตรวจอีเมลของผู้ใช้": "This user's signed-in devices have been signed out — if the user did not do this, suspend the user in Settings › Users and check the user's email",
  "เช่น somchai@gmail.com": "e.g. somchai@gmail.com",
  "เปิดแฟ้มผู้ใช้ กด ล้างยืนยันตัวตนสองขั้น แล้วให้ผู้ใช้ตั้งใหม่ · หรือเปลี่ยนวิธีเป็นรหัสทางอีเมล": "Open the user, press Reset two-step verification and have the user set it up again · or switch the method to email code",
- "แจ้ง: {0} ตั้งรหัสผ่านใหม่เอง (ลืมรหัสผ่าน)": "Notice: {0} set a new password (forgot password)",
+ "แจ้ง: {0} ตั้งรหัสผ่านใหม่เอง (ลืมรหัสผ่าน)": "Notice: {0} reset their own password (forgot password)",
  "แอป Authenticator ในมือถือ": "Authenticator app on the phone",
  "ใช้ได้ภายใน {0} นาที และใช้ได้ครั้งเดียว — อย่าบอกรหัสนี้กับผู้อื่น เจ้าหน้าที่ไม่มีวันขอรหัสนี้": "Valid for {0} minutes and for one use only — do not share this code; staff will never ask for it",
  "ใช้ได้เมื่อผู้ดูแลระบบใส่อีเมลให้และคุณเคยยืนยันอีเมลแล้ว — ถ้าไม่มีอีเมล ให้ผู้ดูแลระบบของกิจการกด \"ส่งลิงก์ตั้งรหัสผ่าน\" ให้ (ส่งทาง LINE ได้)": "Works when your administrator has entered your email and you have verified it — without an email, ask your business's administrator to press \"Send set-password link\" (can be sent by LINE)",
@@ -9041,5 +9041,7 @@
  "ขั้นถัดไปเตรียมมือถือที่ติดตั้ง Google Authenticator หรือ Microsoft Authenticator": "next step: have a phone with Google Authenticator or Microsoft Authenticator ready",
  "ตั้งรหัสผ่าน": "Set Password",
  "ตั้งรหัสผ่านแล้ว": "Password set",
- "ลิงก์นี้ใช้ได้ครั้งเดียว ถึง {0} · ผู้ดูแลระบบไม่เห็นรหัสผ่านของคุณ · {1}": "This link works once, until {0} · the administrator cannot see your password · {1}"
+ "ลิงก์นี้ใช้ได้ครั้งเดียว ถึง {0} · ผู้ดูแลระบบไม่เห็นรหัสผ่านของคุณ · {1}": "This link works once, until {0} · the administrator cannot see your password · {1}",
+ "{0} คือรหัสตั้งรหัสผ่านใหม่ Buddy Account / is your Buddy Account password reset code": "{0} is your Buddy Account password reset code",
+ "{0} คือรหัสเข้าระบบ Buddy Account / is your Buddy Account sign-in code": "{0} is your Buddy Account sign-in code"
 }

@@ -35,14 +35,21 @@ const codeHash = (ticket: string, code: string) => sha(`${ticket}|${code}`);
 function prune() { const now = Date.now(); for (const [k, v] of store) if (v.exp < now) store.delete(k); }
 
 const MAIL_SUBJECT: Record<Purpose, (code: string) => string> = {
-  login: (c) => `${c} คือรหัสเข้าระบบ Buddy Account`,
-  reset: (c) => `${c} คือรหัสตั้งรหัสผ่านใหม่ Buddy Account`,
+  login: (c) => `${c} คือรหัสเข้าระบบ Buddy Account / is your Buddy Account sign-in code`,
+  reset: (c) => `${c} คือรหัสตั้งรหัสผ่านใหม่ Buddy Account / is your Buddy Account password reset code`,
 };
+/** อีเมลสองภาษา: ไทยก่อน ตามด้วยอังกฤษ (เจ้าของ 16/12/2569 "ขออีเมล์เป็นภาษาอังกฤษด้วย") */
 function mailLines(p: Pending, code: string, username: string) {
   const what = p.purpose === 'login' ? 'เข้าระบบ' : 'ตั้งรหัสผ่านใหม่';
+  const en = p.purpose === 'login' ? 'sign in' : 'reset the password';
   return [`รหัสยืนยันสำหรับ${what}ของผู้ใช้ ${username}`, '', `รหัส: ${code}`, '',
     `ใช้ได้ภายใน ${CODE_MINUTES} นาที และใช้ได้ครั้งเดียว — อย่าบอกรหัสนี้กับผู้อื่น เจ้าหน้าที่ไม่มีวันขอรหัสนี้`,
-    'ถ้าคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร และแจ้งผู้ดูแลระบบของกิจการ (อาจมีผู้รู้รหัสผ่านของคุณ — ควรเปลี่ยนรหัสผ่าน)', '', 'Buddy Account — WTS Solutions'];
+    'ถ้าคุณไม่ได้ขอรหัสนี้ ไม่ต้องทำอะไร และแจ้งผู้ดูแลระบบของกิจการ (อาจมีผู้รู้รหัสผ่านของคุณ — ควรเปลี่ยนรหัสผ่าน)', '',
+    '———',
+    `Verification code to ${en} for user ${username}`, '', `Code: ${code}`, '',
+    `Valid for ${CODE_MINUTES} minutes, one use only — do not share this code with anyone. Our staff will never ask for it.`,
+    'If you did not request this code, do nothing and tell your business administrator (someone may know your password — please change it).', '',
+    'Buddy Account — WTS Solutions'];
 }
 
 /** ส่งรหัสใหม่ของตั๋วนี้ — ส่งไม่สำเร็จ = false (ผู้เรียกตัดสินใจว่าจะบอกผู้ใช้หรือไม่) */
@@ -182,9 +189,12 @@ export function emailCodeRoutes(app: FastifyInstance, db: Db) {
       await logActivity(tx, { companyId: null, userId: who.id }, { module: 'SYS', action: 'RESET_PASSWORD_SELF', docNo: who.username, table: 'sys_user', rowId: who.id, detail: { via: needTotp ? 'email+totp' : 'email', ip: req.ip } });
     });
     // แจ้งผู้ดูแลของลูกค้า (อีเมลผู้ติดต่อ) ว่ามีผู้ใช้ตั้งรหัสผ่านใหม่เอง
-    if (who.tenant_id) noticeCustomer(db, publicBase(req), who.tenant_id, `แจ้ง: ${who.username} ตั้งรหัสผ่านใหม่เอง (ลืมรหัสผ่าน)`, [
+    if (who.tenant_id) noticeCustomer(db, publicBase(req), who.tenant_id, `แจ้ง: ${who.username} ตั้งรหัสผ่านใหม่เอง (ลืมรหัสผ่าน)` + ` / Notice: ${who.username} reset their own password`, [
       `ผู้ใช้ ${who.username} ตั้งรหัสผ่านใหม่ด้วยรหัสยืนยันทางอีเมล ${maskEmail(who.email!)} เมื่อ ${new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })}`,
-      'เครื่องที่เข้าระบบอยู่ของผู้ใช้นี้ถูกออกจากระบบแล้ว — ถ้าผู้ใช้ไม่ได้ทำเอง ให้ระงับผู้ใช้ที่ ตั้งค่า › ผู้ใช้งาน แล้วตรวจอีเมลของผู้ใช้']);
+      'เครื่องที่เข้าระบบอยู่ของผู้ใช้นี้ถูกออกจากระบบแล้ว — ถ้าผู้ใช้ไม่ได้ทำเอง ให้ระงับผู้ใช้ที่ ตั้งค่า › ผู้ใช้งาน แล้วตรวจอีเมลของผู้ใช้',
+      '———',
+      `User ${who.username} set a new password with an email verification code (${maskEmail(who.email!)}) on ${new Date().toLocaleString('en-GB', { timeZone: 'Asia/Bangkok' })}.`,
+      'All devices signed in as this user have been signed out. If the user did not do this, suspend the user in Settings > Users and contact the provider.']);
     return { ok: true };
   });
 }

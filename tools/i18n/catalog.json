@@ -29143,14 +29143,14 @@
 ]
 },
 {
-"th": "{0} คือรหัสตั้งรหัสผ่านใหม่ Buddy Account",
+"th": "{0} คือรหัสตั้งรหัสผ่านใหม่ Buddy Account / is your Buddy Account password reset code",
 "n": 1,
 "files": [
 "apps/server/src/modules/email-code.ts"
 ]
 },
 {
-"th": "{0} คือรหัสเข้าระบบ Buddy Account",
+"th": "{0} คือรหัสเข้าระบบ Buddy Account / is your Buddy Account sign-in code",
 "n": 1,
 "files": [
 "apps/server/src/modules/email-code.ts"

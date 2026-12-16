@@ -90,14 +90,23 @@ export function inviteRoutes(app: FastifyInstance, db: Db, cfg: Config) {
     if (u.email) {
       const t = u.tenant_id ? await db.selectFrom('sys_tenant').select('name').where('id', '=', u.tenant_id).executeTakeFirst() : undefined;
       const step2 = u.signin_method === 'E' ? 'แล้วใส่รหัส 6 หลักที่ระบบส่งมาทางอีเมลนี้' : 'แล้วใส่รหัส 6 หลักจากแอป Authenticator ในมือถือ (ระบบพาไปตั้งหลังตั้งรหัสผ่าน)';
-      const m = await mailCustomer(db, publicBase(req), u.email, `เชิญใช้ Buddy Account — รหัสผู้ใช้ ${u.username}`, [
+      const m = await mailCustomer(db, publicBase(req), u.email, `เชิญใช้ Buddy Account — รหัสผู้ใช้ ${u.username}` + ` / Invitation to Buddy Account — user ID ${u.username}`, [
         `เรียน ${u.display_name}`, '',
         `ผู้ดูแลระบบของ${t?.name ? ` ${t.name}` : 'กิจการ'} เชิญคุณใช้โปรแกรมบัญชี Buddy Account`,
         `รหัสผู้ใช้ของคุณ: ${u.username}`, '',
         `1) เปิดลิงก์นี้แล้วตั้งรหัสผ่านของคุณเอง (ใช้ได้ครั้งเดียว ภายใน ${INVITE_HOURS} ชั่วโมง):`, url, '',
         `2) ครั้งต่อไปเข้าระบบที่ลิงก์นี้ ด้วยรหัสผู้ใช้และรหัสผ่าน ${step2}:`, `${originOf(req, cfg)}/`, '',
         'ลืมรหัสผ่าน: กด "ลืมรหัสผ่าน?" ที่หน้าเข้าระบบ ระบบส่งรหัสมาที่อีเมลนี้',
-        'ถ้าคุณไม่รู้จักกิจการนี้ ไม่ต้องเปิดลิงก์ และลบอีเมลนี้ได้เลย', '', 'Buddy Account — WTS Solutions']);
+        'ถ้าคุณไม่รู้จักกิจการนี้ ไม่ต้องเปิดลิงก์ และลบอีเมลนี้ได้เลย', '',
+        '———',
+        `Dear ${u.display_name}`, '',
+        `The administrator of ${t?.name ?? 'your business'} invites you to use the Buddy Account accounting program.`,
+        `Your user ID: ${u.username}`, '',
+        `1) Open this link and set your own password (one use only, within ${INVITE_HOURS} hours):`, url, '',
+        `2) After that, sign in here with your user ID and password, ${u.signin_method === 'E' ? 'then enter the 6-digit code sent to this email' : 'then enter the 6-digit code from the Authenticator app on your phone (you are guided to set it up after setting the password)'}:`, `${originOf(req, cfg)}/`, '',
+        'Forgot your password: press "Forgot password?" on the sign-in page and a code is sent to this email.',
+        'If you do not know this business, do not open the link and simply delete this email.', '',
+        'Buddy Account — WTS Solutions']);
       email_sent = m.status === 'S';
       await logActivity(db, a, { module: 'SET.SEC', action: 'INVITE_EMAIL_USER', docNo: u.username, table: 'sys_user', rowId: u.id, detail: { to: maskEmail(u.email), status: m.status, note: m.note } });
     }

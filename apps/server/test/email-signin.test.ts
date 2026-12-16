@@ -103,6 +103,9 @@ describe('รหัสผ่าน + รหัสทางอีเมล · ล
       const code = codeTo('staff.a@mail.test')!;
       expect(code).toMatch(/^\d{6}$/);
       expect(memoryMail.outbox.at(-1)!.subject).toContain(code);
+      // สองภาษา (เจ้าของ 16/12/2569)
+      expect(memoryMail.outbox.at(-1)!.subject).toContain('is your Buddy Account sign-in code');
+      expect(memoryMail.outbox.at(-1)!.text).toContain(`Code: ${code}`);
       // ขอใหม่ทันทีไม่ได้ · หลัง 60 วินาทีได้ (รหัสเดิมใช้ไม่ได้)
       expect((await call('POST', '/api/v1/auth/email-code/resend', { ticket: r.body.ticket })).body.error?.message).toMatch(/ในอีก \d+ วินาที/);
       expect((await later(61, () => call('POST', '/api/v1/auth/email-code/resend', { ticket: r.body.ticket }))).status).toBe(200);
@@ -163,6 +166,7 @@ describe('รหัสผ่าน + รหัสทางอีเมล · ล
     await flushMail();
     const note = memoryMail.outbox.find((m) => m.to.includes('ema@contact.test'));
     expect(note?.subject).toMatch(/ema\.staff ตั้งรหัสผ่านใหม่เอง/);
+    expect(note?.text).toContain('User ema.staff set a new password');
     cookie = '';
     expect((await call('POST', '/api/v1/auth/login', { username: 'ema.staff', password: 'staffA1234' })).status).toBe(401);
     expect((await call('POST', '/api/v1/auth/login', { username: 'ema.staff', password: 'newPass1234' })).body.need_email_code).toBe(true);
@@ -228,6 +232,8 @@ describe('รหัสผ่าน + รหัสทางอีเมล · ล
     expect(m.subject).toContain('ema.new');
     expect(m.text).toContain(link.body.url);
     expect(m.text).toMatch(/รหัสผู้ใช้ของคุณ: ema\.new/);
+    expect(m.text).toContain('Your user ID: ema.new');
+    expect(m.subject).toContain('Invitation to Buddy Account');
     cookie = '';
     const token = link.body.url.split('/invite/')[1];
     expect((await call('GET', `/api/v1/invite/${token}`)).body.signin).toBe('email');
