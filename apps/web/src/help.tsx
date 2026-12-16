@@ -7,14 +7,17 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent as RME } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { findHelp, matchAskQuestions, helpScreen, helpTopic, normalizeUserStyle, routeLabel, siblingRoutes, type HelpTopic } from '@buddy/core';
+import { askLooksHowTo, findHelp, helpAnswerLines, matchAskQuestions, helpScreen, helpTopic, normalizeUserStyle, routeLabel, siblingRoutes, type HelpTopic } from '@buddy/core';
 import { api } from './api';
 import { getLang } from './i18n';
 import { useCan, useSession } from './session';
 import { cx, toastError } from './ui';
 
-type HelpState = { open: boolean; topic: string | null; path: string; section: 'fixes' | null; n: number };
-let state: HelpState = { open: false, topic: null, path: '', section: null, n: 0 };
+type HelpState = { open: boolean; topic: string | null; path: string; section: 'fixes' | null; n: number; wide: boolean };
+// HANDOFF 339 (เจ้าของ 16/12/2569 "กล่องเล็กอ่านยาก ขยายได้ไหม"): ⤢ ขยายแผง — จำไว้ในเบราว์เซอร์นี้
+const WIDE_KEY = 'buddy.help.wide';
+const readWide = () => { try { return localStorage.getItem(WIDE_KEY) === '1'; } catch { return false; } };
+let state: HelpState = { open: false, topic: null, path: '', section: null, n: 0, wide: readWide() };
 const subs = new Set<() => void>();
 const set = (p: Partial<HelpState>) => { state = { ...state, ...p, n: state.n + 1 }; subs.forEach((f) => f()); };
 const useHelpState = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => state);
@@ -36,6 +39,8 @@ window.addEventListener('buddy:help', (e) => { const x = (e as CustomEvent<{ top
 export function closeHelp() { if (state.open) set({ open: false, topic: null, section: null }); }
 export function toggleHelp() { if (state.open) closeHelp(); else openHelp(); }
 export const useHelpOpen = () => useHelpState().open;
+export const useHelpWide = () => { const s = useHelpState(); return s.open && s.wide; };
+export function toggleHelpWide() { const wide = !state.wide; try { localStorage.setItem(WIDE_KEY, wide ? '1' : '0'); } catch { /* ไม่มีที่เก็บ */ } set({ wide }); }
 
 /**
  * เปิดลิงก์จากแผงผู้ช่วย (เจ้าของ 15/12/2569 "มี Link ให้กด ก็ไม่ไปไหน"):
@@ -134,7 +139,11 @@ function HelpPanelBody({ st }: { st: HelpState }) {
     <aside className="help-panel" aria-label="วิธีใช้งาน" data-topic={topic?.id ?? ''}>
       <div className="help-head">
         <h2 ref={head} tabIndex={-1}><span aria-hidden="true">💡</span> วิธีใช้งาน</h2>
-        <button type="button" className="help-close" onClick={closeHelp} title="ปิด (Esc)" aria-label="ปิดวิธีใช้งาน">✕ <kbd>Esc</kbd></button>
+        <span className="help-head-btns">
+          <button type="button" className="help-wide-btn" onClick={toggleHelpWide} aria-pressed={st.wide} data-testid="help-wide"
+            title={st.wide ? 'ย่อแผงกลับขนาดเดิม' : 'ขยายแผงให้อ่านคำตอบได้เต็ม ๆ'}>{st.wide ? '⤡ ย่อ' : '⤢ ขยาย'}</button>
+          <button type="button" className="help-close" onClick={closeHelp} title="ปิด (Esc)" aria-label="ปิดวิธีใช้งาน">✕ <kbd>Esc</kbd></button>
+        </span>
       </div>
       <div className="help-body">
         <h3 className="help-title">{title}</h3>
@@ -210,7 +219,7 @@ function HelpAsk({ uid, toData }: { uid: string; toData: ((text: string, id: str
       {(items.length > 0 || busy) && <div className="help-qa" ref={list} aria-live="polite">
         {items.map((x, i) => <div key={i} className={cx('qa', !x.ok && 'off', x.ok && x.found === false && 'notfound')}>
           <div className="qa-q">{x.q}</div>
-          <div className="qa-a">{x.a}</div>
+          <div className="qa-a">{x.ok ? helpAnswerLines(x.a) : x.a}</div>
           {x.links.length > 0 && <div className="qa-links">{x.links.map((l) => <a key={l.route} href={l.route} onClick={follow(l.route)}>{l.label} ›</a>)}</div>}
           {toData && <AskAsData q={x.q} toData={toData} />}
         </div>)}
@@ -228,7 +237,8 @@ function HelpAsk({ uid, toData }: { uid: string; toData: ((text: string, id: str
 
 /** คำถามวิธีใช้ที่เป็นคำถามตัวเลข (เช่น ปีนี้มียอดขายเท่าไร) = ปุ่มไปถามที่หน้า ผู้ช่วยงานบัญชี (AI) — ถามตามรหัสคำถาม ไม่เรียก AI */
 function AskAsData({ q, toData }: { q: string; toData: (text: string, id: string) => void }) {
-  const m = matchAskQuestions(q, 1)[0];
+  // ถามวิธีทำ (ยังไง / อย่างไร / วิธี …) = ไม่ใช่คำถามตัวเลข — ไม่แสดงปุ่ม (เจ้าของเห็น "ยกเลิกใบสำคัญยังไง" ได้ปุ่มค้นหาเอกสาร)
+  const m = askLooksHowTo(q) ? undefined : matchAskQuestions(q, 1)[0];
   if (!m) return null;
   return <button type="button" className="qa-chip qa-todata" onClick={() => toData(q, m.question.id)} data-testid="ask-to-data">📊 ดูตัวเลขจริงที่ ผู้ช่วยงานบัญชี (AI): {m.question.title} ›</button>;
 }

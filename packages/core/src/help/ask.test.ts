@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HELP_ASK_SYSTEM, helpAskPrompt, helpContext, helpDoc, scrubQuestion, searchHelp, topicLink } from './ask.js';
+import { HELP_ASK_SYSTEM, askLooksHowTo, helpAnswerLines, helpAskPrompt, helpContext, helpDoc, scrubQuestion, searchHelp, topicLink } from './ask.js';
 import { helpTopic } from './index.js';
 
 describe('ผู้ช่วย Buddy ขั้น 2 — ถามผู้ช่วย (ฐานความรู้ = คำแนะนำของ Buddy เท่านั้น)', () => {
@@ -35,5 +35,21 @@ describe('ผู้ช่วย Buddy ขั้น 2 — ถามผู้ช�
     expect(p.trim().endsWith('คำถาม: ถามทดสอบ')).toBe(true);
     expect(HELP_ASK_SYSTEM).toMatch(/ตอบจาก "คำแนะนำของ Buddy" ที่ให้มาเท่านั้น/);
     expect(HELP_ASK_SYSTEM).toMatch(/ไม่ให้ความเห็นทางกฎหมายหรือภาษีเป็นข้อยุติ/);
+  });
+});
+
+describe('HANDOFF 339: คำตอบวิธีใช้งานอ่านง่าย · คำถามวิธีทำไม่เสนอปุ่มตัวเลข', () => {
+  it('helpAnswerLines แยกขั้นตอนบรรทัดละข้อ', () => {
+    const a = 'ยกเลิกใบสำคัญที่บันทึกแล้วได้ดังนี้: 1) เปิดใบที่ต้องการยกเลิก 2) กด Alt+C 3) ระบุเหตุผลการยกเลิก 4) ยืนยัน หมายเหตุ: ใบที่ระบบลงให้ ต้องยกเลิกที่เอกสารต้นทาง';
+    expect(helpAnswerLines(a)).toBe('ยกเลิกใบสำคัญที่บันทึกแล้วได้ดังนี้:\n1) เปิดใบที่ต้องการยกเลิก\n2) กด Alt+C\n3) ระบุเหตุผลการยกเลิก\n4) ยืนยัน\nหมายเหตุ: ใบที่ระบบลงให้ ต้องยกเลิกที่เอกสารต้นทาง');
+    expect(helpAnswerLines('1. เปิดหน้า 2. กด F9')).toBe('1. เปิดหน้า\n2. กด F9');
+    // ไม่ใช่ลำดับขั้น / มีบรรทัดอยู่แล้ว = ไม่แตะ
+    expect(helpAnswerLines('ยื่น ภ.ง.ด. 3) ตามกำหนด')).toBe('ยื่น ภ.ง.ด. 3) ตามกำหนด');
+    expect(helpAnswerLines('ข้อเดียว 1) เปิดหน้า')).toBe('ข้อเดียว 1) เปิดหน้า');
+    expect(helpAnswerLines('บรรทัด\n1) a 2) b')).toBe('บรรทัด\n1) a 2) b');
+  });
+  it('askLooksHowTo', () => {
+    for (const q of ['ยกเลิกใบสำคัญยังไง', 'ปิดงวดอย่างไร', 'วิธีพิมพ์ใบกำกับ', 'ตั้งเลขที่เอกสารตรงไหน', 'how do I cancel a voucher']) expect(askLooksHowTo(q), q).toBe(true);
+    for (const q of ['ปีนี้มียอดขายเท่าไร', 'ลูกหนี้ค้างเท่าไร', 'สินค้าขายดีเดือนนี้']) expect(askLooksHowTo(q), q).toBe(false);
   });
 });

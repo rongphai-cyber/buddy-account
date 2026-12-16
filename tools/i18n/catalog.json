@@ -35292,6 +35292,13 @@
 ]
 },
 {
+"th": "ขยายแผงให้อ่านคำตอบได้เต็ม ๆ",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
+]
+},
+{
 "th": "ขวด",
 "n": 1,
 "files": [
@@ -68126,6 +68133,13 @@
 "n": 1,
 "files": [
 "apps/web/src/App.tsx"
+]
+},
+{
+"th": "ย่อแผงกลับขนาดเดิม",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {
@@ -107830,6 +107844,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/provider/OnlineUsers.tsx"
+]
+},
+{
+"th": "⤡ ย่อ",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
+]
+},
+{
+"th": "⤢ ขยาย",
+"n": 1,
+"files": [
+"apps/web/src/help.tsx"
 ]
 },
 {

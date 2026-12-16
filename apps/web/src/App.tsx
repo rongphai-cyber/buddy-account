@@ -16,7 +16,7 @@ import { LoginPage, SetupPage } from './pages/Login';
 import { SignupPage } from './pages/Signup';
 import { LangSwitch } from './components/LangSwitch';
 import { StyleButton } from './components/StylePicker';
-import { HelpButton, HelpPanel, useHelpOpen } from './help';
+import { HelpButton, HelpPanel, useHelpOpen, useHelpWide } from './help';
 import { HomePage } from './pages/Home';
 import { ProviderCustomerPage, ProviderCustomersPage } from './pages/provider/ProviderConsole';
 import { MyProviderActionsPage, ProviderActionsPage } from './pages/provider/ProviderActions';
@@ -211,6 +211,7 @@ function Shell() {
   // ไม่มีปุ่มลัด Alt+ตัวเลขของเมนูหลักแล้ว (เมนูเพิ่มได้ไม่จำกัด) — ใช้ค้นหาเมนู Ctrl+K แทน
   const [search, setSearch] = useState(false);
   const helpOpen = useHelpOpen();
+  const helpWide = useHelpWide();
   // F1 = ผู้ช่วย Buddy (เจ้าของ 15/12/2569) — ตัวฟังปุ่มอยู่ใน help.tsx (ใช้ได้ในหน้าต่างด้วย)
   useHotkeys({ 'Alt+H': () => nav('/'), 'Ctrl+K': () => setSearch(true),
     // Alt+A = เพิ่ม (แบบ Express): กดปุ่ม "+ ใหม่" / "+ เพิ่ม…" ของหน้าจอนั้น (หน้าที่กำหนด Alt+A เองใช้ของหน้านั้น)
@@ -236,7 +237,7 @@ function Shell() {
     );
   }
   return (
-    <div className={cx('shell', mini && 'mini', mobileMenu && 'menu-open', helpOpen && 'help-open')}>
+    <div className={cx('shell', mini && 'mini', mobileMenu && 'menu-open', helpOpen && 'help-open', helpWide && 'help-wide')}>
       <header className="topbar">
         <button className="burger" onClick={() => setMobileMenu((x) => !x)} aria-label="เมนู">☰</button>
         <button className="brand" onClick={() => nav('/')} title="หน้าแรก (Alt+H)" aria-label="Buddy Account — หน้าแรก"><picture><source media="(max-width: 480px)" srcSet="/brand/wts-icon-64.png" /><img src="/brand/buddy-logo-40.png" srcSet="/brand/buddy-logo-80.png 2x, /brand/buddy-logo-160.png 4x" alt="Buddy Account" /></picture></button>

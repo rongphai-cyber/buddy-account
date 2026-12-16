@@ -110,3 +110,29 @@ export function helpAskPrompt(question: string, ctx: { screen: string | null; to
     `คำถาม: ${question}`,
   ].join('\n');
 }
+
+/**
+ * HANDOFF 339 (เจ้าของ 16/12/2569 "กล่องเล็กอ่านยาก"): คำตอบวิธีใช้งานอ่านง่าย — ขั้นตอน "1) … 2) …" ที่เขียนต่อกันบรรทัดเดียว
+ * แยกเป็นบรรทัดละข้อ และ "หมายเหตุ:" ขึ้นบรรทัดใหม่ · คำตอบที่ขึ้นบรรทัดอยู่แล้วไม่แตะ
+ * นับเป็นขั้นตอนเฉพาะเลขที่เรียง 1 2 3 … ต่อกัน (ไม่แยกเลขอื่น เช่น ภ.ง.ด. 3)
+ */
+export function helpAnswerLines(text: string): string {
+  const s = text.trim();
+  if (s.includes('\n')) return s;
+  const re = /(^|\s)(\d{1,2})[).]\s/g;
+  const cut: number[] = [];
+  let want = 1;
+  for (let m = re.exec(s); m; m = re.exec(s)) {
+    if (Number(m[2]) !== want) continue;
+    cut.push(m.index + m[1]!.length);
+    want++;
+  }
+  let out = s;
+  if (cut.length >= 2) for (const i of cut.reverse()) if (i > 0) out = out.slice(0, i).trimEnd() + '\n' + out.slice(i);
+  return out.replace(/\s+(หมายเหตุ\s*[:：]|Note\s*:)/g, '\n$1');
+}
+
+/** คำถามแบบ "ทำอย่างไร / อยู่ที่ไหน" (ถามวิธีใช้) — ไม่ใช่คำถามตัวเลขของบริษัท (แผงวิธีใช้งานไม่เสนอปุ่มไปถามตัวเลข) */
+export function askLooksHowTo(question: string): boolean {
+  return /(ยังไง|ยังงัย|อย่างไร|ทำไง|ทำยังไง|วิธี|ทำไม|ได้ไหม|ได้มั้ย|ได้หรือไม่|ได้รึเปล่า|ตรงไหน|ที่ไหน|เมนูไหน|หน้าไหน|\bhow\b|\bwhere\b|\bwhy\b)/i.test(question);
+}

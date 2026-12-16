@@ -9276,5 +9276,9 @@
  "เปิด/ปิดวิธีใช้งาน": "Open/close How to use",
  "เปิดเมนู AI ช่วยงาน › ผู้ช่วยงานบัญชี (AI) แท็บ ถามข้อมูล แล้วพิมพ์ เช่น \"เดือนนี้คีย์ขายไปกี่ใบ\" \"ลูกหนี้ค้างเท่าไร\" — ตัวเลขคำนวณในโปรแกรมตามสิทธิ์ของผู้ถาม พร้อมลิงก์เปิดรายงานช่วงเดียวกัน · AI (ถ้าเปิดใช้) ช่วยเข้าใจคำถามเท่านั้น ไม่เห็นข้อมูลบัญชี": "Open AI tools › Accounting assistant (AI), tab Ask data, and type e.g. \"how many sales did we key this month\" or \"how much do customers owe\" — figures are calculated in the program under the asker's rights, with links to open the report for the same range · AI (if enabled) only helps understand the question and never sees accounting data",
  "📊 ดูตัวเลขจริงที่ ผู้ช่วยงานบัญชี (AI): {0} ›": "📊 See the real figures in Accounting assistant (AI): {0} ›",
- "📊 ถามตัวเลขของบริษัท (ยอดขาย ลูกหนี้ สินค้า เอกสาร) › AI ช่วยงาน": "📊 Ask company figures (sales, receivables, products, documents) › AI tools"
+ "📊 ถามตัวเลขของบริษัท (ยอดขาย ลูกหนี้ สินค้า เอกสาร) › AI ช่วยงาน": "📊 Ask company figures (sales, receivables, products, documents) › AI tools",
+ "ย่อแผงกลับขนาดเดิม": "Shrink the panel back",
+ "ขยายแผงให้อ่านคำตอบได้เต็ม ๆ": "Widen the panel to read answers in full",
+ "⤡ ย่อ": "⤡ Shrink",
+ "⤢ ขยาย": "⤢ Expand"
 }
