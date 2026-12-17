@@ -41,12 +41,12 @@ COMMENT ON COLUMN sys_package.max_companies IS 'จำนวนบริษั�
 COMMENT ON COLUMN sys_package.max_users IS 'จำนวนผู้ใช้สูงสุด (ว่าง = ไม่จำกัด)';
 COMMENT ON COLUMN sys_package.docs_per_month IS 'เอกสารต่อเดือน (ว่าง = ไม่จำกัด · เกินแล้วคิดส่วนเกิน ไม่หยุด)';
 COMMENT ON COLUMN sys_package.file_quota_mb IS 'พื้นที่ไฟล์ (MB · ว่าง = ไม่จำกัด)';
-COMMENT ON COLUMN sys_package.ai_per_month IS 'อ่านบิลด้วย AI ต่อเดือน (ว่าง = ไม่จำกัด)';
+COMMENT ON COLUMN sys_package.ai_per_month IS 'หน่วย AI ต่อเดือน (HANDOFF 340 · อ่านบิลรุ่นประหยัด 1 ใบ = 1 หน่วย · ว่าง = ไม่จำกัด)';
 COMMENT ON COLUMN sys_package.over_company_year IS 'ส่วนเกิน: บริษัทเพิ่ม บาทต่อปี';
 COMMENT ON COLUMN sys_package.over_user_year IS 'ส่วนเกิน: ผู้ใช้เพิ่ม บาทต่อปี';
 COMMENT ON COLUMN sys_package.over_doc IS 'ส่วนเกิน: บาทต่อเอกสาร';
 COMMENT ON COLUMN sys_package.over_file_gb_month IS 'ส่วนเกิน: บาทต่อ GB ต่อเดือน';
-COMMENT ON COLUMN sys_package.over_ai IS 'ส่วนเกิน: บาทต่อบิลที่อ่านด้วย AI';
+COMMENT ON COLUMN sys_package.over_ai IS 'ส่วนเกิน: บาทต่อหน่วย AI ที่เกิน (HANDOFF 340)';
 COMMENT ON COLUMN sys_package.status IS 'A=ใช้ได้ I=เลิกขาย (ลูกค้าเดิมยังใช้ต่อ)';
 COMMENT ON COLUMN sys_package.sort_order IS 'ลำดับแสดง';
 COMMENT ON COLUMN sys_package.remark IS 'หมายเหตุ';
@@ -87,7 +87,7 @@ CREATE TABLE sys_tenant (
   file_quota_mb integer,
   ai_per_month integer,
   over_action char(1) DEFAULT 'W' NOT NULL CHECK (over_action IN ('W','S')),
-  ai_payer char(1) DEFAULT 'C' NOT NULL CHECK (ai_payer IN ('C','P')),
+  ai_payer char(1) DEFAULT 'P' NOT NULL CHECK (ai_payer IN ('C','P')),
   ai_limit_usd numeric(18,2) DEFAULT 20,
   created_at timestamptz DEFAULT now() NOT NULL,
   created_by uuid,
@@ -123,9 +123,9 @@ COMMENT ON COLUMN sys_tenant.contact_email_changed_at IS 'เวลาที่�
 COMMENT ON COLUMN sys_tenant.package_id IS 'แพ็กเกจบริการ (HANDOFF 185 · ว่าง = ไม่มีแพ็กเกจ ไม่จำกัด · max_companies/max_users ของลูกค้า = ค่าที่ทับแพ็กเกจ)';
 COMMENT ON COLUMN sys_tenant.docs_per_month IS 'เอกสารต่อเดือนของลูกค้านี้ (ว่าง = ตามแพ็กเกจ)';
 COMMENT ON COLUMN sys_tenant.file_quota_mb IS 'พื้นที่ไฟล์ MB ของลูกค้านี้ (ว่าง = ตามแพ็กเกจ)';
-COMMENT ON COLUMN sys_tenant.ai_per_month IS 'อ่านบิลด้วย AI ต่อเดือนของลูกค้านี้ (ว่าง = ตามแพ็กเกจ)';
+COMMENT ON COLUMN sys_tenant.ai_per_month IS 'หน่วย AI ต่อเดือนของลูกค้านี้ (ว่าง = ตามแพ็กเกจ · HANDOFF 340)';
 COMMENT ON COLUMN sys_tenant.over_action IS 'ไฟล์/AI ครบ 100%: W=เตือนและคิดเงินส่วนเกิน S=หยุด (เอกสารไม่หยุดเด็ดขาด)';
-COMMENT ON COLUMN sys_tenant.ai_payer IS 'ผู้จ่ายค่า AI (HANDOFF 190): C=ลูกค้าจ่ายเอง ใช้กุญแจ API ของบริษัท (ค่าเริ่มต้น — ไม่นับโควตา AI ของแพ็กเกจ ไม่คิดส่วนเกิน AI) · P=WTS จ่ายให้ ใช้กุญแจของผู้ให้บริการ เพดานต่อเดือนรวมทุกบริษัทของลูกค้า (นับโควตา/ส่วนเกิน AI ตามแพ็กเกจ) — ผู้ให้บริการตั้งเท่านั้น';
+COMMENT ON COLUMN sys_tenant.ai_payer IS 'ผู้จ่ายค่า AI (HANDOFF 190): C=ลูกค้าจ่ายเอง ใช้กุญแจ API ของบริษัท (ไม่นับหน่วย AI ของแพ็กเกจ ไม่คิดส่วนเกิน AI) · P=WTS จ่ายให้ (ค่าเริ่มต้นของลูกค้าใหม่ตั้งแต่ HANDOFF 340) ใช้กุญแจของผู้ให้บริการ เพดานต่อเดือนรวมทุกบริษัทของลูกค้า (นับหน่วย AI/ชุดเติม/ส่วนเกินตามแพ็กเกจ) — ผู้ให้บริการตั้งเท่านั้น';
 COMMENT ON COLUMN sys_tenant.ai_limit_usd IS 'เพดานค่า AI ต่อเดือน (ดอลลาร์สหรัฐ) เมื่อ WTS จ่ายให้ — รวมทุกบริษัทของลูกค้า · ค่าเริ่มต้น 20 · ว่าง = ไม่จำกัด (HANDOFF 190)';
 COMMENT ON COLUMN sys_tenant.created_at IS 'เวลาสร้าง';
 COMMENT ON COLUMN sys_tenant.created_by IS 'ผู้สร้าง [Express: CREBY]';
@@ -1339,6 +1339,7 @@ CREATE TABLE sys_ai_usage (
   cache_read_tokens integer DEFAULT 0 NOT NULL,
   cache_write_tokens integer DEFAULT 0 NOT NULL,
   cost_usd numeric(18,4) DEFAULT 0 NOT NULL,
+  units numeric(18,4) DEFAULT 0 NOT NULL,
   status varchar(10) NOT NULL,
   file_name varchar(200),
   file_size integer,
@@ -1363,6 +1364,7 @@ COMMENT ON COLUMN sys_ai_usage.output_tokens IS 'โทเคนขาออก'
 COMMENT ON COLUMN sys_ai_usage.cache_read_tokens IS 'โทเคนที่อ่านจากแคช';
 COMMENT ON COLUMN sys_ai_usage.cache_write_tokens IS 'โทเคนที่เขียนแคช';
 COMMENT ON COLUMN sys_ai_usage.cost_usd IS 'ค่าใช้จ่ายโดยประมาณ (ดอลลาร์สหรัฐ) ตามราคาต่อโทเคน';
+COMMENT ON COLUMN sys_ai_usage.units IS 'หน่วย AI ที่นับครั้งนี้ (HANDOFF 340 · aiUnits ใน packages/core/src/ai-units.ts: งาน × รุ่น · ไม่สำเร็จ/ถามวิธีใช้งาน = 0) — คิดตอนบันทึก กติกาเปลี่ยนภายหลังไม่ย้อนแก้ของเดิม';
 COMMENT ON COLUMN sys_ai_usage.status IS 'OK / ERROR / REFUSED';
 COMMENT ON COLUMN sys_ai_usage.file_name IS 'ชื่อแฟ้มที่อ่าน';
 COMMENT ON COLUMN sys_ai_usage.file_size IS 'ขนาดแฟ้ม (ไบต์)';
@@ -1374,6 +1376,46 @@ COMMENT ON COLUMN sys_ai_usage.updated_by IS 'ผู้แก้ไขล่า�
 COMMENT ON COLUMN sys_ai_usage.row_version IS 'เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict)';
 COMMENT ON COLUMN sys_ai_usage.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
 COMMENT ON COLUMN sys_ai_usage.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
+
+-- sys_ai_topup: ชุดเติมหน่วย AI ของลูกค้าผู้ใช้บริการ (HANDOFF 340 · เจ้าของ 17/12/2569 "ทำตามที่แนะนำ แบบ ก.") — ผู้ให้บริการเติมให้หลังลูกค้าชำระ · ใช้หลังโควตาของเดือนหมด เรียงตามวันหมดอายุ · คงเหลือคำนวณสดจากการใช้รายเดือน (ไม่เก็บยอด) · ยกเลิก = สถานะ C ไม่ลบ · อยู่เฉพาะเซิร์ฟเวอร์  [Express: (ใหม่)]
+CREATE TABLE sys_ai_topup (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  tenant_id uuid NOT NULL,
+  pack_code varchar(20) NOT NULL,
+  units integer NOT NULL CHECK (units > 0),
+  price numeric(18,2) DEFAULT 0 NOT NULL,
+  valid_from date NOT NULL,
+  valid_to date NOT NULL,
+  status char(1) DEFAULT 'A' NOT NULL CHECK (status IN ('A','C')),
+  ref_no varchar(60),
+  remark varchar(200),
+  created_at timestamptz DEFAULT now() NOT NULL,
+  created_by uuid,
+  updated_at timestamptz DEFAULT now() NOT NULL,
+  updated_by uuid,
+  row_version bigint DEFAULT 1 NOT NULL,
+  deleted_at timestamptz,
+  origin_device_id uuid,
+  PRIMARY KEY (id)
+);
+COMMENT ON TABLE sys_ai_topup IS 'ชุดเติมหน่วย AI ของลูกค้าผู้ใช้บริการ (HANDOFF 340 · เจ้าของ 17/12/2569 "ทำตามที่แนะนำ แบบ ก.") — ผู้ให้บริการเติมให้หลังลูกค้าชำระ · ใช้หลังโควตาของเดือนหมด เรียงตามวันหมดอายุ · คงเหลือคำนวณสดจากการใช้รายเดือน (ไม่เก็บยอด) · ยกเลิก = สถานะ C ไม่ลบ · อยู่เฉพาะเซิร์ฟเวอร์ | Express: (ใหม่)';
+COMMENT ON COLUMN sys_ai_topup.id IS 'รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน)';
+COMMENT ON COLUMN sys_ai_topup.tenant_id IS 'ลูกค้าผู้ใช้บริการ';
+COMMENT ON COLUMN sys_ai_topup.pack_code IS 'ชุดเติม (AI_TOPUP_PACKS เช่น U300 U1500 · OTHER = กำหนดเอง)';
+COMMENT ON COLUMN sys_ai_topup.units IS 'จำนวนหน่วย AI ที่เติม';
+COMMENT ON COLUMN sys_ai_topup.price IS 'ราคาที่เรียกเก็บ (บาท ไม่รวม VAT · 0 = แถมให้)';
+COMMENT ON COLUMN sys_ai_topup.valid_from IS 'ใช้ได้ตั้งแต่ (เดือนที่เติม)';
+COMMENT ON COLUMN sys_ai_topup.valid_to IS 'ใช้ได้ถึงวันที่ (ค่าเริ่มต้น 12 เดือนนับจากวันเติม)';
+COMMENT ON COLUMN sys_ai_topup.status IS 'A=ใช้ได้ C=ยกเลิก (เติมผิด/คืนเงิน — ไม่ลบ)';
+COMMENT ON COLUMN sys_ai_topup.ref_no IS 'เลขที่ใบเสร็จ/ใบแจ้งหนี้ที่ลูกค้าชำระ';
+COMMENT ON COLUMN sys_ai_topup.remark IS 'หมายเหตุ / เหตุที่ยกเลิก';
+COMMENT ON COLUMN sys_ai_topup.created_at IS 'เวลาสร้าง';
+COMMENT ON COLUMN sys_ai_topup.created_by IS 'ผู้สร้าง [Express: CREBY]';
+COMMENT ON COLUMN sys_ai_topup.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
+COMMENT ON COLUMN sys_ai_topup.updated_by IS 'ผู้แก้ไขล่าสุด [Express: USERID]';
+COMMENT ON COLUMN sys_ai_topup.row_version IS 'เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict)';
+COMMENT ON COLUMN sys_ai_topup.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
+COMMENT ON COLUMN sys_ai_topup.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
 
 -- gl_fiscal_year: ปีบัญชี  [Express: ISPRD]
 CREATE TABLE gl_fiscal_year (
@@ -6873,6 +6915,12 @@ ALTER TABLE sys_ai_usage ADD CONSTRAINT fk_sys_ai_usage_created_by FOREIGN KEY (
 CREATE INDEX IF NOT EXISTS ix_fk_sys_ai_usage_created_by ON sys_ai_usage (created_by);
 ALTER TABLE sys_ai_usage ADD CONSTRAINT fk_sys_ai_usage_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_sys_ai_usage_updated_by ON sys_ai_usage (updated_by);
+ALTER TABLE sys_ai_topup ADD CONSTRAINT fk_sys_ai_topup_tenant_id FOREIGN KEY (tenant_id) REFERENCES sys_tenant(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_ai_topup_tenant_id ON sys_ai_topup (tenant_id);
+ALTER TABLE sys_ai_topup ADD CONSTRAINT fk_sys_ai_topup_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_ai_topup_created_by ON sys_ai_topup (created_by);
+ALTER TABLE sys_ai_topup ADD CONSTRAINT fk_sys_ai_topup_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_ai_topup_updated_by ON sys_ai_topup (updated_by);
 ALTER TABLE gl_fiscal_year ADD CONSTRAINT fk_gl_fiscal_year_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_gl_fiscal_year_company_id ON gl_fiscal_year (company_id);
 ALTER TABLE gl_fiscal_year ADD CONSTRAINT fk_gl_fiscal_year_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
@@ -8270,6 +8318,7 @@ CREATE TRIGGER trg_sys_pdpa_request_ver BEFORE UPDATE ON sys_pdpa_request FOR EA
 CREATE TRIGGER trg_sys_secret_ver BEFORE UPDATE ON sys_secret FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_source_status_ver BEFORE UPDATE ON sys_source_status FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_ai_usage_ver BEFORE UPDATE ON sys_ai_usage FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
+CREATE TRIGGER trg_sys_ai_topup_ver BEFORE UPDATE ON sys_ai_topup FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_gl_account_rule_ver BEFORE UPDATE ON gl_account_rule FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_gl_bill_category_ver BEFORE UPDATE ON gl_bill_category FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_gl_bill_inbox_ver BEFORE UPDATE ON gl_bill_inbox FOR EACH ROW EXECUTE FUNCTION sys_bump_version();

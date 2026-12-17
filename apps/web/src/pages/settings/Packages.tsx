@@ -45,7 +45,7 @@ function Catalog() {
             <tr key={p.id} className="row-open" onClick={() => setEdit(p)}>
               <td className="mono">{p.code}</td><td><b>{p.name_th}</b></td><td className="r num">{fmt(p.price_year)}</td><td className="r num">{lim(p.max_companies)}</td><td className="r num">{lim(p.max_users)}</td>
               <td className="r num">{lim(p.docs_per_month)}</td><td className="r num">{gbText(p.file_quota_mb)}</td><td className="r num">{lim(p.ai_per_month)}</td>
-              <td className="small">บริษัท {fmt(p.over_company_year)}/ปี · ผู้ใช้ {fmt(p.over_user_year)}/ปี · เอกสาร {fmt(p.over_doc)}/ใบ · ไฟล์ {fmt(p.over_file_gb_month)}/GB/เดือน · AI {fmt(p.over_ai)}/บิล</td>
+              <td className="small">บริษัท {fmt(p.over_company_year)}/ปี · ผู้ใช้ {fmt(p.over_user_year)}/ปี · เอกสาร {fmt(p.over_doc)}/ใบ · ไฟล์ {fmt(p.over_file_gb_month)}/GB/เดือน · AI {fmt(p.over_ai)}/หน่วย</td>
               <td className="r num">{p.tenants ?? 0}</td><td>{p.status === 'A' ? <Pill tone="n">ขายอยู่</Pill> : <Pill tone="x">เลิกขาย</Pill>}</td>
             </tr>
           ))}
@@ -62,7 +62,7 @@ function PackageForm({ p, onClose }: { p: Pkg | null; onClose: () => void }) {
   const s = (v: string | number | null | undefined) => (v === null || v === undefined ? '' : String(v));
   const [f, setF] = useState({ code: s(p?.code), name_th: s(p?.name_th), price_year: s(p?.price_year ?? '0'), max_companies: s(p?.max_companies), max_users: s(p?.max_users), docs_per_month: s(p?.docs_per_month),
     file_quota_mb: s(p?.file_quota_mb), ai_per_month: s(p?.ai_per_month), over_company_year: s(p?.over_company_year ?? '900'), over_user_year: s(p?.over_user_year ?? '600'), over_doc: s(p?.over_doc ?? '0.50'),
-    over_file_gb_month: s(p?.over_file_gb_month ?? '20'), over_ai: s(p?.over_ai ?? '2.00'), status: p?.status ?? 'A', sort_order: s(p?.sort_order ?? 0), remark: s(p?.remark) });
+    over_file_gb_month: s(p?.over_file_gb_month ?? '20'), over_ai: s(p?.over_ai ?? '0.50'), status: p?.status ?? 'A', sort_order: s(p?.sort_order ?? 0), remark: s(p?.remark) });
   const [err, setErr] = useState<unknown>(null);
   const save = () => { setErr(null); (p ? api.put(`/api/v1/packages/${p.id}`, f) : api.post('/api/v1/packages', f)).then(() => { toast('บันทึกแพ็กเกจแล้ว'); qc.invalidateQueries({ queryKey: ['packages'] }); onClose(); }).catch(setErr); };
   useHotkeys({ F9: save, 'Ctrl+S': save }, [f]);
@@ -80,14 +80,14 @@ function PackageForm({ p, onClose }: { p: Pkg | null; onClose: () => void }) {
           <Field label="ผู้ใช้"><input {...num('max_users')} /></Field>
           <Field label="เอกสารต่อเดือน" hint="เกินแล้วไม่หยุด — คิดส่วนเกิน"><input {...num('docs_per_month')} /></Field>
           <Field label="พื้นที่ไฟล์ (MB)" hint="2 GB = 2048 · 5 GB = 5120"><input {...num('file_quota_mb')} /></Field>
-          <Field label="อ่านบิลด้วย AI ต่อเดือน"><input {...num('ai_per_month')} /></Field>
+          <Field label="หน่วย AI ต่อเดือน" hint="อ่านบิลรุ่นประหยัด 1 ใบ = 1 หน่วย"><input {...num('ai_per_month')} /></Field>
         </div></fieldset>
         <fieldset className="wide box"><legend>อัตราส่วนเกิน (บาท ไม่รวม VAT)</legend><div className="form-grid">
           <Field label="บริษัทเพิ่ม ต่อปี"><input {...num('over_company_year', false)} /></Field>
           <Field label="ผู้ใช้เพิ่ม ต่อปี"><input {...num('over_user_year', false)} /></Field>
           <Field label="ต่อเอกสารที่เกิน"><input {...num('over_doc', false)} /></Field>
           <Field label="ต่อ GB ต่อเดือน (ไฟล์ที่เกิน)"><input {...num('over_file_gb_month', false)} /></Field>
-          <Field label="ต่อบิลที่อ่านด้วย AI เกิน"><input {...num('over_ai', false)} /></Field>
+          <Field label="ต่อหน่วย AI ที่เกิน"><input {...num('over_ai', false)} /></Field>
         </div></fieldset>
         <Field label="ลำดับแสดง"><input {...num('sort_order')} /></Field>
         <Field label="หมายเหตุ"><input maxLength={200} value={f.remark} onChange={(e) => setF({ ...f, remark: e.target.value })} /></Field>
@@ -112,7 +112,7 @@ function TenantUsage() {
     return (q.data?.rows ?? []).filter((r) => !overOnly || r.level === 'over').sort((a, b) => { const x = val(a), y = val(b); const c = x < y ? -1 : x > y ? 1 : 0; return sort.desc ? -c : c; });
   }, [q.data, overOnly, sort]);
   const th = (k: SortKey, label: string, r = true) => <th className={cx(r && 'r', 'sortable')} onClick={() => setSort({ k, desc: sort.k === k ? !sort.desc : k !== 'code' })} aria-sort={sort.k === k ? (sort.desc ? 'descending' : 'ascending') : 'none'}>{label}{sort.k === k ? (sort.desc ? ' ▼' : ' ▲') : ''}</th>;
-  const cell = (r: UsageReport, k: 'companies' | 'users' | 'docs' | 'ai') => { const x = r.rows.find((y) => y.key === k)!; return <td className={cx('r num', `lv-${x.level}`)}>{x.used.toLocaleString()}{x.limit !== null ? ` / ${x.limit.toLocaleString()}` : ''}{k === 'ai' && <div className="small muted">{r.ai_payer === 'P' ? `WTS จ่าย · $${d(r.ai_cost_usd).toFixed(2)}${r.ai_limit_usd !== null ? ` / $${d(r.ai_limit_usd).toFixed(2)}` : ''}` : 'ลูกค้าจ่ายเอง'}</div>}</td>; };
+  const cell = (r: UsageReport, k: 'companies' | 'users' | 'docs' | 'ai') => { const x = r.rows.find((y) => y.key === k)!; return <td className={cx('r num', `lv-${x.level}`)}>{x.used.toLocaleString('en-US', { maximumFractionDigits: 2 })}{x.limit !== null ? ` / ${x.limit.toLocaleString()}` : ''}{k === 'ai' && <div className="small muted">{r.ai_payer === 'P' ? `WTS จ่าย · $${d(r.ai_cost_usd).toFixed(2)}${r.ai_limit_usd !== null ? ` / $${d(r.ai_limit_usd).toFixed(2)}` : ''}` : 'ลูกค้าจ่ายเอง'}</div>}</td>; };
   return (
     <div className="tab-body">
       <div className="toolbar"><MonthSelect value={month} onChange={setMonth} /><label className="inline chk"><input type="checkbox" checked={overOnly} onChange={(e) => setOverOnly(e.target.checked)} /> เฉพาะที่เกินโควตา</label>
@@ -120,7 +120,7 @@ function TenantUsage() {
           rows.map((r) => [r.tenant.code, r.tenant.name, r.package?.code ?? '', r.usage.companies, r.usage.users, r.usage.docs, (r.usage.file_bytes / 1048576).toFixed(1), r.usage.ai, maxPct(r) < 0 ? '' : maxPct(r), (db(r) / 1048576).toFixed(1)]))}>CSV</button></div>
       <ErrorBox error={q.error} />
       <div className="table-wrap"><table className="grid">
-        <thead><tr>{th('code', 'ลูกค้า', false)}<th>แพ็กเกจ</th><th className="r">บริษัท</th><th className="r">ผู้ใช้</th>{th('docs', 'เอกสาร/เดือน')}{th('files', 'ไฟล์')}{th('ai', 'AI/เดือน')}{th('pct', 'สูงสุด')}{th('db', 'ขนาดข้อมูล (ประมาณ)')}</tr></thead>
+        <thead><tr>{th('code', 'ลูกค้า', false)}<th>แพ็กเกจ</th><th className="r">บริษัท</th><th className="r">ผู้ใช้</th>{th('docs', 'เอกสาร/เดือน')}{th('files', 'ไฟล์')}{th('ai', 'หน่วย AI/เดือน')}{th('pct', 'สูงสุด')}{th('db', 'ขนาดข้อมูล (ประมาณ)')}</tr></thead>
         <tbody>
           {rows.map((r) => {
             const f = r.rows.find((y) => y.key === 'files')!;
@@ -140,9 +140,15 @@ function TenantUsage() {
         </tbody>
       </table></div>
       <p className="small muted">คลิกแถวดูรายละเอียดแยกบริษัท · ขนาดข้อมูล (ประมาณ) ใช้ดูต้นทุนเท่านั้น ไม่ใช้คิดเงิน · ลูกค้าไม่มีแพ็กเกจ = ไม่จำกัด</p>
-      {open && <Modal size="wide" title={`การใช้งาน ${open.tenant.code} ${open.tenant.name}`} onClose={() => setOpen(null)} footer={<button onClick={() => setOpen(null)}>ปิด</button>}><UsageView r={open} provider /></Modal>}
+      {open && <TenantUsageModal r={open} month={month} onClose={() => setOpen(null)} />}
     </div>
   );
+}
+
+/** รายละเอียดลูกค้า — โหลดสดจาก /admin/usage/:id เพื่อเห็นผลทันทีหลังเติม/ยกเลิกหน่วย AI (HANDOFF 340) */
+function TenantUsageModal({ r, month, onClose }: { r: UsageReport; month: string; onClose: () => void }) {
+  const q = useQuery({ queryKey: ['admin-usage-one', r.tenant.id, month], queryFn: () => api.get<UsageReport>(`/api/v1/admin/usage/${r.tenant.id}?month=${month}`), initialData: r });
+  return <Modal size="wide" title={`การใช้งาน ${r.tenant.code} ${r.tenant.name}`} onClose={onClose} footer={<button onClick={onClose}>ปิด</button>}><ErrorBox error={q.error} /><UsageView r={q.data ?? r} provider /></Modal>;
 }
 
 /* ---------------------------------------------------------------- ค่าใช้ส่วนเกินรายเดือน */

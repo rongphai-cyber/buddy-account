@@ -19,7 +19,7 @@ export interface SysPackageTable {
   docs_per_month: Gen<number | null>;
   /** พื้นที่ไฟล์ (MB · ว่าง = ไม่จำกัด) */
   file_quota_mb: Gen<number | null>;
-  /** อ่านบิลด้วย AI ต่อเดือน (ว่าง = ไม่จำกัด) */
+  /** หน่วย AI ต่อเดือน (HANDOFF 340 · อ่านบิลรุ่นประหยัด 1 ใบ = 1 หน่วย · ว่าง = ไม่จำกัด) */
   ai_per_month: Gen<number | null>;
   /** ส่วนเกิน: บริษัทเพิ่ม บาทต่อปี */
   over_company_year: Gen<string>;
@@ -29,7 +29,7 @@ export interface SysPackageTable {
   over_doc: Gen<string>;
   /** ส่วนเกิน: บาทต่อ GB ต่อเดือน */
   over_file_gb_month: Gen<string>;
-  /** ส่วนเกิน: บาทต่อบิลที่อ่านด้วย AI */
+  /** ส่วนเกิน: บาทต่อหน่วย AI ที่เกิน (HANDOFF 340) */
   over_ai: Gen<string>;
   /** A=ใช้ได้ I=เลิกขาย (ลูกค้าเดิมยังใช้ต่อ) */
   status: Gen<string>;
@@ -102,11 +102,11 @@ export interface SysTenantTable {
   docs_per_month: Gen<number | null>;
   /** พื้นที่ไฟล์ MB ของลูกค้านี้ (ว่าง = ตามแพ็กเกจ) */
   file_quota_mb: Gen<number | null>;
-  /** อ่านบิลด้วย AI ต่อเดือนของลูกค้านี้ (ว่าง = ตามแพ็กเกจ) */
+  /** หน่วย AI ต่อเดือนของลูกค้านี้ (ว่าง = ตามแพ็กเกจ · HANDOFF 340) */
   ai_per_month: Gen<number | null>;
   /** ไฟล์/AI ครบ 100%: W=เตือนและคิดเงินส่วนเกิน S=หยุด (เอกสารไม่หยุดเด็ดขาด) */
   over_action: Gen<string>;
-  /** ผู้จ่ายค่า AI (HANDOFF 190): C=ลูกค้าจ่ายเอง ใช้กุญแจ API ของบริษัท (ค่าเริ่มต้น — ไม่นับโควตา AI ของแพ็กเกจ ไม่คิดส่วนเกิน AI) · P=WTS จ่ายให้ ใช้กุญแจของผู้ให้บริการ เพดานต่อเดือนรวมทุกบริษัทของลูกค้า (นับโควตา/ส่วนเกิน AI ตามแพ็กเกจ) — ผู้ให้บริการตั้งเท่านั้น */
+  /** ผู้จ่ายค่า AI (HANDOFF 190): C=ลูกค้าจ่ายเอง ใช้กุญแจ API ของบริษัท (ไม่นับหน่วย AI ของแพ็กเกจ ไม่คิดส่วนเกิน AI) · P=WTS จ่ายให้ (ค่าเริ่มต้นของลูกค้าใหม่ตั้งแต่ HANDOFF 340) ใช้กุญแจของผู้ให้บริการ เพดานต่อเดือนรวมทุกบริษัทของลูกค้า (นับหน่วย AI/ชุดเติม/ส่วนเกินตามแพ็กเกจ) — ผู้ให้บริการตั้งเท่านั้น */
   ai_payer: Gen<string>;
   /** เพดานค่า AI ต่อเดือน (ดอลลาร์สหรัฐ) เมื่อ WTS จ่ายให้ — รวมทุกบริษัทของลูกค้า · ค่าเริ่มต้น 20 · ว่าง = ไม่จำกัด (HANDOFF 190) */
   ai_limit_usd: Gen<string | null>;
@@ -1224,6 +1224,8 @@ export interface SysAiUsageTable {
   cache_write_tokens: Gen<number>;
   /** ค่าใช้จ่ายโดยประมาณ (ดอลลาร์สหรัฐ) ตามราคาต่อโทเคน */
   cost_usd: Gen<string>;
+  /** หน่วย AI ที่นับครั้งนี้ (HANDOFF 340 · aiUnits ใน packages/core/src/ai-units.ts: งาน × รุ่น · ไม่สำเร็จ/ถามวิธีใช้งาน = 0) — คิดตอนบันทึก กติกาเปลี่ยนภายหลังไม่ย้อนแก้ของเดิม */
+  units: Gen<string>;
   /** OK / ERROR / REFUSED */
   status: string;
   /** ชื่อแฟ้มที่อ่าน */
@@ -1232,6 +1234,43 @@ export interface SysAiUsageTable {
   file_size: Gen<number | null>;
   /** ข้อความผิดพลาด */
   message: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** ชุดเติมหน่วย AI ของลูกค้าผู้ใช้บริการ (HANDOFF 340 · เจ้าของ 17/12/2569 "ทำตามที่แนะนำ แบบ ก.") — ผู้ให้บริการเติมให้หลังลูกค้าชำระ · ใช้หลังโควตาของเดือนหมด เรียงตามวันหมดอายุ · คงเหลือคำนวณสดจากการใช้รายเดือน (ไม่เก็บยอด) · ยกเลิก = สถานะ C ไม่ลบ · อยู่เฉพาะเซิร์ฟเวอร์ */
+export interface SysAiTopupTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** ลูกค้าผู้ใช้บริการ */
+  tenant_id: string;
+  /** ชุดเติม (AI_TOPUP_PACKS เช่น U300 U1500 · OTHER = กำหนดเอง) */
+  pack_code: string;
+  /** จำนวนหน่วย AI ที่เติม */
+  units: number;
+  /** ราคาที่เรียกเก็บ (บาท ไม่รวม VAT · 0 = แถมให้) */
+  price: Gen<string>;
+  /** ใช้ได้ตั้งแต่ (เดือนที่เติม) */
+  valid_from: string;
+  /** ใช้ได้ถึงวันที่ (ค่าเริ่มต้น 12 เดือนนับจากวันเติม) */
+  valid_to: string;
+  /** A=ใช้ได้ C=ยกเลิก (เติมผิด/คืนเงิน — ไม่ลบ) */
+  status: Gen<string>;
+  /** เลขที่ใบเสร็จ/ใบแจ้งหนี้ที่ลูกค้าชำระ */
+  ref_no: Gen<string | null>;
+  /** หมายเหตุ / เหตุที่ยกเลิก */
+  remark: Gen<string | null>;
   /** เวลาสร้าง */
   created_at: Gen<string>;
   /** ผู้สร้าง */
@@ -6062,6 +6101,7 @@ export interface DB {
   sys_secret: SysSecretTable;
   sys_source_status: SysSourceStatusTable;
   sys_ai_usage: SysAiUsageTable;
+  sys_ai_topup: SysAiTopupTable;
   gl_fiscal_year: GlFiscalYearTable;
   gl_period: GlPeriodTable;
   gl_account: GlAccountTable;

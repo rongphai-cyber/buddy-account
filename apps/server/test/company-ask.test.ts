@@ -54,7 +54,7 @@ afterAll(async () => { await app?.close(); await database?.close(); });
 /** บริษัททดลองของลูกค้า 1 ราย: ลูกค้า 1 ราย บริการ 1 ตัว ใบกำกับ พ.ย. 2 ใบ (ยกเลิก 1) + ต.ค. 1 ใบ */
 async function company(k: 'A' | 'B', n: number) {
   await as('admin', 'secret123');
-  const t = await call('POST', '/api/v1/tenants', { is_demo: true, code: `AS${k}`, name: `ลูกค้า ถาม ${k}`, admin_username: `as${k.toLowerCase()}.admin`, admin_name: `ผู้ดูแล ${k}`, admin_password: 'passAsk1234' });
+  const t = await call('POST', '/api/v1/tenants', { is_demo: true, code: `AS${k}`, name: `ลูกค้า ถาม ${k}`, admin_username: `as${k.toLowerCase()}.admin`, admin_name: `ผู้ดูแล ${k}`, admin_password: 'passAsk1234', ai_payer: 'C' });
   expect(t.status, t.raw).toBe(200);
   await as(`as${k.toLowerCase()}.admin`, 'passAsk1234');
   const co = await call('POST', '/api/v1/companies', { code: `AS${k}CO`, name_th: `บริษัท ความลับ ${k} จำกัด`, fiscal_start: '2026-01-01', chart: 'express' });

@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { sql, type RawBuilder } from 'kysely';
 import { z } from 'zod';
-import { DOCS_DEFINITION, effectiveLimits, limitsForPayer, monthRange, overageLines, quotaBlocked, quotaRows, thisMonthTh, worstLevel, type Limits, type OverageRates, type PackageLimits, type Usage } from '@buddy/core';
+import { AI_TOPUP_PACKS, AI_TOPUP_VALID_MONTHS, aiTopupMonth, aiTopupValidTo, d, DOCS_DEFINITION, effectiveLimits, limitsForPayer, monthRange, overageLines, quotaBlocked, quotaRows, thisMonthTh, worstLevel, type Limits, type OverageRates, type PackageLimits, type Usage } from '@buddy/core';
 import type { Db } from '../db.js';
 import { AppError, badRequest, forbidden, notFound, parse, requireAuth } from '../http.js';
 import { logActivity } from '../audit.js';
@@ -24,12 +24,36 @@ async function tenantRow(db: Db, tenantId: string): Promise<TenantRow | undefine
   return db.selectFrom('sys_tenant').select(['id', 'code', 'name', 'status', 'package_id', 'over_action', 'max_companies', 'max_users', 'docs_per_month', 'file_quota_mb', 'ai_per_month', 'ai_payer', 'ai_limit_usd'])
     .where('id', '=', tenantId).where('deleted_at', 'is', null).executeTakeFirst() as Promise<TenantRow | undefined>;
 }
-/** ขีดจำกัดที่ใช้จริงของลูกค้า (ค่าของลูกค้าทับแพ็กเกจ · ไม่มีแพ็กเกจและไม่ตั้ง = ไม่จำกัด) · ลูกค้าจ่ายค่า AI เอง = ไม่มีโควตา AI (HANDOFF 190) */
-export async function tenantLimits(db: Db, tenantId: string): Promise<{ tenant: TenantRow; pkg: PkgRow | null; limits: Limits } | null> {
+type TopupRow = { id: string; pack_code: string; units: number; price: string; valid_from: string; valid_to: string; status: string; ref_no: string | null; remark: string | null; created_at: string };
+async function topupsOf(db: Db, tenantId: string): Promise<TopupRow[]> {
+  return (await sql<TopupRow>`SELECT id, pack_code, units, price, valid_from::text AS valid_from, valid_to::text AS valid_to, status, ref_no, remark, created_at FROM sys_ai_topup
+      WHERE tenant_id = ${tenantId} AND deleted_at IS NULL ORDER BY created_at DESC`.execute(db)).rows;
+}
+/**
+ * ชุดเติมหน่วย AI ของเดือน (HANDOFF 340) — คงเหลือคำนวณสดจากหน่วยที่ใช้รายเดือน (เวลาไทย) ตั้งแต่ชุดแรก (core aiTopupMonth)
+ * quota = โควตาของแพ็กเกจ/ลูกค้า (ว่าง = ไม่จำกัด → ไม่ใช้ชุดเติม) · ลูกค้าจ่ายค่า AI เอง = ไม่ใช้
+ */
+async function aiTopupOf(db: Db, tenantId: string, quota: number | null, month: string, lots: TopupRow[]) {
+  const live = lots.filter((l) => l.status === 'A');
+  if (quota === null || !live.length) return { available: '0', used: '0', left: '0' };
+  const first = live.reduce((m, l) => (l.valid_from < m ? l.valid_from : m), live[0]!.valid_from);
+  const rows = (await sql<{ m: string; u: string }>`SELECT to_char((g.created_at AT TIME ZONE 'UTC') + interval '7 hours', 'YYYY-MM') AS m, sum(g.units)::text AS u
+      FROM sys_ai_usage g JOIN sys_company c ON c.id = g.company_id WHERE c.tenant_id = ${tenantId} AND g.deleted_at IS NULL AND g.created_at >= ${first}::date - interval '1 day' GROUP BY 1`.execute(db)).rows;
+  return aiTopupMonth(quota, Object.fromEntries(rows.map((r) => [r.m, r.u])), live, month);
+}
+/**
+ * ขีดจำกัดที่ใช้จริงของลูกค้า (ค่าของลูกค้าทับแพ็กเกจ · ไม่มีแพ็กเกจและไม่ตั้ง = ไม่จำกัด) · ลูกค้าจ่ายค่า AI เอง = ไม่มีโควตา AI (HANDOFF 190)
+ * หน่วย AI (HANDOFF 340): ขีดจำกัด = โควตาของเดือน + ชุดเติมคงเหลือต้นเดือน
+ */
+export async function tenantLimits(db: Db, tenantId: string, month = thisMonthTh()) {
   const tenant = await tenantRow(db, tenantId);
   if (!tenant) return null;
   const pkg = await packageOf(db, tenant.package_id);
-  return { tenant, pkg, limits: limitsForPayer(effectiveLimits(pkg, tenant), tenant.ai_payer) };
+  const base = limitsForPayer(effectiveLimits(pkg, tenant), tenant.ai_payer);
+  const lots = tenant.ai_payer === 'P' ? await topupsOf(db, tenantId) : [];
+  const topup = await aiTopupOf(db, tenantId, base.ai, month, lots);
+  const limits: Limits = base.ai === null ? base : { ...base, ai: d(base.ai).plus(topup.available).toNumber() };
+  return { tenant, pkg, limits, ai_quota: base.ai, topup, lots };
 }
 
 type CompanyUse = { id: string; code: string; name_th: string; docs: number; vouchers: number; file_bytes: number; ai: number; db_bytes?: number };
@@ -53,16 +77,18 @@ export async function tenantUsage(db: Db, tenantId: string, month: string, opts:
       UNION ALL SELECT company_id::text, bytes::bigint FROM md_item_image WHERE company_id = ANY(${idList}::uuid[]) AND deleted_at IS NULL
       -- กล่องบิล: รูปบิลที่ยังอยู่ในกล่อง (ลงบัญชีแล้วไฟล์ย้ายไปเป็นไฟล์แนบของใบสำคัญ)
       UNION ALL SELECT company_id::text, bytes::bigint FROM gl_bill_inbox WHERE company_id = ANY(${idList}::uuid[]) AND deleted_at IS NULL AND (data <> '' OR storage_key IS NOT NULL)) x GROUP BY c`);
-  const ai = await by(sql<{ c: string; n: string }>`SELECT company_id::text AS c, count(*)::text AS n FROM sys_ai_usage
-      WHERE company_id = ANY(${idList}::uuid[]) AND created_at >= ${from}::timestamptz AND created_at < ${to}::timestamptz AND status = 'OK' AND deleted_at IS NULL GROUP BY 1`);
+  // หน่วย AI (HANDOFF 340): รวม units ของเดือน (งาน × รุ่น · ถามวิธีใช้งาน/ไม่สำเร็จ = 0)
+  const ai = await by(sql<{ c: string; n: string }>`SELECT company_id::text AS c, sum(units)::text AS n FROM sys_ai_usage
+      WHERE company_id = ANY(${idList}::uuid[]) AND created_at >= ${from}::timestamptz AND created_at < ${to}::timestamptz AND deleted_at IS NULL GROUP BY 1`);
   // ค่า AI (ดอลลาร์ตามโทเคนจริง ทุกสถานะ) — ลูกค้าที่ WTS จ่ายให้ = ต้นทุนของผู้ให้บริการ (HANDOFF 190)
   const aiCost = (await sql<{ v: string }>`SELECT coalesce(sum(cost_usd), 0)::text AS v FROM sys_ai_usage
       WHERE company_id = ANY(${idList}::uuid[]) AND created_at >= ${from}::timestamptz AND created_at < ${to}::timestamptz AND deleted_at IS NULL`.execute(db)).rows[0]!.v;
   const dbBytes = opts.dbSize && ids.length ? await dbEstimate(db, ids) : null;
   const companies: CompanyUse[] = cos.map((c) => ({ id: c.id, code: c.code, name_th: c.name_th, docs: (docs.get(c.id) ?? 0) + (vouchers.get(c.id) ?? 0), vouchers: vouchers.get(c.id) ?? 0,
     file_bytes: files.get(c.id) ?? 0, ai: ai.get(c.id) ?? 0, ...(dbBytes ? { db_bytes: dbBytes.get(c.id) ?? 0 } : {}) }));
-  const sum = (k: 'docs' | 'file_bytes' | 'ai') => companies.reduce((s, c) => s + c[k], 0);
-  return { usage: { companies: cos.length, users, docs: sum('docs'), file_bytes: sum('file_bytes'), ai: sum('ai') }, companies, ai_cost_usd: aiCost };
+  const sum = (k: 'docs' | 'file_bytes') => companies.reduce((s, c) => s + c[k], 0);
+  const aiUnits = companies.reduce((s, c) => s.plus(c.ai), d(0)).toDecimalPlaces(2).toNumber();
+  return { usage: { companies: cos.length, users, docs: sum('docs'), file_bytes: sum('file_bytes'), ai: aiUnits }, companies, ai_cost_usd: aiCost };
 }
 /** ขนาดข้อมูลโดยประมาณต่อบริษัท (ผู้ให้บริการดูต้นทุน — ไม่ใช้คิดเงิน) จากตารางที่ใหญ่ที่สุด */
 const BIG_TABLES = ['doc_header', 'doc_line', 'gl_journal', 'gl_journal_line', 'tax_vat_entry', 'inv_stock_ledger', 'sys_activity_log', 'md_item', 'md_customer', 'md_supplier', 'sys_company_image', 'md_item_image'];
@@ -80,7 +106,7 @@ const rates = (p: PkgRow | null): OverageRates | null => p ? { over_company_year
 const pkgOut = (p: PkgRow | null) => p ? { id: p.id, code: p.code, name_th: p.name_th, price_year: p.price_year, status: p.status } : null;
 /** รายงานของลูกค้าหนึ่งราย (ลูกค้าเห็นของตัวเอง · ผู้ให้บริการเห็นทุกราย + ขนาดข้อมูลโดยประมาณ + ส่วนเกิน) */
 export async function tenantReport(db: Db, tenantId: string, month: string, provider: boolean) {
-  const plan = await tenantLimits(db, tenantId);
+  const plan = await tenantLimits(db, tenantId, month);
   if (!plan) throw notFound('ลูกค้าผู้ใช้บริการ');
   const { usage, companies, ai_cost_usd } = await tenantUsage(db, tenantId, month, { dbSize: provider });
   const rows = quotaRows(plan.limits, usage);
@@ -89,8 +115,16 @@ export async function tenantReport(db: Db, tenantId: string, month: string, prov
     over_action: plan.tenant.over_action, limits: plan.limits, usage, rows, level: worstLevel(rows), companies, docs_definition: DOCS_DEFINITION,
     // ผู้จ่ายค่า AI (HANDOFF 190): C = ลูกค้าจ่ายเอง (AI ไม่นับโควตา ไม่คิดส่วนเกิน) · P = WTS จ่ายให้ (เพดานดอลลาร์ต่อเดือน)
     ai_payer: plan.tenant.ai_payer, ai_limit_usd: plan.tenant.ai_payer === 'P' ? plan.tenant.ai_limit_usd : null, ai_cost_usd,
+    // หน่วย AI (HANDOFF 340): โควตาของเดือน + ชุดเติม (คงเหลือต้นเดือน / ใช้ในเดือน / เหลือ) + รายการชุดเติมของลูกค้านี้
+    ai_quota: plan.ai_quota, ai_topup: plan.topup, ai_topups: plan.lots,
   };
-  return provider ? { ...base, overage: overageLines(plan.pkg, plan.limits, usage, rates(plan.pkg)) } : base;
+  if (!provider) return base;
+  // ค่าใช้ส่วนเกิน + ชุดเติมที่ขายในเดือนนี้ (เรียกเก็บพร้อมกัน)
+  const ov = overageLines(plan.pkg, plan.limits, usage, rates(plan.pkg));
+  const { from, to } = monthRange(month);
+  const sold = plan.lots.filter((l) => l.status === 'A' && l.created_at >= new Date(from).toISOString() && l.created_at < new Date(to).toISOString() && d(l.price).gt(0));
+  const lines = [...ov.lines, ...sold.map((l) => ({ key: 'ai' as const, label: 'ชุดเติมหน่วย AI', over: '1', unit: 'ชุด', rate: d(l.price).toFixed(2), amount: d(l.price).toFixed(2), note: `${l.units.toLocaleString('en-US')} หน่วย${l.ref_no ? ` · ${l.ref_no}` : ''}` }))];
+  return { ...base, overage: { lines, total: lines.reduce((s, x) => s.plus(x.amount), d(0)).toFixed(2) } };
 }
 
 const intOpt = z.union([z.number(), z.string()]).nullable().optional().transform((v, ctx) => {
@@ -157,7 +191,7 @@ const platform = (req: FastifyRequest) => { const a = requireAuth(req); if (!a.i
 function quotaKeyOf(method: string, url: string): 'files' | 'ai' | null {
   const k = `${method} ${url}`;
   if (k === 'PUT /api/v1/company-images/logo' || k === 'POST /api/v1/company-images/signs' || /^POST \/api\/v1\/[a-z-]+\/:id\/images$/.test(k)) return 'files';
-  if (k === 'POST /api/v1/ai/read-bill' || k === 'POST /api/v1/ai/read-bill-text') return 'ai';
+  if (k === 'POST /api/v1/ai/read-bill' || k === 'POST /api/v1/ai/read-bill-text' || k === 'POST /api/v1/ai/excel-journal') return 'ai';
   return null;
 }
 const mb = (bytes: number) => (bytes / 1048576).toLocaleString('en-US', { maximumFractionDigits: 1 });
@@ -170,7 +204,7 @@ export async function enforceQuota(db: Db, companyId: string, key: 'files' | 'ai
   if (!quotaBlocked(key, plan.limits, usage, addBytes)) return;
   throw new AppError(403, 'QUOTA_STOP', key === 'files'
     ? `พื้นที่ไฟล์ของกิจการเต็มแล้ว (ใช้ ${mb(usage.file_bytes)} จาก ${plan.limits.file_mb?.toLocaleString('en-US')} MB · ตั้งให้หยุดเมื่อครบ) — ลบรูปที่ไม่ใช้แล้ว หรือติดต่อผู้ให้บริการเพื่อเพิ่มพื้นที่/เปลี่ยนแพ็กเกจ`
-    : `อ่านบิลด้วย AI ครบ ${plan.limits.ai?.toLocaleString('en-US')} บิลของเดือนนี้แล้ว (ตั้งให้หยุดเมื่อครบ) — คีย์เอกสารเองได้ตามปกติ หรือติดต่อผู้ให้บริการเพื่อเพิ่มจำนวน/เปลี่ยนแพ็กเกจ`);
+    : `ใช้หน่วย AI ครบ ${plan.limits.ai?.toLocaleString('en-US')} หน่วยของเดือนนี้แล้ว (รวมชุดเติม · ตั้งให้หยุดเมื่อครบ) — คีย์เอกสารเองได้ตามปกติ หรือติดต่อผู้ให้บริการเพื่อซื้อชุดเติม (300 หน่วย 99 บาท · 1,500 หน่วย 299 บาท)`);
 }
 
 export function usageRoutes(app: FastifyInstance, db: Db) {
@@ -200,6 +234,22 @@ export function usageRoutes(app: FastifyInstance, db: Db) {
     const { usage } = await tenantUsage(db, a.tenantId, thisMonthTh());
     const rows = quotaRows(plan.limits, usage).filter((r) => r.level === 'warn' || r.level === 'over');
     return { level: worstLevel(quotaRows(plan.limits, usage)), rows, over_action: plan.tenant.over_action };
+  });
+
+  /**
+   * หน่วย AI ของกิจการเดือนนี้ (HANDOFF 340) — ทุกผู้ใช้ของบริษัทที่เลือกอยู่ (หน้า AI ช่วยงาน › AI อ่านบิล)
+   * ลูกค้าตามบริษัทใน session (ข้อ 7.1) · รวมทุกบริษัทของลูกค้า (นอกขอบเขต RLS ของบริษัท — SELF) · ไม่มีข้อมูลบัญชี
+   */
+  app.get('/api/v1/ai/units', async (req) => {
+    const a = requireAuth(req);
+    if (!a.companyId) throw badRequest('เลือกบริษัทก่อน');
+    const co = await db.selectFrom('sys_company').select('tenant_id').where('id', '=', a.companyId).executeTakeFirst();
+    const plan = co?.tenant_id ? await tenantLimits(db, co.tenant_id) : null;
+    if (!plan || plan.tenant.ai_payer !== 'P') return { payer: plan?.tenant.ai_payer ?? 'C' };
+    const { from, to } = monthRange(thisMonthTh());
+    const used = (await sql<{ v: string }>`SELECT coalesce(sum(g.units), 0)::text AS v FROM sys_ai_usage g JOIN sys_company c ON c.id = g.company_id
+        WHERE c.tenant_id = ${co!.tenant_id} AND g.deleted_at IS NULL AND g.created_at >= ${from}::timestamptz AND g.created_at < ${to}::timestamptz`.execute(db)).rows[0]!.v;
+    return { payer: 'P', used: d(used).toDecimalPlaces(2).toNumber(), limit: plan.limits.ai, quota: plan.ai_quota, topup: plan.topup, over_action: plan.tenant.over_action, packs: AI_TOPUP_PACKS };
   });
 
   /* ---------------------------------------------------------------- ผู้ให้บริการ */
@@ -237,6 +287,47 @@ export function usageRoutes(app: FastifyInstance, db: Db) {
     const rows = [];
     for (const t of ts) rows.push(await tenantReport(db, t.id, month, true));
     return { month, rows };
+  });
+  /**
+   * เติมหน่วย AI ให้ลูกค้า (HANDOFF 340) — ผู้ให้บริการเท่านั้น หลังลูกค้าชำระ · ชุดมาตรฐาน AI_TOPUP_PACKS หรือกำหนดเอง (OTHER)
+   * ใช้ได้เฉพาะลูกค้าที่ WTS จ่ายค่า AI ให้ (ลูกค้าจ่ายเองไม่นับหน่วย) · บันทึกเหตุการณ์ทุกครั้ง
+   */
+  app.post('/api/v1/admin/ai-topups', async (req) => {
+    const a = platform(req);
+    const b = parse(z.object({
+      tenant_id: z.string().uuid(),
+      pack_code: z.string().trim().min(1, 'เลือกชุดเติม'),
+      units: z.coerce.number().int().min(1, 'จำนวนหน่วยต้องมากกว่า 0').max(1_000_000).optional(),
+      price: money.optional(),
+      valid_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'วันที่ไม่ถูกต้อง').optional(),
+      ref_no: z.string().trim().max(60).nullable().optional().transform((v) => v || null),
+      remark: z.string().trim().max(200).nullable().optional().transform((v) => v || null),
+    }), req.body);
+    const t = await tenantRow(db, b.tenant_id);
+    if (!t) throw notFound('ลูกค้าผู้ใช้บริการ');
+    if (t.ai_payer !== 'P') throw badRequest('ลูกค้ารายนี้จ่ายค่า AI เอง (ใช้กุญแจของกิจการ) — ไม่นับหน่วย AI จึงเติมไม่ได้ · เปลี่ยนผู้จ่ายค่า AI เป็น WTS จ่ายให้ก่อน');
+    const pack = AI_TOPUP_PACKS.find((p) => p.code === b.pack_code);
+    if (!pack && b.pack_code !== 'OTHER') throw badRequest('ไม่พบชุดเติมที่เลือก', [{ field: 'pack_code', message: 'ไม่พบชุดเติม' }]);
+    const units = pack ? pack.units : b.units;
+    if (!units) throw badRequest('ป้อนจำนวนหน่วย AI ที่เติม', [{ field: 'units', message: 'ป้อนจำนวนหน่วย' }]);
+    const price = b.price ?? (pack ? pack.price : '0');
+    const from = b.valid_from ?? new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+    const r = await db.insertInto('sys_ai_topup').values({ tenant_id: t.id, pack_code: pack ? pack.code : 'OTHER', units, price, valid_from: from, valid_to: aiTopupValidTo(from),
+      ref_no: b.ref_no, remark: b.remark, created_by: a.userId, updated_by: a.userId } as never).returning('id').executeTakeFirstOrThrow();
+    await logActivity(db, a, { module: 'SYS', action: 'AI_TOPUP', docNo: t.code, table: 'sys_ai_topup', rowId: r.id, detail: { tenant: t.code, units, price, valid_from: from, valid_months: AI_TOPUP_VALID_MONTHS, ref_no: b.ref_no } });
+    return { id: r.id };
+  });
+  /** ยกเลิกชุดเติม (เติมผิด/คืนเงิน) — สถานะ C ไม่ลบ · ต้องระบุเหตุผล */
+  app.post('/api/v1/admin/ai-topups/:id/cancel', async (req) => {
+    const a = platform(req);
+    const { id } = parse(z.object({ id: z.string().uuid() }), req.params);
+    const b = parse(z.object({ reason: z.string().trim().min(1, 'ป้อนเหตุที่ยกเลิก').max(200) }), req.body);
+    const cur = await db.selectFrom('sys_ai_topup as x').innerJoin('sys_tenant as t', 't.id', 'x.tenant_id').select(['x.id', 'x.status', 'x.units', 't.code']).where('x.id', '=', id).where('x.deleted_at', 'is', null).executeTakeFirst();
+    if (!cur) throw notFound('ชุดเติม');
+    if (cur.status === 'C') throw badRequest('ชุดเติมนี้ยกเลิกไปแล้ว');
+    await db.updateTable('sys_ai_topup').set({ status: 'C', remark: b.reason, updated_by: a.userId }).where('id', '=', id).execute();
+    await logActivity(db, a, { module: 'SYS', action: 'AI_TOPUP_CANCEL', docNo: cur.code, table: 'sys_ai_topup', rowId: id, detail: { units: cur.units, reason: b.reason } });
+    return { id };
   });
   app.get('/api/v1/admin/usage/:tenantId', async (req) => {
     platform(req);

@@ -4799,8 +4799,8 @@ describe('Buddy Account API (PGlite)', () => {
   it('separates customer tenants completely (หลายลูกค้า ข้อมูลไม่ปนกัน)', async () => {
     const platform = cookie;
     // เจ้าหน้าที่ผู้ให้บริการสร้างลูกค้า 2 ราย
-    const ta = await call('POST', '/api/v1/tenants', { is_demo: true, code: 'CUSTA', name: 'ลูกค้า A', admin_username: 'a.admin', admin_name: 'ผู้ดูแล A', admin_password: 'passA1234', max_companies: 2 });
-    const tb = await call('POST', '/api/v1/tenants', { is_demo: true, code: 'CUSTB', name: 'ลูกค้า B', admin_username: 'b.admin', admin_name: 'ผู้ดูแล B', admin_password: 'passB1234' });
+    const ta = await call('POST', '/api/v1/tenants', { is_demo: true, code: 'CUSTA', name: 'ลูกค้า A', admin_username: 'a.admin', admin_name: 'ผู้ดูแล A', admin_password: 'passA1234', max_companies: 2, ai_payer: 'C' });
+    const tb = await call('POST', '/api/v1/tenants', { is_demo: true, code: 'CUSTB', name: 'ลูกค้า B', admin_username: 'b.admin', admin_name: 'ผู้ดูแล B', admin_password: 'passB1234', ai_payer: 'C' });
     expect(ta.status).toBe(200); expect(tb.status).toBe(200);
     const login = async (u: string, p: string) => { cookie = ''; const r = await call('POST', '/api/v1/auth/login', { username: u, password: p }); return r; };
 
@@ -5276,7 +5276,7 @@ describe('ความปลอดภัยการเข้าระบบ (T0
         SELECT company_id, branch_id, journal_book_id, 'EXP-JV1', voucher_date, period_id, true FROM gl_journal WHERE company_id = ${co} LIMIT 1`.execute(database.db);
       // ไฟล์ (เตือนและคิดเงินส่วนเกิน = อัปโหลดได้แม้ครบ)
       expect((await call('PUT', '/api/v1/company-images/logo', { data: PNG })).status).toBe(200);
-      await sql`INSERT INTO sys_ai_usage (company_id, purpose, status, file_name) VALUES (${co}, 'BILL', 'OK', 'bill.jpg'), (${co}, 'BILL', 'ERROR', 'bad.jpg')`.execute(database.db);
+      await sql`INSERT INTO sys_ai_usage (company_id, purpose, status, file_name, units) VALUES (${co}, 'BILL', 'OK', 'bill.jpg', 1), (${co}, 'BILL', 'ERROR', 'bad.jpg', 0)`.execute(database.db);   // หน่วย AI (HANDOFF 340)
       // HANDOFF 199: หน้าการใช้งานและแพ็กเกจ = เมนูผู้ให้บริการ — ผู้ดูแลของลูกค้าเปิดไม่ได้ (แถบเตือนยังอยู่) · ตัวเลขเดียวกันดูจากรายงานของผู้ให้บริการ
       const cu = await call('GET', '/api/v1/usage');
       expect([cu.status, cu.body.error.message]).toEqual([403, expect.stringMatching(/เฉพาะเจ้าหน้าที่ผู้ให้บริการ/)]);
@@ -5305,7 +5305,7 @@ describe('ความปลอดภัยการเข้าระบบ (T0
       expect(up.body.error.message).toMatch(/พื้นที่ไฟล์ของกิจการเต็มแล้ว.*ติดต่อผู้ให้บริการ/);
       const ai = await call('POST', '/api/v1/ai/read-bill-text', { target: 'purchase-invoices', file_name: 'b.jpg', file_size: 10, text: 'ใบกำกับภาษี ทดสอบ 0123456789' });
       expect([ai.status, ai.body.error.code]).toEqual([403, 'QUOTA_STOP']);
-      expect(ai.body.error.message).toMatch(/อ่านบิลด้วย AI ครบ 1 บิล/);
+      expect(ai.body.error.message).toMatch(/ใช้หน่วย AI ครบ 1 หน่วย/);
       expect((await jv()).status).toBe(200);   // เอกสารไม่หยุด
       // กลับเป็น "เตือน" = อัปโหลดได้ (คิดส่วนเกิน)
       cookie = admin;
@@ -5359,19 +5359,19 @@ describe('ความปลอดภัยการเข้าระบบ (T0
     const noKey = (b: unknown) => expect(JSON.stringify(b)).not.toContain('WTSPLATFORM');
     try {
       cookie = admin;
-      // ลูกค้าใหม่ (ค่าเริ่มต้น = ลูกค้าจ่ายเอง · เพดาน 20 ดอลลาร์)
+      // ลูกค้าใหม่ (ค่าเริ่มต้น = WTS จ่ายให้ ตั้งแต่ HANDOFF 340 · เพดาน 20 ดอลลาร์)
       expect((await call('POST', '/api/v1/tenants', { is_demo: true, code: 'AIP', name: 'ลูกค้า WTS จ่าย AI', admin_username: 'aip.admin', admin_name: 'ผู้ดูแล AIP', admin_password: 'passAip12345' })).status).toBe(200);
       const tAip = ((await call('GET', '/api/v1/tenants')).body as Array<{ id: string; code: string; ai_payer: string; ai_limit_usd: string | null }>).find((t) => t.code === 'AIP')!;
-      expect([tAip.ai_payer, tAip.ai_limit_usd]).toEqual(['C', '20.00']);
+      expect([tAip.ai_payer, tAip.ai_limit_usd]).toEqual(['P', '20.00']);
       expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_tenant WHERE ai_payer <> 'C' AND code IN ('CUSTB', 'DEMO')`.execute(database.db)).rows[0]!.n).toBe(0);   // ลูกค้าเดิม = ลูกค้าจ่ายเอง
       expect((await login('aip.admin', 'passAip12345')).status).toBe(200);
       const aipAdmin = cookie;
       const c1 = (await call('POST', '/api/v1/companies', { code: 'AIP-1', name_th: 'บริษัท AIP หนึ่ง', fiscal_start: '2026-01-01', chart: 'express' })).body.id as string;
       const c2 = (await call('POST', '/api/v1/companies', { code: 'AIP-2', name_th: 'บริษัท AIP สอง', fiscal_start: '2026-01-01', chart: 'express' })).body.id as string;
       // ลูกค้าเปลี่ยนผู้จ่ายเองไม่ได้ (หน้าลูกค้าผู้ใช้บริการ = ผู้ให้บริการเท่านั้น)
-      expect((await call('PUT', `/api/v1/tenants/${tAip.id}`, { code: 'AIP', name: 'ลูกค้า WTS จ่าย AI', status: 'A', ai_payer: 'P' })).status).toBe(403);
-      expect((await call('PUT', '/api/v1/tenant/security', { require_mfa: false, ai_payer: 'P', ai_limit_usd: 9999 })).status).toBeLessThan(500);
-      expect((await sql<{ p: string }>`SELECT ai_payer AS p FROM sys_tenant WHERE id = ${tAip.id}`.execute(database.db)).rows[0]!.p).toBe('C');
+      expect((await call('PUT', `/api/v1/tenants/${tAip.id}`, { code: 'AIP', name: 'ลูกค้า WTS จ่าย AI', status: 'A', ai_payer: 'C' })).status).toBe(403);
+      expect((await call('PUT', '/api/v1/tenant/security', { require_mfa: false, ai_payer: 'C', ai_limit_usd: 9999 })).status).toBeLessThan(500);
+      expect((await sql<{ p: string }>`SELECT ai_payer AS p FROM sys_tenant WHERE id = ${tAip.id}`.execute(database.db)).rows[0]!.p).toBe('P');
 
       // ผู้ให้บริการตั้ง WTS จ่ายให้ + เพดาน 0.30 ดอลลาร์
       cookie = admin;
@@ -5380,7 +5380,7 @@ describe('ความปลอดภัยการเข้าระบบ (T0
       expect((await put({ ai_payer: 'P', ai_limit_usd: '-1' })).status).toBe(400);
       expect((await put({ ai_payer: 'P', ai_limit_usd: '0.30' })).status).toBe(200);
       const log = (await sql<{ detail: { ai_payer: { from: string; to: string }; ai_limit_usd: { from: string; to: string } } }>`SELECT detail FROM sys_activity_log WHERE action = 'EDIT_TENANT' AND row_id = ${tAip.id} ORDER BY seq DESC LIMIT 1`.execute(database.db)).rows[0]!.detail;
-      expect(log).toMatchObject({ ai_payer: { from: 'C', to: 'P' }, ai_limit_usd: { from: '20.00', to: '0.30' } });
+      expect(log).toMatchObject({ ai_payer: { from: 'P', to: 'P' }, ai_limit_usd: { from: '20.00', to: '0.30' } });
       expect((await put({})).status).toBe(200);   // ไม่ส่ง = คงค่าเดิม
       expect((await sql<{ p: string; l: string }>`SELECT ai_payer AS p, ai_limit_usd::text AS l FROM sys_tenant WHERE id = ${tAip.id}`.execute(database.db)).rows[0]).toEqual({ p: 'P', l: '0.30' });
 
@@ -5473,6 +5473,86 @@ describe('ความปลอดภัยการเข้าระบบ (T0
     }
   });
 
+  it('HANDOFF 340: AI units by task x model, monthly quota + top-up packs (provider only, live balance, cancel keeps the row), stop mode, top-up sales in the overage report, customer-paid tenants cannot be topped up', async () => {
+    const start = cookie;
+    const PKEY = 'sk-ant-api03-WTSPLATFORM_' + 'u'.repeat(30) + 'pk40';
+    let model = 'claude-opus-5-5';
+    setAiClientFactory(() => ({ beta: { messages: { parse: async () => ({ model, stop_reason: 'end_turn', usage: { input_tokens: 100, output_tokens: 50 },
+      parsed_output: { doc_kind: 'receipt', supplier: { name: 'ร้านทดสอบ', tax_id: null, branch_no: null, address: null }, buyer: { name: 'บริษัท', tax_id: null }, doc_no: 'R-340', doc_date: '2027-01-02', price_type: 'no_vat', vat_rate: null,
+        lines: [{ description: 'น้ำดื่ม', qty: '1', unit: null, unit_price: '20', amount: '20' }], subtotal: '20', discount: null, vat_amount: null, total: '20', notes: [] } }) } } }) as never);
+    const text = { target: 'purchase-invoices', file_name: 'r.jpg', file_size: 1000, text: 'ใบเสร็จรับเงิน ร้านทดสอบ น้ำดื่ม 1 ขวด 20.00 รวม 20.00' };
+    try {
+      cookie = admin;
+      // แพ็กเกจนับเป็นหน่วย AI (migration 0112): เริ่มต้น 100 หน่วย/เดือน · ส่วนเกิน 0.50 บาท/หน่วย
+      const cat = (await call('GET', '/api/v1/packages')).body as Array<{ id: string; code: string; ai_per_month: number; over_ai: string }>;
+      expect(cat.filter((p) => ['START', 'STANDARD', 'PRO', 'OFFICE'].includes(p.code)).map((p) => `${p.code}:${p.ai_per_month}:${p.over_ai}`)).toEqual(['START:100:0.50', 'STANDARD:300:0.50', 'PRO:1000:0.50', 'OFFICE:3000:0.50']);
+      const startPkg = cat.find((p) => p.code === 'START')!.id;
+      expect((await call('POST', '/api/v1/tenants', { is_demo: true, code: 'U340', name: 'ลูกค้าหน่วย AI', admin_username: 'u340.admin', admin_name: 'ผู้ดูแล 340', admin_password: 'passU340abc1', package_id: startPkg, over_action: 'S' })).status).toBe(200);
+      const t = ((await call('GET', '/api/v1/tenants')).body as Array<{ id: string; code: string; ai_payer: string }>).find((x) => x.code === 'U340')!;
+      expect(t.ai_payer).toBe('P');   // ลูกค้าใหม่ = WTS จ่ายให้
+      expect((await call('PUT', '/api/v1/platform/ai-key', { api_key: PKEY })).status).toBe(200);
+      expect((await login('u340.admin', 'passU340abc1')).status).toBe(200);
+      const uAdmin = cookie;
+      const co = (await call('POST', '/api/v1/companies', { code: 'U340-1', name_th: 'บริษัทหน่วย AI', fiscal_start: '2026-01-01', chart: 'express' })).body.id as string;
+      await call('POST', '/api/v1/auth/select', { company_id: co });
+      // ใช้ไปแล้ว 99 หน่วยเดือนนี้ → อ่านบิลด้วยรุ่นแม่นยำ (Opus) ได้อีก 1 ครั้ง = 40 หน่วย
+      await sql`INSERT INTO sys_ai_usage (company_id, purpose, status, file_name, model, units) VALUES (${co}, 'BILL', 'OK', 'old.jpg', 'claude-haiku-5-5', 99)`.execute(database.db);
+      expect((await call('POST', '/api/v1/ai/read-bill-text', text)).status).toBe(200);
+      const u1 = (await sql<{ units: string; model: string }>`SELECT units::text AS units, model FROM sys_ai_usage WHERE company_id = ${co} AND purpose = 'BILL' AND file_name = 'r.jpg'`.execute(database.db)).rows;
+      expect(u1.map((r) => Number(r.units))).toEqual([40]);
+      // ครบ 100 หน่วย (139) + ตั้งให้หยุด → ปฏิเสธ พร้อมบอกชุดเติม
+      const stop = await call('POST', '/api/v1/ai/read-bill-text', text);
+      expect([stop.status, stop.body.error.message]).toEqual([403, expect.stringMatching(/ครบ 100 หน่วย.*ชุดเติม/)]);
+      // ลูกค้าเติมเองไม่ได้
+      expect((await call('POST', '/api/v1/admin/ai-topups', { tenant_id: t.id, pack_code: 'U300' })).status).toBe(403);
+
+      // ผู้ให้บริการเติม 300 หน่วย 99 บาท → ขีดจำกัดเดือนนี้ 400
+      cookie = admin;
+      expect((await call('POST', '/api/v1/admin/ai-topups', { tenant_id: t.id, pack_code: 'NOPE' })).status).toBe(400);
+      expect((await call('POST', '/api/v1/admin/ai-topups', { tenant_id: t.id, pack_code: 'OTHER' })).body.error.message).toMatch(/จำนวนหน่วย/);
+      const top = await call('POST', '/api/v1/admin/ai-topups', { tenant_id: t.id, pack_code: 'U300', ref_no: 'RC-340' });
+      expect(top.status, JSON.stringify(top.body)).toBe(200);
+      const log = (await sql<{ detail: Record<string, unknown> }>`SELECT detail FROM sys_activity_log WHERE action = 'AI_TOPUP' AND row_id = ${top.body.id}`.execute(database.db)).rows[0]!.detail;
+      expect(log).toMatchObject({ tenant: 'U340', units: 300, price: '99.00', ref_no: 'RC-340' });
+      cookie = uAdmin;
+      expect((await call('POST', '/api/v1/ai/read-bill-text', text)).status).toBe(200);   // 179 / 400
+      expect((await call('GET', '/api/v1/ai/units')).body).toMatchObject({ payer: 'P', used: 179, limit: 400, quota: 100, topup: { left: '221' }, over_action: 'S' });
+      cookie = admin;
+      const r = (await call('GET', `/api/v1/admin/usage/${t.id}`)).body;
+      expect([r.usage.ai, r.limits.ai, r.ai_quota, r.ai_topup]).toEqual([179, 400, 100, { available: '300', used: '79', left: '221' }]);
+      expect(r.ai_topups).toEqual([expect.objectContaining({ pack_code: 'U300', units: 300, price: '99.00', status: 'A', ref_no: 'RC-340' })]);
+      expect(r.rows.find((x: { key: string }) => x.key === 'ai')).toMatchObject({ used: 179, limit: 400, level: 'ok' });
+      // ชุดเติมที่ขายเดือนนี้อยู่ในรายงานค่าใช้ส่วนเกิน (เรียกเก็บพร้อมกัน) · ยังไม่เกินจึงไม่มีบรรทัดส่วนเกิน AI
+      expect(r.overage.lines).toEqual([expect.objectContaining({ key: 'ai', label: 'ชุดเติมหน่วย AI', amount: '99.00' })]);
+      // ยกเลิก (ต้องมีเหตุผล · ไม่ลบแถว) → กลับไปหยุด
+      expect((await call('POST', `/api/v1/admin/ai-topups/${top.body.id}/cancel`, { reason: '' })).status).toBe(400);
+      expect((await call('POST', `/api/v1/admin/ai-topups/${top.body.id}/cancel`, { reason: 'เติมผิดราย' })).status).toBe(200);
+      expect((await call('POST', `/api/v1/admin/ai-topups/${top.body.id}/cancel`, { reason: 'ซ้ำ' })).body.error.message).toMatch(/ยกเลิกไปแล้ว/);
+      expect((await sql<{ s: string; d: string | null }>`SELECT status AS s, deleted_at::text AS d FROM sys_ai_topup WHERE id = ${top.body.id}`.execute(database.db)).rows[0]).toEqual({ s: 'C', d: null });
+      cookie = uAdmin;
+      expect((await call('POST', '/api/v1/ai/read-bill-text', text)).status).toBe(403);
+      // ถามวิธีใช้งาน/ล้มเหลว = 0 หน่วย · รุ่นประหยัด = 1 หน่วย/บิล
+      cookie = admin;
+      const other = (await call('POST', '/api/v1/admin/ai-topups', { tenant_id: t.id, pack_code: 'OTHER', units: 1000, price: '0', remark: 'แถม' })).body.id as string;
+      expect(other).toBeTruthy();
+      cookie = uAdmin;
+      model = 'claude-haiku-5-5';
+      expect((await call('POST', '/api/v1/ai/read-bill-text', text)).status).toBe(200);
+      expect((await sql<{ u: string }>`SELECT units::text AS u FROM sys_ai_usage WHERE company_id = ${co} AND purpose = 'BILL' AND model = 'claude-haiku-5-5' ORDER BY created_at DESC LIMIT 1`.execute(database.db)).rows[0]!.u).toMatch(/^1(\.0+)?$/);
+      // ลูกค้าจ่ายค่า AI เอง (CUSTB) เติมไม่ได้
+      cookie = admin;
+      const custB = (await sql<{ id: string }>`SELECT id FROM sys_tenant WHERE code = 'CUSTB'`.execute(database.db)).rows[0]!.id;
+      expect((await call('POST', '/api/v1/admin/ai-topups', { tenant_id: custB, pack_code: 'U300' })).body.error.message).toMatch(/จ่ายค่า AI เอง/);
+      // ลูกค้าอื่น (CUSTB จ่ายเอง) เห็นเฉพาะของตัวเอง ไม่เห็นหน่วยของ U340
+      expect((await login('b.admin', 'passB1234')).status).toBe(200);
+      await call('POST', '/api/v1/auth/select', { company_id: (await call('GET', '/api/v1/auth/me')).body.companies[0].id });
+      expect((await call('GET', '/api/v1/ai/units')).body).toEqual({ payer: 'C' });
+    } finally {
+      cookie = admin;
+      await call('PUT', '/api/v1/platform/ai-key', { api_key: null });
+      cookie = start;
+    }
+  });
   it('HANDOFF 191: user groups and menu rights stay within the customer that owns the current company — provider included', async () => {
     const start = cookie;
     const R = (menu_code: string, v: Partial<Record<string, string>>) => ({ menu_code, can_read: '', can_add: '', can_edit: '', can_cancel: '', can_delete: '', can_print: '', can_approve: '', ...v });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AI_BUSINESS_TYPES, AI_MODELS, aiBillEstimate, aiModelLabel, d, fmt, TYPHOON_MODEL } from '@buddy/core';
+import { AI_BUSINESS_TYPES, AI_MODELS, aiBillEstimate, aiFactorText, aiModelLabel, aiTopupPackText, d, fmt, TYPHOON_MODEL } from '@buddy/core';
 import { api } from '../../api';
 import { useCan, useSession } from '../../session';
 import { DateText, ErrorBox, Field, PageHead, PasswordInput, Pill, TabPanels, toast, useHotkeys } from '../../ui';
@@ -14,6 +14,9 @@ const GUIDE_EXAMPLE = `ตัวอย่าง:
 - ค่าไฟฟ้า ค่าน้ำประปา ค่าโทรศัพท์ ลงรหัสค่าสาธารณูปโภค
 - อุปกรณ์สำนักงานราคาไม่เกิน 5,000 บาท ลงค่าใช้จ่ายวัสดุสิ้นเปลือง เกินกว่านั้นเป็นสินทรัพย์ (แจ้งให้ตรวจ)
 - บริษัท ABC จำกัด เป็นผู้ให้เช่าอาคาร — ลงค่าเช่า`;
+/** หน่วย AI ของกิจการเดือนนี้ (HANDOFF 340 · เฉพาะ WTS จ่ายให้) */
+type Units = { payer: 'C' | 'P'; used?: number; limit?: number | null; quota?: number | null; topup?: { available: string; used: string; left: string }; over_action?: 'W' | 'S'; packs?: Array<{ code: string; units: number; price: string }> };
+const unitNum = (n: number | string) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 type Use = { created_at: string; status: string; model: string | null; input_tokens: number; output_tokens: number; cost_usd: string; file_name: string | null; message: string | null; purpose?: string; username: string | null };
 
 /**
@@ -26,6 +29,8 @@ export function AiSettingsPage() {
   const qc = useQueryClient();
   const cfg = useQuery({ queryKey: ['ai-config'], queryFn: () => api.get<Config>('/api/v1/ai/config') });
   const usage = useQuery({ queryKey: ['ai-usage'], queryFn: () => api.get<Use[]>('/api/v1/ai/usage') });
+  const units = useQuery({ queryKey: ['ai-units'], queryFn: () => api.get<Units>('/api/v1/ai/units') });
+  const un = units.data?.payer === 'P' ? units.data : null;
   const [key, setKey] = useState('');
   const [limit, setLimit] = useState<string | null>(null);
   const [biz, setBiz] = useState<string | null>(null);
@@ -62,7 +67,7 @@ export function AiSettingsPage() {
       </Field>}
       <Field label="รุ่น AI" hint="ใช้ทั้งอ่านบิลและแนะนำรหัส · ค่าใช้จ่ายต่อบิลเป็นค่าประมาณ (ขึ้นกับขนาดรูปและจำนวนรายการ) · รุ่นประหยัดอ่านบิลทั่วไปได้ดี ถ้าอ่านผิดบ่อยค่อยเปลี่ยนเป็นรุ่นที่แม่นกว่า">
         <select value={md} disabled={!can('edit')} onChange={(e) => setMdl(e.target.value)}>
-          {AI_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label} · ประมาณ ${aiBillEstimate(m.id).toFixed(4)} ต่อบิล</option>)}
+          {AI_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label} · {c.payer === 'P' ? aiFactorText(m.id) : `ประมาณ $${aiBillEstimate(m.id).toFixed(4)} ต่อบิล`}</option>)}
         </select>
       </Field>
       {c.payer !== 'P' && <Field label="เพดานค่าใช้จ่ายต่อเดือน (ดอลลาร์สหรัฐ)" hint="ครบเพดานแล้วปุ่มอ่านบิลใช้ไม่ได้จนถึงเดือนถัดไป · ว่าง = ไม่จำกัด">
@@ -120,6 +125,8 @@ export function AiSettingsPage() {
           {c.payer === 'P'
             ? <p className="ai-wts">{c.has_key ? <Pill tone="m">WTS ดูแลค่า AI ให้ · พร้อมใช้</Pill> : <Pill tone="d">WTS ดูแลค่า AI ให้ · ยังไม่พร้อม — แจ้งผู้ให้บริการ</Pill>}
               {' '}เดือนนี้บริษัทนี้อ่านแล้ว {c.month_count} ใบ · ใช้ไป <b>${d(c.month_cost_usd).toFixed(2)}</b>{c.monthly_limit_usd !== null ? ` จากเพดาน $${d(String(c.monthly_limit_usd)).toFixed(2)}` : ' (ไม่จำกัด)'} รวมทุกบริษัทของกิจการ · รุ่น <b>{aiModelLabel(c.model)}</b>
+              {un && <><br />หน่วย AI เดือนนี้ (ทุกบริษัทของกิจการ): ใช้ไป <b>{unitNum(un.used ?? 0)}</b>{un.limit !== null && un.limit !== undefined ? <> จาก <b>{unitNum(un.limit)}</b> หน่วย{un.topup && d(un.topup.available).gt(0) ? ` (รวมชุดเติม ${unitNum(un.topup.available)} · ชุดเติมคงเหลือ ${unitNum(un.topup.left)})` : ''}</> : ' หน่วย (ไม่จำกัด)'}
+                {un.limit !== null && un.limit !== undefined && (un.used ?? 0) >= un.limit && <span className="bad"> · ครบหน่วยแล้ว{un.over_action === 'S' ? ' — ติดต่อผู้ให้บริการเพื่อเติม' : ' — ใช้ต่อได้ คิดส่วนเกิน'} ({(un.packs ?? []).map((p) => aiTopupPackText(p)).join(' · ')})</span>}</>}
               {c.has_key && !c.available && <span className="bad"> · ครบเพดานเดือนนี้แล้ว — ป้อนเองได้ตามปกติ หรือติดต่อผู้ให้บริการเพื่อเพิ่มเพดาน</span>}</p>
             : <p>{c.has_key ? <Pill tone="n">พร้อมใช้ · กุญแจ {c.key_hint}</Pill> : c.key_broken ? <Pill tone="x">กุญแจที่เก็บไว้ถอดรหัสไม่ได้ — ใส่ใหม่</Pill> : <Pill tone="c">ยังไม่ได้ใส่กุญแจ</Pill>}
             {' '}เดือนนี้อ่านแล้ว {c.month_count} ใบ · ค่าใช้จ่าย <b>${d(c.month_cost_usd).toFixed(2)}</b>{c.monthly_limit_usd !== null ? ` จากเพดาน $${c.monthly_limit_usd}` : ' (ไม่จำกัด)'} · รุ่น <b>{aiModelLabel(c.model)}</b></p>}

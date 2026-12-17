@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Navigate } from 'react-router-dom';
-import { AI_PAYER_TH, d, fmt, periodLabel, QUOTA_LABEL, RETENTION_TERMS, thisMonthTh, type QuotaKey } from '@buddy/core';
+import { AI_FACTOR_RULE, AI_PAYER_TH, AI_TOPUP_PACKS, AI_TOPUP_VALID_MONTHS, AI_UNIT_RULES, aiTopupPackText, d, fmt, periodLabel, QUOTA_LABEL, RETENTION_TERMS, thisMonthTh, type QuotaKey } from '@buddy/core';
 import { api } from '../../api';
 import { useSession } from '../../session';
-import { cx, ErrorBox, PageHead, Pill, useYearSystem } from '../../ui';
+import { cx, DateText, ErrorBox, Field, PageHead, Pill, toast, useYearSystem } from '../../ui';
 import { gbText } from '../../components/PackageFields';
 
 /** รายงานการใช้งานของลูกค้าหนึ่งราย (GET /api/v1/usage · /api/v1/admin/usage/:id) — HANDOFF 185 */
@@ -16,13 +16,18 @@ export interface UsageReport {
   companies: Array<{ id: string; code: string; name_th: string; docs: number; vouchers: number; file_bytes: number; ai: number; db_bytes?: number }>; docs_definition: string;
   /** ผู้จ่ายค่า AI (HANDOFF 190) · เพดานดอลลาร์ (เฉพาะ WTS จ่ายให้) · ค่า AI ของเดือน (ดอลลาร์) */
   ai_payer: 'C' | 'P'; ai_limit_usd: string | null; ai_cost_usd: string;
+  /** หน่วย AI (HANDOFF 340): โควตาของแพ็กเกจ (ไม่รวมชุดเติม) · ชุดเติมของเดือน · รายการชุดเติมทั้งหมด (ยกเลิกแล้วด้วย) */
+  ai_quota?: number | null; ai_topup?: { available: string; used: string; left: string }; ai_topups?: AiTopup[];
   overage?: { lines: Array<{ key: QuotaKey; label: string; over: string; unit: string; rate: string; amount: string; note: string }>; total: string };
 }
+export interface AiTopup { id: string; pack_code: string; units: number; price: string; valid_from: string; valid_to: string; status: 'A' | 'C'; ref_no: string | null; remark: string | null; created_at: string }
 export const mbText = (bytes: number) => `${(bytes / 1048576).toLocaleString('en-US', { maximumFractionDigits: 1 })} MB`;
-const UNIT: Record<QuotaKey, string> = { companies: 'บริษัท', users: 'คน', docs: 'ใบ', files: 'MB', ai: 'บิล' };
+const UNIT: Record<QuotaKey, string> = { companies: 'บริษัท', users: 'คน', docs: 'ใบ', files: 'MB', ai: 'หน่วย' };
 export const LEVEL: Record<UsageRow['level'], [string, 'n' | 'm' | 'd' | 'x' | 'c']> = { none: ['ไม่จำกัด', 'x'], ok: ['ปกติ', 'n'], warn: ['ใกล้ครบ', 'd'], over: ['ครบ/เกิน', 'c'] };
 const limitText = (r: UsageRow) => (r.limit === null ? 'ไม่จำกัด' : r.key === 'files' ? gbText(r.limit) : r.limit.toLocaleString());
-const usedText = (r: UsageRow) => (r.key === 'files' ? `${r.used.toLocaleString('en-US', { maximumFractionDigits: 1 })} MB` : r.used.toLocaleString());
+const usedText = (r: UsageRow) => (r.key === 'files' ? `${r.used.toLocaleString('en-US', { maximumFractionDigits: 1 })} MB` : r.used.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+/** หน่วย AI มีทศนิยม (ถามข้อมูล 0.2 หน่วย) */
+export const unitText = (n: number | string) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 /** 12 เดือนล่าสุด (เวลาไทย) */
 export function useMonths() {
@@ -43,7 +48,7 @@ export function UsageBanner({ r }: { r: Pick<UsageReport, 'rows' | 'level' | 'ov
   const list = hot.map((x) => `${QUOTA_LABEL[x.key]} ${x.pct}%`).join(' · ');
   const stop = r.over_action === 'S';
   return r.level === 'over'
-    ? <div className="errbox" role="alert"><b>ใช้งานครบ/เกินขีดจำกัดแล้ว:</b> {list} — เอกสารยังออกได้ตามปกติ (คิดส่วนเกิน){stop ? ' · อัปโหลดไฟล์/อ่านบิลด้วย AI ที่ครบแล้วจะใช้ไม่ได้จนกว่าจะเพิ่มแพ็กเกจ' : ' · ไฟล์/AI ใช้ต่อได้ คิดส่วนเกิน'} · ติดต่อผู้ให้บริการเพื่อเปลี่ยนแพ็กเกจ</div>
+    ? <div className="errbox" role="alert"><b>ใช้งานครบ/เกินขีดจำกัดแล้ว:</b> {list} — เอกสารยังออกได้ตามปกติ (คิดส่วนเกิน){stop ? ' · อัปโหลดไฟล์/ใช้ AI ที่ครบแล้วจะใช้ไม่ได้จนกว่าจะเพิ่มแพ็กเกจหรือเติมหน่วย AI' : ' · ไฟล์/AI ใช้ต่อได้ คิดส่วนเกิน'} · ติดต่อผู้ให้บริการเพื่อเปลี่ยนแพ็กเกจ</div>
     : <div className="notebox warn" role="status"><b>ใกล้ครบขีดจำกัด (80% ขึ้นไป):</b> {list} — วางแผนเปลี่ยนแพ็กเกจ หรือลบไฟล์ที่ไม่ใช้</div>;
 }
 
@@ -55,10 +60,10 @@ export function UsageView({ r, provider }: { r: UsageReport; provider?: boolean 
       <div className="usage-head">
         <div><span className="muted small">แพ็กเกจ</span><b>{r.package ? `${r.package.name_th} (${r.package.code})` : 'ไม่มีแพ็กเกจ — ไม่จำกัด'}</b>{r.package && <span className="small">{fmt(r.package.price_year)} บาท/ปี (ไม่รวม VAT)</span>}</div>
         <div><span className="muted small">เมื่อไฟล์/AI ครบ 100%</span><b>{r.over_action === 'S' ? 'หยุด' : 'เตือนและคิดเงินส่วนเกิน'}</b><span className="small">เอกสารไม่หยุดเด็ดขาด</span></div>
-        <div className="usage-ai"><span className="muted small">ค่า AI อ่านบิล</span><b>{AI_PAYER_TH[r.ai_payer ?? 'C']}</b>
+        <div className="usage-ai"><span className="muted small">ค่า AI</span><b>{AI_PAYER_TH[r.ai_payer ?? 'C']}</b>
           <span className="small">{r.ai_payer === 'P'
-            ? `ใช้ไป $${d(r.ai_cost_usd ?? '0').toFixed(2)} ${r.ai_limit_usd !== null ? `จากเพดาน $${d(r.ai_limit_usd).toFixed(2)}` : '(ไม่จำกัด)'} ต่อเดือน รวมทุกบริษัท · นับโควตา AI ตามแพ็กเกจ`
-            : 'ใช้กุญแจ API ของกิจการเอง (เรียกเก็บกับบัญชี Anthropic ของกิจการ) · ไม่นับโควตา ไม่คิดส่วนเกิน AI'}</span></div>
+            ? `ใช้ไป $${d(r.ai_cost_usd ?? '0').toFixed(2)} ${r.ai_limit_usd !== null ? `จากเพดาน $${d(r.ai_limit_usd).toFixed(2)}` : '(ไม่จำกัด)'} ต่อเดือน รวมทุกบริษัท · นับหน่วย AI ตามแพ็กเกจ`
+            : 'ใช้กุญแจ API ของกิจการเอง (เรียกเก็บกับบัญชี Anthropic ของกิจการ) · ไม่นับหน่วย ไม่คิดส่วนเกิน AI'}</span></div>
       </div>
       <div className="usage-bars">
         {r.rows.map((x) => {
@@ -72,17 +77,84 @@ export function UsageView({ r, provider }: { r: UsageReport; provider?: boolean 
           );
         })}
       </div>
+      {r.ai_payer === 'P' && <AiUnitsBox r={r} provider={provider} />}
       <p className="small muted">นับเอกสาร: {r.docs_definition} · เอกสารและ AI = ของเดือนที่เลือก · ไฟล์ บริษัท ผู้ใช้ = ณ ตอนนี้</p>
       <h3>แยกตามบริษัท</h3>
       <div className="table-wrap"><table className="grid">
-        <thead><tr><th>รหัส</th><th>บริษัท</th><th className="r">เอกสาร</th><th className="r">(ใบสำคัญที่บันทึกเอง)</th><th className="r">ไฟล์</th><th className="r">อ่านบิลด้วย AI</th>{provider && <th className="r" title="ประมาณจากตารางที่ใหญ่ที่สุด — ใช้ดูต้นทุน ไม่ใช้คิดเงิน">ขนาดข้อมูล (ประมาณ)</th>}</tr></thead>
+        <thead><tr><th>รหัส</th><th>บริษัท</th><th className="r">เอกสาร</th><th className="r">(ใบสำคัญที่บันทึกเอง)</th><th className="r">ไฟล์</th><th className="r">หน่วย AI</th>{provider && <th className="r" title="ประมาณจากตารางที่ใหญ่ที่สุด — ใช้ดูต้นทุน ไม่ใช้คิดเงิน">ขนาดข้อมูล (ประมาณ)</th>}</tr></thead>
         <tbody>
-          {r.companies.map((c) => <tr key={c.id}><td className="mono">{c.code}</td><td>{c.name_th}</td><td className="r num">{c.docs.toLocaleString()}</td><td className="r num muted">{c.vouchers.toLocaleString()}</td><td className="r num">{mbText(c.file_bytes)}</td><td className="r num">{c.ai.toLocaleString()}</td>{provider && <td className="r num">{mbText(c.db_bytes ?? 0)}</td>}</tr>)}
+          {r.companies.map((c) => <tr key={c.id}><td className="mono">{c.code}</td><td>{c.name_th}</td><td className="r num">{c.docs.toLocaleString()}</td><td className="r num muted">{c.vouchers.toLocaleString()}</td><td className="r num">{mbText(c.file_bytes)}</td><td className="r num">{unitText(c.ai)}</td>{provider && <td className="r num">{mbText(c.db_bytes ?? 0)}</td>}</tr>)}
           {!r.companies.length && <tr><td colSpan={provider ? 7 : 6} className="empty">ยังไม่มีบริษัท</td></tr>}
         </tbody>
-        <tfoot><tr><td colSpan={2}>รวม</td><td className="r num">{r.usage.docs.toLocaleString()}</td><td className="r num muted">{r.companies.reduce((s, c) => s + c.vouchers, 0).toLocaleString()}</td><td className="r num">{mbText(r.usage.file_bytes)}</td><td className="r num">{r.usage.ai.toLocaleString()}</td>{provider && <td className="r num">{mbText(r.companies.reduce((s, c) => s + (c.db_bytes ?? 0), 0))}</td>}</tr></tfoot>
+        <tfoot><tr><td colSpan={2}>รวม</td><td className="r num">{r.usage.docs.toLocaleString()}</td><td className="r num muted">{r.companies.reduce((s, c) => s + c.vouchers, 0).toLocaleString()}</td><td className="r num">{mbText(r.usage.file_bytes)}</td><td className="r num">{unitText(r.usage.ai)}</td>{provider && <td className="r num">{mbText(r.companies.reduce((s, c) => s + (c.db_bytes ?? 0), 0))}</td>}</tr></tfoot>
       </table></div>
     </>
+  );
+}
+
+/**
+ * หน่วย AI (HANDOFF 340): โควตาเดือนนี้ + ชุดเติม (คงเหลือคำนวณสด) + ตารางวิธีนับหน่วย
+ * ผู้ให้บริการ: เติมชุด (ระยะแรกเติมให้หลังลูกค้าชำระ) / ยกเลิกชุดที่เติมผิด (ต้องมีเหตุผล · ไม่ลบ)
+ */
+function AiUnitsBox({ r, provider }: { r: UsageReport; provider?: boolean }) {
+  const qc = useQueryClient();
+  const [pack, setPack] = useState<string>(AI_TOPUP_PACKS[0].code);
+  const [units, setUnits] = useState('');
+  const [price, setPrice] = useState('');
+  const [ref, setRef] = useState('');
+  const [remark, setRemark] = useState('');
+  const [err, setErr] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
+  const t = r.ai_topup ?? { available: '0', used: '0', left: '0' };
+  const done = (msg: string) => { toast(msg); void qc.invalidateQueries({ queryKey: ['admin-usage'] }); void qc.invalidateQueries({ queryKey: ['admin-usage-one'] }); };
+  const add = async () => {
+    if (busy) return;
+    setBusy(true); setErr(null);
+    try {
+      await api.post('/api/v1/admin/ai-topups', { tenant_id: r.tenant.id, pack_code: pack, ...(pack === 'OTHER' ? { units: Number(units || 0), price: price || '0' } : {}), ref_no: ref.trim() || null, remark: remark.trim() || null });
+      setUnits(''); setPrice(''); setRef(''); setRemark('');
+      done('เติมหน่วย AI แล้ว');
+    } catch (e) { setErr(e); } finally { setBusy(false); }
+  };
+  const cancel = async (x: AiTopup) => {
+    const reason = window.prompt(`ยกเลิกชุดเติม ${unitText(x.units)} หน่วย? ใส่เหตุผล`);
+    if (!reason?.trim()) return;
+    try { await api.post(`/api/v1/admin/ai-topups/${x.id}/cancel`, { reason: reason.trim() }); done('ยกเลิกชุดเติมแล้ว'); } catch (e) { setErr(e); }
+  };
+  return (
+    <fieldset className="box ai-units" data-testid="ai-units">
+      <legend>หน่วย AI เดือนนี้</legend>
+      <p>โควตาแพ็กเกจ <b>{r.ai_quota === null || r.ai_quota === undefined ? 'ไม่จำกัด' : `${unitText(r.ai_quota)} หน่วย`}</b>
+        {d(t.available).gt(0) && <> · ชุดเติมใช้ได้ <b>{unitText(t.available)}</b> ใช้ไป {unitText(t.used)} <b>คงเหลือ {unitText(t.left)} หน่วย</b></>}
+        {' '}· รวมใช้ไป <b>{unitText(r.usage.ai)} หน่วย</b></p>
+      <div className="table-wrap"><table className="grid compact">
+        <thead><tr><th>งานที่ใช้ AI</th><th className="r">หน่วย (รุ่นประหยัด)</th></tr></thead>
+        <tbody>{AI_UNIT_RULES.map(([k, v]) => <tr key={k}><td>{k}</td><td className="r num">{v}</td></tr>)}</tbody>
+      </table></div>
+      <p className="small muted">{AI_FACTOR_RULE} · ไม่สำเร็จ = 0 หน่วย</p>
+      <p className="small">ชุดเติม (ไม่รวม VAT · ใช้ได้ {AI_TOPUP_VALID_MONTHS} เดือนนับจากวันเติม · ใช้หลังโควตาเดือนนั้นหมด): {AI_TOPUP_PACKS.map((p) => aiTopupPackText(p)).join(' · ')}{provider ? '' : ' — ติดต่อผู้ให้บริการเพื่อเติม'}</p>
+      {!!r.ai_topups?.length && <div className="table-wrap"><table className="grid compact">
+        <thead><tr><th>วันที่เติม</th><th>ใช้ได้ถึง</th><th>ชุด</th><th className="r">หน่วย</th><th className="r">ราคา</th><th>เลขที่อ้างอิง</th><th>หมายเหตุ</th><th>สถานะ</th>{provider && <th />}</tr></thead>
+        <tbody>{r.ai_topups.map((x) => <tr key={x.id} className={cx(x.status === 'C' && 'muted')}>
+          <td><DateText v={x.valid_from} /></td><td><DateText v={x.valid_to} /></td><td className="mono">{x.pack_code}</td><td className="r num">{unitText(x.units)}</td><td className="r num">{fmt(x.price)}</td>
+          <td>{x.ref_no}</td><td className="small">{x.remark}</td><td>{x.status === 'A' ? <Pill tone="n">ใช้ได้</Pill> : <Pill tone="x">ยกเลิก</Pill>}</td>
+          {provider && <td>{x.status === 'A' && <button type="button" className="linklike" onClick={() => void cancel(x)}>ยกเลิก</button>}</td>}
+        </tr>)}</tbody>
+      </table></div>}
+      {provider && <div className="ai-topup-form">
+        <ErrorBox error={err} />
+        <div className="form-grid">
+          <Field label="ชุดเติม"><select value={pack} onChange={(e) => setPack(e.target.value)} aria-label="ชุดเติม">
+            {AI_TOPUP_PACKS.map((p) => <option key={p.code} value={p.code}>{aiTopupPackText(p)}</option>)}<option value="OTHER">กำหนดเอง</option>
+          </select></Field>
+          {pack === 'OTHER' && <Field label="จำนวนหน่วย" req><input className="num" inputMode="numeric" value={units} onChange={(e) => setUnits(e.target.value.replace(/\D/g, ''))} /></Field>}
+          {pack === 'OTHER' && <Field label="ราคา (บาท ไม่รวม VAT)" hint="0 = แถมให้"><input className="num" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ''))} /></Field>}
+          <Field label="เลขที่อ้างอิง" hint="เช่น เลขที่ใบเสร็จ"><input maxLength={60} value={ref} onChange={(e) => setRef(e.target.value)} /></Field>
+          <Field label="หมายเหตุ"><input maxLength={200} value={remark} onChange={(e) => setRemark(e.target.value)} /></Field>
+        </div>
+        <div className="toolbar"><button className="primary" disabled={busy} onClick={() => void add()} data-testid="ai-topup-add">+ เติมหน่วย AI</button></div>
+      </div>}
+    </fieldset>
   );
 }
 

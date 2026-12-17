@@ -57,7 +57,7 @@ describe('ถามผู้ช่วย (AI ตอบจากคำแนะ�
 
   it('AI ยังไม่ตั้ง = ตอบหัวข้อที่ใกล้ที่สุด ไม่เรียก AI · ผู้ใช้ทั่วไปถามได้', async () => {
     expect((await call('POST', '/api/v1/setup', { username: 'admin', display_name: 'ผู้ดูแล', password: 'secret123' })).status).toBe(200);
-    expect((await call('POST', '/api/v1/tenants', { is_demo: true, code: 'HLA', name: 'ลูกค้า ผู้ช่วย', admin_username: 'hla.admin', admin_name: 'ผู้ดูแล A', admin_password: 'passA1234' })).status).toBe(200);
+    expect((await call('POST', '/api/v1/tenants', { is_demo: true, code: 'HLA', name: 'ลูกค้า ผู้ช่วย', admin_username: 'hla.admin', admin_name: 'ผู้ดูแล A', admin_password: 'passA1234', ai_payer: 'C' })).status).toBe(200);
     await as('hla.admin', 'passA1234');
     ids.co = (await call('POST', '/api/v1/companies', { code: 'HL1', name_th: 'บริษัท ความลับทางการค้า จำกัด', fiscal_start: '2026-01-01', chart: 'express' })).body.id;
     expect((await call('POST', '/api/v1/auth/select', { company_id: ids.co })).status).toBe(200);
@@ -143,7 +143,7 @@ describe('ถามผู้ช่วย (AI ตอบจากคำแนะ�
 
   it('ข้ามลูกค้าไม่ได้: ลูกค้าอื่นถามได้ด้วยกุญแจ WTS (ไม่ต้องตั้ง AI เอง) โควตาแยกบริษัท · เลือกบริษัทของลูกค้าอื่นไม่ได้', async () => {
     await as('admin', 'secret123');
-    expect((await call('POST', '/api/v1/tenants', { is_demo: true, code: 'HLB', name: 'ลูกค้า B', admin_username: 'hlb.admin', admin_name: 'ผู้ดูแล B', admin_password: 'passB1234' })).status).toBe(200);
+    expect((await call('POST', '/api/v1/tenants', { is_demo: true, code: 'HLB', name: 'ลูกค้า B', admin_username: 'hlb.admin', admin_name: 'ผู้ดูแล B', admin_password: 'passB1234', ai_payer: 'C' })).status).toBe(200);
     await as('hlb.admin', 'passB1234');
     expect((await call('POST', '/api/v1/auth/select', { company_id: ids.co })).status).not.toBe(200);
     const co = (await call('POST', '/api/v1/companies', { code: 'HLB1', name_th: 'บริษัท บี จำกัด', fiscal_start: '2026-01-01', chart: 'express' })).body.id;

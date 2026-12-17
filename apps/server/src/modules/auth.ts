@@ -171,7 +171,7 @@ export function authRoutes(app: FastifyInstance, db: Db, cfg: Config) {
       // เซิร์ฟเวอร์ใหม่ (HANDOFF 204): ลูกค้าเริ่มต้น DEFAULT = ข้อมูลทดลองของผู้ติดตั้ง (ผู้ดูแลคนแรกสร้างบริษัททดลองได้)
       // ลูกค้าจริงสร้างที่ ศูนย์ผู้ให้บริการ / ใบสมัคร — ผู้ดูแลของลูกค้าตั้งรหัสผ่านเองจากลิงก์ทางอีเมล · ยกเลิกติ๊กได้ที่ศูนย์ผู้ให้บริการ
       if (!(await tx.selectFrom('sys_tenant').select('id').where('code', '=', 'DEFAULT').where('deleted_at', 'is', null).executeTakeFirst())) {
-        const d = await tx.insertInto('sys_tenant').values({ code: 'DEFAULT', name: 'ลูกค้าเริ่มต้น (ข้อมูลทดลอง)', is_demo: true }).returning('id').executeTakeFirstOrThrow();
+        const d = await tx.insertInto('sys_tenant').values({ code: 'DEFAULT', name: 'ลูกค้าเริ่มต้น (ข้อมูลทดลอง)', is_demo: true, ai_payer: 'C' })   /* ติดตั้งใหม่ยังไม่มีกุญแจของผู้ให้บริการ (HANDOFF 340) */.returning('id').executeTakeFirstOrThrow();
         await ensureStandardGroups(tx, d.id, null, { createGroups: true });   // HANDOFF 208 ข้อ C1: กลุ่มตั้งต้นทุกลูกค้า (สิทธิ์ใส่ตอนสร้างบริษัท)
       }
       const u = await tx.insertInto('sys_user').values({

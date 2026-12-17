@@ -69,5 +69,6 @@ export * from './party-identity.js';
 export * from './tax-filing.js';
 export * from './webauthn.js';
 export * from './help/index.js';
+export * from './ai-units.js';
 export * from './help/ask.js';
 export * from './help/company-ask.js';

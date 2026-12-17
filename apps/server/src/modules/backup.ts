@@ -271,6 +271,11 @@ export const COMPANY_STEPS: Step[] = [
     await sql`INSERT INTO sys_setting (company_id, module, key, value) SELECT ${id}, 'FA', 'fa.register_since', to_jsonb(now())
       WHERE NOT EXISTS (SELECT 1 FROM sys_setting s WHERE s.company_id = ${id} AND s.key = 'fa.register_since' AND s.branch_id IS NULL AND s.deleted_at IS NULL)`.execute(tx);
   } },
+  // 0112 หน่วย AI (HANDOFF 340): แฟ้มสำรองก่อนมีคอลัมน์ units — คิดหน่วยให้การใช้ AI เดิมด้วยกติกาเดียวกับ migration
+  { n: 112, name: 'หน่วย AI ของการใช้ AI เดิม', run: (tx, id) => sql`UPDATE sys_ai_usage SET units =
+      (CASE purpose WHEN 'BILL' THEN 1 WHEN 'SUGGEST' THEN 0 WHEN 'HELP' THEN 0 WHEN 'MAP' THEN 0.2 WHEN 'ASK' THEN 0.2 WHEN 'EXCEL' THEN 2 ELSE 1 END)
+      * (CASE WHEN model IS NULL OR model ILIKE '%haiku%' THEN 1 WHEN model ILIKE '%sonnet%' THEN 20 ELSE 40 END)
+      WHERE company_id = ${id} AND status = 'OK' AND units = 0`.execute(tx) },
 ];
 /** แฟ้มสำรองผู้ใช้: 0060 คัดลอกสิทธิ์ ยอดยกมาลูกหนี้ → เงินมัดจำยกมา (ทำกับบริษัทของลูกค้ารายนี้) */
 export const USER_STEPS: Step[] = [

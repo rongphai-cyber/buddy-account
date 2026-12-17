@@ -340,6 +340,9 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/tenants/:id/features': SELF,
   'GET /api/v1/usage': M('SET.USAGE', 'read'), 'GET /api/v1/usage/alert': SELF, 'GET /api/v1/packages': SELF, 'POST /api/v1/packages': SELF, 'PUT /api/v1/packages/:id': SELF,
   'GET /api/v1/admin/usage': SELF, 'GET /api/v1/admin/usage/:tenantId': SELF,
+  // HANDOFF 340: เติม/ยกเลิกชุดหน่วย AI — ตรวจเจ้าหน้าที่ผู้ให้บริการในตัวจัดการ (platform)
+  'POST /api/v1/admin/ai-topups': SELF, 'POST /api/v1/admin/ai-topups/:id/cancel': SELF,
+  'GET /api/v1/ai/units': SELF,   // หน่วย AI ของกิจการเดือนนี้ (ลูกค้าจากบริษัทใน session · รวมทุกบริษัท)
   'POST /api/v1/users/:id/invite': SELF, 'DELETE /api/v1/users/:id/invite': SELF, 'GET /api/v1/invite/:token': OPEN, 'POST /api/v1/invite/:token/accept': OPEN,
   // T0.12 นำข้อมูลจาก Express · HANDOFF 212/213 เมนู นำเข้าจากระบบบัญชีอื่น (ลูกค้าที่ผู้ให้บริการเปิดให้ + ผู้ดูแลระบบ — ตรวจในตัว API)
   'POST /api/v1/express-import/jobs': SELF, 'PUT /api/v1/express-import/jobs/:id/files/:name': SELF, 'POST /api/v1/express-import/jobs/:id/run': SELF,

@@ -9,7 +9,7 @@ import { d, round2 } from './money.js';
  */
 export type QuotaKey = 'companies' | 'users' | 'docs' | 'files' | 'ai';
 export const QUOTA_KEYS: QuotaKey[] = ['companies', 'users', 'docs', 'files', 'ai'];
-export const QUOTA_LABEL: Record<QuotaKey, string> = { companies: 'บริษัท', users: 'ผู้ใช้', docs: 'เอกสารต่อเดือน', files: 'พื้นที่ไฟล์', ai: 'อ่านบิลด้วย AI ต่อเดือน' };
+export const QUOTA_LABEL: Record<QuotaKey, string> = { companies: 'บริษัท', users: 'ผู้ใช้', docs: 'เอกสารต่อเดือน', files: 'พื้นที่ไฟล์', ai: 'หน่วย AI ต่อเดือน' };
 /** นิยาม "เอกสาร" ที่นับ — แสดงบนหน้าจอ */
 export const DOCS_DEFINITION = 'เอกสารที่สร้างในเดือนนั้น: เอกสารซื้อ ขาย การเงิน คลัง ทุกชนิด (รวมที่มาจาก API / WTS-POS / WTS-Living / นำเข้า Excel และที่ยกเลิกภายหลัง) + ใบสำคัญที่บันทึกเอง (ไม่นับใบสำคัญที่ระบบสร้างจากเอกสาร ค่าเสื่อม หรือปิดบัญชีสิ้นปี และข้อมูลที่ย้ายมาจากระบบเดิม)';
 export const WARN_PCT = 80;
@@ -105,7 +105,8 @@ export function overageLines(pkg: PackageLimits | null, l: Limits, u: Usage, r: 
     const overGb = round2(d(Math.max(0, u.file_bytes - l.file_mb * MB)).div(GB));
     add('files', overGb, 'GB', r.over_file_gb_month, overGb.times(r.over_file_gb_month), 'ต่อ GB ต่อเดือน');
   }
-  if (l.ai !== null) { const n = Math.max(0, u.ai - l.ai); add('ai', d(n), 'บิล', r.over_ai, d(n).times(r.over_ai), 'ต่อบิล'); }
+  // หน่วย AI (HANDOFF 340): ขีดจำกัด = โควตาของเดือน + ชุดเติมคงเหลือ · หน่วยเป็นทศนิยมได้ (ถาม 0.2) — ปัดขึ้นเป็นหน่วยเต็มก่อนคิดเงิน
+  if (l.ai !== null) { const n = d(Math.max(0, u.ai - l.ai)).toDecimalPlaces(0, 0); add('ai', n, 'หน่วย', r.over_ai, n.times(r.over_ai), 'ต่อหน่วย AI'); }
   return { lines, total: lines.reduce((s, x) => s.plus(x.amount), d(0)).toFixed(2) };
 }
 
