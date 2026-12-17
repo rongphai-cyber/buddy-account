@@ -34,7 +34,7 @@ export async function requireHuman(req: FastifyRequest) {
 }
 
 /* ------------------------------------------------------------------ Rate limit */
-export type LimitName = 'login-ip' | 'login-user' | 'totp-ip' | 'signup-ip' | 'password-user' | 'invite-ip' | 'help-user' | 'ask-user' | 'excel-user';
+export type LimitName = 'login-ip' | 'login-user' | 'totp-ip' | 'signup-ip' | 'password-user' | 'invite-ip' | 'help-user' | 'ask-user' | 'excel-user' | 'mcp-grant' | 'mcp-user' | 'mcp-register-ip' | 'mcp-token-ip';
 /** จำนวนครั้งที่ยอม ต่อช่วงเวลา (นาที) — เกินแล้วรอจนครั้งแรกในช่วงพ้นไป */
 export const LIMITS: Record<LimitName, { max: number; minutes: number; what: string }> = {
   'login-ip': { max: 30, minutes: 10, what: 'เข้าระบบจากเครื่องนี้' },
@@ -49,6 +49,11 @@ export const LIMITS: Record<LimitName, { max: number; minutes: number; what: str
   'ask-user': { max: 30, minutes: 10, what: 'ถามข้อมูลบริษัท' },
   // HANDOFF 336: ให้ AI ร่างใบสำคัญจาก Excel (ครั้งละ 60 แถว)
   'excel-user': { max: 60, minutes: 10, what: 'ให้ AI ร่างใบสำคัญจากแฟ้ม' },
+  // แอป AI ภายนอก (MCP · HANDOFF 344): ต่อการเชื่อม 1 แอป และต่อผู้ใช้ (หลายแอปรวมกัน) · ลงทะเบียนแอป/ขอโทเคนต่อเครื่อง
+  'mcp-grant': { max: 60, minutes: 1, what: 'แอป AI ภายนอกเรียกข้อมูล' },
+  'mcp-user': { max: 120, minutes: 1, what: 'แอป AI ภายนอกของผู้ใช้นี้เรียกข้อมูล' },
+  'mcp-register-ip': { max: 20, minutes: 60, what: 'ลงทะเบียนแอป AI จากเครื่องนี้' },
+  'mcp-token-ip': { max: 60, minutes: 10, what: 'ขอโทเคนแอป AI จากเครื่องนี้' },
 };
 const hits = new Map<string, number[]>();
 /** ปิดในชุดทดสอบเดิม (เข้าระบบซ้ำจาก IP เดียวหลายร้อยครั้ง) — ชุดทดสอบของข้อนี้เปิดด้วย BUDDY_RATE_LIMIT=on */
@@ -65,7 +70,7 @@ export function rateLimit(name: LimitName, key: string | null | undefined, reply
     const waitMin = Math.max(1, Math.ceil((arr[0]! + win - now) / 60_000));
     reply?.header('retry-after', String(waitMin * 60));
     hits.set(k, arr);
-    throw new AppError(429, 'RATE_LIMITED', `${L.what}บ่อยเกินไป — ลองใหม่ในอีก ${waitMin} นาที (${name === 'help-user' || name === 'ask-user' ? 'กันค่าใช้จ่าย AI เกินจำเป็น' : 'กันการเดารหัสผ่าน'})`);
+    throw new AppError(429, 'RATE_LIMITED', `${L.what}บ่อยเกินไป — ลองใหม่ในอีก ${waitMin} นาที (${name === 'help-user' || name === 'ask-user' ? 'กันค่าใช้จ่าย AI เกินจำเป็น' : name.startsWith('mcp-') ? 'กันการเรียกข้อมูลถี่เกินไป' : 'กันการเดารหัสผ่าน'})`);
   }
   arr.push(now);
   hits.set(k, arr);

@@ -19,6 +19,9 @@ export const ACTION_LABEL: Readonly<Record<string, string>> = {
   USER_RESET_2FA: 'ล้างการยืนยันตัวตนสองขั้น (รหัส 6 หลักจากแอปในมือถือ)', INVITE_EMAIL: 'ส่งลิงก์ตั้งรหัสผ่านทางอีเมลของลูกค้า', INVITE_CREATE: 'สร้างลิงก์เชิญ', INVITE_REVOKE: 'ยกเลิกลิงก์เชิญ', INVITE_ACCEPT: 'ตั้งรหัสผ่านจากลิงก์เชิญ',
   EDIT_GROUP: 'แก้ไขกลุ่มผู้ใช้', DELETE_GROUP: 'ลบกลุ่มผู้ใช้', STANDARD_GROUPS: 'สร้างกลุ่มผู้ใช้ตั้งต้น', PERMISSION: 'แก้สิทธิ์', PERMISSION_COPY: 'คัดลอกสิทธิ์',
   API_KEY_CREATE: 'สร้างกุญแจ API', API_KEY_REVOKE: 'ยกเลิกกุญแจ API', API_KEY_SCOPE: 'แก้ขอบเขตกุญแจ API',
+  // แอป AI ภายนอก (MCP อ่านอย่างเดียว · HANDOFF 344)
+  MCP_ON: 'เปิดให้เชื่อมแอป AI ภายนอก', MCP_OFF: 'ปิดการเชื่อมแอป AI ภายนอก', MCP_GROUPS: 'เลือกกลุ่มผู้ใช้ที่เชื่อมแอป AI ภายนอกได้',
+  MCP_CONNECT: 'อนุญาตแอป AI ภายนอกอ่านข้อมูล', MCP_REVOKE: 'เพิกถอนแอป AI ภายนอก', MCP_TOOL: 'แอป AI ภายนอกอ่านข้อมูล', MCP_DENIED: 'แอป AI ภายนอกถูกปฏิเสธ',
   // เข้าระบบและความปลอดภัย
   LOGIN: 'เข้าระบบ', LOGOUT: 'ออกจากระบบ', LOGIN_FAIL: 'ป้อนรหัสผ่านผิด', LOGIN_LOCKED: 'บัญชีถูกล็อกชั่วคราว', SESSION_REPLACED: 'เข้าระบบจากเครื่องอื่น (ตัดการใช้งานเดิม)', PASSWORD: 'เปลี่ยนรหัสผ่าน',
   SETUP: 'ตั้งผู้ดูแลระบบคนแรก', SET_THEME: 'เปลี่ยนสไตล์หน้าจอ', UI_STYLE: 'เปลี่ยนสไตล์ของตัวเอง (ปุ่ม 🎨)', MFA_ENABLE: 'เปิดยืนยันตัวตนสองขั้น', MFA_DISABLE: 'ปิดยืนยันตัวตนสองขั้น', MFA_RECOVERY_NEW: 'สร้างรหัสสำรองของการยืนยันตัวตนสองขั้นใหม่',

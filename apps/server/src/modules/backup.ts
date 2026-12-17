@@ -27,7 +27,7 @@ type Ctx = AuthContext & { companyId: string };
 const FORMAT = 'buddy-backup';
 const USER_FORMAT = 'buddy-users';
 /** ตารางที่ไม่สำรอง/ไม่แทนที่: บันทึกเหตุการณ์ (ห้ามลบ) · คิวซิงก์ · การเข้าระบบ · สิทธิ์ผู้ใช้ (อยู่ในแฟ้มสำรองผู้ใช้ S-SEC-07 แบบ Express) */
-const SKIP = new Set(['sys_activity_log', 'sync_change_log', 'sync_inbox', 'sys_session', 'sys_api_key', 'sys_secret', 'sys_company', 'sys_user_company', 'sys_permission']);
+const SKIP = new Set(['sys_activity_log', 'sync_change_log', 'sync_inbox', 'sys_session', 'sys_api_key', 'sys_mcp_grant', 'sys_secret', 'sys_company', 'sys_user_company', 'sys_permission']);
 const MAX_UPLOAD = 1024 * 1024 * 1024;
 /** แฟ้มสำรองรุ่นแรกมีตั้งแต่โครงสร้างข้อมูล 0023 (T6.4 · 29/10/2569) — เก่ากว่านี้ไม่มีจริง */
 const OLDEST_SCHEMA = 23;

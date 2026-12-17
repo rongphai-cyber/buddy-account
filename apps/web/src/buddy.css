@@ -850,3 +850,10 @@ input.ghost-hint::placeholder { color: #9a98a8; font-style: italic; opacity: 1; 
   .grid.co-years-grid > tbody > tr > td.year-cell { padding: 6px 10px; }
   .grid.co-years-grid .m-label { display: inline; color: var(--muted); font-size: 12px; margin-right: 6px; }
 }
+
+/* เชื่อมแอป AI ภายนอก (HANDOFF 344) */
+.mcp-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; margin: 6px 0; }
+.mcp-groups label, label.mcp-enable { display: flex; gap: 6px; align-items: flex-start; }
+.mcp-groups label input, label.mcp-enable input { margin-top: 3px; flex: none; }
+.mcp-tools { columns: 2 220px; margin: 6px 0; }
+.connect-ai { max-width: 640px; margin: 24px auto; }

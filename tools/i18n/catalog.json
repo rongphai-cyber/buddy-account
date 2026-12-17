@@ -1,7 +1,7 @@
 [
 {
 "th": "ยกเลิก",
-"n": 199,
+"n": 201,
 "files": [
 "apps/web/src/App.tsx",
 "apps/web/src/readonly.tsx",
@@ -15,6 +15,7 @@
 "apps/web/src/components/StarterFill.tsx",
 "apps/web/src/components/StylePicker.tsx",
 "apps/web/src/components/VatHistory.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
 "apps/web/src/pages/docs/BankDocs.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/docs/BillDocs.tsx",
@@ -88,7 +89,7 @@
 },
 {
 "th": "สถานะ",
-"n": 153,
+"n": 154,
 "files": [
 "apps/web/src/components/AddressHistory.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -96,6 +97,7 @@
 "apps/web/src/components/Movements.tsx",
 "apps/web/src/components/VatHistory.tsx",
 "apps/web/src/components/WtsConnect.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
 "apps/web/src/pages/docs/BankDocs.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/docs/BillDocs.tsx",
@@ -228,7 +230,7 @@
 },
 {
 "th": "บันทึก",
-"n": 125,
+"n": 127,
 "files": [
 "apps/web/src/unsaved.tsx",
 "apps/web/src/components/AddressHistory.tsx",
@@ -238,6 +240,7 @@
 "apps/web/src/components/MasterBar.tsx",
 "apps/web/src/components/StylePicker.tsx",
 "apps/web/src/components/VatHistory.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
 "apps/web/src/pages/docs/BankDocs.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/docs/BillDocs.tsx",
@@ -1023,9 +1026,10 @@
 },
 {
 "th": "ใช้งาน",
-"n": 47,
+"n": 48,
 "files": [
 "apps/web/src/components/MasterBar.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
 "apps/web/src/pages/docs/Commissions.tsx",
 "apps/web/src/pages/finance/Banking.tsx",
 "apps/web/src/pages/gl/Accounts.tsx",
@@ -1635,6 +1639,30 @@
 ]
 },
 {
+"th": "ผู้ใช้",
+"n": 33,
+"files": [
+"apps/web/src/components/AuxTools.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx",
+"apps/web/src/pages/provider/OnlineUsers.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/AiSettings.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/Permissions.tsx",
+"apps/web/src/pages/settings/Tenants.tsx",
+"apps/web/src/pages/settings/Users.tsx",
+"apps/server/src/modules/apikeys.ts",
+"apps/server/src/modules/company.ts",
+"apps/server/src/modules/invite.ts",
+"apps/server/src/modules/permissions.ts",
+"apps/server/src/modules/security.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/usage.ts"
+]
+},
+{
 "th": "ประเภท",
 "n": 32,
 "files": [
@@ -1653,29 +1681,6 @@
 "apps/server/src/modules/reports/commission.ts",
 "apps/server/src/modules/reports/parties.ts",
 "packages/core/src/help/gl.ts"
-]
-},
-{
-"th": "ผู้ใช้",
-"n": 32,
-"files": [
-"apps/web/src/components/AuxTools.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx",
-"apps/web/src/pages/provider/OnlineUsers.tsx",
-"apps/web/src/pages/provider/ProviderConsole.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/AiSettings.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"apps/web/src/pages/settings/Permissions.tsx",
-"apps/web/src/pages/settings/Tenants.tsx",
-"apps/web/src/pages/settings/Users.tsx",
-"apps/server/src/modules/apikeys.ts",
-"apps/server/src/modules/company.ts",
-"apps/server/src/modules/invite.ts",
-"apps/server/src/modules/permissions.ts",
-"apps/server/src/modules/security.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/usage.ts"
 ]
 },
 {
@@ -1770,6 +1775,26 @@
 "packages/core/src/gl-link.ts",
 "packages/core/src/menu.ts",
 "packages/core/src/payroll-import.ts"
+]
+},
+{
+"th": "ค่าใช้จ่าย",
+"n": 29,
+"files": [
+"apps/web/src/ui.tsx",
+"apps/web/src/pages/docs/CashDocs.tsx",
+"apps/web/src/pages/docs/PettyCash.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/reports/Dashboard.tsx",
+"apps/server/src/modules/docs/cashdocs.ts",
+"apps/server/src/modules/gl/prior-year-import.ts",
+"apps/server/src/modules/gl/reports.ts",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/doc-calc.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/trade-import.ts",
+"packages/core/src/help/company-ask.ts",
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -1895,25 +1920,6 @@
 "packages/core/src/printforms.ts",
 "packages/core/src/trade-import.ts",
 "packages/core/src/usage.ts"
-]
-},
-{
-"th": "ค่าใช้จ่าย",
-"n": 28,
-"files": [
-"apps/web/src/ui.tsx",
-"apps/web/src/pages/docs/CashDocs.tsx",
-"apps/web/src/pages/docs/PettyCash.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/reports/Dashboard.tsx",
-"apps/server/src/modules/docs/cashdocs.ts",
-"apps/server/src/modules/gl/prior-year-import.ts",
-"apps/server/src/modules/gl/reports.ts",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/doc-calc.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/trade-import.ts",
-"packages/core/src/help/company-ask.ts"
 ]
 },
 {
@@ -3379,6 +3385,20 @@
 ]
 },
 {
+"th": "กลุ่มผู้ใช้",
+"n": 12,
+"files": [
+"apps/web/src/pages/settings/Permissions.tsx",
+"apps/web/src/pages/settings/Users.tsx",
+"apps/server/src/modules/company.ts",
+"apps/server/src/modules/mcp-oauth.ts",
+"apps/server/src/modules/permissions.ts",
+"apps/server/src/modules/tenant-move.ts",
+"packages/core/src/help/other.ts",
+"packages/core/src/help/settings.ts"
+]
+},
+{
 "th": "ครบกำหนด",
 "n": 12,
 "files": [
@@ -3580,19 +3600,6 @@
 ]
 },
 {
-"th": "กลุ่มผู้ใช้",
-"n": 11,
-"files": [
-"apps/web/src/pages/settings/Permissions.tsx",
-"apps/web/src/pages/settings/Users.tsx",
-"apps/server/src/modules/company.ts",
-"apps/server/src/modules/permissions.ts",
-"apps/server/src/modules/tenant-move.ts",
-"packages/core/src/help/other.ts",
-"packages/core/src/help/settings.ts"
-]
-},
-{
 "th": "กำลังตรวจ…",
 "n": 11,
 "files": [
@@ -3607,6 +3614,20 @@
 "apps/web/src/pages/tools/DocImport.tsx",
 "apps/web/src/pages/tools/MasterImport.tsx",
 "apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
+"th": "กำลังโหลด…",
+"n": 11,
+"files": [
+"apps/web/src/components/StdText.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/gl/BillInbox.tsx",
+"apps/web/src/pages/gl/BillSnap.tsx",
+"apps/web/src/pages/provider/OnlineUsers.tsx",
+"apps/web/src/pages/settings/Defaults.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
 ]
 },
 {
@@ -3955,6 +3976,21 @@
 ]
 },
 {
+"th": "บันทึกแล้ว",
+"n": 10,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/docs/StockDocs.tsx",
+"apps/web/src/pages/gl/Books.tsx",
+"apps/web/src/pages/settings/AiSettings.tsx",
+"apps/web/src/pages/settings/Branches.tsx",
+"apps/web/src/pages/settings/Departments.tsx",
+"apps/web/src/pages/settings/Users.tsx",
+"apps/server/src/modules/payroll/runs.ts"
+]
+},
+{
 "th": "ปีที่แล้ว",
 "n": 10,
 "files": [
@@ -4104,19 +4140,6 @@
 ]
 },
 {
-"th": "กำลังโหลด…",
-"n": 9,
-"files": [
-"apps/web/src/components/StdText.tsx",
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/gl/BillInbox.tsx",
-"apps/web/src/pages/gl/BillSnap.tsx",
-"apps/web/src/pages/provider/OnlineUsers.tsx",
-"apps/web/src/pages/settings/Defaults.tsx",
-"apps/web/src/pages/tax/TaxFilings.tsx"
-]
-},
-{
 "th": "ขนส่งโดย",
 "n": 9,
 "files": [
@@ -4211,20 +4234,6 @@
 ]
 },
 {
-"th": "บันทึกแล้ว",
-"n": 9,
-"files": [
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/docs/StockDocs.tsx",
-"apps/web/src/pages/gl/Books.tsx",
-"apps/web/src/pages/settings/AiSettings.tsx",
-"apps/web/src/pages/settings/Branches.tsx",
-"apps/web/src/pages/settings/Departments.tsx",
-"apps/web/src/pages/settings/Users.tsx",
-"apps/server/src/modules/payroll/runs.ts"
-]
-},
-{
 "th": "ปิดแล้ว",
 "n": 9,
 "files": [
@@ -4248,6 +4257,19 @@
 "apps/web/src/pages/tax/TaxFilings.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx"
+]
+},
+{
+"th": "ผังบัญชี",
+"n": 9,
+"files": [
+"apps/web/src/components/CopyChoices.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/server/src/import/express/migrate.ts",
+"packages/core/src/mcp.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -4672,18 +4694,6 @@
 ]
 },
 {
-"th": "ผังบัญชี",
-"n": 8,
-"files": [
-"apps/web/src/components/CopyChoices.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/server/src/import/express/migrate.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/reports.ts",
-"packages/core/src/help/gl.ts"
-]
-},
-{
 "th": "ผู้จ่ายเงิน",
 "n": 8,
 "files": [
@@ -5003,6 +5013,31 @@
 ]
 },
 {
+"th": "กำลังบันทึก…",
+"n": 7,
+"files": [
+"apps/web/src/components/ItemImages.tsx",
+"apps/web/src/pages/Invite.tsx",
+"apps/web/src/pages/LoginEmail.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/settings/PrintForms.tsx",
+"apps/web/src/pages/settings/Users.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
+"th": "คัดลอก",
+"n": 7,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/reports/FsLayouts.tsx",
+"apps/web/src/pages/settings/ApiKeys.tsx",
+"apps/web/src/pages/settings/CompaniesAdmin.tsx",
+"apps/web/src/pages/settings/TwoFactor.tsx"
+]
+},
+{
 "th": "คิดค่าเสื่อม-ลงบัญชี",
 "n": 7,
 "files": [
@@ -5319,6 +5354,18 @@
 ]
 },
 {
+"th": "ออกจากระบบ",
+"n": 7,
+"files": [
+"apps/web/src/App.tsx",
+"apps/web/src/pages/Hub.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/settings/ActivityLog.tsx",
+"apps/web/src/pages/settings/TwoFactor.tsx",
+"packages/core/src/activity-actions.ts"
+]
+},
+{
 "th": "อาคาร",
 "n": 7,
 "files": [
@@ -5413,6 +5460,16 @@
 ]
 },
 {
+"th": "ใช้งานอยู่",
+"n": 7,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/fa/Assets.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"packages/core/src/reports.ts"
+]
+},
+{
 "th": "ใส่รหัสหรือชื่อ Job ที่มีในโปรแกรม",
 "n": 7,
 "files": [
@@ -5483,18 +5540,6 @@
 ]
 },
 {
-"th": "กำลังบันทึก…",
-"n": 6,
-"files": [
-"apps/web/src/components/ItemImages.tsx",
-"apps/web/src/pages/Invite.tsx",
-"apps/web/src/pages/LoginEmail.tsx",
-"apps/web/src/pages/settings/PrintForms.tsx",
-"apps/web/src/pages/settings/Users.tsx",
-"apps/web/src/pages/tax/TaxFilings.tsx"
-]
-},
-{
 "th": "กำไรขั้นต้น",
 "n": 6,
 "files": [
@@ -5522,17 +5567,6 @@
 "apps/web/src/components/ListExport.tsx",
 "apps/web/src/pages/docs/BankStatementRecon.tsx",
 "apps/web/src/pages/settings/Company.tsx"
-]
-},
-{
-"th": "คัดลอก",
-"n": 6,
-"files": [
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/reports/FsLayouts.tsx",
-"apps/web/src/pages/settings/ApiKeys.tsx",
-"apps/web/src/pages/settings/CompaniesAdmin.tsx",
-"apps/web/src/pages/settings/TwoFactor.tsx"
 ]
 },
 {
@@ -5587,6 +5621,17 @@
 "apps/web/src/pages/inventory/StockOpening.tsx",
 "apps/web/src/pages/items/ItemTables.tsx",
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "งบทดลอง",
+"n": 6,
+"files": [
+"apps/web/src/pages/Home.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"packages/core/src/mcp.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -6053,14 +6098,15 @@
 ]
 },
 {
-"th": "ออกจากระบบ",
+"th": "อ่าน",
 "n": 6,
 "files": [
-"apps/web/src/App.tsx",
-"apps/web/src/pages/Hub.tsx",
-"apps/web/src/pages/settings/ActivityLog.tsx",
-"apps/web/src/pages/settings/TwoFactor.tsx",
-"packages/core/src/activity-actions.ts"
+"apps/web/src/readonly.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/settings/ApiKeys.tsx",
+"apps/web/src/pages/settings/Permissions.tsx",
+"apps/web/src/pages/settings/Users.tsx",
+"apps/server/src/modules/permissions.ts"
 ]
 },
 {
@@ -6198,15 +6244,6 @@
 "packages/core/src/printforms.ts",
 "packages/core/src/sync.ts",
 "packages/core/src/help/inventory.ts"
-]
-},
-{
-"th": "ใช้งานอยู่",
-"n": 6,
-"files": [
-"apps/web/src/pages/fa/Assets.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"packages/core/src/reports.ts"
 ]
 },
 {
@@ -6475,16 +6512,6 @@
 "apps/web/src/pages/Home.tsx",
 "apps/web/src/pages/reports/Statements.tsx",
 "apps/server/src/modules/company-ask.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/help/reports.ts"
-]
-},
-{
-"th": "งบทดลอง",
-"n": 5,
-"files": [
-"apps/web/src/pages/Home.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
 "packages/core/src/menu.ts",
 "packages/core/src/help/reports.ts"
 ]
@@ -7303,17 +7330,6 @@
 ]
 },
 {
-"th": "อ่าน",
-"n": 5,
-"files": [
-"apps/web/src/readonly.tsx",
-"apps/web/src/pages/settings/ApiKeys.tsx",
-"apps/web/src/pages/settings/Permissions.tsx",
-"apps/web/src/pages/settings/Users.tsx",
-"apps/server/src/modules/permissions.ts"
-]
-},
-{
 "th": "เขต",
 "n": 5,
 "files": [
@@ -7710,6 +7726,16 @@
 "packages/core/src/doc-import.ts",
 "packages/core/src/master-import.ts",
 "packages/core/src/trade-import.ts"
+]
+},
+{
+"th": "AI ช่วยงาน",
+"n": 4,
+"files": [
+"apps/web/src/pages/ai/AiDesk.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/settings/AiSettings.tsx",
+"packages/core/src/menu.ts"
 ]
 },
 {
@@ -9630,6 +9656,16 @@
 ]
 },
 {
+"th": "ใช้ล่าสุด",
+"n": 4,
+"files": [
+"apps/web/src/components/Passkey.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/provider/ProviderConsole.tsx",
+"apps/web/src/pages/settings/ApiKeys.tsx"
+]
+},
+{
 "th": "ใบจ่าย",
 "n": 4,
 "files": [
@@ -9815,15 +9851,6 @@
 "apps/web/src/pages/docs/CashDocs.tsx",
 "apps/web/src/pages/docs/OpeningDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx"
-]
-},
-{
-"th": "AI ช่วยงาน",
-"n": 3,
-"files": [
-"apps/web/src/pages/ai/AiDesk.tsx",
-"apps/web/src/pages/settings/AiSettings.tsx",
-"packages/core/src/menu.ts"
 ]
 },
 {
@@ -11465,6 +11492,15 @@
 ]
 },
 {
+"th": "ยกเลิกแล้ว",
+"n": 3,
+"files": [
+"apps/web/src/components/JournalPicker.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/gl/JournalForm.tsx"
+]
+},
+{
 "th": "ยกเลิกไม่ได้ — มีเอกสารอื่นอ้างถึง",
 "n": 3,
 "files": [
@@ -12749,6 +12785,15 @@
 ]
 },
 {
+"th": "เชื่อมแอป AI ภายนอก (MCP)",
+"n": 3,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx",
+"packages/core/src/menu.ts",
+"packages/core/src/help/reports.ts"
+]
+},
+{
 "th": "เช็ค/โอน",
 "n": 3,
 "files": [
@@ -12846,6 +12891,15 @@
 "apps/web/src/pages/gl/YearEnd.tsx",
 "apps/web/src/pages/settings/ActivityLog.tsx",
 "packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "เปิดอยู่",
+"n": 3,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/YearFix.tsx"
 ]
 },
 {
@@ -13364,15 +13418,6 @@
 "packages/core/src/help/bank.ts",
 "packages/core/src/help/gl-more.ts",
 "packages/core/src/help/payroll.ts"
-]
-},
-{
-"th": "ใช้ล่าสุด",
-"n": 3,
-"files": [
-"apps/web/src/components/Passkey.tsx",
-"apps/web/src/pages/provider/ProviderConsole.tsx",
-"apps/web/src/pages/settings/ApiKeys.tsx"
 ]
 },
 {
@@ -17054,6 +17099,14 @@
 ]
 },
 {
+"th": "บัญชีผู้ใช้บริการถูกระงับหรือหมดอายุ",
+"n": 2,
+"files": [
+"apps/server/src/modules/apikeys.ts",
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
 "th": "บัญชีพัก",
 "n": 2,
 "files": [
@@ -17560,6 +17613,14 @@
 ]
 },
 {
+"th": "ปิดการเชื่อมแอป AI ภายนอก",
+"n": 2,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx",
+"packages/core/src/activity-actions.ts"
+]
+},
+{
 "th": "ปิดงวด (ประมวลผล)",
 "n": 2,
 "files": [
@@ -17617,6 +17678,14 @@
 "n": 2,
 "files": [
 "apps/web/src/components/DocDelete.tsx"
+]
+},
+{
+"th": "ปิดอยู่",
+"n": 2,
+"files": [
+"apps/web/src/components/ModuleSwitches.tsx",
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -18723,14 +18792,6 @@
 ]
 },
 {
-"th": "ยกเลิกแล้ว",
-"n": 2,
-"files": [
-"apps/web/src/components/JournalPicker.tsx",
-"apps/web/src/pages/gl/JournalForm.tsx"
-]
-},
-{
 "th": "ยกเลิกใบปรับปรุง",
 "n": 2,
 "files": [
@@ -19051,6 +19112,14 @@
 "files": [
 "apps/web/src/pages/payroll/Runs.tsx",
 "apps/server/src/modules/reports/parties.ts"
+]
+},
+{
+"th": "ยังไม่เคยใช้",
+"n": 2,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx",
+"apps/web/src/pages/settings/ApiKeys.tsx"
 ]
 },
 {
@@ -20895,6 +20964,14 @@
 ]
 },
 {
+"th": "สินค้าคงเหลือ",
+"n": 2,
+"files": [
+"packages/core/src/mcp.ts",
+"packages/core/src/reports.ts"
+]
+},
+{
 "th": "สินค้าต่ำกว่าจุดสั่งซื้อ",
 "n": 2,
 "files": [
@@ -21291,6 +21368,13 @@
 "files": [
 "apps/server/src/modules/wht.ts",
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "อนุญาต",
+"n": 2,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -22059,19 +22143,19 @@
 ]
 },
 {
-"th": "เปิดอยู่",
-"n": 2,
-"files": [
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/settings/YearFix.tsx"
-]
-},
-{
 "th": "เปิดเอกสาร {0}",
 "n": 2,
 "files": [
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx"
+]
+},
+{
+"th": "เปิดให้เชื่อมแอป AI ภายนอก",
+"n": 2,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx",
+"packages/core/src/activity-actions.ts"
 ]
 },
 {
@@ -22226,6 +22310,14 @@
 "files": [
 "apps/web/src/pages/settings/Permissions.tsx",
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "เรียก 30 วัน",
+"n": 2,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx",
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -23166,6 +23258,13 @@
 "files": [
 "apps/web/src/pages/gl/Journals.tsx",
 "packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "แอป",
+"n": 2,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -24222,6 +24321,13 @@
 ]
 },
 {
+"th": "(claude.ai หรือแอป Claude): Settings › Connectors › Add custom connector › ตั้งชื่อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "(e[a] === 'S' ? `${0}(จอ)` : th)).join(' · ') ||",
 "n": 1,
 "files": [
@@ -24240,6 +24346,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/tools/TradeImport.tsx"
+]
+},
+{
+"th": "({0} คน)",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -24268,6 +24381,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/Dashboard.tsx"
+]
+},
+{
+"th": "({0}) ของ {1}? แอปจะอ่านข้อมูลไม่ได้ทันที (เปลี่ยนสถานะ ไม่ลบ) — ต้องการใช้อีกให้เชื่อมใหม่จากแอป",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -24849,6 +24969,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "(ส่งผลกลับที่",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -27183,6 +27310,13 @@
 ]
 },
 {
+"th": ": Settings › Apps &amp; Connectors › Advanced settings › เปิด Developer mode › Create › วางที่อยู่ข้างบน › Authentication: OAuth › Create",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": ": `ช่วงที่ส่งออก: ${0}`}",
 "n": 1,
 "files": [
@@ -27229,6 +27363,13 @@
 "n": 1,
 "files": [
 "apps/web/src/ui.tsx"
+]
+},
+{
+"th": "<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Buddy Account</title><body style=\"font-family:sans-serif;padding:2rem;background:#f6f8fc\"><h3>เชื่อมแอป AI ไม่สำเร็จ</h3><p>{0}</p></body>",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
 ]
 },
 {
@@ -32034,6 +32175,13 @@
 ]
 },
 {
+"th": "· อ่านเงินเดือนและระบบความปลอดภัยไม่ได้",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "· เงินออก",
 "n": 1,
 "files": [
@@ -33882,6 +34030,13 @@
 ]
 },
 {
+"th": "กันการเรียกข้อมูลถี่เกินไป",
+"n": 1,
+"files": [
+"apps/server/src/botguard.ts"
+]
+},
+{
 "th": "กันค่าใช้จ่าย AI เกินจำเป็น",
 "n": 1,
 "files": [
@@ -34141,6 +34296,27 @@
 ]
 },
 {
+"th": "การเชื่อมต่อ",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
+"th": "การเชื่อมต่อ{0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "การเชื่อมต่อนี้ถูกยกเลิกไปแล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
 "th": "การเชื่อมต่อบัญชี (เงินเดือน)",
 "n": 1,
 "files": [
@@ -34253,6 +34429,13 @@
 ]
 },
 {
+"th": "กำลังตรวจคำขอ…",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "กำลังตรวจผลการย้าย…",
 "n": 1,
 "files": [
@@ -34348,6 +34531,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Backup.tsx"
+]
+},
+{
+"th": "กำลังส่งกลับไปที่แอป…",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -35457,6 +35647,20 @@
 ]
 },
 {
+"th": "ของทุกคนในบริษัทนี้",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "ของท่าน",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "ของปี {0} — สินค้าคงเหลือ (สินค้าสำเร็จรูป วัตถุดิบ วัสดุสิ้นเปลือง) เป็นยอดปลายปีแล้ว ต้นทุนขายปรับแล้ว · กำไรสะสมยังไม่รวมกำไรปีนั้น (ระบบคำนวณกำไรปีนั้นจากรายได้ − ค่าใช้จ่ายให้ในงบดุลเปรียบเทียบ) · อย่าใช้งบทดลองหลังปิดบัญชี (งบกำไรขาดทุนปีที่แล้วจะว่าง) · มีแต่งบทดลองก่อนปรับปรุง: แก้บัญชีสินค้าเป็นยอดปลายปี และปรับต้นทุนขายด้วยผลต่างก่อนใส่ · ยอดรวมคงเหลือสิ้นปีเดบิตต้องเท่ากับเครดิต",
 "n": 1,
 "files": [
@@ -35597,10 +35801,24 @@
 ]
 },
 {
+"th": "ขออ่านข้อมูลบัญชีในนามของ",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "ขอแก้ไข",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Pdpa.tsx"
+]
+},
+{
+"th": "ขอโทเคนแอป AI จากเครื่องนี้",
+"n": 1,
+"files": [
+"apps/server/src/botguard.ts"
 ]
 },
 {
@@ -36654,6 +36872,13 @@
 ]
 },
 {
+"th": "ข้อมูลที่อ่านถูกส่งไปยังผู้ให้บริการแอป AI นั้น · ยกเลิกได้ทุกเมื่อที่ AI ช่วยงาน › เชื่อมแอป AI ภายนอก",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "ข้อมูลที่อ้างถึง{0}นอกแฟ้ม ({1}.{2})",
 "n": 1,
 "files": [
@@ -36665,6 +36890,27 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/ApiKeys.tsx"
+]
+},
+{
+"th": "ข้อมูลที่แอป AI อ่านได้ ({0} อย่าง · อ่านอย่างเดียว)",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "ข้อมูลที่แอปอ่านจะถูกส่งไปยังผู้ให้บริการแอป AI นั้นตามเงื่อนไขของแอป · Buddy ไม่เก็บคำถามหรือคำตอบ บันทึกเฉพาะว่าใครเรียกข้อมูลอะไรเมื่อไร (แฟ้มบันทึกเหตุการณ์) · ยกเลิกได้ทุกเมื่อที่ตารางด้านล่าง",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "ข้อมูลที่แอปอ่านได้",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -36703,10 +36949,24 @@
 ]
 },
 {
+"th": "ข้อมูลบริษัท ปีบัญชี และเครื่องมือที่ใช้ได้",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
 "th": "ข้อมูลบริษัทและงวดบัญชี",
 "n": 1,
 "files": [
 "apps/server/src/import/express/migrate.ts"
+]
+},
+{
+"th": "ข้อมูลบัญชีของ",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -38271,6 +38531,20 @@
 ]
 },
 {
+"th": "คัดลอกที่อยู่สำหรับเชื่อม แล้วเพิ่มในแอป AI (Claude: Settings › Connectors › Add custom connector · ChatGPT: Developer mode › Create)",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "คัดลอกที่อยู่แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "คัดลอกทุกอย่าง: เอกสาร ใบสำคัญ ยอดยกมา ปีบัญชี/งวด (ที่ปิดแล้วยังปิด) ทรัพย์สิน ข้อมูลหลัก ค่าตั้งระบบ รูป แบบฟอร์ม · ตรวจจำนวนรายการและยอดเดบิต/เครดิตให้เท่าบริษัทเดิม ไม่เท่า = ยกเลิกทั้งหมด · สิทธิ์ผู้ใช้ให้ตามกลุ่มผู้ใช้เหมือนสร้างบริษัทใหม่ · บริษัทเดิมมีเอกสาร {0} ฉบับ ใบสำคัญ {1} ใบ",
 "n": 1,
 "files": [
@@ -38562,6 +38836,13 @@
 "n": 1,
 "files": [
 "packages/core/src/webauthn.ts"
+]
+},
+{
+"th": "คำขออนุญาตไม่ถูกต้อง",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
 ]
 },
 {
@@ -40924,6 +41205,13 @@
 ]
 },
 {
+"th": "ค้นหาลูกค้า ผู้จำหน่าย สินค้า",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
 "th": "ค้นหาสินค้า (ชื่อหรือรหัส) ราคาและคงเหลือ",
 "n": 1,
 "files": [
@@ -41078,6 +41366,13 @@
 ]
 },
 {
+"th": "ค้นหาเอกสารและใบสำคัญ",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
 "th": "ค้นเลขที่บิล / ใบวางบิล",
 "n": 1,
 "files": [
@@ -41159,6 +41454,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/reports/Statements.tsx"
+]
+},
+{
+"th": "งบการเงิน (งบแสดงฐานะการเงิน / กำไรขาดทุน)",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
 ]
 },
 {
@@ -42027,6 +42329,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/payroll/Forms.tsx"
+]
+},
+{
+"th": "จำนวนครั้งที่แอปเรียกข้อมูลใน 30 วันล่าสุด · รายละเอียดอยู่ในแฟ้มบันทึกเหตุการณ์ (ไม่เก็บคำถามหรือคำตอบ)",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -45397,6 +45706,13 @@
 ]
 },
 {
+"th": "ดูรายละเอียดเอกสาร",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
 "th": "ดูรายวันได้ไม่เกิน 92 วัน — เลือกรายเดือนหรือช่วงที่สั้นลง",
 "n": 1,
 "files": [
@@ -46724,6 +47040,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/settings.ts"
+]
+},
+{
+"th": "ตั้งค่า (เฉพาะผู้ดูแลระบบ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -49366,6 +49689,20 @@
 ]
 },
 {
+"th": "ถามแอป AI ได้เลย เช่น \"ยอดขายเดือนนี้\" \"ลูกหนี้ค้างเกิน 60 วัน\" · ยกเลิกได้ทุกเมื่อที่ตาราง การเชื่อมต่อ",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "ถามแอป AI ได้เลย เช่น \"ยอดขายเดือนนี้เทียบเดือนก่อน\" \"ลูกหนี้ค้างเกิน 60 วันมีใครบ้าง\" — ค่าใช้ AI อยู่ที่บัญชีแอปของท่านเอง ไม่นับหน่วย AI ของ Buddy",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "ถึง (ว่าง = ขึ้นไป)",
 "n": 1,
 "files": [
@@ -49433,6 +49770,13 @@
 "n": 1,
 "files": [
 "packages/core/src/starter-data.ts"
+]
+},
+{
+"th": "ถูกยกเลิก ผู้ดูแลปิด หรือไม่ได้ใช้นานเกิน 30 วัน — กด Connect ในแอปอีกครั้ง",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -50220,6 +50564,13 @@
 ]
 },
 {
+"th": "ที่จะให้แอปอ่าน แล้วกด",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "ที่ช่องบัญชีว่าง = บันทึก/ยกเลิก",
 "n": 1,
 "files": [
@@ -50374,6 +50725,48 @@
 ]
 },
 {
+"th": "ที่อยู่รับผลต้องเป็น https (หรือ http เฉพาะเครื่องตัวเอง)",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
+"th": "ที่อยู่รับผลต้องไม่มี #",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
+"th": "ที่อยู่รับผลต้องไม่มีชื่อผู้ใช้/รหัสผ่าน",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
+"th": "ที่อยู่รับผลยาวเกิน 500 ตัวอักษร",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
+"th": "ที่อยู่รับผลไม่ตรงกับที่แอปลงทะเบียนไว้ — ไม่อนุญาตเพื่อความปลอดภัย · เริ่มเชื่อมต่อใหม่จากแอป AI",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
+"th": "ที่อยู่รับผลไม่ถูกต้อง",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
 "th": "ที่อยู่ลูกค้า",
 "n": 1,
 "files": [
@@ -50441,6 +50834,20 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/sync/branch.ts"
+]
+},
+{
+"th": "ที่อยู่สำหรับเชื่อม (ใช้กับทุกแอป):",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "ที่อยู่สำหรับเชื่อมแอป AI",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -50910,6 +51317,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/StockDocs.tsx"
+]
+},
+{
+"th": "ท่านยังเชื่อมไม่ได้ — {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "ท่านเชื่อมแอป AI ของท่านได้ตามขั้นตอนด้านล่าง",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -52754,6 +53175,13 @@
 ]
 },
 {
+"th": "บริษัทที่ให้อ่าน",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "บริษัทนี้",
 "n": 1,
 "files": [
@@ -52775,6 +53203,13 @@
 ]
 },
 {
+"th": "บริษัทนี้ถูกระงับหรือถูกลบแล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
 "th": "บริษัทนี้ทำเงินเดือนที่ WTS-HR — ใส่รหัสพนักงานของคนนี้ใน WTS-HR แล้ว WTS-HR ดึงค่าคอมฯ ค้างจ่ายเข้ารอบเงินเดือนให้เอง",
 "n": 1,
 "files": [
@@ -52793,6 +53228,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/sync/central.ts"
+]
+},
+{
+"th": "บริษัทนี้ไม่ใช่ของกิจการของผู้ใช้",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
 ]
 },
 {
@@ -53713,13 +54155,6 @@
 ]
 },
 {
-"th": "บัญชีผู้ใช้บริการถูกระงับหรือหมดอายุ",
-"n": 1,
-"files": [
-"apps/server/src/modules/apikeys.ts"
-]
-},
-{
 "th": "บัญชีผู้ใช้บริการนี้{0} — กรุณาติดต่อผู้ให้บริการ",
 "n": 1,
 "files": [
@@ -54004,6 +54439,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "บัญชีแยกประเภท (รายบัญชี)",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
 ]
 },
 {
@@ -57157,13 +57599,6 @@
 ]
 },
 {
-"th": "ปิดอยู่",
-"n": 1,
-"files": [
-"apps/web/src/components/ModuleSwitches.tsx"
-]
-},
-{
 "th": "ปิดอยู่ = ลูกค้าไม่เห็นเมนูนี้ (รวมผู้ดูแลของลูกค้า) ไม่อยู่ในตารางสิทธิ์ และเปิดไม่ได้ · เจ้าหน้าที่ผู้ให้บริการใช้ได้เสมอ",
 "n": 1,
 "files": [
@@ -57192,6 +57627,13 @@
 ]
 },
 {
+"th": "ปิดและยกเลิกการเชื่อมต่อทั้งหมด",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "ปิดแล้ว = ใช้ในเอกสารใหม่ไม่ได้ (เอกสารเดิมคงไว้)",
 "n": 1,
 "files": [
@@ -57210,6 +57652,20 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/YearEnd.tsx"
+]
+},
+{
+"th": "ปิดแล้ว ทุกแอป AI ที่เชื่อมกับบริษัทนี้จะอ่านข้อมูลไม่ได้ทันที และต้องเชื่อมใหม่เมื่อเปิดอีกครั้ง — ปิดเลยไหม?",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "ปิดแล้ว{0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -59432,6 +59888,13 @@
 ]
 },
 {
+"th": "ผู้ดูแลระบบ: ติ๊ก \"เปิดให้เชื่อมแอป AI ภายนอก\" เลือกกลุ่มที่ใช้ได้ แล้วกด บันทึก (F9) — ปกติปิดอยู่",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
 "th": "ผู้ดูแลระบบกำหนดว่าแต่ละคนเปิดโปรแกรมไหนได้ที่",
 "n": 1,
 "files": [
@@ -59467,6 +59930,20 @@
 ]
 },
 {
+"th": "ผู้ดูแลระบบของบริษัทยังไม่ได้เปิด \"เชื่อมแอป AI ภายนอก\" (หรือปิดไปแล้ว) — ให้ผู้ดูแลระบบเปิดที่ AI ช่วยงาน › เชื่อมแอป AI ภายนอก",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
+"th": "ผู้ดูแลระบบของบริษัทยังไม่ได้เปิด — ติดต่อผู้ดูแลระบบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "ผู้ดูแลระบบของลูกค้า",
 "n": 1,
 "files": [
@@ -59495,6 +59972,27 @@
 ]
 },
 {
+"th": "ผู้ดูแลระบบปิดการเชื่อมแอป AI ภายนอก",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
+"th": "ผู้ดูแลระบบยกเลิก",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
+"th": "ผู้ดูแลระบบยังไม่ได้ให้กลุ่มของคุณเชื่อมแอป AI ภายนอก (ตั้งที่ AI ช่วยงาน › เชื่อมแอป AI ภายนอก)",
+"n": 1,
+"files": [
+"apps/server/src/modules/permissions.ts"
+]
+},
+{
 "th": "ผู้ดูแลระบบเห็นการ์ดจางของโปรแกรมที่กิจการยังไม่ได้เปิดใช้",
 "n": 1,
 "files": [
@@ -59506,6 +60004,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/email-code.ts"
+]
+},
+{
+"th": "ผู้ดูแลระบบได้เสมอ · กลุ่มที่ติ๊ก หรือผู้ใช้ที่ได้สิทธิ์อ่านที่เมนูนี้โดยตรง — ติ๊กกลุ่มไม่เปลี่ยนสิทธิ์เมนูอื่นของกลุ่ม",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -59604,6 +60109,20 @@
 "n": 1,
 "files": [
 "packages/core/src/help/settings.ts"
+]
+},
+{
+"th": "ผู้ที่เชื่อมได้",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "ผู้ที่เชื่อมได้: ผู้ดูแลระบบ (กลุ่ม ADMIN) ได้เสมอ · กลุ่มอื่นติ๊กให้ด้านล่าง (หรือให้รายคนที่ อื่น ๆ › ผู้ใช้งานและสิทธิ์ เมนู \"เชื่อมแอป AI ภายนอก\" ช่องอ่าน) — ติ๊กที่นี่ไม่เปลี่ยนสิทธิ์เมนูอื่นของกลุ่ม",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -59999,6 +60518,13 @@
 ]
 },
 {
+"th": "ผู้ใช้นี้ถูกระงับหรือถูกลบแล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
 "th": "ผู้ใช้นี้อยู่ต่างลูกค้ากับบริษัท",
 "n": 1,
 "files": [
@@ -60013,10 +60539,24 @@
 ]
 },
 {
+"th": "ผู้ใช้นี้ไม่มีสิทธิ์เข้าบริษัทนี้แล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
 "th": "ผู้ใช้บริการรับผิดชอบความถูกต้องของข้อมูลที่บันทึก และเก็บรักษารหัสผ่านของตนเอง · ผู้ดูแลระบบอาจต้องเปิดยืนยันตัวตนสองขั้น",
 "n": 1,
 "files": [
 "apps/web/src/pages/Signup.tsx"
+]
+},
+{
+"th": "ผู้ใช้ยกเลิกเอง",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
 ]
 },
 {
@@ -61585,6 +62125,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/other.ts"
+]
+},
+{
+"th": "ภาพรวมธุรกิจ (แดชบอร์ดผู้บริหาร)",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
 ]
 },
 {
@@ -63849,6 +64396,34 @@
 ]
 },
 {
+"th": "ยกเลิกการเชื่อม",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "ยกเลิกการเชื่อมต่อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "ยกเลิกการเชื่อมต่อ {0} แล้ว — แอปอ่านข้อมูลไม่ได้ทันที",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "ยกเลิกการเชื่อมแอป AI",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "ยกเลิกการแก้ไข",
 "n": 1,
 "files": [
@@ -64651,6 +65226,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/hub.ts"
+]
+},
+{
+"th": "ยอดขายเดือนนี้เทียบเดือนก่อน",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -66719,6 +67301,13 @@
 ]
 },
 {
+"th": "ยังไม่มีกลุ่มผู้ใช้อื่นนอกจากผู้ดูแลระบบ",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "ยังไม่มีกลุ่มหรือผู้ใช้ในบริษัทนี้",
 "n": 1,
 "files": [
@@ -67377,6 +67966,13 @@
 ]
 },
 {
+"th": "ยังไม่มีแอปที่เชื่อมอยู่",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "ยังไม่มีโลโก้",
 "n": 1,
 "files": [
@@ -67388,6 +67984,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "ยังไม่มีใครเชื่อมได้ — ติ๊ก \"เปิดให้เชื่อมแอป AI ภายนอก\" ด้านล่างแล้วกดบันทึก",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -67507,13 +68110,6 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Backup.tsx"
-]
-},
-{
-"th": "ยังไม่เคยใช้",
-"n": 1,
-"files": [
-"apps/web/src/pages/settings/ApiKeys.tsx"
 ]
 },
 {
@@ -67962,6 +68558,20 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/company.ts"
+]
+},
+{
+"th": "ยังไม่ได้เลือกบริษัท — เลือกบริษัทก่อนแล้วลองอีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
+"th": "ยังไม่ได้เลือกบริษัท — เลือกบริษัทที่จะให้แอป AI อ่านก่อน แล้วเปิดลิงก์นี้อีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
 ]
 },
 {
@@ -73138,6 +73748,13 @@
 ]
 },
 {
+"th": "รายการรายงานที่เปิดได้",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
 "th": "รายการรายวันของทุกระบบ (เอกสาร ใบสำคัญ)",
 "n": 1,
 "files": [
@@ -73366,6 +73983,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/Commissions.tsx"
+]
+},
+{
+"th": "รายงาน ผังบัญชี งบทดลอง งบการเงิน ยอดขาย ยอดซื้อ ลูกหนี้ เจ้าหนี้ สินค้าคงเหลือ ภาษีซื้อ-ขาย และเอกสาร ตามสิทธิ์ของผู้ใช้ · ไม่รวมเงินเดือน ระบบความปลอดภัย แฟ้มบันทึกเหตุการณ์ และเลขผู้เสียภาษี/เบอร์โทรของคู่ค้า",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -74318,6 +74942,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/settings.ts"
+]
+},
+{
+"th": "ลงทะเบียนแอป AI จากเครื่องนี้",
+"n": 1,
+"files": [
+"apps/server/src/botguard.ts"
 ]
 },
 {
@@ -76204,6 +76835,13 @@
 ]
 },
 {
+"th": "ลิงก์ขออนุญาตไม่ครบหรือไม่ถูกต้อง — เริ่มเชื่อมต่อใหม่จากแอป AI",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
 "th": "ลิงก์ตั้งรหัสผ่าน Buddy Account — {0}",
 "n": 1,
 "files": [
@@ -76960,6 +77598,13 @@
 ]
 },
 {
+"th": "ลูกหนี้คงค้าง / อายุหนี้",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
 "th": "ลูกหนี้คงค้าง Express / ระบบใหม่",
 "n": 1,
 "files": [
@@ -76978,6 +77623,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/company-ask.ts"
+]
+},
+{
+"th": "ลูกหนี้ค้างเกิน 60 วันมีใครบ้าง",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -78437,6 +79089,13 @@
 ]
 },
 {
+"th": "วิธีเชื่อม",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "วิธีเดียว: ใช้คอลัมน์ \"วิธีชำระ\" ในแผ่นนำเข้า · หลายวิธี (เช่น เงินโอน + เงินสด): ใส่แผ่นนี้เฉพาะวิธีที่ไม่ใช่เงินสด หนึ่งแถว = หนึ่งวิธี และเว้นคอลัมน์ \"วิธีชำระ\" ในแผ่นนำเข้า — ส่วนที่เหลือ = เงินสด · รวมเกินยอดที่ต้องรับ/จ่าย = ผิด · ใส่ทั้งสองที่ = ผิด · ไม่ใส่ทั้งสองที่ = เงินสดทั้งหมด",
 "n": 1,
 "files": [
@@ -79046,6 +79705,13 @@
 ]
 },
 {
+"th": "สถานะ: {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "สถานะงวด",
 "n": 1,
 "files": [
@@ -79340,10 +80006,31 @@
 ]
 },
 {
+"th": "สรุปภาษีซื้อ-ภาษีขาย (ภ.พ.30)",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
+"th": "สรุปยอดขาย (ตามเดือน ลูกค้า สินค้า)",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
 "th": "สรุปยอดขายตามลูกค้า (สินค้านี้)",
 "n": 1,
 "files": [
 "apps/server/src/modules/company-ask.ts"
+]
+},
+{
+"th": "สรุปยอดซื้อ (ตามเดือน ผู้จำหน่าย สินค้า)",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
 ]
 },
 {
@@ -80611,13 +81298,6 @@
 "n": 1,
 "files": [
 "packages/core/src/help/company-ask.ts"
-]
-},
-{
-"th": "สินค้าคงเหลือ",
-"n": 1,
-"files": [
-"packages/core/src/reports.ts"
 ]
 },
 {
@@ -82483,6 +83163,13 @@
 ]
 },
 {
+"th": "หน้าอนุญาตบอกว่ายังไม่ได้เปิด",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
 "th": "หน้าเช็ค (ถ้ามากกว่า)",
 "n": 1,
 "files": [
@@ -83544,6 +84231,20 @@
 "n": 1,
 "files": [
 "apps/web/src/components/Notes.tsx"
+]
+},
+{
+"th": "อนุญาตแอป AI ภายนอกอ่านข้อมูล",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "อนุญาตให้แอป AI อ่านข้อมูลบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -84867,6 +85568,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/trade-import.ts"
+]
+},
+{
+"th": "อ่านได้เท่าที่ผู้ใช้มีสิทธิ์บนหน้าจอ · ไม่รวมเงินเดือน ระบบความปลอดภัย และแฟ้มบันทึกเหตุการณ์ · เลขผู้เสียภาษีและเบอร์โทรของคู่ค้าไม่ส่งให้แอป",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -86480,6 +87188,13 @@
 ]
 },
 {
+"th": "เจ้าหนี้คงค้าง / อายุหนี้",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
+]
+},
+{
 "th": "เจ้าหนี้คงค้าง Express / ระบบใหม่",
 "n": 1,
 "files": [
@@ -86949,6 +87664,13 @@
 ]
 },
 {
+"th": "เชื่อมต่อใหม่แทน",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
 "th": "เชื่อมต่อไม่ได้",
 "n": 1,
 "files": [
@@ -86960,6 +87682,20 @@
 "n": 1,
 "files": [
 "apps/web/src/components/WtsConnect.tsx"
+]
+},
+{
+"th": "เชื่อมเมื่อ",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "เชื่อมแอป AI ภายนอก",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -88678,6 +89414,13 @@
 ]
 },
 {
+"th": "เท่าที่ท่านเห็นบนหน้าจอ",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "เท่ายอดชำระ",
 "n": 1,
 "files": [
@@ -89308,6 +90051,13 @@
 ]
 },
 {
+"th": "เปิด/ปิดและเลือกกลุ่มที่เชื่อมแอป AI ภายนอกได้ เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN)",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
 "th": "เปิด/ปิดโปรแกรมและเมนูของลูกค้า",
 "n": 1,
 "files": [
@@ -89669,6 +90419,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "เปิดรายงานในศูนย์รายงาน",
+"n": 1,
+"files": [
+"packages/core/src/mcp.ts"
 ]
 },
 {
@@ -90169,6 +90926,13 @@
 ]
 },
 {
+"th": "เพิกถอนแอป AI ภายนอก",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
 "th": "เพิ่ม (+) หรือลด (−) มูลค่าต้นทุนโดยไม่เปลี่ยนจำนวน เช่น ค่าขนส่งที่มาภายหลัง · สินค้า FIFO ต้องเลือกล็อตรับเข้าที่ปรับ",
 "n": 1,
 "files": [
@@ -90215,6 +90979,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/ChartTemplate.tsx"
+]
+},
+{
+"th": "เพิ่ม แก้ไข ยกเลิก หรือลบข้อมูลไม่ได้",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -91006,6 +91777,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/ItemImages.tsx"
+]
+},
+{
+"th": "เพื่อตอบคำถาม — แอปเพิ่ม แก้ไข ยกเลิก หรือลบข้อมูลไม่ได้ และเห็นได้เท่าที่ผู้ใช้คนนั้นเห็นบนหน้าจอ",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -93340,6 +94118,13 @@
 ]
 },
 {
+"th": "เลือกกลุ่มผู้ใช้ที่เชื่อมแอป AI ภายนอกได้",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
 "th": "เลือกกลุ่มหรือผู้ใช้ที่จะคัดลอกสิทธิ์",
 "n": 1,
 "files": [
@@ -93673,6 +94458,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/company.ts"
+]
+},
+{
+"th": "เลือกบริษัท",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -95220,6 +96012,13 @@
 "n": 1,
 "files": [
 "packages/core/src/menu.ts"
+]
+},
+{
+"th": "เว็บที่รับผลการอนุญาต — บอกว่าเป็นแอปของใครจริง",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -99101,6 +99900,13 @@
 ]
 },
 {
+"th": "แล้วเข้าระบบด้วยบัญชีของท่าน",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "แล้วใส่ที่อยู่นี้ ({0}) กับรหัสตั้งเครื่อง",
 "n": 1,
 "files": [
@@ -99444,10 +100250,101 @@
 ]
 },
 {
+"th": "แอป AI",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
+"th": "แอป AI คิดค่าใช้กับบัญชีแอปของผู้ใช้เอง ไม่นับหน่วย AI ของ Buddy",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "แอป AI ภายนอกของผู้ใช้นี้เรียกข้อมูล",
+"n": 1,
+"files": [
+"apps/server/src/botguard.ts"
+]
+},
+{
+"th": "แอป AI ภายนอกถูกปฏิเสธ",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "แอป AI ภายนอกอ่านข้อมูล",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "แอป AI ภายนอกอ่านข้อมูลเงินเดือน ระบบความปลอดภัย หรือแฟ้มบันทึกเหตุการณ์ไม่ได้ — เปิดดูในโปรแกรม",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-rules.ts"
+]
+},
+{
+"th": "แอป AI ภายนอกอ่านข้อมูลได้อย่างเดียว — เพิ่ม แก้ ยกเลิก หรือลบข้อมูลต้องทำในโปรแกรม",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-rules.ts"
+]
+},
+{
+"th": "แอป AI ภายนอกเรียกข้อมูล",
+"n": 1,
+"files": [
+"apps/server/src/botguard.ts"
+]
+},
+{
 "th": "แอป Authenticator ในมือถือ",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "แอปขอยกเลิกเอง",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
+"th": "แอปบอกว่าเชื่อมต่อหมดอายุ",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "แอปพามาที่หน้าเข้าระบบของ Buddy — เข้าระบบตามปกติ (รหัสผ่าน + รหัสยืนยันตัวตน)",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "แอปพามาหน้าเข้าระบบของ Buddy — เข้าระบบตามปกติ เลือกบริษัท แล้วกด อนุญาต",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "แอปส่งคำขอไม่ครบ ({0})",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
 ]
 },
 {
@@ -100988,6 +101885,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/OpeningDocs.tsx"
+]
+},
+{
+"th": "ในบริษัทนี้ (ปิด = ทุกการเชื่อมต่อของบริษัทนี้ถูกยกเลิกทันที)",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -103525,6 +104429,20 @@
 ]
 },
 {
+"th": "ให้ผู้ดูแลระบบติ๊กกลุ่มของคุณที่หน้านี้",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "ให้ผู้ดูแลระบบเปิดที่หน้านี้ก่อน แล้วเชื่อมใหม่จากแอป",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
 "th": "ให้ผู้มีระดับอนุมัติตามที่กำหนดบันทึก หรือเพิ่มวงเงินที่รายละเอียดลูกค้า",
 "n": 1,
 "files": [
@@ -103599,6 +104517,20 @@
 "n": 1,
 "files": [
 "packages/core/src/help/bank.ts"
+]
+},
+{
+"th": "ให้แอป AI ที่ท่านใช้อยู่ (เช่น Claude หรือ ChatGPT)",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
+"th": "ให้แอป AI ที่ใช้อยู่ (เช่น Claude ChatGPT) อ่านข้อมูลบัญชีของบริษัทเพื่อตอบคำถาม — อ่านอย่างเดียว เห็นเท่าที่ผู้ใช้เห็นบนหน้าจอ",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -104890,6 +105822,13 @@
 ]
 },
 {
+"th": "ไม่พบแอปที่ขอเชื่อมต่อ (ยังไม่ได้ลงทะเบียน หรือลงทะเบียนนานแล้ว) — เริ่มเชื่อมต่อใหม่จากแอป AI",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
 "th": "ไม่พบในแฟ้มผู้จำหน่าย — ใส่เป็นชื่อหรือเลือกเอง",
 "n": 1,
 "files": [
@@ -105048,6 +105987,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/Movements.tsx"
+]
+},
+{
+"th": "ไม่มีการเชื่อมต่อที่ยกเลิก",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -105688,6 +106634,20 @@
 ]
 },
 {
+"th": "ไม่มีสิทธิ์เชื่อมแอป AI",
+"n": 1,
+"files": [
+"packages/core/src/help/reports.ts"
+]
+},
+{
+"th": "ไม่มีสิทธิ์เชื่อมแอป AI ภายนอก ({0})",
+"n": 1,
+"files": [
+"apps/server/src/modules/mcp-oauth.ts"
+]
+},
+{
 "th": "ไม่มีสิทธิ์เพิ่ม{0} (เมนู รายละเอียด{1}) — {2} {3} {4} ยังไม่มีในโปรแกรม ให้ผู้มีสิทธิ์เพิ่มก่อน หรือขอสิทธิ์เพิ่ม{5}",
 "n": 1,
 "files": [
@@ -106283,6 +107243,13 @@
 ]
 },
 {
+"th": "ไม่อนุญาต",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "ไม่อนุญาต = ข้ามช่องราคา ยกเว้นสินค้าที่ยังไม่ตั้งราคา",
 "n": 1,
 "files": [
@@ -106441,6 +107408,13 @@
 "n": 1,
 "files": [
 "packages/core/src/master-import.ts"
+]
+},
+{
+"th": "ไม่ใช่ท่าน?",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -107277,6 +108251,13 @@
 ]
 },
 {
+"th": "— เลือกบริษัท —",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
+]
+},
+{
 "th": "— เลือกบัญชีเงินฝาก",
 "n": 1,
 "files": [
@@ -107519,6 +108500,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/Journals.tsx"
+]
+},
+{
+"th": "› วางที่อยู่ข้างบน › Add › กด Connect",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {
@@ -108107,6 +109095,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Sync.tsx"
+]
+},
+{
+"th": "✓ อ่านรายงาน ผังบัญชี ยอดขาย ยอดซื้อ ลูกหนี้ เจ้าหนี้ สินค้าคงเหลือ และเอกสาร",
+"n": 1,
+"files": [
+"apps/web/src/pages/ai/McpConnector.tsx"
 ]
 },
 {

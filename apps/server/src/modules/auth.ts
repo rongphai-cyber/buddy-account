@@ -15,6 +15,7 @@ import { mfaForAll, clearFails, finishSecondStep, lockedError, lockedUntil, mark
 import { noteLoginFail } from '../alerts.js';
 import { ensureStandardGroups } from '../standard-groups.js';
 import { finishEmailLogin, startEmailLogin } from './email-code.js';
+import { MCP_INTERNAL_HEADER, mcpInternalAuth } from './mcp-rules.js';
 
 export const SESSION_COOKIE = 'buddy_session';
 const ADMIN_GROUP = 'ADMIN';
@@ -356,6 +357,14 @@ export function authRoutes(app: FastifyInstance, db: Db, cfg: Config) {
 export function attachAuth(app: FastifyInstance, db: Db) {
   app.addHook('onRequest', async (req) => {
     if (!req.url.startsWith('/api/')) return;
+    // เครื่องมือของแอป AI ภายนอก (MCP · HANDOFF 344) เรียก API เดิมภายในเครื่อง — รหัสสุ่มใช้ได้เฉพาะระหว่างเครื่องมือทำงาน · รหัสอื่น = 401
+    const mk = req.headers[MCP_INTERNAL_HEADER];
+    if (mk !== undefined) {
+      const ctx = typeof mk === 'string' ? mcpInternalAuth(mk) : undefined;
+      if (!ctx) throw unauthorized();
+      req.auth = ctx;
+      return;
+    }
     // ระบบอื่นส่งกุญแจ API ใน header (T7.5) — มี header แล้วใช้กุญแจเสมอ ไม่ดู cookie
     const authz = req.headers.authorization;
     if (authz && /^Bearer\s+bk_/i.test(authz)) { req.auth = await loadApiKey(db, authz, req.ip); return; }

@@ -361,6 +361,7 @@ CREATE TABLE sys_company (
   base_currency varchar(3) DEFAULT 'THB' NOT NULL,
   year_system char(1) DEFAULT 'B' NOT NULL CHECK (year_system IN ('B','C')),
   status char(1) DEFAULT 'A' NOT NULL CHECK (status IN ('A','I')),
+  mcp_enabled boolean DEFAULT false NOT NULL,
   created_at timestamptz DEFAULT now() NOT NULL,
   created_by uuid,
   updated_at timestamptz DEFAULT now() NOT NULL,
@@ -395,6 +396,7 @@ COMMENT ON COLUMN sys_company.social_security_no IS 'เลขที่บัญ
 COMMENT ON COLUMN sys_company.base_currency IS 'สกุลเงินหลัก';
 COMMENT ON COLUMN sys_company.year_system IS 'ระบบปี B=พ.ศ. C=ค.ศ. [Express: ISINFO.YEARTHAI]';
 COMMENT ON COLUMN sys_company.status IS 'A=ใช้งาน I=เลิกใช้';
+COMMENT ON COLUMN sys_company.mcp_enabled IS 'ให้ผู้ใช้เชื่อมแอป AI ภายนอก (MCP อ่านอย่างเดียว) กับบริษัทนี้ได้ — ผู้ดูแลระบบของลูกค้าเปิดเอง ค่าเริ่มต้นปิด (HANDOFF 344)';
 COMMENT ON COLUMN sys_company.created_at IS 'เวลาสร้าง';
 COMMENT ON COLUMN sys_company.created_by IS 'ผู้สร้าง [Express: CREBY]';
 COMMENT ON COLUMN sys_company.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
@@ -1207,6 +1209,96 @@ COMMENT ON COLUMN sys_api_key.row_version IS 'เวอร์ชันของ�
 COMMENT ON COLUMN sys_api_key.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
 COMMENT ON COLUMN sys_api_key.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
 CREATE UNIQUE INDEX uq_sys_api_key_key_prefix ON sys_api_key (key_prefix) WHERE deleted_at IS NULL;
+
+-- sys_mcp_client: แอป AI ภายนอกที่ลงทะเบียนเข้ามาเอง (MCP · OAuth Dynamic Client Registration RFC 7591 · HANDOFF 344) — เช่น Claude ChatGPT · ไม่ผูกบริษัท ไม่มีสิทธิ์อะไรจนกว่าผู้ใช้กดอนุญาต · อยู่เฉพาะเซิร์ฟเวอร์  [Express: (ใหม่)]
+CREATE TABLE sys_mcp_client (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  client_id varchar(40) NOT NULL,
+  client_name varchar(120) NOT NULL,
+  redirect_uris jsonb NOT NULL,
+  created_ip varchar(60),
+  created_at timestamptz DEFAULT now() NOT NULL,
+  created_by uuid,
+  updated_at timestamptz DEFAULT now() NOT NULL,
+  updated_by uuid,
+  row_version bigint DEFAULT 1 NOT NULL,
+  deleted_at timestamptz,
+  origin_device_id uuid,
+  PRIMARY KEY (id)
+);
+COMMENT ON TABLE sys_mcp_client IS 'แอป AI ภายนอกที่ลงทะเบียนเข้ามาเอง (MCP · OAuth Dynamic Client Registration RFC 7591 · HANDOFF 344) — เช่น Claude ChatGPT · ไม่ผูกบริษัท ไม่มีสิทธิ์อะไรจนกว่าผู้ใช้กดอนุญาต · อยู่เฉพาะเซิร์ฟเวอร์ | Express: (ใหม่)';
+COMMENT ON COLUMN sys_mcp_client.id IS 'รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน)';
+COMMENT ON COLUMN sys_mcp_client.client_id IS 'รหัสแอปที่ออกให้ (เปิดเผยได้ — แอปส่งมาทุกครั้งที่ขออนุญาต)';
+COMMENT ON COLUMN sys_mcp_client.client_name IS 'ชื่อแอปตามที่แอปแจ้งมาเอง (แสดงคู่กับชื่อเว็บปลายทางในหน้าขออนุญาต)';
+COMMENT ON COLUMN sys_mcp_client.redirect_uris IS 'ที่อยู่รับผลการอนุญาตที่แอปลงทะเบียน (https หรือเครื่องตัวเอง) — ที่อยู่อื่นไม่รับ';
+COMMENT ON COLUMN sys_mcp_client.created_ip IS 'IP ที่ลงทะเบียน';
+COMMENT ON COLUMN sys_mcp_client.created_at IS 'เวลาสร้าง';
+COMMENT ON COLUMN sys_mcp_client.created_by IS 'ผู้สร้าง [Express: CREBY]';
+COMMENT ON COLUMN sys_mcp_client.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
+COMMENT ON COLUMN sys_mcp_client.updated_by IS 'ผู้แก้ไขล่าสุด [Express: USERID]';
+COMMENT ON COLUMN sys_mcp_client.row_version IS 'เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict)';
+COMMENT ON COLUMN sys_mcp_client.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
+COMMENT ON COLUMN sys_mcp_client.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
+CREATE UNIQUE INDEX uq_sys_mcp_client_client ON sys_mcp_client (client_id) WHERE deleted_at IS NULL;
+
+-- sys_mcp_grant: การอนุญาตให้แอป AI ภายนอกอ่านข้อมูลบริษัทแทนผู้ใช้ (MCP อ่านอย่างเดียว · OAuth 2.1 · HANDOFF 344) — ผูก 1 ผู้ใช้ × 1 บริษัท × 1 แอป · สิทธิ์ไม่เกินสิทธิ์ของผู้ใช้ · เก็บเฉพาะ SHA-256 ของโทเคน · เพิกถอน = สถานะ I (ไม่ลบ) · ไม่อยู่ในแฟ้มสำรอง · อยู่เฉพาะเซิร์ฟเวอร์  [Express: (ใหม่)]
+CREATE TABLE sys_mcp_grant (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
+  company_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  client_ref uuid NOT NULL,
+  client_name varchar(120) NOT NULL,
+  redirect_host varchar(200) NOT NULL,
+  scope varchar(100) DEFAULT 'buddy.read' NOT NULL,
+  resource varchar(200) NOT NULL,
+  access_hash varchar(100),
+  access_expires timestamptz,
+  refresh_hash varchar(100),
+  refresh_expires timestamptz,
+  status char(1) DEFAULT 'A' NOT NULL CHECK (status IN ('A','I')),
+  revoked_at timestamptz,
+  revoked_by uuid,
+  revoke_reason varchar(200),
+  last_used_at timestamptz,
+  last_used_ip varchar(60),
+  created_at timestamptz DEFAULT now() NOT NULL,
+  created_by uuid,
+  updated_at timestamptz DEFAULT now() NOT NULL,
+  updated_by uuid,
+  row_version bigint DEFAULT 1 NOT NULL,
+  deleted_at timestamptz,
+  origin_device_id uuid,
+  PRIMARY KEY (id)
+);
+COMMENT ON TABLE sys_mcp_grant IS 'การอนุญาตให้แอป AI ภายนอกอ่านข้อมูลบริษัทแทนผู้ใช้ (MCP อ่านอย่างเดียว · OAuth 2.1 · HANDOFF 344) — ผูก 1 ผู้ใช้ × 1 บริษัท × 1 แอป · สิทธิ์ไม่เกินสิทธิ์ของผู้ใช้ · เก็บเฉพาะ SHA-256 ของโทเคน · เพิกถอน = สถานะ I (ไม่ลบ) · ไม่อยู่ในแฟ้มสำรอง · อยู่เฉพาะเซิร์ฟเวอร์ | Express: (ใหม่)';
+COMMENT ON COLUMN sys_mcp_grant.id IS 'รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน)';
+COMMENT ON COLUMN sys_mcp_grant.company_id IS 'บริษัท';
+COMMENT ON COLUMN sys_mcp_grant.user_id IS 'ผู้ใช้ที่กดอนุญาต (แอปอ่านข้อมูลด้วยสิทธิ์ของผู้ใช้นี้)';
+COMMENT ON COLUMN sys_mcp_grant.client_ref IS 'แอปที่ได้รับอนุญาต';
+COMMENT ON COLUMN sys_mcp_grant.client_name IS 'ชื่อแอป ณ ตอนอนุญาต';
+COMMENT ON COLUMN sys_mcp_grant.redirect_host IS 'ชื่อเว็บที่รับผลการอนุญาต (เช่น claude.ai) — บอกว่าเป็นแอปของใครจริง';
+COMMENT ON COLUMN sys_mcp_grant.scope IS 'ขอบเขตที่อนุญาต (ระยะ 1 = buddy.read อ่านอย่างเดียว)';
+COMMENT ON COLUMN sys_mcp_grant.resource IS 'ที่อยู่ประตู MCP ที่โทเคนใช้ได้ (RFC 8707 — โทเคนใช้กับที่อื่นไม่ได้)';
+COMMENT ON COLUMN sys_mcp_grant.access_hash IS 'SHA-256 ของโทเคนเข้าใช้ล่าสุด (อายุ 1 ชั่วโมง)';
+COMMENT ON COLUMN sys_mcp_grant.access_expires IS 'โทเคนเข้าใช้หมดอายุ';
+COMMENT ON COLUMN sys_mcp_grant.refresh_hash IS 'SHA-256 ของโทเคนต่ออายุล่าสุด (ใช้ได้ครั้งเดียว ได้ชุดใหม่ทุกครั้ง)';
+COMMENT ON COLUMN sys_mcp_grant.refresh_expires IS 'โทเคนต่ออายุหมดอายุ (30 วันนับจากต่ออายุครั้งล่าสุด)';
+COMMENT ON COLUMN sys_mcp_grant.status IS 'A=ใช้งาน I=เพิกถอนแล้ว';
+COMMENT ON COLUMN sys_mcp_grant.revoked_at IS 'เพิกถอนเมื่อ';
+COMMENT ON COLUMN sys_mcp_grant.revoked_by IS 'ผู้เพิกถอน (ผู้ใช้เอง หรือผู้ดูแลระบบ)';
+COMMENT ON COLUMN sys_mcp_grant.revoke_reason IS 'เหตุที่เพิกถอน';
+COMMENT ON COLUMN sys_mcp_grant.last_used_at IS 'แอปเรียกครั้งล่าสุด';
+COMMENT ON COLUMN sys_mcp_grant.last_used_ip IS 'IP ที่แอปเรียกครั้งล่าสุด';
+COMMENT ON COLUMN sys_mcp_grant.created_at IS 'เวลาสร้าง';
+COMMENT ON COLUMN sys_mcp_grant.created_by IS 'ผู้สร้าง [Express: CREBY]';
+COMMENT ON COLUMN sys_mcp_grant.updated_at IS 'เวลาแก้ไขล่าสุด [Express: CHGDAT]';
+COMMENT ON COLUMN sys_mcp_grant.updated_by IS 'ผู้แก้ไขล่าสุด [Express: USERID]';
+COMMENT ON COLUMN sys_mcp_grant.row_version IS 'เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict)';
+COMMENT ON COLUMN sys_mcp_grant.deleted_at IS 'ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ)';
+COMMENT ON COLUMN sys_mcp_grant.origin_device_id IS 'เครื่องที่สร้างแถวนี้';
+CREATE UNIQUE INDEX uq_sys_mcp_grant_access_hash ON sys_mcp_grant (access_hash) WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX uq_sys_mcp_grant_refresh_hash ON sys_mcp_grant (refresh_hash) WHERE deleted_at IS NULL;
+CREATE INDEX ix_sys_mcp_grant_company_user ON sys_mcp_grant (company_id, user_id);
 
 -- sys_pdpa_request: ทะเบียนคำขอของเจ้าของข้อมูลส่วนบุคคล (PDPA ม.30–36, บันทึกตาม ม.39) — ขอดู/ขอสำเนา ขอแก้ ขอลบ ขอคัดค้าน และผลการดำเนินการ (T0.17)  [Express: (ใหม่)]
 CREATE TABLE sys_pdpa_request (
@@ -6889,6 +6981,22 @@ ALTER TABLE sys_api_key ADD CONSTRAINT fk_sys_api_key_created_by FOREIGN KEY (cr
 CREATE INDEX IF NOT EXISTS ix_fk_sys_api_key_created_by ON sys_api_key (created_by);
 ALTER TABLE sys_api_key ADD CONSTRAINT fk_sys_api_key_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_sys_api_key_updated_by ON sys_api_key (updated_by);
+ALTER TABLE sys_mcp_client ADD CONSTRAINT fk_sys_mcp_client_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_mcp_client_created_by ON sys_mcp_client (created_by);
+ALTER TABLE sys_mcp_client ADD CONSTRAINT fk_sys_mcp_client_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_mcp_client_updated_by ON sys_mcp_client (updated_by);
+ALTER TABLE sys_mcp_grant ADD CONSTRAINT fk_sys_mcp_grant_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_mcp_grant_company_id ON sys_mcp_grant (company_id);
+ALTER TABLE sys_mcp_grant ADD CONSTRAINT fk_sys_mcp_grant_user_id FOREIGN KEY (user_id) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_mcp_grant_user_id ON sys_mcp_grant (user_id);
+ALTER TABLE sys_mcp_grant ADD CONSTRAINT fk_sys_mcp_grant_client_ref FOREIGN KEY (client_ref) REFERENCES sys_mcp_client(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_mcp_grant_client_ref ON sys_mcp_grant (client_ref);
+ALTER TABLE sys_mcp_grant ADD CONSTRAINT fk_sys_mcp_grant_revoked_by FOREIGN KEY (revoked_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_mcp_grant_revoked_by ON sys_mcp_grant (revoked_by);
+ALTER TABLE sys_mcp_grant ADD CONSTRAINT fk_sys_mcp_grant_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_mcp_grant_created_by ON sys_mcp_grant (created_by);
+ALTER TABLE sys_mcp_grant ADD CONSTRAINT fk_sys_mcp_grant_updated_by FOREIGN KEY (updated_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
+CREATE INDEX IF NOT EXISTS ix_fk_sys_mcp_grant_updated_by ON sys_mcp_grant (updated_by);
 ALTER TABLE sys_pdpa_request ADD CONSTRAINT fk_sys_pdpa_request_company_id FOREIGN KEY (company_id) REFERENCES sys_company(id) DEFERRABLE INITIALLY DEFERRED;
 CREATE INDEX IF NOT EXISTS ix_fk_sys_pdpa_request_company_id ON sys_pdpa_request (company_id);
 ALTER TABLE sys_pdpa_request ADD CONSTRAINT fk_sys_pdpa_request_created_by FOREIGN KEY (created_by) REFERENCES sys_user(id) DEFERRABLE INITIALLY DEFERRED;
@@ -8314,6 +8422,8 @@ CREATE TRIGGER trg_sys_user_passkey_ver BEFORE UPDATE ON sys_user_passkey FOR EA
 CREATE TRIGGER trg_sys_user_invite_ver BEFORE UPDATE ON sys_user_invite FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_session_ver BEFORE UPDATE ON sys_session FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_api_key_ver BEFORE UPDATE ON sys_api_key FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
+CREATE TRIGGER trg_sys_mcp_client_ver BEFORE UPDATE ON sys_mcp_client FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
+CREATE TRIGGER trg_sys_mcp_grant_ver BEFORE UPDATE ON sys_mcp_grant FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_pdpa_request_ver BEFORE UPDATE ON sys_pdpa_request FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_secret_ver BEFORE UPDATE ON sys_secret FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
 CREATE TRIGGER trg_sys_source_status_ver BEFORE UPDATE ON sys_source_status FOR EACH ROW EXECUTE FUNCTION sys_bump_version();
@@ -8548,6 +8658,7 @@ CREATE TRIGGER trg_sys_print_form_rid BEFORE INSERT ON sys_print_form FOR EACH R
 CREATE TRIGGER trg_sys_company_image_rid BEFORE INSERT ON sys_company_image FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_sys_report_custom_rid BEFORE INSERT ON sys_report_custom FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_sys_api_key_rid BEFORE INSERT ON sys_api_key FOR EACH ROW EXECUTE FUNCTION sync_row_id();
+CREATE TRIGGER trg_sys_mcp_grant_rid BEFORE INSERT ON sys_mcp_grant FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_sys_pdpa_request_rid BEFORE INSERT ON sys_pdpa_request FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_sys_secret_rid BEFORE INSERT ON sys_secret FOR EACH ROW EXECUTE FUNCTION sync_row_id();
 CREATE TRIGGER trg_sys_source_status_rid BEFORE INSERT ON sys_source_status FOR EACH ROW EXECUTE FUNCTION sync_row_id();
