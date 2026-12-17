@@ -379,6 +379,23 @@ export function useHotkeys(map: HotkeyMap, _deps: unknown[] = [], opts?: { base?
   useEffect(() => pushHotkeyLayer({ map: ref, inFields: opts?.inFields }, opts?.base), []);
 }
 
+/**
+ * คลิกที่ว่าง/ชื่อช่อง/คำอธิบาย ภายในป้ายช่อง (label) ที่ครอบรายการเลือก (select) ไม่เปิดรายการ — เปิดเฉพาะคลิกที่ตัวช่อง
+ * (เจ้าของ 17/12/2569 "คลิกที่ว่างแล้ว List เปิดออก ทำให้พลาดเปลี่ยนค่า · ขอคลิกตรงช่องข้อมูลถึงมี List") · ช่องพิมพ์/ช่องติ๊ก ทำงานตามเดิม
+ * ฟังที่ window ช่วงจับ ครอบทุกฟอร์ม (Field และ label ที่เขียนเอง)
+ */
+export function labelClickOpensSelect(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  const lab = target.closest('label');
+  if (!lab || !(lab.control instanceof HTMLSelectElement)) return false;
+  // คลิกในตัวควบคุม/ลิงก์/ปุ่ม/หัวข้อพับได้ ภายในป้าย = ตั้งใจ — ไม่ยุ่ง
+  const hit = target.closest('input, select, textarea, button, a, summary, [contenteditable], [role=button], label');
+  return hit === lab;
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('click', (e) => { if (labelClickOpensSelect(e.target)) e.preventDefault(); }, true);
+}
+
 export function Field({ label, hint, error, children, wide, req }: { label: string; hint?: ReactNode; error?: string; children: ReactNode; wide?: boolean; req?: boolean }) {
   return (
     <label className={cx('field', wide && 'wide', error && 'has-err')}>
