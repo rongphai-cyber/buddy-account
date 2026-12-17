@@ -35,9 +35,11 @@ export function CompanyPage() {
   const [err, setErr] = useState<unknown>(null);
   const [edit, setEdit] = useState(false);
   const [tab, setTab] = useState(() => (location.hash === '#living' ? 'living' : 'info'));
-  // แท็บ WTS-Living เมื่อลูกค้าใช้โมดูล living ได้ (ไทล์ Hub · เจ้าหน้าที่ผู้ให้บริการเห็นทุกโมดูล)
-  const mods = useQuery({ queryKey: ['tenant-modules'], queryFn: () => api.get<{ modules: Array<{ key: string; active: boolean }> }>('/api/v1/tenant/modules') });
+  // แท็บเชื่อมต่อ WTS POS / WTS-Living เมื่อลูกค้าเจ้าของบริษัทเปิดใช้โปรแกรมนั้น (ลูกค้าผู้ใช้บริการ › โปรแกรมและเมนู)
+  // เจ้าของ 17/12/2569: บริษัทที่ไม่ได้ใช้โปรแกรมอื่น ไม่เห็นแท็บเชื่อมต่อ — ดูจากลูกค้าเจ้าของบริษัทที่เลือก (ไม่ใช่ลูกค้าของผู้ใช้)
+  const mods = useQuery({ queryKey: ['tenant-modules', 'company', me?.company?.id], queryFn: () => api.get<{ modules: Array<{ key: string; active: boolean }> }>('/api/v1/tenant/modules?scope=company') });
   const living = !!mods.data?.modules.some((m) => m.key === 'living' && m.active);
+  const pos = !!mods.data?.modules.some((m) => m.key === 'pos' && m.active);
   useEffect(() => { if (q.data) setF({ ...q.data, tax_branch_no: String(Number(q.data.tax_branch_no)) }); }, [q.data]);
   const save = async () => {
     if (!f) return;
@@ -61,7 +63,7 @@ export function CompanyPage() {
       <PageHead eyebrow="เริ่มระบบ › รายละเอียดกิจการ" title="รายละเอียดกิจการ" lead={`รหัสบริษัท ${f.code} — ชื่อและที่อยู่ใช้พิมพ์บนหัวรายงานและแบบฟอร์ม`}
         actions={edit ? <><button onClick={() => { setEdit(false); setF(q.data ? { ...q.data, tax_branch_no: String(Number(q.data.tax_branch_no)) } : null); }}>ยกเลิก</button><button className="primary" onClick={save}>บันทึก <kbd>F9</kbd></button></> : <><StarterFillButton /><button className="primary" onClick={() => setEdit(true)}>แก้ไข <kbd>Alt+E</kbd></button></>} />
       <ErrorBox error={err} help />
-      <Tabs active={tab} onChange={setTab} tabs={[{ key: 'info', label: 'ข้อมูลกิจการ' }, { key: 'tax', label: 'ภาษีและทะเบียน' }, { key: 'gen', label: 'เรื่องทั่วไป' }, { key: 'modules', label: 'ระบบที่ใช้งาน' }, { key: 'pos', label: 'เชื่อมต่อ WTS POS' }, ...(living ? [{ key: 'living', label: 'เชื่อมต่อ WTS-Living' }] : []), { key: 'theme', label: 'ธีมและแบบอักษร' }]} />
+      <Tabs active={tab} onChange={setTab} tabs={[{ key: 'info', label: 'ข้อมูลกิจการ' }, { key: 'tax', label: 'ภาษีและทะเบียน' }, { key: 'gen', label: 'เรื่องทั่วไป' }, { key: 'modules', label: 'ระบบที่ใช้งาน' }, ...(pos ? [{ key: 'pos', label: 'เชื่อมต่อ WTS POS' }] : []), ...(living ? [{ key: 'living', label: 'เชื่อมต่อ WTS-Living' }] : []), { key: 'theme', label: 'ธีมและแบบอักษร' }]} />
       {['info', 'tax', 'gen'].includes(tab) && <fieldset disabled={!edit} onKeyDown={(e) => navKey(e, nextTab)}>
         {tab === 'info' && <div className="card form-grid three tab-flow">
           <Field label="1. ชื่อบริษัท" req wide><input value={f.name_th} onChange={(e) => set('name_th', e.target.value)} /></Field>
@@ -92,7 +94,7 @@ export function CompanyPage() {
       {tab === 'info' && <AddressHistory onChanged={() => void q.refetch()} />}
       {tab === 'tax' && <VatHistory />}
       {tab === 'modules' && <ModuleSwitches />}
-      {tab === 'pos' && <WtsPosSetup />}
+      {tab === 'pos' && pos && <WtsPosSetup />}
       {tab === 'living' && living && <WtsLivingSetup />}
       {tab === 'theme' && <ThemePicker />}
       <p className="hint">ค่าเริ่มต้นของระบบซื้อ ขาย สินค้า การเงิน และทรัพย์สิน อยู่ที่ เริ่มระบบ › กำหนดค่าเริ่มต้นต่าง ๆ</p>

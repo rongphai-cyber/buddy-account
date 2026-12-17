@@ -4179,7 +4179,10 @@ describe('Buddy Account API (PGlite)', () => {
     expect((await call('GET', `/api/v1/tenants/${tid0}/modules`)).status).toBe(403);
     cookie = admin;
     await call('POST', '/api/v1/auth/select', { company_id: companyId });
-    const boss5 = ((await call('GET', '/api/v1/users')).body.users as Array<{ id: string; username: string }>).find((u) => u.username === 'boss5')!.id;
+    // ?scope=company (เจ้าของ 17/12/2569): โปรแกรมของลูกค้าเจ้าของบริษัทที่เลือก — เจ้าหน้าที่ผู้ให้บริการเห็นตามบริษัท ไม่ใช่ทุกโมดูล (ซ่อนแท็บเชื่อมต่อที่ไม่ได้ใช้)
+    const coMods = by((await call('GET', '/api/v1/tenant/modules?scope=company')).body.modules);
+    expect([coMods.pos!.active, coMods.living!.active, coMods.hr!.active, coMods.buddy!.active]).toEqual([true, false, false, true]);
+    const boss5 =((await call('GET', '/api/v1/users')).body.users as Array<{ id: string; username: string }>).find((u) => u.username === 'boss5')!.id;
     const k5 = (await call('POST', '/api/v1/api-keys', { name: 'WTS-POS license', user_id: boss5, read_only: true })).body.key as string;
     const viaKey = await keyCall(k5, 'GET', '/api/v1/tenant/modules');
     expect([viaKey.status, by(viaKey.body.modules).pos!.active]).toEqual([200, true]);
@@ -4187,6 +4190,7 @@ describe('Buddy Account API (PGlite)', () => {
     cookie = ''; await call('POST', '/api/v1/auth/login', { username: 'bx.admin', password: 'passX1234' });
     const other = (await call('GET', '/api/v1/tenant/modules')).body;
     expect([other.tenant.code, by(other.modules).pos!.active]).toEqual(['BKUPX', false]);
+    expect(by((await call('GET', '/api/v1/tenant/modules?scope=company')).body.modules).pos!.active).toBe(false);   // บริษัทของลูกค้ารายอื่น ไม่เห็น POS ของ DEFAULT
     expect((await call('PUT', `/api/v1/tenants/${tid0}/modules`, { modules: [{ key: 'pos', enabled: false }] })).status).toBe(403);
     cookie = admin;
     await call('POST', '/api/v1/auth/select', { company_id: companyId });

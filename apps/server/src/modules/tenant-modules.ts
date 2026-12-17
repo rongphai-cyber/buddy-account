@@ -36,6 +36,12 @@ const putBody = z.object({
 export function tenantModuleRoutes(app: FastifyInstance, db: Db) {
   app.get('/api/v1/tenant/modules', async (req) => {
     const a = requireAuth(req);
+    // ?scope=company: โปรแกรมของลูกค้าเจ้าของบริษัทที่เลือกอยู่ (หน้ารายละเอียดกิจการซ่อนแท็บเชื่อมต่อโปรแกรมที่ไม่ได้ใช้ · เจ้าของ 17/12/2569)
+    // — บริษัทจาก session (ตรวจสิทธิ์แล้ว) ไม่ใช่ลูกค้าของผู้ใช้ จึงถูกต้องทั้งเจ้าหน้าที่ผู้ให้บริการและผู้ใช้ของลูกค้า
+    if ((req.query as { scope?: string } | undefined)?.scope === 'company' && a.companyId) {
+      const c = await db.selectFrom('sys_company').select('tenant_id').where('id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst();
+      if (c?.tenant_id) return { tenant: null, modules: tenantModuleStatus(await rowsOf(db, c.tenant_id), today()) };
+    }
     // เจ้าหน้าที่ผู้ให้บริการ (ไม่สังกัดลูกค้า) เห็นทุกโมดูล
     if (!a.tenantId) return { tenant: null, modules: tenantModuleStatus(TENANT_MODULES.map((m) => ({ module_key: m.key, enabled: true, valid_to: null, seats: null })), today()) };
     const t = await db.selectFrom('sys_tenant').select(['code', 'name', 'expires_on', 'status']).where('id', '=', a.tenantId).where('deleted_at', 'is', null).executeTakeFirst();
