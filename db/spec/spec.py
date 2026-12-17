@@ -193,6 +193,7 @@ add(T('sys_company', 'บริษัท (หนึ่งฐานข้อม�
   C('base_currency', 'code3', nn=True, d="'THB'", th='สกุลเงินหลัก'),
   C('year_system', 'char1', nn=True, d="'B'", th='ระบบปี B=พ.ศ. C=ค.ศ.', src='ISINFO.YEARTHAI', chk="year_system IN ('B','C')"),
   C('status', 'char1', nn=True, d="'A'", th='A=ใช้งาน I=เลิกใช้', chk=ST_ACTIVE),
+  C('mcp_enabled', 'bool', nn=True, d='false', th='ให้ผู้ใช้เชื่อมแอป AI ภายนอก (MCP อ่านอย่างเดียว) กับบริษัทนี้ได้ — ผู้ดูแลระบบของลูกค้าเปิดเอง ค่าเริ่มต้นปิด (HANDOFF 344)'),
 ], uniq=[('code',)]))
 
 add(T('sys_branch', 'สาขา / จุดทำงาน (สำนักงานใหญ่ สาขา โรงแรมแต่ละแห่ง)', 'sys', express='(ใหม่) — Express มีแค่ "สาขา#" ในเอกสาร', cols=[
@@ -407,6 +408,32 @@ add(T('sys_api_key', 'กุญแจ API ให้ระบบอื่นเ�
   C('source_system', 'code30', th='ระบบที่ใช้กุญแจนี้ เช่น wts-living (HANDOFF ข้อ 87) — ตั้งแล้ว X-Source-System ต้องตรง · ว่าง = ตามที่คำขอส่งมา'),
   C('doc_scope', 'char1', nn=True, d="'S'", th='อ่าน/พิมพ์เอกสารผ่าน GET /api/v1/docs/:id/print: S=เฉพาะเอกสารที่ระบบเดียวกันส่งเข้ามา A=ทุกเอกสารของบริษัท (ตามสิทธิ์ผู้ใช้)', chk="doc_scope IN ('S','A')"),
 ], uniq=[('key_prefix',)]))
+
+add(T('sys_mcp_client', 'แอป AI ภายนอกที่ลงทะเบียนเข้ามาเอง (MCP · OAuth Dynamic Client Registration RFC 7591 · HANDOFF 344) — เช่น Claude ChatGPT · ไม่ผูกบริษัท ไม่มีสิทธิ์อะไรจนกว่าผู้ใช้กดอนุญาต · อยู่เฉพาะเซิร์ฟเวอร์', 'sys', sync='server', express='(ใหม่)', company=False, cols=[
+  C('client_id', 'code40', nn=True, th='รหัสแอปที่ออกให้ (เปิดเผยได้ — แอปส่งมาทุกครั้งที่ขออนุญาต)'),
+  C('client_name', 'str120', nn=True, th='ชื่อแอปตามที่แอปแจ้งมาเอง (แสดงคู่กับชื่อเว็บปลายทางในหน้าขออนุญาต)'),
+  C('redirect_uris', 'json', nn=True, th='ที่อยู่รับผลการอนุญาตที่แอปลงทะเบียน (https หรือเครื่องตัวเอง) — ที่อยู่อื่นไม่รับ'),
+  C('created_ip', 'str60', th='IP ที่ลงทะเบียน'),
+], uniq=[('client_id',)]))
+
+add(T('sys_mcp_grant', 'การอนุญาตให้แอป AI ภายนอกอ่านข้อมูลบริษัทแทนผู้ใช้ (MCP อ่านอย่างเดียว · OAuth 2.1 · HANDOFF 344) — ผูก 1 ผู้ใช้ × 1 บริษัท × 1 แอป · สิทธิ์ไม่เกินสิทธิ์ของผู้ใช้ · เก็บเฉพาะ SHA-256 ของโทเคน · เพิกถอน = สถานะ I (ไม่ลบ) · ไม่อยู่ในแฟ้มสำรอง · อยู่เฉพาะเซิร์ฟเวอร์', 'sys', sync='server', express='(ใหม่)', cols=[
+  lk('user_id', 'sys_user', 'ผู้ใช้ที่กดอนุญาต (แอปอ่านข้อมูลด้วยสิทธิ์ของผู้ใช้นี้)', nn=True),
+  lk('client_ref', 'sys_mcp_client', 'แอปที่ได้รับอนุญาต', nn=True),
+  C('client_name', 'str120', nn=True, th='ชื่อแอป ณ ตอนอนุญาต'),
+  C('redirect_host', 'str200', nn=True, th='ชื่อเว็บที่รับผลการอนุญาต (เช่น claude.ai) — บอกว่าเป็นแอปของใครจริง'),
+  C('scope', 'str100', nn=True, d="'buddy.read'", th='ขอบเขตที่อนุญาต (ระยะ 1 = buddy.read อ่านอย่างเดียว)'),
+  C('resource', 'str200', nn=True, th='ที่อยู่ประตู MCP ที่โทเคนใช้ได้ (RFC 8707 — โทเคนใช้กับที่อื่นไม่ได้)'),
+  C('access_hash', 'str100', th='SHA-256 ของโทเคนเข้าใช้ล่าสุด (อายุ 1 ชั่วโมง)'),
+  C('access_expires', 'ts', th='โทเคนเข้าใช้หมดอายุ'),
+  C('refresh_hash', 'str100', th='SHA-256 ของโทเคนต่ออายุล่าสุด (ใช้ได้ครั้งเดียว ได้ชุดใหม่ทุกครั้ง)'),
+  C('refresh_expires', 'ts', th='โทเคนต่ออายุหมดอายุ (30 วันนับจากต่ออายุครั้งล่าสุด)'),
+  C('status', 'char1', nn=True, d="'A'", th='A=ใช้งาน I=เพิกถอนแล้ว', chk=ST_ACTIVE),
+  C('revoked_at', 'ts', th='เพิกถอนเมื่อ'),
+  lk('revoked_by', 'sys_user', 'ผู้เพิกถอน (ผู้ใช้เอง หรือผู้ดูแลระบบ)'),
+  C('revoke_reason', 'str200', th='เหตุที่เพิกถอน'),
+  C('last_used_at', 'ts', th='แอปเรียกครั้งล่าสุด'),
+  C('last_used_ip', 'str60', th='IP ที่แอปเรียกครั้งล่าสุด'),
+], uniq=[('access_hash',), ('refresh_hash',)], idx=[('company_id','user_id')]))
 
 add(T('sys_pdpa_request', 'ทะเบียนคำขอของเจ้าของข้อมูลส่วนบุคคล (PDPA ม.30–36, บันทึกตาม ม.39) — ขอดู/ขอสำเนา ขอแก้ ขอลบ ขอคัดค้าน และผลการดำเนินการ (T0.17)', 'sys', sync='server', express='(ใหม่)', cols=[
   C('request_type', 'code10', nn=True, th='ACCESS=ขอดู/ขอรับสำเนา PORT=ขอโอนย้าย RECTIFY=ขอแก้ไข ERASE=ขอลบ/ทำให้ไม่ระบุตัวตน OBJECT=คัดค้าน/ระงับใช้', chk="request_type IN ('ACCESS','PORT','RECTIFY','ERASE','OBJECT')"),

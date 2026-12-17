@@ -67,6 +67,8 @@ export interface AuthContext {
   /** เข้าด้วยกุญแจ API (T7.5): รหัสกุญแจ · อ่านอย่างเดียว */
   apiKeyId?: string;
   apiKeyReadOnly?: boolean;
+  /** แอป AI ภายนอก (MCP อ่านอย่างเดียว · HANDOFF 344): การอนุญาตที่ใช้ — เรียกได้เฉพาะ API อ่านในรายการ (mcp-rules.ts) · สิทธิ์ตามผู้ใช้เหมือนบนหน้าจอ */
+  mcp?: { grantId: string; clientName: string };
   userId: string;
   username: string;
   displayName: string;

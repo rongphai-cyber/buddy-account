@@ -109,6 +109,8 @@ import { payrollMasterRoutes } from './modules/payroll/master.js';
 import { payrollRunRoutes } from './modules/payroll/runs.js';
 import { payrollFormRoutes } from './modules/payroll/forms.js';
 import { payrollFileRoutes } from './modules/payroll/files.js';
+import { mcpOauthRoutes } from './modules/mcp-oauth.js';
+import { mcpServerRoutes } from './modules/mcp-server.js';
 
 export async function buildApp(database: Database, cfg: Config, opts: { files?: FileStore } = {}): Promise<FastifyInstance> {
   // ที่เก็บไฟล์ (docs/20 ข้อ 9): FILES_DRIVER=r2 → Cloudflare R2 · ไม่ตั้ง = local (รูปอยู่ในฐานข้อมูลเหมือนเดิม)
@@ -267,6 +269,9 @@ export async function buildApp(database: Database, cfg: Config, opts: { files?: 
   reportRoutes(app, db);
   // HANDOFF 215: ส่งออก Excel จากหน้ารายการ (เรียก API รายการเดิมซ้ำด้วย session เดิม)
   listExportRoutes(app, database, rls);
+  // แอป AI ภายนอก (MCP อ่านอย่างเดียว · HANDOFF 344): การอนุญาต OAuth 2.1 + ประตู /mcp
+  await mcpOauthRoutes(app, db, cfg);
+  mcpServerRoutes(app, db, cfg);
 
   if (existsSync(cfg.webDist)) {
     await app.register(fastifyStatic, { root: cfg.webDist }); // wildcard: ไฟล์ที่ build ใหม่ใช้ได้ทันทีไม่ต้องเปิด server ใหม่

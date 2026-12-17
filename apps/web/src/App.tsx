@@ -25,6 +25,7 @@ import { JournalsPage } from './pages/gl/Journals';
 import { JournalImportPage } from './pages/gl/JournalImport';
 import { JournalAiReadPage } from './pages/gl/JournalAiRead';
 import { AiDeskPage } from './pages/ai/AiDesk';
+import { ConnectAiPage, McpConnectorPage } from './pages/ai/McpConnector';
 import { BillSnapPage } from './pages/gl/BillSnap';
 import { BillInboxPage } from './pages/gl/BillInbox';
 import { JournalFormRoute } from './pages/gl/JournalForm';
@@ -142,6 +143,8 @@ export function App() {
   // สมัครใช้งานเอง (ข้อกำหนดเจ้าของ): ลิงก์ /signup เปิดได้โดยไม่ต้องเข้าระบบ
   if (!me) return <>{loc.pathname === '/signup' ? <SignupPage onBack={() => nav('/')} /> : <LoginPage />}<Toasts /></>;
   if (me.user.mfa_setup_required) return <><MfaRequiredPage /><Toasts /></>;
+  // แอป AI ภายนอกขออนุญาต (HANDOFF 344): หน้าอนุญาตเต็มจอ หลังเข้าระบบ (ยังไม่เข้าระบบ = หน้าเข้าระบบด้านบน ที่อยู่คงเดิม)
+  if (loc.pathname === '/connect/ai') return <><ConnectAiPage /><Toasts /></>;
   // ผู้ใช้ที่ผู้ดูแลให้เปิดได้เฉพาะโปรแกรมอื่น (ไม่มีสิทธิ์ Buddy · 09/11/2569): หน้าเปิดโปรแกรมเต็มจอ ไม่มีเมนูบัญชี
   // HANDOFF 214: ทุกหน้าหลังเข้าระบบแจ้งเมนูที่เปิดอยู่ (ศูนย์ผู้ให้บริการ › ผู้ใช้ที่ออนไลน์อยู่) — วางก่อนหน้าจอ ให้แจ้งก่อนหน้านั้นเรียก API
   if (me.user.hub_only) return <><Presence /><HubOnly /><Toasts /></>;
@@ -290,6 +293,7 @@ function Shell() {
           <Route path="/gl/journals/import" element={<JournalImportPage />} />
           <Route path="/gl/journals/ai-read" element={<JournalAiReadPage />} />
           <Route path="/ai/desk" element={<AiDeskPage />} />
+          <Route path="/ai/connector" element={<McpConnectorPage />} />
           <Route path="/gl/journals/bills" element={<BillInboxPage />} />
           <Route path="/gl/journals/:id" element={<JournalFormRoute />} />
           <Route path="/gl/books" element={<BooksPage />} />

@@ -1,11 +1,12 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { sql, type RawBuilder } from 'kysely';
 import { z } from 'zod';
-import { ADMIN_MENUS, adminOnlyMenu, AI_BILL_TARGETS, PLATFORM_MENUS, providerOnly, tenantMenusOff, type TenantModuleRow, docMenuOf, findReport, HUB_ONLY_MENUS, hubOnly, menuOffBy, normalizeAppAccess, BANK_KINDS, BILL_KINDS, CASH_KINDS, DEPOSIT_REFUND, ITEM_KINDS, MENU, SETTLE_KINDS, STOCK_KINDS, TRADE_KINDS, flattenMenu } from '@buddy/core';
+import { ADMIN_MENUS, adminOnlyMenu, MCP_MENU, AI_BILL_TARGETS, PLATFORM_MENUS, providerOnly, tenantMenusOff, type TenantModuleRow, docMenuOf, findReport, HUB_ONLY_MENUS, hubOnly, menuOffBy, normalizeAppAccess, BANK_KINDS, BILL_KINDS, CASH_KINDS, DEPOSIT_REFUND, ITEM_KINDS, MENU, SETTLE_KINDS, STOCK_KINDS, TRADE_KINDS, flattenMenu } from '@buddy/core';
 import { runInCompanyScope, type Database, type Db } from '../db.js';
 import { badRequest, forbidden, notFound, parse, requireCompany, type AuthContext } from '../http.js';
 import { logActivity } from '../audit.js';
 import { checkApiKeyRule } from './apikeys.js';
+import { checkMcpRule } from './mcp-rules.js';
 import { checkMfaGate } from './security.js';
 import { replays, syncCtx } from '../sync-context.js';
 import { branchCapture, branchStateOf, checkBranchWrite } from './sync/branch.js';
@@ -97,8 +98,9 @@ const tableValue = (rows: PermRow[], menu: string, action: Action) => tableCell(
  * "ซ่อน/แสดงจาง" ของผู้ใช้ที่มีกลุ่ม = เรื่องการแสดงผลเท่านั้น (สิทธิ์เท่ากัน)
  */
 export type TableMode = 'strict' | 'adjust' | 'off';
-export function tableMode(a: Pick<AuthContext, 'checkRights' | 'approvalLevel' | 'apiKeyId'>, rows: Array<{ subject_type: string }>): TableMode {
-  if (rows.some((r) => r.subject_type === 'G')) return a.apiKeyId && !a.checkRights ? 'off' : 'strict';
+export function tableMode(a: Pick<AuthContext, 'checkRights' | 'approvalLevel' | 'apiKeyId'>, rows: Array<{ subject_type: string; code?: string }>): TableMode {
+  // แถวของเมนูเชื่อมแอป AI ภายนอก (HANDOFF 344) ไม่นับว่า "กลุ่มมีสิทธิ์ในบริษัทนี้" — ผู้ดูแลติ๊กกลุ่มให้ใช้แล้ว สิทธิ์เมนูอื่นของกลุ่มต้องเท่าเดิม
+  if (rows.some((r) => r.subject_type === 'G' && r.code !== MCP_MENU)) return a.apiKeyId && !a.checkRights ? 'off' : 'strict';
   if (a.checkRights) return 'strict';
   if (a.apiKeyId || a.approvalLevel >= 9) return 'off';
   return 'adjust';
@@ -152,7 +154,7 @@ export async function tenantOffMenus(db: Db, tenantId: string | null | undefined
 }
 
 /** เหตุที่ใช้ไม่ได้: module ระบบปิดทั้งบริษัท · platform เมนูผู้ให้บริการ · hub เปิดเฉพาะโปรแกรมอื่น · level ระดับอนุมัติไม่พอ · backup ต้องได้สิทธิ์โดยตรง · table ตารางสิทธิ์ไม่ให้ */
-export type Why = 'module' | 'platform' | 'tenant' | 'hub' | 'level' | 'backup' | 'table' | 'admin';
+export type Why = 'module' | 'platform' | 'tenant' | 'hub' | 'level' | 'backup' | 'table' | 'admin' | 'mcp';
 /** เมนูที่ API ให้เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN) — ผู้ใช้อื่นเห็นจาง พร้อมเหตุผล ไม่ใช่เปิดแล้วเจอ 403 (HANDOFF 198 ตรวจทาน) */
 const ADMIN_ONLY = new Set(Object.keys(ADMIN_MENUS));   // HANDOFF 201: ที่เดียวที่กำหนดอยู่ใน @buddy/core (ADMIN_MENUS)
 type Decision = { allowed: boolean; log: boolean; screenOnly: boolean; why?: Why };
@@ -174,6 +176,8 @@ function decide(a: AuthContext, rows: PermRow[], menu: string, action: Action, o
   if (!baseAllowed(a.approvalLevel, menu, action)) return NO('level');
   // สำรอง (ดาวน์โหลดข้อมูลทั้งบริษัท) / นำข้อมูลสำรองกลับ: ผู้ดูแลระบบหรือระดับ 9 — ระดับต่ำกว่าต้องได้รับสิทธิ์ที่เมนูนี้โดยตรง (แถวสิทธิ์ของผู้ใช้/กลุ่มที่เมนู OT.BACKUP เป็น Y/L) แม้ไม่ได้ตรวจสิทธิ์ก่อนใช้งาน (HANDOFF 146)
   if (BACKUP_ADMIN_ONLY.has(`${menu}:${action}`) && a.approvalLevel < 9 && !explicitGrant(rows, menu, action)) return NO('backup');
+  // แอป AI ภายนอก (HANDOFF 344): ผู้ดูแลระบบเลือกกลุ่ม/ผู้ใช้เอง — ต้องติ๊กสิทธิ์ที่เมนูนี้โดยตรง ("ทุกระบบ"/เมนูหลัก/ระดับอนุมัติไม่นับ) · ปกติไม่มีใครได้
+  if (menu === MCP_MENU && !explicitGrant(rows, menu, action)) return NO('mcp');
   // เมนูส่วนตัวใช้ได้เสมอ · ไม่ใช้ตาราง = ตามระดับอนุมัติ
   const mode = tableMode(a, rows);
   if (PERSONAL.has(menu) || mode === 'off') return { allowed: true, log: false, screenOnly: false };
@@ -194,6 +198,7 @@ export function whyText(d: { why?: Why }, a: Pick<AuthContext, 'approvalLevel'>,
     case 'table': return `กลุ่มผู้ใช้/สิทธิ์รายเมนูของคุณไม่ได้ให้สิทธิ์${act}ในเมนูนี้`;
     case 'module': return 'ระบบนี้ปิดอยู่ในบริษัทนี้';
     case 'admin': return 'เมนูนี้เฉพาะผู้ดูแลระบบ (กลุ่ม ADMIN)';
+    case 'mcp': return 'ผู้ดูแลระบบยังไม่ได้ให้กลุ่มของคุณเชื่อมแอป AI ภายนอก (ตั้งที่ AI ช่วยงาน › เชื่อมแอป AI ภายนอก)';
     case 'hub': return 'คุณได้รับสิทธิ์เปิดเฉพาะโปรแกรมอื่นจากหน้าเปิดโปรแกรม';
     case 'tenant': return 'เมนูนี้ยังไม่เปิดให้กิจการของคุณ — ติดต่อผู้ให้บริการเพื่อขอเปิดใช้';
     case 'platform': return 'เมนูนี้เฉพาะเจ้าหน้าที่ผู้ให้บริการโปรแกรม — ติดต่อผู้ให้บริการ';
@@ -233,7 +238,7 @@ export async function permissionView(db: Db, a: AuthContext) {
     const ds = ACTIONS.map((x) => [x, decide(a, rows, m.code, x, off)] as const);
     perms[m.code] = Object.fromEntries(ds.map(([x, r]) => [x, r.allowed ? (r.screenOnly ? 'S' : true) : false])) as Record<Action, boolean | 'S'>;
     const first = ds.find(([x, r]) => x === 'read' && !r.allowed) ?? ds.find(([x, r]) => x === 'add' && !r.allowed);
-    if (first && (first[1].why === 'level' || first[1].why === 'table' || first[1].why === 'backup' || (first[1].why === 'admin' && adminOnlyMenu(m.code) === 'fade'))) why[m.code] = whyText(first[1], a, m.code, first[0]);
+    if (first && (first[1].why === 'level' || first[1].why === 'table' || first[1].why === 'backup' || first[1].why === 'mcp' || (first[1].why === 'admin' && adminOnlyMenu(m.code) === 'fade'))) why[m.code] = whyText(first[1], a, m.code, first[0]);
     if (perms[m.code]!.read) for (const [x, r] of ds) {
       if (r.allowed) continue;
       if (r.why === 'level') (deny[m.code] ??= {})[x] = levelNeeded(m.code, x);
@@ -316,6 +321,8 @@ export const VIEWER_OWN_ACCOUNT_ROUTES = [
   'POST /api/v1/company-ask',
   // กล่องบิล (เจ้าของ 13/12/2569 "ใครก็ได้ที่ login"): ผู้ใช้ดูอย่างเดียวก็ถ่ายบิลส่งเข้ากล่อง/ลบบิลที่ตัวเองส่งผิดได้ — ไม่แตะบัญชี (ลงบัญชีต้องมีสิทธิ์สมุดรายวัน)
   'POST /api/v1/bill-inbox', 'DELETE /api/v1/bill-inbox/:id',
+  // แอป AI ภายนอก (HANDOFF 344): กดอนุญาต (สร้างรหัสอนุญาตในหน่วยความจำ ไม่เขียนข้อมูลบริษัท) · ยกเลิกการเชื่อมต่อของตัวเอง
+  'POST /api/v1/mcp/authorize', 'POST /api/v1/mcp/connections/:id/revoke',
 ];
 /** ตัวอย่างการลงบัญชีก่อนบันทึก: เรียกฟังก์ชันบันทึกจริงใน SAVEPOINT แล้วถอยกลับทั้งหมด (docs/preview.ts) — ไม่มีอะไรถูกบันทึก */
 export const POSTING_PREVIEW = /\/posting-preview$/;
@@ -642,6 +649,9 @@ export const API_RULES: Record<string, Rule> = {
   'POST /api/v1/permissions/copy/preview': SELF, 'POST /api/v1/permissions/copy': SELF,
   // กลุ่มตั้งต้นของลูกค้า (HANDOFF 197): ผู้ดูแลของลูกค้าเพิ่มเองได้ (ตรวจในตัว API)
   'POST /api/v1/user-groups/standard': SELF,
+  // แอป AI ภายนอก (MCP อ่านอย่างเดียว · HANDOFF 344) — ตรวจในตัว API: หน้าอนุญาต (ผู้ใช้ที่เข้าระบบ) · สถานะ/การเชื่อมต่อ (ผู้ดูแลเห็นทุกคน ผู้ใช้เห็นของตัวเอง) · เปิด/ปิด+เลือกกลุ่ม = ผู้ดูแลระบบ
+  'GET /api/v1/mcp/authorize/check': SELF, 'POST /api/v1/mcp/authorize': SELF, 'GET /api/v1/mcp/status': SELF, 'GET /api/v1/mcp/connections': SELF,
+  'POST /api/v1/mcp/connections/:id/revoke': SELF, 'PUT /api/v1/mcp/settings': M('SET.MCP', 'edit'),
 };
 
 /** API ที่ลงทะเบียนแล้วทั้งหมด (ชุดทดสอบใช้ตรวจว่าทุกเส้นมีกฎสิทธิ์) */
@@ -702,6 +712,7 @@ export function attachPermissions(app: FastifyInstance, database: Database, rls:
   async function authorize(req: FastifyRequest, method: string, url: string) {
     const rule = API_RULES[`${method} ${url}`];
     if (!rule) throw forbidden('API นี้ยังไม่ได้กำหนดสิทธิ์ — แจ้งผู้พัฒนาโปรแกรม');
+    checkMcpRule(req.auth, method, url, null);
     checkMfaGate(req, method, url);
     checkBranchWrite(database, method, url);
     if (rule.kind === 'open') return;
@@ -713,6 +724,7 @@ export function attachPermissions(app: FastifyInstance, database: Database, rls:
     }
     const menu = rule.pick ? await rule.pick(req, db, a.companyId) : rule.menu;
     checkApiKeyRule(a, method, url, 'menu', menu);
+    checkMcpRule(a, method, url, menu);
     const off = await modulesOff(db, a.companyId);
     const offBy = menuOffBy(menu, off);
     if (offBy?.key === 'PAY' && (await payrollSource(db, a.companyId)) === 'wts-sop') throw forbidden('บริษัทนี้คิดเงินเดือนที่ WTS-HR — ใบสำคัญเงินเดือนส่งเข้ามาจาก WTS-HR · เปลี่ยนได้ที่ เริ่มระบบ › รายละเอียดกิจการ › ระบบที่ใช้งาน');
@@ -920,7 +932,7 @@ export function permissionRoutes(app: FastifyInstance, db: Db) {
         const rows = bySubject.get(`G:${g.id}`) ?? [];
         // กลุ่ม = ค่าตั้งต้นของสมาชิก: คิดเหมือนสมาชิกระดับ 9 ที่ใช้ตาราง (ระดับไม่จำกัด → ช่อง need บอกระดับที่สมาชิกต้องมี)
         const ctx: AuthContext = { ...base, userId: g.id, groupId: g.id, approvalLevel: 9, checkRights: true, isAdmin: g.code === 'ADMIN', apps: undefined };
-        return { id: g.id, code: g.code, name: g.name, admin: g.code === 'ADMIN', members: members.get(g.id) ?? 0, has_rows: rows.length > 0, cells: cellsOf(ctx, rows, true) };
+        return { id: g.id, code: g.code, name: g.name, admin: g.code === 'ADMIN', members: members.get(g.id) ?? 0, has_rows: rows.some((r) => r.code !== MCP_MENU), cells: cellsOf(ctx, rows, true) };
       }),
       users: users.map((u) => {
         const g = groups.find((x) => x.id === u.user_group_id) ?? null;

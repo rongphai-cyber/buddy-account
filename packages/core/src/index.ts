@@ -72,3 +72,4 @@ export * from './help/index.js';
 export * from './ai-units.js';
 export * from './help/ask.js';
 export * from './help/company-ask.js';
+export * from './mcp.js';

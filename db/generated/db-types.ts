@@ -356,6 +356,8 @@ export interface SysCompanyTable {
   year_system: Gen<string>;
   /** A=ใช้งาน I=เลิกใช้ */
   status: Gen<string>;
+  /** ให้ผู้ใช้เชื่อมแอป AI ภายนอก (MCP อ่านอย่างเดียว) กับบริษัทนี้ได้ — ผู้ดูแลระบบของลูกค้าเปิดเอง ค่าเริ่มต้นปิด (HANDOFF 344) */
+  mcp_enabled: Gen<boolean>;
   /** เวลาสร้าง */
   created_at: Gen<string>;
   /** ผู้สร้าง */
@@ -1080,6 +1082,86 @@ export interface SysApiKeyTable {
   source_system: Gen<string | null>;
   /** อ่าน/พิมพ์เอกสารผ่าน GET /api/v1/docs/:id/print: S=เฉพาะเอกสารที่ระบบเดียวกันส่งเข้ามา A=ทุกเอกสารของบริษัท (ตามสิทธิ์ผู้ใช้) */
   doc_scope: Gen<string>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** แอป AI ภายนอกที่ลงทะเบียนเข้ามาเอง (MCP · OAuth Dynamic Client Registration RFC 7591 · HANDOFF 344) — เช่น Claude ChatGPT · ไม่ผูกบริษัท ไม่มีสิทธิ์อะไรจนกว่าผู้ใช้กดอนุญาต · อยู่เฉพาะเซิร์ฟเวอร์ */
+export interface SysMcpClientTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** รหัสแอปที่ออกให้ (เปิดเผยได้ — แอปส่งมาทุกครั้งที่ขออนุญาต) */
+  client_id: string;
+  /** ชื่อแอปตามที่แอปแจ้งมาเอง (แสดงคู่กับชื่อเว็บปลายทางในหน้าขออนุญาต) */
+  client_name: string;
+  /** ที่อยู่รับผลการอนุญาตที่แอปลงทะเบียน (https หรือเครื่องตัวเอง) — ที่อยู่อื่นไม่รับ */
+  redirect_uris: unknown;
+  /** IP ที่ลงทะเบียน */
+  created_ip: Gen<string | null>;
+  /** เวลาสร้าง */
+  created_at: Gen<string>;
+  /** ผู้สร้าง */
+  created_by: Gen<string | null>;
+  /** เวลาแก้ไขล่าสุด */
+  updated_at: Gen<string>;
+  /** ผู้แก้ไขล่าสุด */
+  updated_by: Gen<string | null>;
+  /** เวอร์ชันของแถว (เพิ่มทุกครั้งที่แก้ ใช้ตรวจ conflict) */
+  row_version: Gen<number>;
+  /** ลบแบบ soft delete (Express ใช้เครื่องหมาย * ลบ) */
+  deleted_at: Gen<string | null>;
+  /** เครื่องที่สร้างแถวนี้ */
+  origin_device_id: Gen<string | null>;
+}
+/** การอนุญาตให้แอป AI ภายนอกอ่านข้อมูลบริษัทแทนผู้ใช้ (MCP อ่านอย่างเดียว · OAuth 2.1 · HANDOFF 344) — ผูก 1 ผู้ใช้ × 1 บริษัท × 1 แอป · สิทธิ์ไม่เกินสิทธิ์ของผู้ใช้ · เก็บเฉพาะ SHA-256 ของโทเคน · เพิกถอน = สถานะ I (ไม่ลบ) · ไม่อยู่ในแฟ้มสำรอง · อยู่เฉพาะเซิร์ฟเวอร์ */
+export interface SysMcpGrantTable {
+  /** รหัสแถว UUIDv7 (สร้างได้ทั้งบนเซิร์ฟเวอร์และเครื่องลูกโดยไม่ชนกัน) */
+  id: Gen<string>;
+  /** บริษัท */
+  company_id: string;
+  /** ผู้ใช้ที่กดอนุญาต (แอปอ่านข้อมูลด้วยสิทธิ์ของผู้ใช้นี้) */
+  user_id: string;
+  /** แอปที่ได้รับอนุญาต */
+  client_ref: string;
+  /** ชื่อแอป ณ ตอนอนุญาต */
+  client_name: string;
+  /** ชื่อเว็บที่รับผลการอนุญาต (เช่น claude.ai) — บอกว่าเป็นแอปของใครจริง */
+  redirect_host: string;
+  /** ขอบเขตที่อนุญาต (ระยะ 1 = buddy.read อ่านอย่างเดียว) */
+  scope: Gen<string>;
+  /** ที่อยู่ประตู MCP ที่โทเคนใช้ได้ (RFC 8707 — โทเคนใช้กับที่อื่นไม่ได้) */
+  resource: string;
+  /** SHA-256 ของโทเคนเข้าใช้ล่าสุด (อายุ 1 ชั่วโมง) */
+  access_hash: Gen<string | null>;
+  /** โทเคนเข้าใช้หมดอายุ */
+  access_expires: Gen<string | null>;
+  /** SHA-256 ของโทเคนต่ออายุล่าสุด (ใช้ได้ครั้งเดียว ได้ชุดใหม่ทุกครั้ง) */
+  refresh_hash: Gen<string | null>;
+  /** โทเคนต่ออายุหมดอายุ (30 วันนับจากต่ออายุครั้งล่าสุด) */
+  refresh_expires: Gen<string | null>;
+  /** A=ใช้งาน I=เพิกถอนแล้ว */
+  status: Gen<string>;
+  /** เพิกถอนเมื่อ */
+  revoked_at: Gen<string | null>;
+  /** ผู้เพิกถอน (ผู้ใช้เอง หรือผู้ดูแลระบบ) */
+  revoked_by: Gen<string | null>;
+  /** เหตุที่เพิกถอน */
+  revoke_reason: Gen<string | null>;
+  /** แอปเรียกครั้งล่าสุด */
+  last_used_at: Gen<string | null>;
+  /** IP ที่แอปเรียกครั้งล่าสุด */
+  last_used_ip: Gen<string | null>;
   /** เวลาสร้าง */
   created_at: Gen<string>;
   /** ผู้สร้าง */
@@ -6097,6 +6179,8 @@ export interface DB {
   sys_company_image: SysCompanyImageTable;
   sys_report_custom: SysReportCustomTable;
   sys_api_key: SysApiKeyTable;
+  sys_mcp_client: SysMcpClientTable;
+  sys_mcp_grant: SysMcpGrantTable;
   sys_pdpa_request: SysPdpaRequestTable;
   sys_secret: SysSecretTable;
   sys_source_status: SysSourceStatusTable;
