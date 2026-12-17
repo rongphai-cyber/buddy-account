@@ -9491,5 +9491,10 @@
  "ไม่ใช่ท่าน?": "Not you?",
  "— เลือกบริษัท —": "— Select company —",
  "› วางที่อยู่ข้างบน › Add › กด Connect": "› paste the address above › Add › press Connect",
- "✓ อ่านรายงาน ผังบัญชี ยอดขาย ยอดซื้อ ลูกหนี้ เจ้าหนี้ สินค้าคงเหลือ และเอกสาร": "✓ Read reports, the chart of accounts, sales, purchases, A/R, A/P, stock on hand and documents"
+ "✓ อ่านรายงาน ผังบัญชี ยอดขาย ยอดซื้อ ลูกหนี้ เจ้าหนี้ สินค้าคงเหลือ และเอกสาร": "✓ Read reports, the chart of accounts, sales, purchases, A/R, A/P, stock on hand and documents",
+ "ไม่มีอะไรเปลี่ยน": "Nothing changed",
+ "ด้านล่าง — บันทึกพร้อมข้อมูลลูกค้า": "below — saved together with the customer details",
+ "บันทึก (F9)": "Save (F9)",
+ "บันทึกลูกค้าแล้ว · รวมโปรแกรมและเมนู": "Customer saved · including programs and menus",
+ "แก้ตารางโปรแกรมหรือเมนูแล้วกด": "After changing the programs or menus table, press"
 }

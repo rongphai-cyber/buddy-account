@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
 import { useSession } from '../../session';
@@ -74,18 +74,27 @@ function TenantForm({ t, onClose, onSaved }: { t: Tenant | null; onClose: () => 
   const [viewer, setViewer] = useState(false);
   const [moving, setMoving] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  // แท็บโปรแกรมและเมนู: ปุ่มบันทึก/F9 ของหน้าต่างบันทึกตารางโปรแกรมและเมนูที่แก้ไว้ด้วย (เจ้าของ 17/12/2569 — เอาติ๊กออกแล้วกด F9 แต่กลับมาเหมือนเดิม)
+  const extra = useRef<Record<'modules' | 'features', SaveFn | null>>({ modules: null, features: null });
+  const regModules = useCallback((fn: SaveFn | null) => { extra.current.modules = fn; }, []);
+  const regFeatures = useCallback((fn: SaveFn | null) => { extra.current.features = fn; }, []);
   const body = { ...f, suspend_reason: f.status === 'S' ? reason || null : null, contact_email: f.contact_email || null, contact_phone: f.contact_phone || null, expires_on: f.expires_on || null, dpa_signed_on: f.dpa_signed_on || null, moved_to: f.moved_to || null, ...packageBody(pk) };
-  const save = () => {
+  const save = async () => {
     // ช่องบังคับ: ระงับต้องเลือกเหตุ (ค้างชำระ = นับวันลบข้อมูล)
     if (f.status === 'S' && !reason) { setErr(new Error('เลือกเหตุที่ระงับ — "ค้างชำระ" นับ ' + TENANT_RETENTION_DAYS + ' วันแล้วลบข้อมูลได้ · "อื่น ๆ" ไม่นับ')); revealTabProblem(box.current); return; }
     // ช่องบังคับ (*) ว่างอยู่แท็บอื่น → พาไปแท็บนั้น เตือนติดช่อง (docs/18 ข้อ 6)
     if (revealTabProblem(box.current)) return;
+    setErr(null);
+    let appsSaved = false;
+    try {
+      for (const fn of [extra.current.modules, extra.current.features]) if (fn && await fn()) appsSaved = true;
+    } catch (e) { setErr(e); return; }
     // HANDOFF 204: ลูกค้าจริง = ไม่ส่งรหัสผ่าน (ระบบส่งลิงก์ไปอีเมลของลูกค้า) · ข้อมูลตัวอย่าง = ตั้งรหัสผ่านเริ่มต้นได้
     const { admin_password, is_demo, ...rest } = body;
     const create = { ...rest, is_demo, ...(is_demo ? { admin_password } : {}) };
     (t ? api.put(`/api/v1/tenants/${t.id}`, rest) : api.post<{ invite?: { emailed_to: string; mail_status: string } }>('/api/v1/tenants', create)).then((r) => {
       const inv = (r as { invite?: { emailed_to: string; mail_status: string } } | undefined)?.invite;
-      toast(inv ? `บันทึกลูกค้าแล้ว · ส่งลิงก์ตั้งรหัสผ่านของผู้ดูแลไปที่ ${inv.emailed_to}${inv.mail_status === 'S' ? '' : ' (เครื่องนี้ไม่ได้ส่งอีเมลจริง)'}` : 'บันทึกลูกค้าแล้ว'); onSaved();
+      toast(inv ? `บันทึกลูกค้าแล้ว · ส่งลิงก์ตั้งรหัสผ่านของผู้ดูแลไปที่ ${inv.emailed_to}${inv.mail_status === 'S' ? '' : ' (เครื่องนี้ไม่ได้ส่งอีเมลจริง)'}` : appsSaved ? 'บันทึกลูกค้าแล้ว · รวมโปรแกรมและเมนู' : 'บันทึกลูกค้าแล้ว'); onSaved();
     }).catch(setErr);
   };
   useHotkeys({ F9: save, 'Ctrl+S': save }, [f, pk, reason]);
@@ -133,8 +142,9 @@ function TenantForm({ t, onClose, onSaved }: { t: Tenant | null; onClose: () => 
           <PackageFields value={pk} onChange={setPk} />
         </div> },
         ...(t ? [{ key: 'apps', label: 'โปรแกรมและเมนู', content: <div className="form-grid">
-          <TenantModules tenantId={t.id} />
-          <TenantFeatures tenantId={t.id} />
+          <TenantModules tenantId={t.id} register={regModules} />
+          <TenantFeatures tenantId={t.id} register={regFeatures} />
+          <p className="wide small muted">แก้ตารางโปรแกรมหรือเมนูแล้วกด <b>บันทึก (F9)</b> ด้านล่าง — บันทึกพร้อมข้อมูลลูกค้า</p>
         </div> },
         { key: 'users', label: 'ผู้ใช้และกลุ่ม', content: <div className="form-grid">
           {t && !t.purged_at && <>
@@ -307,25 +317,34 @@ function ImportTenant({ onClose, onDone }: { onClose: () => void; onDone: () => 
   );
 }
 
+/** บันทึกตารางในแท็บโปรแกรมและเมนูจากปุ่มบันทึกของหน้าต่าง — true = มีที่แก้และบันทึกแล้ว · ผิดพลาด = throw */
+type SaveFn = () => Promise<boolean>;
+/** ตารางที่ใช้ในหน้าต่างแก้ไขลูกค้า: ลงทะเบียนให้ปุ่มบันทึก/F9 ของหน้าต่างบันทึกด้วย (ไม่แสดงปุ่มบันทึกของตัวเอง) */
+type RegisterSave = (fn: SaveFn | null) => void;
+
 type TFeat = { key: string; label: string; hint: string; menus: string[]; enabled: boolean; valid_to: string | null; remark: string | null; expired: boolean; auto: string[]; active: boolean };
 /**
  * เมนูที่เปิดให้รายลูกค้า (HANDOFF 200 · TENANT_FEATURES) — ปิดอยู่ = ลูกค้าทุกคน (รวมผู้ดูแลของลูกค้า) ไม่เห็นในเมนู/ตารางสิทธิ์ และ API ตอบ 403
  * เครื่องสาขาเปิดเองเมื่อลูกค้าใช้ WTS-POS หรือมีเครื่องที่ลงทะเบียนไว้แล้ว · เจ้าหน้าที่ผู้ให้บริการใช้ได้เสมอ
  */
-export function TenantFeatures({ tenantId }: { tenantId: string }) {
+export function TenantFeatures({ tenantId, register }: { tenantId: string; register?: RegisterSave }) {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['tenant-features', tenantId], queryFn: () => api.get<TFeat[]>(`/api/v1/tenants/${tenantId}/features`) });
   const [rows, setRows] = useState<TFeat[]>([]);
   const [err, setErr] = useState<unknown>(null);
   useEffect(() => { if (q.data) setRows(q.data); }, [q.data]);
   const set = (k: string, p: Partial<TFeat>) => setRows((xs) => xs.map((x) => (x.key === k ? { ...x, ...p } : x)));
+  const persist: SaveFn = async () => {
+    if (!q.data || JSON.stringify(rows) === JSON.stringify(q.data)) return false;
+    await api.put(`/api/v1/tenants/${tenantId}/modules`, { modules: rows.map((x) => ({ key: x.key, enabled: x.enabled, valid_to: x.valid_to || null, seats: null, remark: x.remark || null })) });
+    await qc.invalidateQueries({ queryKey: ['tenant-features', tenantId] });
+    return true;
+  };
+  const latest = useRef(persist); latest.current = persist;
+  useEffect(() => { if (!register) return; register(() => latest.current()); return () => register(null); }, [register]);
   const save = async () => {
     setErr(null);
-    try {
-      await api.put(`/api/v1/tenants/${tenantId}/modules`, { modules: rows.map((x) => ({ key: x.key, enabled: x.enabled, valid_to: x.valid_to || null, seats: null, remark: x.remark || null })) });
-      toast('บันทึกเมนูที่เปิดให้ลูกค้าแล้ว');
-      await qc.invalidateQueries({ queryKey: ['tenant-features', tenantId] });
-    } catch (e) { setErr(e); }
+    try { if (await persist()) toast('บันทึกเมนูที่เปิดให้ลูกค้าแล้ว'); else toast('ไม่มีอะไรเปลี่ยน'); } catch (e) { setErr(e); }
   };
   return (
     <div className="wide">
@@ -342,14 +361,14 @@ export function TenantFeatures({ tenantId }: { tenantId: string }) {
           <td><input value={x.remark ?? ''} maxLength={200} onChange={(e) => set(x.key, { remark: e.target.value })} aria-label="หมายเหตุ" /></td>
         </tr>)}</tbody>
       </table>
-      <div className="theme-acts"><button type="button" onClick={save} disabled={!q.data}>บันทึกเมนูที่เปิดให้</button></div>
+      {!register && <div className="theme-acts"><button type="button" onClick={save} disabled={!q.data}>บันทึกเมนูที่เปิดให้</button></div>}
     </div>
   );
 }
 
 type TMod = { key: string; label: string; enabled: boolean; valid_to: string | null; seats: number | null; remark: string | null; app_url: string | null; active: boolean; expired: boolean };
 /** โปรแกรมที่ลูกค้าใช้ได้ (docs/17 B0.6) — Hub แสดงไทล์ตามนี้ · โปรแกรมอื่นตรวจสิทธิ์ที่ GET /api/v1/tenant/modules */
-export function TenantModules({ tenantId }: { tenantId: string }) {
+export function TenantModules({ tenantId, register }: { tenantId: string; register?: RegisterSave }) {
   // การ์ดแบบหน้าสาธารณะ (คลังใบอนุญาต · เจ้าของ 11/12/2569) ที่อยู่คงที่ ไม่ต้องตั้งรายลูกค้า
   const pageUrl = (k: string) => PAGE_URL[k as TenantModuleKey];
   const qc = useQueryClient();
@@ -358,13 +377,17 @@ export function TenantModules({ tenantId }: { tenantId: string }) {
   const [err, setErr] = useState<unknown>(null);
   useEffect(() => { if (q.data) setRows(q.data); }, [q.data]);
   const set = (k: string, p: Partial<TMod>) => setRows((xs) => xs.map((x) => (x.key === k ? { ...x, ...p } : x)));
+  const persist: SaveFn = async () => {
+    if (!q.data || JSON.stringify(rows) === JSON.stringify(q.data)) return false;
+    await api.put(`/api/v1/tenants/${tenantId}/modules`, { modules: rows.map((x) => ({ key: x.key, enabled: x.enabled, valid_to: x.valid_to || null, seats: x.seats || null, remark: x.remark || null, ...(x.key === 'buddy' || pageUrl(x.key) ? {} : { app_url: x.app_url?.trim() || null }) })) });
+    await qc.invalidateQueries({ queryKey: ['tenant-modules', tenantId] });
+    return true;
+  };
+  const latest = useRef(persist); latest.current = persist;
+  useEffect(() => { if (!register) return; register(() => latest.current()); return () => register(null); }, [register]);
   const save = async () => {
     setErr(null);
-    try {
-      await api.put(`/api/v1/tenants/${tenantId}/modules`, { modules: rows.map((x) => ({ key: x.key, enabled: x.enabled, valid_to: x.valid_to || null, seats: x.seats || null, remark: x.remark || null, ...(x.key === 'buddy' || pageUrl(x.key) ? {} : { app_url: x.app_url?.trim() || null }) })) });
-      toast('บันทึกโปรแกรมที่ลูกค้าใช้ได้แล้ว');
-      await qc.invalidateQueries({ queryKey: ['tenant-modules', tenantId] });
-    } catch (e) { setErr(e); }
+    try { if (await persist()) toast('บันทึกโปรแกรมที่ลูกค้าใช้ได้แล้ว'); else toast('ไม่มีอะไรเปลี่ยน'); } catch (e) { setErr(e); }
   };
   return (
     <div className="wide">
@@ -383,7 +406,7 @@ export function TenantModules({ tenantId }: { tenantId: string }) {
         </tr>)}</tbody>
       </table>
       <p className="small muted">ที่อยู่โปรแกรม = หน้าเว็บของโปรแกรมนั้น เช่น https://spa.worktruesolution.net/office/ · เปิดใช้แต่ยังไม่ตั้งที่อยู่ = กดไทล์ใน Hub แล้วเปิดไม่ได้</p>
-      <div className="theme-acts"><button type="button" onClick={save} disabled={!q.data}>บันทึกโปรแกรมที่ใช้ได้</button></div>
+      {!register && <div className="theme-acts"><button type="button" onClick={save} disabled={!q.data}>บันทึกโปรแกรมที่ใช้ได้</button></div>}
     </div>
   );
 }

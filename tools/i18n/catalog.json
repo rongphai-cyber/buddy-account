@@ -23872,6 +23872,13 @@
 ]
 },
 {
+"th": "ไม่มีอะไรเปลี่ยน",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
 "th": "ไม่มีเงินได้ในช่วงนี้ (หรือรอบเงินเดือนยังเป็นร่าง) — ไม่มีอะไรให้ยื่น",
 "n": 2,
 "files": [
@@ -45902,6 +45909,13 @@
 ]
 },
 {
+"th": "ด้านล่าง — บันทึกพร้อมข้อมูลลูกค้า",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
 "th": "ตกลง — โหลดหน้าจอใหม่",
 "n": 1,
 "files": [
@@ -54561,6 +54575,13 @@
 ]
 },
 {
+"th": "บันทึก (F9)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
 "th": "บันทึก Job {0} แล้ว",
 "n": 1,
 "files": [
@@ -55353,6 +55374,13 @@
 },
 {
 "th": "บันทึกลูกค้าแล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
+]
+},
+{
+"th": "บันทึกลูกค้าแล้ว · รวมโปรแกรมและเมนู",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Tenants.tsx"
@@ -96922,6 +96950,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/payroll.ts"
+]
+},
+{
+"th": "แก้ตารางโปรแกรมหรือเมนูแล้วกด",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Tenants.tsx"
 ]
 },
 {
