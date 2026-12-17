@@ -9350,5 +9350,7 @@
  "— ใช้ต่อได้ คิดส่วนเกิน": "— can continue, overage charged",
  "ประมาณ ${0} ต่อบิล": "approx. ${0} per bill",
  "เติมหน่วย AI": "Top up AI units",
- "ยกเลิกชุดเติมหน่วย AI": "Cancel AI unit top-up"
+ "ยกเลิกชุดเติมหน่วย AI": "Cancel AI unit top-up",
+ "หน่วย AI ของลูกค้ารายนี้ไม่จำกัด — เติมหน่วยไม่ได้ (ชุดเติมใช้หลังโควตาเดือนนั้นหมด) · เลือกแพ็กเกจหรือใส่ \"หน่วย AI ต่อเดือน\" ที่ ลูกค้าผู้ใช้บริการ › แก้ไขลูกค้า › แพ็กเกจและโควตา ก่อน": "This customer has unlimited AI units, so units cannot be topped up (top-ups are used only after the month's quota runs out) · first choose a package or enter \"AI units per month\" in Customers › Edit customer › Package and quota",
+ "ลูกค้ารายนี้หน่วย AI ไม่จำกัด — ชุดเติมจะไม่ถูกใช้ · เลือกแพ็กเกจหรือใส่ \"หน่วย AI ต่อเดือน\" ที่ ลูกค้าผู้ใช้บริการ › แก้ไขลูกค้า › แพ็กเกจและโควตา ก่อน": "This customer has unlimited AI units, so a top-up would never be used · first choose a package or enter \"AI units per month\" in Customers › Edit customer › Package and quota"
 }

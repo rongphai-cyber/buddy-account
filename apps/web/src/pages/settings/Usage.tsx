@@ -141,7 +141,8 @@ function AiUnitsBox({ r, provider }: { r: UsageReport; provider?: boolean }) {
           {provider && <td>{x.status === 'A' && <button type="button" className="linklike" onClick={() => void cancel(x)}>ยกเลิก</button>}</td>}
         </tr>)}</tbody>
       </table></div>}
-      {provider && <div className="ai-topup-form">
+      {provider && (r.ai_quota === null || r.ai_quota === undefined) && <p className="notebox" data-testid="ai-topup-unlimited">หน่วย AI ของลูกค้ารายนี้ไม่จำกัด — เติมหน่วยไม่ได้ (ชุดเติมใช้หลังโควตาเดือนนั้นหมด) · เลือกแพ็กเกจหรือใส่ "หน่วย AI ต่อเดือน" ที่ ลูกค้าผู้ใช้บริการ › แก้ไขลูกค้า › แพ็กเกจและโควตา ก่อน</p>}
+      {provider && r.ai_quota !== null && r.ai_quota !== undefined && <div className="ai-topup-form">
         <ErrorBox error={err} />
         <div className="form-grid">
           <Field label="ชุดเติม"><select value={pack} onChange={(e) => setPack(e.target.value)} aria-label="ชุดเติม">

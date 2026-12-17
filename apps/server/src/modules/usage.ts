@@ -306,6 +306,10 @@ export function usageRoutes(app: FastifyInstance, db: Db) {
     const t = await tenantRow(db, b.tenant_id);
     if (!t) throw notFound('ลูกค้าผู้ใช้บริการ');
     if (t.ai_payer !== 'P') throw badRequest('ลูกค้ารายนี้จ่ายค่า AI เอง (ใช้กุญแจของกิจการ) — ไม่นับหน่วย AI จึงเติมไม่ได้ · เปลี่ยนผู้จ่ายค่า AI เป็น WTS จ่ายให้ก่อน');
+    // ชุดเติมใช้หลังโควตาของเดือนหมด — โควตาไม่จำกัด = ชุดเติมไม่ถูกใช้ (แต่ราคาจะขึ้นรายงานเก็บเงิน) จึงห้ามเติม
+    if (limitsForPayer(effectiveLimits(await packageOf(db, t.package_id), t), t.ai_payer).ai === null) {
+      throw badRequest('ลูกค้ารายนี้หน่วย AI ไม่จำกัด — ชุดเติมจะไม่ถูกใช้ · เลือกแพ็กเกจหรือใส่ "หน่วย AI ต่อเดือน" ที่ ลูกค้าผู้ใช้บริการ › แก้ไขลูกค้า › แพ็กเกจและโควตา ก่อน');
+    }
     const pack = AI_TOPUP_PACKS.find((p) => p.code === b.pack_code);
     if (!pack && b.pack_code !== 'OTHER') throw badRequest('ไม่พบชุดเติมที่เลือก', [{ field: 'pack_code', message: 'ไม่พบชุดเติม' }]);
     const units = pack ? pack.units : b.units;

@@ -9198,6 +9198,16 @@
 ]
 },
 {
+"th": "หน่วย AI ต่อเดือน",
+"n": 4,
+"files": [
+"apps/web/src/components/PackageFields.tsx",
+"apps/web/src/pages/settings/Packages.tsx",
+"apps/web/src/pages/settings/Usage.tsx",
+"packages/core/src/usage.ts"
+]
+},
+{
 "th": "หน่วยขาย",
 "n": 4,
 "files": [
@@ -12480,15 +12490,6 @@
 "n": 3,
 "files": [
 "apps/web/src/pages/settings/Sync.tsx"
-]
-},
-{
-"th": "หน่วย AI ต่อเดือน",
-"n": 3,
-"files": [
-"apps/web/src/components/PackageFields.tsx",
-"apps/web/src/pages/settings/Packages.tsx",
-"packages/core/src/usage.ts"
 ]
 },
 {
@@ -76791,6 +76792,13 @@
 ]
 },
 {
+"th": "ลูกค้ารายนี้หน่วย AI ไม่จำกัด — ชุดเติมจะไม่ถูกใช้ · เลือกแพ็กเกจหรือใส่ \"หน่วย AI ต่อเดือน\" ที่ ลูกค้าผู้ใช้บริการ › แก้ไขลูกค้า › แพ็กเกจและโควตา ก่อน",
+"n": 1,
+"files": [
+"apps/server/src/modules/usage.ts"
+]
+},
+{
 "th": "ลูกค้ารายหนึ่ง",
 "n": 1,
 "files": [
@@ -82157,6 +82165,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/backup.ts"
+]
+},
+{
+"th": "หน่วย AI ของลูกค้ารายนี้ไม่จำกัด — เติมหน่วยไม่ได้ (ชุดเติมใช้หลังโควตาเดือนนั้นหมด) · เลือกแพ็กเกจหรือใส่ \"หน่วย AI ต่อเดือน\" ที่ ลูกค้าผู้ใช้บริการ › แก้ไขลูกค้า › แพ็กเกจและโควตา ก่อน",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/Usage.tsx"
 ]
 },
 {

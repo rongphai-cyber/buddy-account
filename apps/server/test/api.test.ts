@@ -5510,7 +5510,13 @@ describe('ความปลอดภัยการเข้าระบบ (T0
       cookie = admin;
       expect((await call('POST', '/api/v1/admin/ai-topups', { tenant_id: t.id, pack_code: 'NOPE' })).status).toBe(400);
       expect((await call('POST', '/api/v1/admin/ai-topups', { tenant_id: t.id, pack_code: 'OTHER' })).body.error.message).toMatch(/จำนวนหน่วย/);
-      const top = await call('POST', '/api/v1/admin/ai-topups', { tenant_id: t.id, pack_code: 'U300', ref_no: 'RC-340' });
+      // ไม่มีแพ็กเกจ/ไม่ตั้งหน่วย = ไม่จำกัด → ชุดเติมไม่ถูกใช้ จึงห้ามเติม (เจ้าของ 17/12/2569)
+      expect((await call('POST', '/api/v1/tenants', { is_demo: true, code: 'U340N', name: 'ลูกค้าไม่จำกัด', admin_username: 'u340n.admin', admin_name: 'ผู้ดูแล 340N', admin_password: 'passU340Nabc1' })).status).toBe(200);
+      const tn = ((await call('GET', '/api/v1/tenants')).body as Array<{ id: string; code: string }>).find((x) => x.code === 'U340N')!;
+      const unl = await call('POST', '/api/v1/admin/ai-topups', { tenant_id: tn.id, pack_code: 'OTHER', units: 50, price: '0' });
+      expect([unl.status, unl.body.error.message]).toEqual([400, expect.stringMatching(/ไม่จำกัด.*หน่วย AI ต่อเดือน/)]);
+      expect(Number((await sql<{ n: string }>`SELECT count(*)::text AS n FROM sys_ai_topup WHERE tenant_id = ${tn.id}`.execute(database.db)).rows[0]!.n)).toBe(0);
+      const top =await call('POST', '/api/v1/admin/ai-topups', { tenant_id: t.id, pack_code: 'U300', ref_no: 'RC-340' });
       expect(top.status, JSON.stringify(top.body)).toBe(200);
       const log = (await sql<{ detail: Record<string, unknown> }>`SELECT detail FROM sys_activity_log WHERE action = 'AI_TOPUP' AND row_id = ${top.body.id}`.execute(database.db)).rows[0]!.detail;
       expect(log).toMatchObject({ tenant: 'U340', units: 300, price: '99.00', ref_no: 'RC-340' });
