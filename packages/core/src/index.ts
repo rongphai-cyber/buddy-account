@@ -7,6 +7,7 @@ export * from './party-wht.js';
 export * from './menu.js';
 export * from './activity-actions.js';
 export * from './starter-data.js';
+export * from './chart-packs.js';
 export * from './perm-tree.js';
 export * from './fs-layout.js';
 export * from './print-paging.js';

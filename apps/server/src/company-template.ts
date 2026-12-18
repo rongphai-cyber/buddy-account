@@ -1,6 +1,6 @@
 import { applyStarter } from './starter.js';
 import { logActivity } from './audit.js';
-import type { StarterKey } from '@buddy/core';
+import { composeChart, packsForStarter, type ChartPackKey, type StarterKey } from '@buddy/core';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { sql, type Kysely } from 'kysely';
@@ -14,10 +14,12 @@ interface ChartTemplate {
   journal_books: Array<{ code: string; prefix: string; th: string; en: string | null }>;
 }
 
-/** แม่แบบผังบัญชี: express = ผังมาตรฐาน Express · th_en = ผังตัวอย่างไทย–อังกฤษของเจ้าของ (tools/chart/xlsx_chart.py) */
-export const CHART_TEMPLATES = { express: 'ผังบัญชีมาตรฐาน (292 บัญชี)', th_en: 'ผังบัญชีตัวอย่าง ไทย–อังกฤษ' } as const;
-export type ChartTemplateKey = keyof typeof CHART_TEMPLATES;
-export async function loadChartTemplate(key: ChartTemplateKey = 'express'): Promise<ChartTemplate> {
+/**
+ * แม่แบบผังบัญชีเดิม (แฟ้ม db/seed) — ไม่ใช้สร้างบริษัทใหม่แล้ว เพราะมีข้อมูลของกิจการอื่น (เลขบัญชีธนาคาร ชื่อคน) (HANDOFF 347)
+ * th_en ยังใช้เทียบบทบาทบัญชีเงินเดือนของบริษัทที่สร้างจากผังนี้ก่อนหน้า (เงินเดือน › เติมบัญชีเงินเดือน)
+ */
+export type ChartTemplateKey = 'express' | 'th_en';
+export async function loadChartTemplate(key: ChartTemplateKey): Promise<ChartTemplate> {
   return JSON.parse(await readFile(resolve(REPO_ROOT, `db/seed/chart_template_${key}.json`), 'utf8'));
 }
 
@@ -51,13 +53,14 @@ function addDays(iso: string, n: number) {
   return isoDate(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
 }
 
-/** ผังบัญชีมาตรฐาน + บทบาทบัญชี + สมุดรายวัน 00–04 */
-export async function seedChart(db: Kysely<DB>, companyId: string, opts: { chart: ChartTemplateKey | null }) {
-  const t = await loadChartTemplate(opts.chart ?? 'express');
+/** ผังบัญชีสำเร็จรูปตามประเภทธุรกิจ (packs · HANDOFF 347) + บทบาทบัญชี + สมุดรายวัน 00–04 · packs = null → สมุดรายวันอย่างเดียว (สร้างผังเอง/คัดลอก) */
+export async function seedChart(db: Kysely<DB>, companyId: string, opts: { packs: ChartPackKey[] | null; legacy?: ChartTemplateKey }) {
+  // legacy = ผังเดิมในแฟ้ม db/seed ใช้เฉพาะชุดทดสอบอัตโนมัติ (ตัวเลขบัญชีที่ชุดทดสอบเดิมอ้างถึง) — ผู้ใช้เลือกไม่ได้
+  const t = opts.legacy ? await loadChartTemplate(opts.legacy) : composeChart(opts.packs?.length ? opts.packs : ['TRADE']);
   for (const b of t.journal_books) {
     await db.insertInto('gl_journal_book').values({ company_id: companyId, code: b.code, prefix: b.prefix, name_th: b.th, name_en: b.en }).onConflict((oc) => oc.doNothing()).execute();
   }
-  if (!opts.chart) return;
+  if (!opts.packs?.length && !opts.legacy) return;
   const ids = new Map<string, string>();
   for (const a of [...t.accounts].sort((x, y) => x.level - y.level || x.no.localeCompare(y.no))) {
     const r = await db.insertInto('gl_account').values({
@@ -108,7 +111,7 @@ export async function seedDocTypes(db: Kysely<DB>, companyId: string) {
 }
 
 /**
- * บริษัทใหม่จากแม่แบบมาตรฐาน (HANDOFF 154 บริษัทแรกอัตโนมัติ): บริษัท + สำนักงานใหญ่ + ปีบัญชี 12 งวด + ผังบัญชีมาตรฐาน/สมุดรายวัน + ประเภทเอกสาร + ตารางข้อมูลตั้งต้น
+ * บริษัทใหม่จากแม่แบบมาตรฐาน (HANDOFF 154 บริษัทแรกอัตโนมัติ): บริษัท + สำนักงานใหญ่ + ปีบัญชี 12 งวด + ผังบัญชีสำเร็จรูปตามต้นแบบธุรกิจ (HANDOFF 347)/สมุดรายวัน + ประเภทเอกสาร + ตารางข้อมูลตั้งต้น
  * เหมือนหน้า "กำหนดบริษัทใหม่" แบบผังมาตรฐาน — กฎการลงบัญชี (applyPostingTemplate) เรียกหลัง commit
  * รหัสบริษัทซ้ำ = ต่อท้าย -2, -3 …
  */
@@ -119,7 +122,7 @@ export async function createStandardCompany(tx: Kysely<DB>, x: { tenantId: strin
   const c = await tx.insertInto('sys_company').values({ tenant_id: x.tenantId, code, name_th: x.name_th, tax_id: x.tax_id, created_by: x.actor }).returning('id').executeTakeFirstOrThrow();
   await tx.insertInto('sys_branch').values({ company_id: c.id, code: '00000', name: 'สำนักงานใหญ่', tax_branch_no: '00000', is_head_office: true, created_by: x.actor }).execute();
   await createFiscalYear(tx, c.id, x.fiscal_start, x.actor ?? undefined);
-  await seedChart(tx, c.id, { chart: 'express' });
+  await seedChart(tx, c.id, { packs: packsForStarter(x.starter) });
   await seedDocTypes(tx, c.id);
   await seedLookups(tx, c.id);
   // ข้อมูลตั้งต้นตามประเภทธุรกิจ (HANDOFF 160) — หน่วยนับ คลัง ธนาคาร แผนก ตารางข้อมูล กลุ่มบัญชี วิธีรับ/จ่ายชำระ

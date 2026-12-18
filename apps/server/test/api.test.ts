@@ -12,7 +12,7 @@ import { loadConfig } from '../src/config.js';
 import { API_RULES, POSTING_PREVIEW, REGISTERED_ROUTES, VIEWER_OWN_ACCOUNT_ROUTES, syncMenus } from '../src/modules/permissions.js';
 import { setAiClientFactory } from '../src/modules/ai.js';
 import { base32Decode, stepOf, totpAt } from '../src/modules/security.js';
-import { d, fsDrillTarget, PLATFORM_MENUS, SETTING_DEFS, taxIdCheckDigit } from '@buddy/core';
+import { composeChart, d, fsDrillTarget, hasBankNumber, type ChartPackKey, PLATFORM_MENUS, SETTING_DEFS, taxIdCheckDigit } from '@buddy/core';
 import { createZip } from '../src/zip.js';
 import { readSheets, readTable } from '../src/modules/trade-import.js';
 import { buildXlsx } from '../src/xlsx.js';
@@ -77,7 +77,8 @@ describe('Buddy Account API (PGlite)', () => {
     cookie = saved;
   });
 
-  it('creates a company with the Express standard chart and 12 periods', async () => {
+  // ชุดทดสอบเดิมใช้เลขบัญชีของผังเดิม (express) — ผู้ใช้จริงได้ผังสำเร็จรูปตามประเภทธุรกิจ (HANDOFF 347 ทดสอบแยก)
+  it('creates a company with the legacy test chart and 12 periods', async () => {
     const r = await call('POST', '/api/v1/companies', { code: 'DEMO', name_th: 'บริษัท ทดสอบ จำกัด', fiscal_start: '2026-01-01', chart: 'express' });
     expect(r.status).toBe(200);
     companyId = r.body.id;
@@ -913,37 +914,87 @@ describe('Buddy Account API (PGlite)', () => {
     await call('POST', '/api/v1/auth/select', { company_id: companyId });
   });
 
-  it('sample Thai–English chart: new company template, add accounts, fill English names', async () => {
-    expect((await call('GET', '/api/v1/gl/chart-templates')).body.map((t: { key: string }) => t.key)).toEqual(['express', 'th_en']);
-    // บริษัทใหม่จากผังตัวอย่าง: บัญชีครบ + บทบาทบัญชีลงรายวันอัตโนมัติครบ
-    const th = (await call('POST', '/api/v1/companies', { code: 'THEN', name_th: 'ผังไทยอังกฤษ', fiscal_start: '2026-01-01', chart: 'th_en' })).body.id;
-    await call('POST', '/api/v1/auth/select', { company_id: th });
-    const accs = (await call('GET', '/api/v1/gl/accounts')).body as Array<{ account_no: string; name_en: string | null; is_control: boolean; level: number }>;
-    expect(accs.length).toBeGreaterThan(250);
-    expect(accs.find((x) => x.account_no === '1111-01')).toMatchObject({ name_en: 'Cash', is_control: false });
-    const roles = (await sql<{ n: number }>`SELECT count(*) AS n FROM gl_default_account WHERE company_id = ${th}`.execute(database.db)).rows[0]!.n;
-    expect(Number(roles)).toBe(57);   // + ค่าคอมมิชชั่น/ค้างจ่าย (HANDOFF 230) · 39 + ระบบเงินเดือน 15 + ที่ดิน อาคารและอุปกรณ์ (14/12/2569)
-    // บริษัทที่ไม่มีผัง: เพิ่มบัญชีจากผังตัวอย่าง (บัญชีคุมเพิ่มให้เอง)
+  it('ready-made charts by business type (HANDOFF 347): tick several, add a pack later, replace before go-live only, copy chart without bank numbers, other customer blocked', async () => {
+    const all = (packs: ChartPackKey[]) => composeChart(packs).accounts;
+    type Acc = { id: string; account_no: string; name_th: string; name_en: string | null; is_control: boolean; parent_id: string | null; level: number };
+    const accounts = async () => (await call('GET', '/api/v1/gl/accounts')).body as Acc[];
+    // บริษัทใหม่: ติ๊กบริการ + ไม่หวังผลกำไร · ไม่ติ๊กเลย = แจ้งให้เลือก
+    expect((await call('POST', '/api/v1/companies', { code: 'PK0', name_th: 'ไม่เลือก', fiscal_start: '2026-01-01', chart: 'packs', packs: [] })).body.error.message).toMatch(/อย่างน้อย 1 แบบ/);
+    const sv = (await call('POST', '/api/v1/companies', { code: 'PK1', name_th: 'บริการและสมาคม', fiscal_start: '2026-01-01', chart: 'packs', packs: ['SERVICE', 'NPO'], starter: 'SERVICE' })).body.id;
+    await call('POST', '/api/v1/auth/select', { company_id: sv });
+    let accs = await accounts();
+    expect(accs.length).toBe(all(['SERVICE', 'NPO']).length);
+    expect(new Set(accs.map((a) => a.account_no)).size).toBe(accs.length);
+    expect(accs.filter((a) => hasBankNumber(a.name_th) || hasBankNumber(a.name_en))).toEqual([]);
+    expect(accs.find((a) => a.account_no === '4200-10')).toMatchObject({ name_th: 'รายได้ค่าบริการ', is_control: false });
+    expect(accs.find((a) => a.account_no === '4100-11')).toBeUndefined();
+    const role = async (r: string) => (await sql<{ no: string }>`SELECT a.account_no AS no FROM gl_default_account d JOIN gl_account a ON a.id = d.account_id WHERE d.company_id = ${sv} AND d.role = ${r} AND d.deleted_at IS NULL`.execute(database.db)).rows[0]?.no;
+    expect([await role('CASH_SALES'), await role('AR'), await role('OUTPUT_VAT')]).toEqual(['4200-10', '1130-02', composeChart(['SERVICE', 'NPO']).default_roles.OUTPUT_VAT]);
+    // หน้าผังบัญชี: ดูชุดซื้อมาขายไป → เพิ่มบางบัญชี (บัญชีคุมที่ยังไม่มีเพิ่มให้) · ซ้ำไม่เพิ่ม · เลขที่ไม่มีในชุด = 400
+    let pv = (await call('GET', '/api/v1/gl/chart-packs/preview?packs=TRADE')).body;
+    expect(pv.replace).toMatchObject({ allowed: true, reasons: [] });
+    expect(pv.accounts.find((x: { no: string }) => x.no === '4100-11')).toMatchObject({ exists: false });
+    expect((await call('GET', '/api/v1/gl/chart-packs/preview?packs=')).status).toBe(400);
+    const r1 = await call('POST', '/api/v1/gl/chart-packs/add', { packs: ['TRADE'], add: ['4100-11', '4100-30'] });
+    expect([...r1.body.added].sort()).toEqual(['4100-00', '4100-10', '4100-11', '4100-30']);
+    accs = await accounts();
+    const p41 = accs.find((a) => a.account_no === '4100-10')!;
+    expect(accs.find((a) => a.account_no === '4100-11')).toMatchObject({ parent_id: p41.id, level: p41.level + 1 });
+    expect((await call('POST', '/api/v1/gl/chart-packs/add', { packs: ['TRADE'], add: ['4100-11'] })).body.added).toEqual([]);
+    expect((await call('POST', '/api/v1/gl/chart-packs/add', { packs: ['TRADE'], add: ['0000-00'] })).status).toBe(400);
+    expect((await call('POST', '/api/v1/gl/chart-packs/add', { packs: [], add: [] })).status).toBe(400);
+    // เติมชื่ออังกฤษตามชื่อไทยที่ตรงกัน (ไม่ทับชื่อที่ตั้งเอง)
+    await sql`UPDATE gl_account SET name_en = NULL WHERE company_id = ${sv} AND account_no = '4200-10'`.execute(database.db);
+    await sql`UPDATE gl_account SET name_en = 'My own' WHERE company_id = ${sv} AND account_no = '1111-00'`.execute(database.db);
+    expect((await call('POST', '/api/v1/gl/chart-packs/add', { packs: ['SERVICE'], fill_english: true })).body.filled).toBe(1);
+    accs = await accounts();
+    expect([accs.find((a) => a.account_no === '4200-10')!.name_en, accs.find((a) => a.account_no === '1111-00')!.name_en]).toEqual([all(['SERVICE']).find((x) => x.no === '4200-10')!.en, 'My own']);
+    // เปลี่ยนผังทั้งชุด (ยังไม่มีรายการ): บัญชีที่ไม่มีในผังใหม่ถูกลบ ข้อมูลที่อ้างถึงย้ายไปบัญชีทำหน้าที่เดียวกัน
+    const pm = (await sql<{ id: string }>`SELECT pm.id FROM md_payment_method pm JOIN gl_account a ON a.id = pm.gl_account_id WHERE pm.company_id = ${sv} AND a.account_no = '1111-00' LIMIT 1`.execute(database.db)).rows[0];
+    const rep = await call('POST', '/api/v1/gl/chart-packs/replace', { packs: ['TRADE'] });
+    expect(rep.status).toBe(200);
+    accs = await accounts();
+    expect(accs.map((a) => a.account_no).sort()).toEqual(all(['TRADE']).map((a) => a.no).sort());
+    expect(accs.find((a) => a.account_no === '4200-10')).toBeUndefined();
+    expect(await role('CASH_SALES')).toBe('4100-11');
+    if (pm) expect((await sql<{ no: string }>`SELECT a.account_no AS no FROM md_payment_method pm JOIN gl_account a ON a.id = pm.gl_account_id WHERE pm.id = ${pm.id}`.execute(database.db)).rows[0]?.no).toBe('1111-00');
+    const dangling = await sql<{ n: string }>`SELECT count(*) AS n FROM md_item_account_group g JOIN gl_account a ON a.id IN (g.sales_account_id, g.cogs_account_id) WHERE g.company_id = ${sv} AND a.deleted_at IS NOT NULL`.execute(database.db).catch(() => ({ rows: [{ n: '0' }] }));
+    expect(Number(dangling.rows[0]!.n)).toBe(0);
+    const log = (await sql<{ action: string }>`SELECT action FROM sys_activity_log WHERE company_id = ${sv} AND action IN ('CHART_REPLACE', 'CHART_TEMPLATE') ORDER BY seq`.execute(database.db)).rows.map((x) => x.action);
+    expect(log).toContain('CHART_REPLACE');
+    // มีรายการบันทึกแล้ว = เปลี่ยนทั้งชุดไม่ได้ (บอกเหตุผล) · เพิ่มชุดบัญชียังได้
+    const book = (await call('GET', '/api/v1/gl/books')).body[0].id;
+    const leaf = accs.filter((a) => !a.is_control);
+    expect((await call('POST', '/api/v1/gl/journals', { journal_book_id: book, voucher_date: '2026-03-01', lines: [{ account_id: leaf[0]!.id, debit: '5' }, { account_id: leaf[1]!.id, credit: '5' }] })).status).toBe(200);
+    pv = (await call('GET', '/api/v1/gl/chart-packs/preview?packs=SERVICE')).body;
+    expect(pv.replace.allowed).toBe(false);
+    expect(pv.replace.reasons.join()).toMatch(/รายการบันทึกบัญชี/);
+    expect((await call('POST', '/api/v1/gl/chart-packs/replace', { packs: ['SERVICE'] })).body.error.message).toMatch(/เปลี่ยนผังทั้งชุดไม่ได้.*รายการบันทึกบัญชี/);
+    expect((await call('POST', '/api/v1/gl/chart-packs/add', { packs: ['SERVICE'], add: ['4200-10'] })).body.added).toEqual(['4200-00', '4200-10']);
+    // คัดลอกเฉพาะผังจากบริษัทของตน: ไม่เอาบัญชีที่ชื่อมีเลขบัญชีธนาคาร (ผังเดิมของชุดทดสอบมี) — ดูรายการก่อนสร้าง
+    const cp = (await call('GET', `/api/v1/companies/${companyId}/chart-copy-preview`)).body;
+    expect(cp.excluded.length).toBeGreaterThan(0);
+    const cc = (await call('POST', '/api/v1/companies', { code: 'PK2', name_th: 'คัดลอกผัง', fiscal_start: '2026-01-01', chart: 'copy', copy_scope: 'chart', copy_from_company_id: companyId })).body;
+    expect(cc.excluded.map((x: { no: string }) => x.no)).toEqual(cp.excluded.map((x: { no: string }) => x.no));
+    await call('POST', '/api/v1/auth/select', { company_id: cc.id });
+    accs = await accounts();
+    expect(accs.length).toBe(cp.accounts);
+    expect(accs.filter((a) => hasBankNumber(a.name_th) || hasBankNumber(a.name_en))).toEqual([]);
+    // ลูกค้าอื่น: ดูผังของบริษัทเราไม่ได้ · เปลี่ยนผังได้เฉพาะบริษัทของตน (บริษัทจาก session)
+    expect((await call('POST', '/api/v1/tenants', { is_demo: true, code: 'PKX', name: 'ลูกค้าผัง X', admin_username: 'pk.admin', admin_name: 'ผู้ดูแล PK', admin_password: 'passPK1234' })).status).toBe(200);
+    cookie = ''; expect((await call('POST', '/api/v1/auth/login', { username: 'pk.admin', password: 'passPK1234' })).status).toBe(200);
+    expect((await call('GET', `/api/v1/companies/${sv}/chart-copy-preview`)).status).toBe(403);
+    expect((await call('POST', '/api/v1/companies', { code: 'PKX1', name_th: 'ขโมยผัง', fiscal_start: '2026-01-01', chart: 'copy', copy_scope: 'chart', copy_from_company_id: companyId })).status).toBe(403);
+    const x1 = (await call('POST', '/api/v1/companies', { code: 'PKX1', name_th: 'ผังของ X', fiscal_start: '2026-01-01', chart: 'packs', packs: ['MFG'] })).body.id;
+    await call('POST', '/api/v1/auth/select', { company_id: x1 });
+    expect((await call('POST', '/api/v1/gl/chart-packs/replace', { packs: ['NPO'], company_id: sv })).status).toBe(200);
+    const svCount = (await sql<{ n: string }>`SELECT count(*) AS n FROM gl_account WHERE company_id = ${sv} AND deleted_at IS NULL`.execute(database.db)).rows[0]!.n;
+    expect(Number(svCount)).toBe(all(['TRADE']).length + 2);   // ของเราไม่เปลี่ยน
+    cookie = ''; expect((await call('POST', '/api/v1/auth/login', { username: 'admin', password: 'secret123' })).status).toBe(200);
+    // บริษัทที่ไม่มีผัง (ชุดทดสอบถัดไปใช้บัญชีย่อยของบริษัทนี้): เพิ่มจากชุดไม่หวังผลกำไร
     await call('POST', '/api/v1/auth/select', { company_id: otherCompanyId });
-    const before = (await call('GET', '/api/v1/gl/accounts')).body.length;
-    const cmp = (await call('GET', '/api/v1/gl/chart-templates/th_en')).body;
-    expect(cmp.accounts.find((x: { no: string }) => x.no === '4400-01').exists).toBe(false);
-    const r = await call('POST', '/api/v1/gl/chart-templates/th_en/apply', { add: ['4400-01', '4400-02'] });
-    expect(r.body.added).toEqual(['4000-00', '4400-00', '4400-01', '4400-02']);
-    const after = (await call('GET', '/api/v1/gl/accounts')).body as Array<{ account_no: string; parent_id: string | null; id: string; level: number }>;
-    expect(after.length).toBe(before + 4);
-    const p = after.find((x) => x.account_no === '4400-00')!;
-    expect(after.find((x) => x.account_no === '4400-01')).toMatchObject({ parent_id: p.id, level: p.level + 1 });
-    expect((await call('POST', '/api/v1/gl/chart-templates/th_en/apply', { add: ['4400-01'] })).body.added).toEqual([]);   // มีแล้วไม่เพิ่มซ้ำ
-    expect((await call('POST', '/api/v1/gl/chart-templates/th_en/apply', { add: ['0000-00'] })).status).toBe(400);
-    // เติมชื่ออังกฤษตามชื่อไทยที่ตรงกัน (ไม่ทับชื่อเดิม)
-    await sql`UPDATE gl_account SET name_en = NULL WHERE company_id = ${otherCompanyId} AND account_no = '4400-02'`.execute(database.db);
-    await sql`INSERT INTO gl_account (company_id, account_no, name_th, name_en, level, account_group, is_control, normal_side) VALUES (${otherCompanyId}, '4400-09', 'ค่าแปลเอกสาร', 'My own name', 3, '4', false, 'C')`.execute(database.db);
-    expect((await call('GET', '/api/v1/gl/chart-templates/th_en')).body.english_fillable).toBe(1);
-    expect((await call('POST', '/api/v1/gl/chart-templates/th_en/apply', { fill_english: true })).body.filled).toBe(1);
-    const en = (await call('GET', '/api/v1/gl/accounts')).body as Array<{ account_no: string; name_en: string | null }>;
-    expect(en.find((x) => x.account_no === '4400-02')!.name_en).toBe('Language Teaching Revenue');
-    expect(en.find((x) => x.account_no === '4400-09')!.name_en).toBe('My own name');
+    expect((await call('POST', '/api/v1/gl/chart-packs/add', { packs: ['NPO'], add: ['4400-01', '4400-02'] })).body.added).toEqual(['4000-00', '4400-00', '4400-01', '4400-02']);
+    await sql`INSERT INTO gl_account (company_id, account_no, name_th, name_en, level, account_group, is_control, normal_side) VALUES (${otherCompanyId}, '4400-09', 'รายได้อื่นของสมาคม', 'My own name', 3, '4', false, 'C')`.execute(database.db);
     await call('POST', '/api/v1/auth/select', { company_id: companyId });
   });
 

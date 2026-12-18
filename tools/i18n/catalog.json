@@ -950,6 +950,7 @@
 "apps/web/src/pages/reports/TrialBalance.tsx",
 "apps/web/src/pages/settings/Defaults.tsx",
 "apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/settings/NewCompany.tsx",
 "apps/server/src/owned.ts",
 "apps/server/src/modules/bank-statements.ts",
 "apps/server/src/modules/master-import.ts",
@@ -1663,27 +1664,6 @@
 ]
 },
 {
-"th": "ประเภท",
-"n": 32,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/docs/Commissions.tsx",
-"apps/web/src/pages/finance/Banking.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/ChartTemplate.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/web/src/pages/settings/Periods.tsx",
-"apps/web/src/pages/settings/Permissions.tsx",
-"apps/server/src/modules/reports/commission.ts",
-"apps/server/src/modules/reports/parties.ts",
-"packages/core/src/help/gl.ts"
-]
-},
-{
 "th": "เดบิต",
 "n": 32,
 "files": [
@@ -1733,8 +1713,45 @@
 ]
 },
 {
-"th": "ชื่อบัญชี",
+"th": "ประเภท",
 "n": 31,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/docs/Commissions.tsx",
+"apps/web/src/pages/finance/Banking.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/web/src/pages/settings/Periods.tsx",
+"apps/web/src/pages/settings/Permissions.tsx",
+"apps/server/src/modules/reports/commission.ts",
+"apps/server/src/modules/reports/parties.ts",
+"packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "เงินเดือน",
+"n": 31,
+"files": [
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/payroll/Runs.tsx",
+"apps/server/src/modules/payroll/files.ts",
+"apps/server/src/modules/payroll/runs.ts",
+"packages/core/src/activity-actions.ts",
+"packages/core/src/gl-link.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/payroll-import.ts"
+]
+},
+{
+"th": "ชื่อบัญชี",
+"n": 30,
 "files": [
 "apps/web/src/components/AccountCell.tsx",
 "apps/web/src/components/DocPrint.tsx",
@@ -1759,22 +1776,6 @@
 "packages/core/src/payroll-import.ts",
 "packages/core/src/printforms.ts",
 "packages/core/src/prior-year-import.ts"
-]
-},
-{
-"th": "เงินเดือน",
-"n": 31,
-"files": [
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/payroll/Runs.tsx",
-"apps/server/src/modules/payroll/files.ts",
-"apps/server/src/modules/payroll/runs.ts",
-"packages/core/src/activity-actions.ts",
-"packages/core/src/gl-link.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/payroll-import.ts"
 ]
 },
 {
@@ -2561,6 +2562,7 @@
 "apps/web/src/pages/inventory/Serials.tsx",
 "apps/web/src/pages/items/Items.tsx",
 "apps/web/src/pages/settings/DocTypes.tsx",
+"apps/web/src/pages/settings/NewCompany.tsx",
 "apps/server/src/modules/reports/gl.ts",
 "apps/server/src/modules/reports/stock.ts",
 "packages/core/src/prior-year-import.ts"
@@ -2966,23 +2968,6 @@
 ]
 },
 {
-"th": "ชื่ออังกฤษ",
-"n": 15,
-"files": [
-"apps/web/src/components/AssetForm.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/Books.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/payroll/Employees.tsx",
-"apps/web/src/pages/payroll/PaySetup.tsx",
-"apps/web/src/pages/settings/Defaults.tsx",
-"apps/web/src/pages/settings/Pdpa.tsx",
-"apps/server/src/modules/reports/gl.ts",
-"packages/core/src/master-import.ts",
-"packages/core/src/payroll-import.ts"
-]
-},
-{
 "th": "ต้องเป็นตัวเลข",
 "n": 15,
 "files": [
@@ -3098,6 +3083,23 @@
 ]
 },
 {
+"th": "ชื่ออังกฤษ",
+"n": 14,
+"files": [
+"apps/web/src/components/AssetForm.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/gl/Books.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/payroll/Employees.tsx",
+"apps/web/src/pages/payroll/PaySetup.tsx",
+"apps/web/src/pages/settings/Defaults.tsx",
+"apps/web/src/pages/settings/Pdpa.tsx",
+"apps/server/src/modules/reports/gl.ts",
+"packages/core/src/master-import.ts",
+"packages/core/src/payroll-import.ts"
+]
+},
+{
 "th": "ที่อยู่",
 "n": 14,
 "files": [
@@ -3131,19 +3133,6 @@
 "apps/web/src/pages/reports/JobCost.tsx",
 "apps/web/src/pages/tax/VatRegister.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx"
-]
-},
-{
-"th": "ยอดคงเหลือ",
-"n": 14,
-"files": [
-"apps/web/src/pages/docs/BankStatementRecon.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/items/Items.tsx",
-"apps/web/src/pages/parties/Parties.tsx",
-"apps/web/src/pages/reports/AccountDetail.tsx",
-"apps/web/src/pages/reports/TrialBalance.tsx",
-"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -3240,6 +3229,20 @@
 ]
 },
 {
+"th": "บริการ",
+"n": 13,
+"files": [
+"apps/web/src/pages/inventory/Serials.tsx",
+"apps/web/src/pages/tools/TradeImport.tsx",
+"apps/server/src/modules/reports/stock.ts",
+"packages/core/src/chart-packs.ts",
+"packages/core/src/etax.ts",
+"packages/core/src/items.ts",
+"packages/core/src/starter-data.ts",
+"packages/core/src/trade-import.ts"
+]
+},
+{
 "th": "ภาษีถูกหัก ณ ที่จ่าย",
 "n": 13,
 "files": [
@@ -3252,6 +3255,19 @@
 "packages/core/src/posting-desc.ts",
 "packages/core/src/trade-import.ts",
 "packages/core/src/help/sales.ts"
+]
+},
+{
+"th": "ยอดคงเหลือ",
+"n": 13,
+"files": [
+"apps/web/src/pages/docs/BankStatementRecon.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/items/Items.tsx",
+"apps/web/src/pages/parties/Parties.tsx",
+"apps/web/src/pages/reports/AccountDetail.tsx",
+"apps/web/src/pages/reports/TrialBalance.tsx",
+"packages/core/src/help/reports.ts"
 ]
 },
 {
@@ -3425,19 +3441,6 @@
 "apps/web/src/pages/docs/StockDocs.tsx",
 "apps/web/src/pages/docs/TradeDocs.tsx",
 "packages/core/src/help/bank.ts"
-]
-},
-{
-"th": "บริการ",
-"n": 12,
-"files": [
-"apps/web/src/pages/inventory/Serials.tsx",
-"apps/web/src/pages/tools/TradeImport.tsx",
-"apps/server/src/modules/reports/stock.ts",
-"packages/core/src/etax.ts",
-"packages/core/src/items.ts",
-"packages/core/src/starter-data.ts",
-"packages/core/src/trade-import.ts"
 ]
 },
 {
@@ -4047,18 +4050,6 @@
 ]
 },
 {
-"th": "ส่งออก Excel",
-"n": 10,
-"files": [
-"apps/web/src/components/ListExport.tsx",
-"apps/web/src/components/Movements.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/payroll/Forms.tsx",
-"apps/web/src/pages/tax/TaxFilings.tsx",
-"apps/web/src/pages/tax/TaxReconcile.tsx"
-]
-},
-{
 "th": "เงื่อนไข",
 "n": 10,
 "files": [
@@ -4260,19 +4251,6 @@
 ]
 },
 {
-"th": "ผังบัญชี",
-"n": 9,
-"files": [
-"apps/web/src/components/CopyChoices.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/server/src/import/express/migrate.ts",
-"packages/core/src/mcp.ts",
-"packages/core/src/menu.ts",
-"packages/core/src/reports.ts",
-"packages/core/src/help/gl.ts"
-]
-},
-{
 "th": "ยอดยกมาสินค้า",
 "n": 9,
 "files": [
@@ -4394,6 +4372,17 @@
 "apps/web/src/pages/tax/Wht50.tsx",
 "apps/web/src/pages/tax/WhtRegister.tsx",
 "packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "ส่งออก Excel",
+"n": 9,
+"files": [
+"apps/web/src/components/ListExport.tsx",
+"apps/web/src/components/Movements.tsx",
+"apps/web/src/pages/payroll/Forms.tsx",
+"apps/web/src/pages/tax/TaxFilings.tsx",
+"apps/web/src/pages/tax/TaxReconcile.tsx"
 ]
 },
 {
@@ -4648,15 +4637,6 @@
 ]
 },
 {
-"th": "บัญชีคุม",
-"n": 8,
-"files": [
-"apps/web/src/components/AccountCell.tsx",
-"apps/web/src/pages/gl/Accounts.tsx",
-"packages/core/src/help/gl.ts"
-]
-},
-{
 "th": "ปฏิเสธ",
 "n": 8,
 "files": [
@@ -4691,6 +4671,19 @@
 "apps/server/src/modules/docs/settle.ts",
 "apps/server/src/modules/docs/stockdocs.ts",
 "apps/server/src/modules/docs/trade.ts"
+]
+},
+{
+"th": "ผังบัญชี",
+"n": 8,
+"files": [
+"apps/web/src/components/CopyChoices.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/server/src/import/express/migrate.ts",
+"packages/core/src/mcp.ts",
+"packages/core/src/menu.ts",
+"packages/core/src/reports.ts",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -5171,6 +5164,15 @@
 "apps/server/src/modules/trade-import.ts",
 "apps/server/src/modules/gl/journal-import.ts",
 "apps/server/src/modules/gl/prior-year-import.ts"
+]
+},
+{
+"th": "บัญชีคุม",
+"n": 7,
+"files": [
+"apps/web/src/components/AccountCell.tsx",
+"apps/web/src/pages/gl/Accounts.tsx",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -5930,15 +5932,6 @@
 "packages/core/src/doc-calc.ts",
 "packages/core/src/master-import.ts",
 "packages/core/src/help/sales.ts"
-]
-},
-{
-"th": "ระดับ",
-"n": 6,
-"files": [
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/reports/ReportCenter.tsx",
-"apps/web/src/pages/settings/Permissions.tsx"
 ]
 },
 {
@@ -7021,6 +7014,15 @@
 ]
 },
 {
+"th": "ระดับ",
+"n": 5,
+"files": [
+"apps/web/src/pages/gl/Accounts.tsx",
+"apps/web/src/pages/reports/ReportCenter.tsx",
+"apps/web/src/pages/settings/Permissions.tsx"
+]
+},
+{
 "th": "ระดับสินค้า",
 "n": 5,
 "files": [
@@ -7493,6 +7495,16 @@
 "apps/web/src/pages/payroll/Employees.tsx",
 "apps/web/src/pages/payroll/Forms.tsx",
 "packages/core/src/payroll-import.ts"
+]
+},
+{
+"th": "เลือกประเภทธุรกิจอย่างน้อย 1 แบบ",
+"n": 5,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/settings/NewCompany.tsx",
+"apps/server/src/modules/gl/chart-templates.ts",
+"packages/core/src/chart-packs.ts"
 ]
 },
 {
@@ -8521,6 +8533,16 @@
 ]
 },
 {
+"th": "ประเภทธุรกิจ",
+"n": 4,
+"files": [
+"apps/web/src/components/StarterFill.tsx",
+"apps/web/src/pages/Signup.tsx",
+"apps/web/src/pages/settings/AiSettings.tsx",
+"apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
 "th": "ประเภทเงินได้ที่จ่าย",
 "n": 4,
 "files": [
@@ -8831,16 +8853,6 @@
 "apps/web/src/pages/Login.tsx",
 "apps/web/src/pages/Signup.tsx",
 "apps/web/src/pages/settings/Tenants.tsx"
-]
-},
-{
-"th": "ย่อย",
-"n": 4,
-"files": [
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/ChartTemplate.tsx",
-"apps/server/src/import/express/migrate.ts",
-"apps/server/src/modules/reports/gl.ts"
 ]
 },
 {
@@ -10275,15 +10287,6 @@
 ]
 },
 {
-"th": "คุม",
-"n": 3,
-"files": [
-"apps/web/src/pages/gl/Accounts.tsx",
-"apps/web/src/pages/gl/ChartTemplate.tsx",
-"apps/server/src/modules/reports/gl.ts"
-]
-},
-{
 "th": "ค่า AI",
 "n": 3,
 "files": [
@@ -11042,15 +11045,6 @@
 ]
 },
 {
-"th": "ประเภทธุรกิจ",
-"n": 3,
-"files": [
-"apps/web/src/components/StarterFill.tsx",
-"apps/web/src/pages/Signup.tsx",
-"apps/web/src/pages/settings/AiSettings.tsx"
-]
-},
-{
 "th": "ประเภทพนักงาน",
 "n": 3,
 "files": [
@@ -11685,6 +11679,15 @@
 "files": [
 "apps/web/src/pages/payroll/Filing.tsx",
 "apps/web/src/pages/tax/TaxFilings.tsx"
+]
+},
+{
+"th": "ย่อย",
+"n": 3,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/server/src/import/express/migrate.ts",
+"apps/server/src/modules/reports/gl.ts"
 ]
 },
 {
@@ -13327,14 +13330,6 @@
 "files": [
 "apps/web/src/pages/docs/DepositPick.tsx",
 "apps/server/src/modules/docs/deposits.ts"
-]
-},
-{
-"th": "แยกแผนก",
-"n": 3,
-"files": [
-"apps/web/src/pages/gl/Accounts.tsx",
-"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -15036,6 +15031,14 @@
 ]
 },
 {
+"th": "คุม",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/server/src/modules/reports/gl.ts"
+]
+},
+{
 "th": "คู่ที่",
 "n": 2,
 "files": [
@@ -15821,6 +15824,14 @@
 ]
 },
 {
+"th": "ชื่อบัญชี (ไทย)",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
 "th": "ชื่อบัญชี / คำอธิบาย",
 "n": 2,
 "files": [
@@ -15954,6 +15965,14 @@
 "files": [
 "apps/web/src/pages/docs/StockDocs.tsx",
 "apps/web/src/pages/inventory/StockOpening.tsx"
+]
+},
+{
+"th": "ซื้อมาขายไป",
+"n": 2,
+"files": [
+"packages/core/src/chart-packs.ts",
+"packages/core/src/starter-data.ts"
 ]
 },
 {
@@ -17162,6 +17181,14 @@
 ]
 },
 {
+"th": "บัญชีหลัก",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
 "th": "บัญชีเป็นบัญชีคุม",
 "n": 2,
 "files": [
@@ -17961,11 +17988,11 @@
 ]
 },
 {
-"th": "ผังบัญชีมาตรฐาน (292 บัญชี)",
+"th": "ผังบัญชีสำเร็จรูปตามประเภทธุรกิจ",
 "n": 2,
 "files": [
-"apps/web/src/pages/settings/NewCompany.tsx",
-"apps/server/src/company-template.ts"
+"apps/web/src/pages/gl/ChartTemplate.tsx",
+"apps/web/src/pages/settings/NewCompany.tsx"
 ]
 },
 {
@@ -21844,6 +21871,13 @@
 ]
 },
 {
+"th": "เฉพาะผู้ดูแลระบบสร้างบริษัทใหม่ได้",
+"n": 2,
+"files": [
+"apps/server/src/modules/company.ts"
+]
+},
+{
 "th": "เฉลี่ย",
 "n": 2,
 "files": [
@@ -22676,6 +22710,14 @@
 ]
 },
 {
+"th": "เลือกประเภทธุรกิจของผังบัญชีอย่างน้อย 1 แบบ",
+"n": 2,
+"files": [
+"apps/web/src/pages/settings/NewCompany.tsx",
+"apps/server/src/modules/company.ts"
+]
+},
+{
 "th": "เลือกประเภทเอกสารของ{0}ที่ยังใช้งาน",
 "n": 2,
 "files": [
@@ -23203,6 +23245,14 @@
 "files": [
 "apps/web/src/pages/settings/DocTypes.tsx",
 "packages/core/src/settings.ts"
+]
+},
+{
+"th": "แยกแผนก",
+"n": 2,
+"files": [
+"apps/web/src/pages/gl/Accounts.tsx",
+"packages/core/src/help/gl.ts"
 ]
 },
 {
@@ -23857,6 +23907,13 @@
 ]
 },
 {
+"th": "ไม่มีสิทธิ์คัดลอกจากบริษัทนี้",
+"n": 2,
+"files": [
+"apps/server/src/modules/company.ts"
+]
+},
+{
 "th": "ไม่มีสิทธิ์พิมพ์ของเมนูนี้ — ขอสิทธิ์จากผู้ดูแลระบบ",
 "n": 2,
 "files": [
@@ -24363,6 +24420,13 @@
 ]
 },
 {
+"th": "({0} บัญชี) — บัญชีเดิมที่ไม่มีในผังใหม่ {1} บัญชีจะถูกลบ · ข้อมูลที่ใช้บัญชีนั้นย้ายไปบัญชีที่ทำหน้าที่เดียวกัน",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
+]
+},
+{
 "th": "({0} วัน{1}) · ลบจริงเมื่อผู้ให้บริการกด \"ลบข้อมูลทั้งหมดของลูกค้า\" เท่านั้น · กลับเป็น \"ใช้งาน\" = ยกเลิกการลบ",
 "n": 1,
 "files": [
@@ -24577,6 +24641,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "(ติ๊กได้หลายแบบ — เลขบัญชีไม่ซ้ำกัน · เพิ่มแบบอื่นภายหลังได้ที่หน้าผังบัญชี)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/NewCompany.tsx"
 ]
 },
 {
@@ -32413,6 +32484,20 @@
 ]
 },
 {
+"th": "· ไม่คัดลอก {0} บัญชี (ชื่อมีเลขบัญชีธนาคาร หรืออยู่ใต้บัญชีนั้น) — เพิ่มบัญชีธนาคารของบริษัทใหม่เองภายหลัง:",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
+"th": "· ไม่มีบัญชีที่ต้องตัดออก",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
 "th": "· ไม่แสดงเอกสารที่ยกเลิก · คลิกแถวเพื่อเปิดเอกสาร",
 "n": 1,
 "files": [
@@ -33943,6 +34028,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/PrintForms.tsx"
+]
+},
+{
+"th": "กองทุน ค่าส่วนกลาง ค่าบำรุงสมาชิก เงินบริจาค เงินอุดหนุน ค่าใช้จ่ายโครงการ/ทรัพย์สินส่วนกลาง",
+"n": 1,
+"files": [
+"packages/core/src/chart-packs.ts"
 ]
 },
 {
@@ -38489,6 +38581,13 @@
 ]
 },
 {
+"th": "คัดลอก {0} บัญชี{1}",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
 "th": "คัดลอกกุญแจ",
 "n": 1,
 "files": [
@@ -41107,7 +41206,7 @@
 ]
 },
 {
-"th": "ค้นหาบัญชีในผังตัวอย่าง",
+"th": "ค้นหาบัญชีในผังสำเร็จรูป",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/ChartTemplate.tsx"
@@ -43893,13 +43992,6 @@
 ]
 },
 {
-"th": "ชื่อบัญชี (ไทย)",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/ChartTemplate.tsx"
-]
-},
-{
 "th": "ชื่อบัญชีเงินฝากของกิจการเอง",
 "n": 1,
 "files": [
@@ -44852,13 +44944,6 @@
 ]
 },
 {
-"th": "ซื้อมาขายไป",
-"n": 1,
-"files": [
-"packages/core/src/starter-data.ts"
-]
-},
-{
 "th": "ซื้อมาขายไป (ของที่ซื้อมาขายต่อ = สินค้า ของใช้ในกิจการ = ค่าใช้จ่าย)",
 "n": 1,
 "files": [
@@ -45031,6 +45116,13 @@
 "n": 1,
 "files": [
 "apps/web/src/components/VatHistory.tsx"
+]
+},
+{
+"th": "ซ่อนรายการบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/NewCompany.tsx"
 ]
 },
 {
@@ -45675,6 +45767,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ดูรายการบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/NewCompany.tsx"
 ]
 },
 {
@@ -53238,6 +53337,13 @@
 ]
 },
 {
+"th": "บริษัทนี้ยังไม่มีรายการบันทึก — เลือก",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
+]
+},
+{
 "th": "บริษัทนี้ไม่มีลูกค้าผู้ใช้บริการ",
 "n": 1,
 "files": [
@@ -54425,6 +54531,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/settings.ts"
+]
+},
+{
+"th": "บัญชีเดิมถูกใช้อยู่และหาบัญชีแทนในผังใหม่ไม่ได้: {0}{1} — แก้ข้อมูลที่ใช้บัญชีนั้นก่อน แล้วเปลี่ยนผังอีกครั้ง",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/chart-templates.ts"
 ]
 },
 {
@@ -56882,6 +56995,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Signups.tsx"
+]
+},
+{
+"th": "ประเภทธุรกิจของผังบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
 ]
 },
 {
@@ -59412,6 +59532,13 @@
 ]
 },
 {
+"th": "ผลิต และนำเข้า–ส่งออก",
+"n": 1,
+"files": [
+"packages/core/src/chart-packs.ts"
+]
+},
+{
 "th": "ผลิตแล้วขาย — คลังวัตถุดิบ/งานระหว่างผลิต/สินค้าสำเร็จรูป กลุ่มบัญชีวัตถุดิบ งานระหว่างทำ สินค้าสำเร็จรูป",
 "n": 1,
 "files": [
@@ -59419,52 +59546,17 @@
 ]
 },
 {
-"th": "ผังของบริษัทมีบัญชีครบตามผังตัวอย่างแล้ว",
+"th": "ผังของบริษัทมีบัญชีครบตามผังสำเร็จรูปที่ติ๊กแล้ว",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/ChartTemplate.tsx"
 ]
 },
 {
-"th": "ผังตัวอย่าง",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/ChartTemplate.tsx"
-]
-},
-{
-"th": "ผังบัญชีตัวอย่าง",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/Accounts.tsx"
-]
-},
-{
-"th": "ผังบัญชีตัวอย่าง (ใช้อ้างอิง)",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/ChartTemplate.tsx"
-]
-},
-{
-"th": "ผังบัญชีตัวอย่าง ไทย–อังกฤษ",
-"n": 1,
-"files": [
-"apps/server/src/company-template.ts"
-]
-},
-{
-"th": "ผังบัญชีตัวอย่าง ไทย–อังกฤษ (287 บัญชี)",
+"th": "ผังนี้มี {0} บัญชี (บัญชีย่อย {1}) · ไม่มีข้อมูลของกิจการใด — บัญชีเงินฝากใช้ชื่อ \"บัญชีหลัก\" แก้เป็นธนาคารของท่านภายหลัง",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/NewCompany.tsx"
-]
-},
-{
-"th": "ผังบัญชีตั้งต้น",
-"n": 1,
-"files": [
-"packages/core/src/activity-actions.ts"
 ]
 },
 {
@@ -59493,6 +59585,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/defaults.ts"
+]
+},
+{
+"th": "ผังบัญชีสำเร็จรูป",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/Accounts.tsx"
 ]
 },
 {
@@ -63465,6 +63564,13 @@
 ]
 },
 {
+"th": "มีงบประมาณแล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/chart-templates.ts"
+]
+},
+{
 "th": "มีช่องที่ปรับเพิ่มไว้ในบริษัทนี้",
 "n": 1,
 "files": [
@@ -63591,6 +63697,27 @@
 ]
 },
 {
+"th": "มียอดปีที่แล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/chart-templates.ts"
+]
+},
+{
+"th": "มียอดยกมาแล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/chart-templates.ts"
+]
+},
+{
+"th": "มียอดสินค้าคงเหลือยกมาแล้ว",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/chart-templates.ts"
+]
+},
+{
 "th": "มีรอบปกติของเดือนนี้แล้ว",
 "n": 1,
 "files": [
@@ -63686,6 +63813,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/bankrecon.ts"
+]
+},
+{
+"th": "มีรายการบันทึกบัญชีแล้ว {0} บรรทัด",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/chart-templates.ts"
 ]
 },
 {
@@ -63798,6 +63932,13 @@
 "n": 1,
 "files": [
 "packages/core/src/help/sales.ts"
+]
+},
+{
+"th": "มีเอกสารแล้ว {0} ใบ",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/chart-templates.ts"
 ]
 },
 {
@@ -68845,6 +68986,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/Users.tsx"
+]
+},
+{
+"th": "ยืนยันเปลี่ยนผังทั้งชุด",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
 ]
 },
 {
@@ -74525,6 +74673,13 @@
 ]
 },
 {
+"th": "รายได้ค่าบริการ ค่าที่ปรึกษา ค่านายหน้า ต้นทุนงานบริการ ค่าจ้างผู้รับเหมา วัสดุคงเหลือ",
+"n": 1,
+"files": [
+"packages/core/src/chart-packs.ts"
+]
+},
+{
 "th": "รายได้ค่าส่วนกลางรับล่วงหน้า",
 "n": 1,
 "files": [
@@ -77997,6 +78152,13 @@
 ]
 },
 {
+"th": "วัตถุดิบ งานระหว่างทำ ค่าแรงทางตรง โสหุ้ยการผลิต เครื่องจักร ขายส่งออก ลูกหนี้/เจ้าหนี้ต่างประเทศ อากรขาเข้า",
+"n": 1,
+"files": [
+"packages/core/src/chart-packs.ts"
+]
+},
+{
 "th": "วัน × อัตรา",
 "n": 1,
 "files": [
@@ -79957,6 +80119,34 @@
 ]
 },
 {
+"th": "สมุดรายวันขาย",
+"n": 1,
+"files": [
+"packages/core/src/chart-packs.ts"
+]
+},
+{
+"th": "สมุดรายวันจ่าย",
+"n": 1,
+"files": [
+"packages/core/src/chart-packs.ts"
+]
+},
+{
+"th": "สมุดรายวันซื้อ",
+"n": 1,
+"files": [
+"packages/core/src/chart-packs.ts"
+]
+},
+{
+"th": "สมุดรายวันทั่วไป",
+"n": 1,
+"files": [
+"packages/core/src/chart-packs.ts"
+]
+},
+{
 "th": "สมุดรายวันที่ผูกต้นแบบนี้ไว้",
 "n": 1,
 "files": [
@@ -79968,6 +80158,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/ai/AiDesk.tsx"
+]
+},
+{
+"th": "สมุดรายวันรับ",
+"n": 1,
+"files": [
+"packages/core/src/chart-packs.ts"
 ]
 },
 {
@@ -80196,6 +80393,13 @@
 },
 {
 "th": "สร้างบริษัทใหม่แล้ว",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
+"th": "สร้างบริษัทใหม่แล้ว (ไม่คัดลอกบัญชีที่มีเลขบัญชีธนาคาร {0} บัญชี)",
 "n": 1,
 "files": [
 "apps/web/src/pages/settings/NewCompany.tsx"
@@ -81340,6 +81544,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/company-ask.ts"
+]
+},
+{
+"th": "สินค้าคงเหลือ ขายสินค้า รับคืน/ส่วนลด ซื้อสินค้า ต้นทุนขาย ฝากขาย",
+"n": 1,
+"files": [
+"packages/core/src/chart-packs.ts"
 ]
 },
 {
@@ -87433,6 +87644,13 @@
 ]
 },
 {
+"th": "เฉพาะบริษัทที่ท่านมีสิทธิ์เข้าใช้",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
 "th": "เฉพาะบัญชีที่เปิดยืนยันตัวตนสองขั้น",
 "n": 1,
 "files": [
@@ -87549,13 +87767,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/invite.ts"
-]
-},
-{
-"th": "เฉพาะผู้ดูแลระบบสร้างบริษัทใหม่ได้",
-"n": 1,
-"files": [
-"apps/server/src/modules/company.ts"
 ]
 },
 {
@@ -89708,6 +89919,13 @@
 ]
 },
 {
+"th": "เปลี่ยนทั้งชุดไม่ได้: {0}",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
+]
+},
+{
 "th": "เปลี่ยนที่ทำเงินเดือน",
 "n": 1,
 "files": [
@@ -89747,6 +89965,55 @@
 "n": 1,
 "files": [
 "apps/web/src/App.tsx"
+]
+},
+{
+"th": "เปลี่ยนผังทั้งชุด",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
+]
+},
+{
+"th": "เปลี่ยนผังทั้งชุดเป็น",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
+]
+},
+{
+"th": "เปลี่ยนผังทั้งชุดไม่ได้ เพราะ{0} — เพิ่มบัญชีจากชุดที่ติ๊กได้ด้านล่าง หรือแก้ทีละบัญชีที่หน้าผังบัญชี",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
+]
+},
+{
+"th": "เปลี่ยนผังทั้งชุดไม่ได้: {0} — เปลี่ยนได้เฉพาะก่อนเริ่มบันทึกรายการ (ใช้ \"เพิ่มชุดบัญชี\" หรือแก้ทีละบัญชีแทน)",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/chart-templates.ts"
+]
+},
+{
+"th": "เปลี่ยนผังทั้งชุด…",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
+]
+},
+{
+"th": "เปลี่ยนผังบัญชีทั้งชุด",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
+]
+},
+{
+"th": "เปลี่ยนผังบัญชีทั้งชุดแล้ว — {0} บัญชี (เพิ่ม {1} · ปรับชื่อ {2} · ลบ {3})",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
 ]
 },
 {
@@ -91150,6 +91417,20 @@
 ]
 },
 {
+"th": "เพิ่มชุดบัญชี",
+"n": 1,
+"files": [
+"apps/server/src/modules/gl/chart-templates.ts"
+]
+},
+{
+"th": "เพิ่มชุดบัญชีตามประเภทธุรกิจ หรือเปลี่ยนผังทั้งชุด (ก่อนเริ่มใช้งานจริง)",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/Accounts.tsx"
+]
+},
+{
 "th": "เพิ่มช่องบัญชี",
 "n": 1,
 "files": [
@@ -91248,17 +91529,17 @@
 ]
 },
 {
-"th": "เพิ่มบัญชี/ชื่อภาษาอังกฤษจากผังบัญชีตัวอย่าง",
-"n": 1,
-"files": [
-"apps/web/src/pages/gl/Accounts.tsx"
-]
-},
-{
 "th": "เพิ่มบัญชี: Insert → ใส่เลขที่ ชื่อ บัญชีคุม ประเภท → F9",
 "n": 1,
 "files": [
 "packages/core/src/help/gl.ts"
+]
+},
+{
+"th": "เพิ่มบัญชีจากผังสำเร็จรูป",
+"n": 1,
+"files": [
+"packages/core/src/activity-actions.ts"
 ]
 },
 {
@@ -91847,6 +92128,13 @@
 "n": 1,
 "files": [
 "apps/web/src/ui.tsx"
+]
+},
+{
+"th": "เพื่อใช้ผังสำเร็จรูปแทนผังเดิม ({0} บัญชี) ได้ หรือเลือกเพิ่มบางบัญชีด้านล่าง",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
 ]
 },
 {
@@ -94454,6 +94742,13 @@
 ]
 },
 {
+"th": "เลือกทั้งหมดที่ยังไม่มี ({0})",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
+]
+},
+{
 "th": "เลือกทุกงวด",
 "n": 1,
 "files": [
@@ -94692,7 +94987,7 @@
 ]
 },
 {
-"th": "เลือกบัญชีย่อยที่ต้องการ บัญชีคุมที่ยังไม่มีจะเพิ่มให้อัตโนมัติ · เพิ่มแล้วแก้ชื่อ/เลขที่/บัญชีคุมได้ที่หน้าผังบัญชีตามปกติ{0}",
+"th": "เลือกบัญชีย่อยที่ต้องการ บัญชีคุมที่ยังไม่มีจะเพิ่มให้อัตโนมัติ · ผังสำเร็จรูปไม่มีข้อมูลของกิจการใด — บัญชีเงินฝากใช้ชื่อ \"บัญชีหลัก\" แก้เป็นธนาคารของท่านได้ที่หน้าผังบัญชี{0}",
 "n": 1,
 "files": [
 "apps/web/src/pages/gl/ChartTemplate.tsx"
@@ -95494,6 +95789,13 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/doc-types.ts"
+]
+},
+{
+"th": "เลือกอย่างน้อย 1 แบบ",
+"n": 1,
+"files": [
+"apps/server/src/modules/company.ts"
 ]
 },
 {
@@ -98014,6 +98316,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "แทนผังบัญชีของบริษัทด้วยผังสำเร็จรูปที่ติ๊ก (ก่อนเริ่มใช้งานจริง)",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
 ]
 },
 {
@@ -104779,6 +105088,13 @@
 ]
 },
 {
+"th": "ไม่คัดลอกบัญชีที่ชื่อมีเลขบัญชีธนาคาร (เป็นข้อมูลของบริษัทต้นแบบ)",
+"n": 1,
+"files": [
+"apps/web/src/pages/settings/NewCompany.tsx"
+]
+},
+{
 "th": "ไม่คัดลอกรายการประจำวัน ยอดยกมา และสิทธิ์ผู้ใช้ — เริ่มบันทึกได้ทันที",
 "n": 1,
 "files": [
@@ -106207,7 +106523,7 @@
 ]
 },
 {
-"th": "ไม่มีบัญชี {0} ในผังตัวอย่าง",
+"th": "ไม่มีบัญชี {0} ในผังสำเร็จรูปที่เลือก",
 "n": 1,
 "files": [
 "apps/server/src/modules/gl/chart-templates.ts"
@@ -106603,13 +106919,6 @@
 "n": 1,
 "files": [
 "apps/server/src/modules/permissions.ts"
-]
-},
-{
-"th": "ไม่มีสิทธิ์คัดลอกจากบริษัทนี้",
-"n": 1,
-"files": [
-"apps/server/src/modules/company.ts"
 ]
 },
 {
@@ -107250,6 +107559,13 @@
 ]
 },
 {
+"th": "ไม่หวังผลกำไร (มูลนิธิ สมาคม นิติบุคคลหมู่บ้าน/อาคารชุด)",
+"n": 1,
+"files": [
+"packages/core/src/chart-packs.ts"
+]
+},
+{
 "th": "ไม่หัก",
 "n": 1,
 "files": [
@@ -107376,6 +107692,13 @@
 ]
 },
 {
+"th": "ไม่เปลี่ยน",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
+]
+},
+{
 "th": "ไม่เพิ่มซ้ำ:",
 "n": 1,
 "files": [
@@ -107387,6 +107710,13 @@
 "n": 1,
 "files": [
 "apps/web/src/pages/docs/BankStatementRecon.tsx"
+]
+},
+{
+"th": "ไม่เลือกทั้งหมด",
+"n": 1,
+"files": [
+"apps/web/src/pages/gl/ChartTemplate.tsx"
 ]
 },
 {

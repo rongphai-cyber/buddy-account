@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { calcPay, d, daysInMonth, GL_ROLES, payrollJournal, round2, sum, type PaidMonth, type PayLineInput, type SameMonth } from '@buddy/core';
+import { calcPay, CHART_PACKS, composeChart, d, daysInMonth, GL_ROLES, payrollJournal, round2, sum, type PaidMonth, type PayLineInput, type SameMonth } from '@buddy/core';
 import type { Db } from '../../db.js';
 import { badRequest, conflict, notFound, parse, requireCompany } from '../../http.js';
 import { logActivity } from '../../audit.js';
@@ -383,15 +383,14 @@ export function payrollRunRoutes(app: FastifyInstance, db: Db) {
   /** บทบาทบัญชีเงินเดือนที่ยังว่าง → บัญชีของบริษัทที่เลขที่และชื่อตรงกับผังตัวอย่าง ไทย–อังกฤษ (ไม่ทับที่กำหนดไว้แล้ว) */
   app.post('/api/v1/pay/default-accounts', async (req) => {
     const a = requireCompany(req);
-    const t = await loadChartTemplate('th_en');
-    const name = new Map(t.accounts.map((x) => [x.no, x.th]));
+    // ผังสำเร็จรูปตามประเภทธุรกิจ (HANDOFF 347) ก่อน แล้วผังตัวอย่างไทย–อังกฤษเดิม (บริษัทที่สร้างจากผังนั้น)
+    const tpls = [composeChart(CHART_PACKS.map((p) => p.key)), await loadChartTemplate('th_en')];
     return db.transaction().execute(async (tx) => {
       const have = new Set((await tx.selectFrom('gl_default_account').select('role').where('company_id', '=', a.companyId).where('role', 'like', 'PAY_%').where('deleted_at', 'is', null).execute()).map((r) => r.role));
       const accs = await tx.selectFrom('gl_account').select(['id', 'account_no', 'name_th']).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).where('is_control', '=', false).where('status', '=', 'A').execute();
       const filled: Array<{ role: string; account_no: string }> = [], missing: string[] = [];
       for (const r of GL_ROLES.filter((x) => x.role.startsWith('PAY_') && !have.has(x.role))) {
-        const no = t.default_roles[r.role];
-        const acc = no ? accs.find((x) => x.account_no === no && x.name_th.trim() === (name.get(no) ?? '').trim()) : undefined;
+        const acc = tpls.map((t) => { const no = t.default_roles[r.role]; const nm = t.accounts.find((x) => x.no === no)?.th.trim(); return no ? accs.find((x) => x.account_no === no && x.name_th.trim() === nm) : undefined; }).find(Boolean);
         if (!acc) { missing.push(r.label); continue; }
         await tx.insertInto('gl_default_account').values({ company_id: a.companyId, role: r.role, account_id: acc.id, created_by: a.userId }).execute();
         filled.push({ role: r.label, account_no: acc.account_no });

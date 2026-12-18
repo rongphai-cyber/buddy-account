@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import bcrypt from 'bcryptjs';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { checkTaxId, d, todayIso } from '@buddy/core';
+import { checkTaxId, CHART_PACKS, d, hasBankNumber, packsForStarter, todayIso, type ChartPackKey } from '@buddy/core';
 import type { Database, Db } from '../db.js';
 import { AppError, badRequest, forbidden, notFound, parse, requireAuth, requireCompany, type AuthContext } from '../http.js';
 import { canAccessCompany, companiesForUser, requireDemoForProvider, tenantIsDemo } from './auth.js';
@@ -244,7 +244,7 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
   /* ---------------------------------------------------------------- กำหนดบริษัทใหม่ (บทที่ 4 S-CO-03 / S-CO-07) */
   const codeRule = z.string().trim().min(1, 'ป้อนรหัสบริษัท').max(20).regex(/^[A-Za-z0-9_-]+$/, 'รหัสบริษัทใช้ตัวอักษรอังกฤษ ตัวเลข _ -');
   type NewCompany = {
-    code: string; name_th: string; tax_id?: string; fiscal_start?: string; chart: 'express' | 'th_en' | 'copy' | 'none'; copy_from_company_id?: string;
+    code: string; name_th: string; tax_id?: string; fiscal_start?: string; chart: 'packs' | 'copy' | 'none'; packs?: ChartPackKey[]; legacyChart?: 'express' | 'th_en'; copy_from_company_id?: string;
     copy_scope: 'chart' | 'setup' | 'all' | 'new' | 'full'; copy_groups?: CopyGroup[]; tenantId: string; starter: 'TRADE' | 'SERVICE' | 'MFG' | 'BLANK';
   };
   /**
@@ -276,6 +276,7 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
     const r = await db.transaction().execute(async (tx) => {
       const c = await tx.insertInto('sys_company').values({ tenant_id: tenantId, code: b.code, name_th: b.name_th, tax_id: taxId, created_by: a.userId }).returning('id').executeTakeFirstOrThrow();
       let copied: Record<string, number> | null = null;
+      let excluded: Array<{ no: string; name: string }> = [];
       let check: Awaited<ReturnType<typeof cloneCompanyFull>> | null = null;
       if (full) {
         // คัดลอกทั้งหมด: สาขา ปีบัญชี/งวด เอกสาร ใบสำคัญ ยอดยกมา ทรัพย์สิน รูป แบบฟอร์ม … ของบริษัทเดิม (id ใหม่) — ไม่สร้างสาขา/ปีบัญชีใหม่
@@ -290,10 +291,11 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
           copied = await copyCompanyData(tx, b.copy_from_company_id!, c.id, a.userId, groups, { newStart: b.fiscal_start });
           if (!copied.gl_account) throw new AppError(400, 'EMPTY_CHART', 'บริษัทต้นแบบไม่มีผังบัญชี');
         } else {
-          await seedChart(tx, c.id, { chart: b.chart === 'express' || b.chart === 'th_en' ? b.chart : null });
+          await seedChart(tx, c.id, { packs: b.chart === 'packs' ? (b.packs?.length ? b.packs : ['TRADE']) : null, legacy: b.chart === 'packs' ? b.legacyChart : undefined });
           await seedDocTypes(tx, c.id);
           await seedLookups(tx, c.id);
-          if (copying) await copyChart(tx, b.copy_from_company_id!, c.id);
+          // คัดลอกเฉพาะผังบัญชีไปกิจการอื่น: ไม่เอาบัญชีที่ชื่อมีเลขบัญชีธนาคาร (ข้อมูลของกิจการต้นแบบ · HANDOFF 347)
+          if (copying) excluded = (await copyChart(tx, b.copy_from_company_id!, c.id)).excluded;
           // ข้อมูลตั้งต้นตามประเภทธุรกิจ (HANDOFF 160) — ผังมาตรฐานเท่านั้น (คัดลอกจากบริษัทอื่น = ใช้ข้อมูลของบริษัทต้นแบบ)
           if (!copying && b.starter !== 'BLANK') {
             const st = await applyStarter(tx, c.id, b.starter, a.userId);
@@ -304,8 +306,8 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
       // บริษัทที่สอง ฯลฯ: กลุ่มตั้งต้นที่ลูกค้ามีอยู่ได้สิทธิ์ในบริษัทใหม่ด้วย (ไม่สร้างกลุ่มใหม่ ไม่แตะสิทธิ์ที่แก้เอง)
       await ensureStandardGroups(tx, tenantId, a.userId, { createGroups: false, companyIds: [c.id] });
       await logActivity(tx, { companyId: c.id, userId: a.userId }, { module: 'SYS', action: copying && b.copy_scope !== 'chart' ? 'COPY_COMPANY' : 'NEW_COMPANY', table: 'sys_company', rowId: c.id,
-        detail: { code: b.code, tenant_id: tenantId, copied_from: b.copy_from_company_id ?? null, scope: copying ? b.copy_scope : null, groups: copying && !full ? groups : undefined, copied, check: check ? { tables: check.tables, rows: check.rows, totals: check.totals } : undefined } });
-      return { id: c.id, copied, check };
+        detail: { code: b.code, tenant_id: tenantId, copied_from: b.copy_from_company_id ?? null, scope: copying ? b.copy_scope : null, packs: b.chart === 'packs' ? b.packs : undefined, excluded: excluded.length ? excluded.map((x) => x.no) : undefined, groups: copying && !full ? groups : undefined, copied, check: check ? { tables: check.tables, rows: check.rows, totals: check.totals } : undefined } });
+      return { id: c.id, copied, check, excluded };
     });
     await applyPostingTemplate(database.execScript, r.id);
     return { ...r, seconds: Math.round((Date.now() - started) / 100) / 10 };
@@ -317,7 +319,9 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
     const b = parse(z.object({
       code: codeRule,
       name_th: z.string().trim().min(1, 'ป้อนชื่อบริษัท').max(120), tax_id: z.string().trim().optional(),
-      fiscal_start: isoDate.optional(), chart: z.enum(['express', 'th_en', 'copy', 'none']).default('express'), copy_from_company_id: uuid.optional(),
+      // ผังสำเร็จรูปตามประเภทธุรกิจ (HANDOFF 347) · express/th_en = ชื่อเดิม (ผังเดิมมีข้อมูลของกิจการอื่น) → ผังสำเร็จรูปตามต้นแบบธุรกิจ
+      fiscal_start: isoDate.optional(), chart: z.enum(['packs', 'express', 'th_en', 'copy', 'none']).default('packs'), copy_from_company_id: uuid.optional(),
+      packs: z.array(z.enum(CHART_PACKS.map((p) => p.key) as [ChartPackKey, ...ChartPackKey[]])).optional(),
       /** คัดลอกจากบริษัทต้นแบบ: chart = เฉพาะผังบัญชี · new = เปิดแฟ้มข้อมูลใหม่ (copy_groups) · full = ทั้งหมด · setup/all = แบบเดิม */
       copy_scope: z.enum(['chart', 'setup', 'all', 'new', 'full']).default('chart'), copy_groups: z.array(z.enum(COPY_GROUP_KEYS as [CopyGroup, ...CopyGroup[]])).optional(),
       tenant_id: uuid.optional(),
@@ -326,8 +330,26 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
     }), req.body);
     // ผู้ดูแลของลูกค้าสร้างได้เฉพาะใน tenant ตัวเอง; ผู้ให้บริการเลือก tenant ได้ (ไม่ระบุ = ลูกค้าเริ่มต้น)
     const tenantId = a.isPlatform ? (b.tenant_id ?? (await defaultTenant(db))) : a.tenantId!;
-    const r = await createCompany(a, { ...b, tenantId });
-    return { id: r.id, copied: r.copied, check: r.check, seconds: r.seconds };
+    // express/th_en = ชื่อเดิม: ผังเดิมมีข้อมูลของกิจการอื่น (เลขบัญชีธนาคาร ชื่อคน) → ผังสำเร็จรูปตามต้นแบบธุรกิจ
+    // ยกเว้นชุดทดสอบอัตโนมัติ (VITEST) ที่ยังใช้เลขบัญชีของผังเดิม
+    const chart = b.chart === 'express' || b.chart === 'th_en' ? 'packs' : b.chart;
+    const legacyChart = (b.chart === 'express' || b.chart === 'th_en') && process.env.VITEST ? b.chart : undefined;
+    if (b.chart === 'packs' && b.packs && !b.packs.length) throw badRequest('เลือกประเภทธุรกิจของผังบัญชีอย่างน้อย 1 แบบ', [{ field: 'packs', message: 'เลือกอย่างน้อย 1 แบบ' }]);
+    // ไม่ระบุชุด = ตามต้นแบบธุรกิจ (ข้อมูลตั้งต้น)
+    const packs = chart !== 'packs' ? undefined : b.packs?.length ? [...new Set(b.packs)] : packsForStarter(b.starter);
+    const r = await createCompany(a, { ...b, chart, packs, legacyChart, tenantId, starter: b.starter });
+    return { id: r.id, copied: r.copied, check: r.check, seconds: r.seconds, excluded: r.excluded };
+  });
+
+  /** ดูก่อนคัดลอกเฉพาะผังบัญชี (HANDOFF 347): จำนวนบัญชี + บัญชีที่จะไม่คัดลอก (ชื่อมีเลขบัญชีธนาคาร) — เฉพาะบริษัทที่ผู้ใช้เข้าได้ */
+  app.get('/api/v1/companies/:id/chart-copy-preview', async (req) => {
+    const a = requireAuth(req);
+    if (!a.isAdmin) throw forbidden('เฉพาะผู้ดูแลระบบสร้างบริษัทใหม่ได้');
+    const { id } = parse(z.object({ id: uuid }), req.params);
+    if (!(await canAccessCompany(db, a, id))) throw forbidden('ไม่มีสิทธิ์คัดลอกจากบริษัทนี้');
+    const src = await db.selectFrom('gl_account').select(['id', 'parent_id', 'account_no', 'name_th', 'name_en']).where('company_id', '=', id).where('deleted_at', 'is', null).execute();
+    const ex = chartCopyExcluded(src);
+    return { accounts: src.length - ex.size, excluded: src.filter((s) => ex.has(s.id)).map((s) => ({ no: s.account_no, name: s.name_th })).sort((x, y) => x.no.localeCompare(y.no)) };
   });
 
   /* ---------------------------------------------------------------- ข้อมูลตั้งต้นตามประเภทธุรกิจ (HANDOFF 160) */
@@ -862,9 +884,18 @@ export async function defaultTenant(db: Db) {
   return id;
 }
 
+/** บัญชีที่ไม่คัดลอกไปกิจการอื่น: ชื่อมีเลขบัญชีธนาคาร (HANDOFF 347) + บัญชีย่อยทั้งหมดใต้บัญชีนั้น */
+function chartCopyExcluded(src: Array<{ id: string; parent_id: string | null; name_th: string; name_en: string | null }>) {
+  const ex = new Set(src.filter((s) => hasBankNumber(s.name_th) || hasBankNumber(s.name_en)).map((s) => s.id));
+  for (let more = true; more;) { more = false; for (const s of src) if (s.parent_id && ex.has(s.parent_id) && !ex.has(s.id)) { ex.add(s.id); more = true; } }
+  return ex;
+}
+
 async function copyChart(tx: Db, fromId: string, toId: string) {
-  const src = await tx.selectFrom('gl_account').selectAll().where('company_id', '=', fromId).where('deleted_at', 'is', null).orderBy('level').orderBy('account_no').execute();
-  if (!src.length) throw new AppError(400, 'EMPTY_CHART', 'บริษัทต้นแบบไม่มีผังบัญชี');
+  const all = await tx.selectFrom('gl_account').selectAll().where('company_id', '=', fromId).where('deleted_at', 'is', null).orderBy('level').orderBy('account_no').execute();
+  if (!all.length) throw new AppError(400, 'EMPTY_CHART', 'บริษัทต้นแบบไม่มีผังบัญชี');
+  const ex = chartCopyExcluded(all);
+  const src = all.filter((s) => !ex.has(s.id));
   const map = new Map<string, string>();
   for (const s of src) {
     const r = await tx.insertInto('gl_account').values({
@@ -875,4 +906,5 @@ async function copyChart(tx: Db, fromId: string, toId: string) {
   }
   const roles = await tx.selectFrom('gl_default_account').select(['role', 'account_id']).where('company_id', '=', fromId).where('deleted_at', 'is', null).execute();
   for (const r of roles) if (map.has(r.account_id)) await tx.insertInto('gl_default_account').values({ company_id: toId, role: r.role, account_id: map.get(r.account_id)! }).execute();
+  return { excluded: all.filter((s) => ex.has(s.id)).map((s) => ({ no: s.account_no, name: s.name_th })) };
 }

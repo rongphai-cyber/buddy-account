@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { api, type Account } from '../../api';
 import { useSession } from '../../session';
 import { ChartTemplateDialog } from './ChartTemplate';
-import { Confirm, cx, downloadCsv, ErrorBox, Field, GROUP_TH, Modal, Money, PageHead, Pill, toast, toastError, useHotkeys, KeyHints, revealSelectedRow } from '../../ui';
+import { Confirm, cx, ErrorBox, Field, GROUP_TH, Modal, Money, PageHead, Pill, toast, toastError, useHotkeys, KeyHints, revealSelectedRow } from '../../ui';
 import { ListExportButton } from '../../components/ListExport';
 
 /** ผังบัญชี — คู่มือบทที่ 7 หน้า 96 (S-GL-01) + เปลี่ยนเลขที่บัญชี (S-GL-02) */
@@ -42,8 +42,7 @@ export function AccountsPage() {
               { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'A' ? 'ใช้งาน' : 'เลิกใช้') }]} />
           <button className="primary" onClick={() => setEdit('new')}>+ เพิ่มบัญชี <kbd>Ins</kbd></button>
           <button disabled={!cur} onClick={() => cur && setRenum(cur)}>เปลี่ยนเลขที่บัญชี <kbd>Ctrl+G</kbd></button>
-          <button onClick={() => setTpl(true)} title="เพิ่มบัญชี/ชื่อภาษาอังกฤษจากผังบัญชีตัวอย่าง">ผังบัญชีตัวอย่าง</button>
-          <button onClick={() => downloadCsv('ผังบัญชี', ['เลขที่บัญชี', 'ชื่อบัญชี', 'ชื่ออังกฤษ', 'บัญชีคุม', 'ระดับ', 'หมวด', 'ประเภท', 'แยกแผนก', 'ยอดคงเหลือ'], list.map((a) => [a.account_no, a.name_th, a.name_en, a.parent_no, a.level, a.account_group, a.is_control ? 'คุม' : 'ย่อย', a.use_department ? 'Y' : 'N', a.balance]))}>ส่งออก Excel</button>
+          <button onClick={() => setTpl(true)} title="เพิ่มชุดบัญชีตามประเภทธุรกิจ หรือเปลี่ยนผังทั้งชุด (ก่อนเริ่มใช้งานจริง)">ผังบัญชีสำเร็จรูป</button>
         </>} />
       <div className="filters">
         <input className="search" placeholder="ค้นหาเลขที่หรือชื่อบัญชี (Alt+S)" value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} accessKey="s"

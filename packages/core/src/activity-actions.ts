@@ -28,7 +28,7 @@ export const ACTION_LABEL: Readonly<Record<string, string>> = {
   MFA_RECOVERY_USED: 'ใช้รหัสสำรองของการยืนยันตัวตนสองขั้น', REVEAL: 'เปิดดูข้อมูลที่ปิดบัง',
   // บริษัทและข้อมูลทั้งบริษัท
   NEW_COMPANY: 'เพิ่มบริษัท', COPY_COMPANY: 'สร้างบริษัทโดยคัดลอกจากบริษัทเดิม', DELETE_COMPANY: 'ลบบริษัท', RESTORE_COMPANY: 'กู้บริษัทที่ลบ', STARTER_DATA: 'ใส่ข้อมูลตั้งต้นของบริษัท',
-  CHART_TEMPLATE: 'ผังบัญชีตั้งต้น', SET_LOGO: 'ตั้งโลโก้บริษัท', BRANCH_SETUP: 'ตั้งสาขา', SETTINGS: 'แก้ค่าตั้งของบริษัท', BACKUP: 'สำรองข้อมูลบริษัท', RESTORE: 'นำข้อมูลสำรองมาใช้',
+  CHART_TEMPLATE: 'เพิ่มบัญชีจากผังสำเร็จรูป', CHART_REPLACE: 'เปลี่ยนผังบัญชีทั้งชุด', SET_LOGO: 'ตั้งโลโก้บริษัท', BRANCH_SETUP: 'ตั้งสาขา', SETTINGS: 'แก้ค่าตั้งของบริษัท', BACKUP: 'สำรองข้อมูลบริษัท', RESTORE: 'นำข้อมูลสำรองมาใช้',
   BACKUP_USERS: 'สำรองข้อมูลผู้ใช้', RESTORE_USERS: 'นำข้อมูลผู้ใช้กลับ', IMPORT_EXPRESS: 'นำเข้าจากระบบบัญชีอื่น', FIX_YEAR: 'แก้วันที่ปีผิดระบบ', ADD_YEAR: 'เพิ่มปีบัญชี', DELETE_YEAR: 'ลบปีบัญชี',
   PDPA_REQUEST: 'คำขอข้อมูลส่วนบุคคล (PDPA)', PDPA_ACCESS: 'ส่งสำเนาข้อมูลส่วนบุคคล (PDPA)', PDPA_ERASE: 'ลบข้อมูลส่วนบุคคล (PDPA)',
   // โปรแกรมที่เชื่อมและเครื่องสาขา

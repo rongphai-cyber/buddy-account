@@ -1586,3 +1586,14 @@ td.row-actions button { margin-right: 4px; }
   .shell.help-open .main { margin-right: 0; padding-bottom: 62vh; }
   .help-btn .lbl { display: none; }
 }
+
+/* ผังบัญชีสำเร็จรูปตามประเภทธุรกิจ (HANDOFF 347): ติ๊กได้หลายแบบ */
+.pack-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 4px 0 8px; }
+.pack-picker label.pack { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: 1.5px solid var(--line, #cfcbe0); border-radius: 10px; background: var(--card, #fff); cursor: pointer; font-weight: normal; }
+.pack-picker label.pack.on { border-color: var(--accent, #7c6fd6); background: var(--accent-soft, #f1eefc); }
+.pack-picker label.pack input { width: auto; margin-top: 3px; }
+.pack-picker label.pack span { display: flex; flex-direction: column; gap: 2px; }
+.pack-picker label.pack small { color: var(--muted, #6b6880); font-size: 12px; line-height: 1.35; }
+.field-label { font-weight: 600; margin-bottom: 4px; }
+.plain-list { margin: 4px 0 0; padding-left: 18px; max-height: 200px; overflow: auto; }
+.plain-list li { margin: 2px 0; }

@@ -402,7 +402,8 @@ export const API_RULES: Record<string, Rule> = {
   'GET /api/v1/gl/accounts': LOOKUP, 'POST /api/v1/gl/accounts': M('GL.ACC', 'add'), 'PUT /api/v1/gl/accounts/:id': M('GL.ACC', 'edit'),
   'POST /api/v1/gl/accounts/:id/renumber': M('GL.ACC', 'edit'), 'DELETE /api/v1/gl/accounts/:id': M('GL.ACC', 'delete'),
   'GET /api/v1/gl/default-accounts': LOOKUP,
-  'GET /api/v1/gl/chart-templates': LOOKUP, 'GET /api/v1/gl/chart-templates/:key': M('GL.ACC', 'read'), 'POST /api/v1/gl/chart-templates/:key/apply': M('GL.ACC', 'add'),
+  // ผังบัญชีสำเร็จรูปตามประเภทธุรกิจ (HANDOFF 347): ดู = อ่าน · เพิ่มชุดบัญชี = เพิ่ม · เปลี่ยนผังทั้งชุด (ก่อนเริ่มใช้งาน) = ลบ (ลบบัญชีเดิมที่ไม่มีในผังใหม่)
+  'GET /api/v1/gl/chart-packs/preview': M('GL.ACC', 'read'), 'POST /api/v1/gl/chart-packs/add': M('GL.ACC', 'add'), 'POST /api/v1/gl/chart-packs/replace': M('GL.ACC', 'delete'),
   'GET /api/v1/gl/books': LOOKUP, 'POST /api/v1/gl/books': M('GL.BOOK', 'add'), 'PUT /api/v1/gl/books/:id': M('GL.BOOK', 'edit'),
   'GET /api/v1/gl/journals': M('GL.JNL', 'read'), 'GET /api/v1/gl/journals/:id': M('GL.JNL', 'read'), 'GET /api/v1/gl/journals-next-no': M('GL.JNL', 'read'), 'GET /api/v1/gl/journal-last-description': M('GL.JNL', 'read'),
   // คำอธิบายมาตรฐานต่อหน้าจอ (เจ้าของ 10/12/2569) — ตอนนี้ใช้ในสมุดรายวัน
@@ -460,7 +461,7 @@ export const API_RULES: Record<string, Rule> = {
   // นำเข้าเอกสารอื่นที่ลงบัญชี (HANDOFF 171): สิทธิ์นำเข้า + สิทธิ์เพิ่มที่เมนูของเอกสารนั้น (ตรวจใน route)
   // ลบ/กู้คืนบริษัท (HANDOFF 175): ตรวจผู้ดูแลของลูกค้า/เจ้าหน้าที่ผู้ให้บริการใน route
   // HANDOFF 201: เมนู บริษัททั้งหมด / ลบบริษัท (SET.COS) — SELF เพราะทำข้ามบริษัทของลูกค้า (ไม่อยู่ในขอบเขตบริษัทเดียว/RLS) · ตัวจัดการตรวจ manager() = เฉพาะผู้ดูแลระบบ + decide(SET.COS)
-  'GET /api/v1/companies/manage': SELF, 'PUT /api/v1/companies/:id/code': SELF, 'POST /api/v1/companies/:id/copy': SELF, 'POST /api/v1/companies/:id/delete': SELF, 'POST /api/v1/companies/:id/restore': SELF,
+  'GET /api/v1/companies/manage': SELF, 'PUT /api/v1/companies/:id/code': SELF, 'POST /api/v1/companies/:id/copy': SELF, 'GET /api/v1/companies/:id/chart-copy-preview': SELF, 'POST /api/v1/companies/:id/delete': SELF, 'POST /api/v1/companies/:id/restore': SELF,
   'GET /api/v1/doc-import/:path/template': M('OT.IMPTRADE', 'read'), 'POST /api/v1/doc-import/:path': M('OT.IMPTRADE', 'add'),
   // นำเข้าข้อมูลหลัก (HANDOFF 173): สิทธิ์นำเข้า + เพิ่ม (และแก้เมื่อติ๊ก) ที่เมนูของแฟ้มนั้น (ตรวจใน route)
   'GET /api/v1/master-import/:path/template': M('OT.IMPTRADE', 'read'), 'POST /api/v1/master-import/:path': M('OT.IMPTRADE', 'add'),

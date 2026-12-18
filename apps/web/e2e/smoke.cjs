@@ -49,10 +49,14 @@ require('fs').mkdirSync(OUT, { recursive: true });
     await shot('03-account-form');
     await page.keyboard.press('Escape');
   });
-  await step('sample chart of accounts (ไทย–อังกฤษ, view only)', async () => {
+  await step('ready-made chart by business type (HANDOFF 347, view only): one Excel button, packs ticked, replace refused with reason', async () => {
     await page.goto(BASE + '/gl/accounts');
-    await page.getByRole('button', { name: 'ผังบัญชีตัวอย่าง' }).click();
+    await page.getByRole('button', { name: 'ผังบัญชีสำเร็จรูป' }).click();
     await page.waitForSelector('.modal table.grid tbody tr', { timeout: 15000 });
+    if ((await page.getByRole('button', { name: /ส่งออก Excel/ }).count()) > 1) throw new Error('ปุ่มส่งออก Excel ซ้ำ');
+    await page.locator('.modal .pack-picker label.pack').nth(1).click();
+    await page.waitForSelector('.modal .pack-picker label.pack.on >> nth=1', { timeout: 5000 });
+    if (!(await page.locator('.modal button', { hasText: 'เปลี่ยนผังทั้งชุด' }).isDisabled())) throw new Error('บริษัทที่มีรายการแล้วต้องเปลี่ยนผังทั้งชุดไม่ได้');
     await shot('02b-chart-template');
     await page.keyboard.press('Escape');
     await page.waitForSelector('.modal', { state: 'detached', timeout: 5000 });

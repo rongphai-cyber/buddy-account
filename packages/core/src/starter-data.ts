@@ -64,8 +64,8 @@ const ASSET_GROUPS: StarterData['assetGroups'] = [
 /** วิธีรับ/จ่ายชำระ (คู่มือบทที่ 5 S-SET-06/08 รูป 7: CH รับเงินสด 1111-00 · QR เช็ครับ · VS บัตร) */
 const PAYMENTS: StarterData['paymentMethods'] = [
   { direction: 'R', seq: '01', ...n('CH', 'รับเงินสด', 'Cash received'), kind: 'CASH', account: '1111-00' },
-  { direction: 'R', seq: '02', ...n('QR', 'เช็ครับ', 'Cheque received'), kind: 'CHEQUE', account: '1130-02', cheque: true },
-  { direction: 'R', seq: '03', ...n('VS', 'บัตรเครดิต', 'Credit card'), kind: 'CARD', account: '1130-02', cheque: true },
+  { direction: 'R', seq: '02', ...n('QR', 'เช็ครับ', 'Cheque received'), kind: 'CHEQUE', account: '1130-03', cheque: true },
+  { direction: 'R', seq: '03', ...n('VS', 'บัตรเครดิต', 'Credit card'), kind: 'CARD', account: '1130-03', cheque: true },
   { direction: 'P', seq: '01', ...n('CH', 'จ่ายเงินสด', 'Cash paid'), kind: 'CASH', account: '1111-00' },
 ];
 const DEPT = (rows: Array<[string, string, string]>) => rows.map(([c, th, en]) => n(c, th, en));
@@ -89,8 +89,8 @@ const TEMPLATES: Record<Exclude<StarterKey, 'BLANK'>, StarterData> = {
     departments: DEPT([['01', 'ฝ่ายบริหาร', 'Management'], ['02', 'ฝ่ายบริการ/ปฏิบัติการ', 'Service / operations'], ['03', 'ฝ่ายบัญชีและการเงิน', 'Accounting and finance'], ['04', 'ฝ่ายการตลาด', 'Marketing']]),
     lookups: [...LOOKUPS_COMMON, { type: '22', rows: [n('SRV', 'บริการ', 'Services'), n('MAT', 'วัสดุสิ้นเปลือง', 'Consumables')] }],
     itemGroups: [
-      { ...n('SV', 'งานบริการ', 'Services'), item_specific: false, sales: '4300-05' },
-      { ...n('MT', 'วัสดุสิ้นเปลือง', 'Consumables'), cost: 'A', inventory: '1140-02', cogs: '5110-00', sales: '4100-11', sales_return: '4100-30', purchase: '5130-01', purchase_return: '5130-03' },
+      { ...n('SV', 'งานบริการ', 'Services'), item_specific: false, sales: '4200-10', sales_return: '4200-90' },
+      { ...n('MT', 'วัสดุสิ้นเปลือง', 'Consumables'), cost: 'A', inventory: '1140-02', cogs: '5160-03', sales: '4200-10', sales_return: '4200-90' },
     ],
     assetGroups: ASSET_GROUPS,
     paymentMethods: PAYMENTS,

@@ -96,7 +96,7 @@ async function approve(db: Kysely<DB>, id: string, actor: string | null, o: { co
     company = await createStandardCompany(db, { tenantId: t.id, code, name_th: s.business_name, tax_id: s.tax_id ?? null, fiscal_start: o.fiscal_start ?? thisYearStart(), actor,
       starter: o.starter ?? (isStarterKey(s.business_template) ? s.business_template : 'TRADE') });
     await ensureStandardGroups(db, t.id, actor, { createGroups: false, companyIds: [company.id] });
-    await logActivity(db, { companyId: company.id, userId: actor }, { module: 'SYS', action: 'NEW_COMPANY', docNo: company.code, table: 'sys_company', rowId: company.id, detail: { code: company.code, tenant_id: t.id, signup: id, chart: 'express' } });
+    await logActivity(db, { companyId: company.id, userId: actor }, { module: 'SYS', action: 'NEW_COMPANY', docNo: company.code, table: 'sys_company', rowId: company.id, detail: { code: company.code, tenant_id: t.id, signup: id, chart: 'ready-made' } });
   }
   return { tenant_id: t.id, code, company_id: company?.id ?? null, company_code: company?.code ?? null };
 }
