@@ -67,7 +67,7 @@ export function MoveCompanies({ source, onClose, onDone }: { source: { id: strin
     <Modal title="ส่งคำขอย้ายบริษัทแล้ว" onClose={onDone} footer={<button className="primary" autoFocus onClick={onDone}>ปิด</button>}>
       <div className="notebox move-result" role="status">
         <p>คำขอย้าย <b>{done.companies.map((c) => `${c.code} ${c.name_th}`).join(' · ')}</b> ไปลูกค้า <b>{done.target.code} {done.target.name}</b> ส่งแล้ว — <b>ยังไม่ย้าย</b></p>
-        <p className="small">บริษัทจะย้ายเมื่อผู้ดูแลระบบ (ADMIN) ของลูกค้า {source.code} ยืนยันในบัญชีของตัวเองที่ เริ่มระบบ › บริษัททั้งหมด / ลบบริษัท (แจ้งทางอีเมลผู้ติดต่อแล้ว) · หมดอายุ <DateText v={done.expires_at?.slice(0, 10) ?? null} /> · ข้อมูลของลูกค้าจริงย้ายได้เมื่อลูกค้ายินยอมเท่านั้น</p>
+        <p className="small">บริษัทจะย้ายเมื่อผู้ดูแลระบบ (ADMIN) ของลูกค้า {source.code} ยืนยันในบัญชีของตัวเองที่ แผงควบคุม › บริษัททั้งหมด / ลบบริษัท (แจ้งทางอีเมลผู้ติดต่อแล้ว) · หมดอายุ <DateText v={done.expires_at?.slice(0, 10) ?? null} /> · ข้อมูลของลูกค้าจริงย้ายได้เมื่อลูกค้ายินยอมเท่านั้น</p>
       </div>
     </Modal>
   );

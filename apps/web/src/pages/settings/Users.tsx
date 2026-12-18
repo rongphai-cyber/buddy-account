@@ -262,7 +262,7 @@ export function UsersPage({ staff = false }: { staff?: boolean } = {}) {
   return (
     <div className="page" data-tone="setup">
       {staff ? <PageHead eyebrow="ศูนย์ผู้ให้บริการ" title="เจ้าหน้าที่ผู้ให้บริการ" lead="ผู้ใช้ของผู้ให้บริการ (ไม่สังกัดลูกค้า) — เพิ่ม แก้ไข ระงับ ส่งลิงก์ตั้งรหัสผ่าน ปลดล็อก ล้างการยืนยันตัวตนสองขั้น · กลุ่ม ADMIN เข้าได้ทุกบริษัทข้อมูลตัวอย่าง ลูกค้าจริงดูได้เฉพาะภาพรวมที่ศูนย์ผู้ให้บริการ · หน้าผู้ใช้งานระบบของบริษัทแสดงเฉพาะผู้ใช้ของลูกค้า" />
-      : <PageHead eyebrow="เริ่มระบบ › ผู้ใช้งานและสิทธิ์" title="ผู้ใช้งานระบบ" lead="กลุ่มผู้ใช้กำหนดสิทธิ์ตั้งต้น — ผู้ใช้ได้สิทธิ์ของกลุ่ม แล้วปรับเพิ่มเฉพาะคนได้จากแฟ้มผู้ใช้ (ไม่มีกลุ่ม = ตามระดับอนุมัติ) · กลุ่ม ADMIN เข้าได้ทุกบริษัทและทุกเมนู · สิทธิ์แยกแต่ละบริษัท"
+      : <PageHead eyebrow="แผงควบคุม › ผู้ใช้งานและสิทธิ์" title="ผู้ใช้งานระบบ" lead="กลุ่มผู้ใช้กำหนดสิทธิ์ตั้งต้น — ผู้ใช้ได้สิทธิ์ของกลุ่ม แล้วปรับเพิ่มเฉพาะคนได้จากแฟ้มผู้ใช้ (ไม่มีกลุ่ม = ตามระดับอนุมัติ) · กลุ่ม ADMIN เข้าได้ทุกบริษัทและทุกเมนู · สิทธิ์แยกแต่ละบริษัท"
         actions={<button onClick={() => nav('/settings/permissions?menu=1')} title="ดูว่ากลุ่ม/ผู้ใช้ใดได้สิทธิ์อะไรในแต่ละเมนู">สิทธิ์ตามเมนู</button>} />}
       <ErrorBox error={q.error} />
       {!staff && <Tabs active={tab} onChange={setTab} tabs={[{ key: 'groups', label: 'กลุ่มผู้ใช้', badge: q.data ? groupsHere(q.data.groups, me).length : undefined }, { key: 'users', label: 'ผู้ใช้', badge: q.data ? active.length : undefined }, { key: 'off', label: 'ผู้ใช้ถูกระงับ', badge: q.data ? off.length : undefined }]} />}

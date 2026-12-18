@@ -374,7 +374,7 @@ export function printRoutes(app: FastifyInstance, db: Db) {
     if (!doc || (key.doc_scope !== 'A' && doc.source_system !== sys)) throw notFound('เอกสาร');
     const H = await loadHead(db, a, 'doc', id);
     const r = await allowedFor(db, a, docMenuOf(H.scope, !!H.row.is_opening), 'print');
-    if (r.screenOnly) throw forbidden('ผู้ใช้ของกุญแจนี้พิมพ์ได้เฉพาะแสดงทางจอภาพ — ให้สิทธิ์พิมพ์ออกเครื่องพิมพ์ที่ ตั้งค่า › ผู้ใช้งานและสิทธิ์');
+    if (r.screenOnly) throw forbidden('ผู้ใช้ของกุญแจนี้พิมพ์ได้เฉพาะแสดงทางจอภาพ — ให้สิทธิ์พิมพ์ออกเครื่องพิมพ์ที่ แผงควบคุม › ผู้ใช้งานและสิทธิ์');
     const why = checkPrint(H.rule, H.state, a.approvalLevel, a.isAdmin);
     if (why) throw new AppError(409, 'PRINT_BLOCKED', why);
     const data = await printData(db, a, 'doc', id);

@@ -720,7 +720,7 @@ export function attachPermissions(app: FastifyInstance, database: Database, rls:
     if (rule.kind === 'self') { if (req.auth) checkApiKeyRule(req.auth, method, url, 'self', null); return; }
     const a = requireCompany(req);
     if (rule.kind === 'lookup') {
-      if (hubOnly(a.apps, a.isAdmin)) throw forbidden('คุณได้รับสิทธิ์เปิดเฉพาะโปรแกรมอื่นจากหน้าเปิดโปรแกรม (ไม่รวม Buddy Account) — ขอสิทธิ์จากผู้ดูแลระบบของบริษัท (อื่น ๆ › ผู้ใช้งานและสิทธิ์)');
+      if (hubOnly(a.apps, a.isAdmin)) throw forbidden('คุณได้รับสิทธิ์เปิดเฉพาะโปรแกรมอื่นจากหน้าเปิดโปรแกรม (ไม่รวม Buddy Account) — ขอสิทธิ์จากผู้ดูแลระบบของบริษัท (แผงควบคุม › ผู้ใช้งานและสิทธิ์)');
       checkApiKeyRule(a, method, url, 'lookup', null); return;
     }
     const menu = rule.pick ? await rule.pick(req, db, a.companyId) : rule.menu;
@@ -734,7 +734,7 @@ export function attachPermissions(app: FastifyInstance, database: Database, rls:
     // พิมพ์ออกจอเท่านั้น (S): ดูตัวอย่างได้ แต่คำขอที่บันทึกการพิมพ์ (นับครั้งที่พิมพ์ · POST …/printed) ไม่ได้ — HANDOFF 157
     if (r.allowed && r.screenOnly && method !== 'GET') throw forbidden('สิทธิ์ของคุณพิมพ์ได้เฉพาะแสดงทางจอภาพ — ติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์พิมพ์ออกเครื่องพิมพ์');
     if (!r.allowed) {
-      throw forbidden(`ไม่มีสิทธิ์${ACTION_TH[rule.action]}ในเมนู "${LABEL.get(menu) ?? menu}" (${whyText(r, a, menu, rule.action)}) — ติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์ (เมนู อื่น ๆ › ผู้ใช้งานและสิทธิ์)`);
+      throw forbidden(`ไม่มีสิทธิ์${ACTION_TH[rule.action]}ในเมนู "${LABEL.get(menu) ?? menu}" (${whyText(r, a, menu, rule.action)}) — ติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์ (เมนู แผงควบคุม › ผู้ใช้งานและสิทธิ์)`);
     }
     if (r.log) await logActivity(db, a, { module: menu, action: `USE_${rule.action.toUpperCase()}`, detail: { method, url: req.url.split('?')[0] } });
   }

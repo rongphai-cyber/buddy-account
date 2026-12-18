@@ -118,7 +118,7 @@ export function apiKeyRoutes(app: FastifyInstance, db: Db) {
     const uAdmin = u.group_code === 'ADMIN' && (u.group_tenant_id ?? null) === (u.tenant_id ?? null);
     if ((u.tenant_id ?? null) !== (co.tenant_id ?? null) && !(uAdmin && !u.tenant_id)) throw badRequest('ผู้ใช้นี้อยู่ต่างลูกค้ากับบริษัท');
     if (!(await canAccessCompany(db, { userId: u.id, isAdmin: uAdmin, isPlatform: uAdmin && !u.tenant_id, tenantId: u.tenant_id }, a.companyId)))
-      throw badRequest(`ผู้ใช้ ${u.username} ยังไม่มีสิทธิ์เข้าบริษัทนี้ — ให้สิทธิ์ที่ ตั้งค่า › ผู้ใช้งานและสิทธิ์ ก่อน`);
+      throw badRequest(`ผู้ใช้ ${u.username} ยังไม่มีสิทธิ์เข้าบริษัทนี้ — ให้สิทธิ์ที่ แผงควบคุม › ผู้ใช้งานและสิทธิ์ ก่อน`);
     const prefix = randomBytes(6).toString('hex'), secret = randomBytes(24).toString('base64url');
     const r = await db.transaction().execute(async (tx) => {
       const row = await tx.insertInto('sys_api_key').values({ company_id: a.companyId, user_id: u.id, name: b.name, key_prefix: prefix, key_hash: sha(secret),

@@ -47,7 +47,7 @@ describe('import from another accounting program (HANDOFF 212 owner 29/11/2569 �
   });
   it('the menu does not name a program; the page lists real programs only (Express today)', () => {
     const m = flattenMenu().find((x) => x.code === 'OT.IMPORT')!;
-    expect([m.label, m.route, m.parent]).toEqual(['นำเข้าจากระบบบัญชีอื่น', '/admin/import', 'OT']);
+    expect([m.label, m.route, m.parent]).toEqual(['นำเข้าจากระบบบัญชีอื่น', '/admin/import', 'ADM']);   // HANDOFF 348: ย้ายจาก อื่น ๆ ไป แผงควบคุม
     expect(m.label).not.toMatch(/express/i);
     expect(IMPORT_SOURCES.map((s) => [s.key, s.label])).toEqual([['express', 'Express (เอ็กซ์เพรส)']]);
     expect(new Set(IMPORT_SOURCES.map((s) => s.key)).size).toBe(IMPORT_SOURCES.length);

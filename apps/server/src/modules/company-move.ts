@@ -211,7 +211,7 @@ export function companyMoveRoutes(app: FastifyInstance, db: Db) {
     for (const cid of ids) await logActivity(db, { companyId: cid, userId: a.userId }, { module: 'SYS', action: 'MOVE_REQUEST', docNo: codes, table: 'sys_company_move_request', rowId: r.id, detail });
     noticeCustomer(db, publicBase(req), pre.source.id, `คำขอย้ายบริษัท ${codes} — รอท่านยืนยัน`, [
       `ผู้ให้บริการ Buddy Account ขอย้ายบริษัท ${codes} ไปอยู่ในบัญชีลูกค้า ${pre.target.code} ${pre.target.name}`, ...targetLines(tgt),
-      `บริษัทจะย้ายเมื่อผู้ดูแลระบบของท่านยืนยันที่ เริ่มระบบ › บริษัททั้งหมด / ลบบริษัท ภายใน ${REQUEST_DAYS} วัน — ไม่ยืนยัน = ไม่ย้าย`,
+      `บริษัทจะย้ายเมื่อผู้ดูแลระบบของท่านยืนยันที่ แผงควบคุม › บริษัททั้งหมด / ลบบริษัท ภายใน ${REQUEST_DAYS} วัน — ไม่ยืนยัน = ไม่ย้าย`,
       'ถ้าท่านไม่ได้ขอ ให้กด "ปฏิเสธ" และแจ้งผู้ให้บริการ']);
     return { pending: true, request_id: r.id, expires_at: expires, source: pre.source, target: pre.target, target_info: tgt, companies: pre.companies.map((c) => ({ id: c.id, code: c.code, name_th: c.name_th })) };
   });

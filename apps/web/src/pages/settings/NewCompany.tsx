@@ -43,7 +43,7 @@ export function NewCompanyPage() {
   };
   return (
     <div className="page narrow" data-tone="setup">
-      <PageHead eyebrow="เริ่มระบบ › กำหนดบริษัทใหม่" title="กำหนดบริษัทใหม่" lead="ระบบจะสร้างสำนักงานใหญ่ รอบบัญชี 12 งวด สมุดรายวัน 00–04 และกฎการลงบัญชีอัตโนมัติให้" />
+      <PageHead eyebrow="แผงควบคุม › กำหนดบริษัทใหม่" title="กำหนดบริษัทใหม่" lead="ระบบจะสร้างสำนักงานใหญ่ รอบบัญชี 12 งวด สมุดรายวัน 00–04 และกฎการลงบัญชีอัตโนมัติให้" />
       <ErrorBox error={err} />
       <div className="card form-grid" onKeyDown={navKey}>
         <Field label="รหัสบริษัท" req hint="ตัวอักษรอังกฤษ/ตัวเลข ห้ามซ้ำ"><input autoFocus value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} /></Field>

@@ -51,7 +51,7 @@ export function ApiKeysPage() {
   };
   return (
     <div className="page" data-tone="settings">
-      <PageHead eyebrow="เริ่มระบบ › ความปลอดภัย" title="กุญแจ API (เชื่อมต่อระบบอื่น)"
+      <PageHead eyebrow="แผงควบคุม › ความปลอดภัย" title="กุญแจ API (เชื่อมต่อระบบอื่น)"
         lead={<>ให้ระบบอื่น (หน้าร้าน เว็บขายของ โปรแกรมเงินเดือน ฯลฯ) อ่าน/บันทึกข้อมูลของ <b>{me?.company?.name_th}</b> ผ่าน API — กุญแจทำงานในนามผู้ใช้ที่เลือก ด้วยสิทธิ์ของผู้ใช้นั้น</>}
         actions={tab === 'keys' && can('add') && <button className="primary" onClick={() => setAdding(true)}>+ สร้างกุญแจ <kbd>Ins</kbd></button>} />
       <Tabs active={tab} onChange={setTab} tabs={[{ key: 'keys', label: 'กุญแจ', badge: active.length || undefined }, { key: 'off', label: 'กุญแจที่ยกเลิก', badge: off.length || undefined }, { key: 'docs', label: 'รายการ API และตัวอย่าง' }]} />
@@ -114,7 +114,7 @@ function AddKey({ onClose, onDone }: { onClose: () => void; onDone: (name: strin
     <Modal title="สร้างกุญแจ API" onClose={onClose} footer={<><button onClick={onClose}>ยกเลิก <kbd>Esc</kbd></button><button className="primary" disabled={busy} onClick={save}>สร้างกุญแจ <kbd>F9</kbd></button></>}>
       <ErrorBox error={err ?? users.error} />
       <Field label="ชื่อกุญแจ" req hint="ระบบที่จะใช้ เช่น เว็บขายของ ระบบหน้าร้านสาขา 1"><input autoFocus value={f.name} maxLength={120} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-      <Field label="ทำงานในนามผู้ใช้" req hint="แนะนำสร้างผู้ใช้เฉพาะสำหรับระบบนั้น และให้สิทธิ์เท่าที่จำเป็น (ตั้งค่า › ผู้ใช้งานและสิทธิ์)">
+      <Field label="ทำงานในนามผู้ใช้" req hint="แนะนำสร้างผู้ใช้เฉพาะสำหรับระบบนั้น และให้สิทธิ์เท่าที่จำเป็น (แผงควบคุม › ผู้ใช้งานและสิทธิ์)">
         <select value={f.user_id} onChange={(e) => setF({ ...f, user_id: e.target.value })}><option value="">— เลือกผู้ใช้ —</option>{pick.map((u) => <option key={u.id} value={u.id}>{u.username} {u.display_name}{u.group_code === 'ADMIN' ? ' (ผู้ดูแล — สิทธิ์ทั้งหมด)' : ''}</option>)}</select>
       </Field>
       <label className="check"><input type="checkbox" checked={f.read_only} onChange={(e) => setF({ ...f, read_only: e.target.checked })} /> อ่านอย่างเดียว (ดึงข้อมูล/รายงาน ไม่บันทึกเอกสาร)</label>

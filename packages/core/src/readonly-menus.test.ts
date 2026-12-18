@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACTION_MENUS, ADMIN_MENUS, PLATFORM_MENUS, adminOnlyMenu, flattenMenu, menuForPath, providerOnly, readOnlyExempt } from './menu.js';
+import { ACTION_MENUS, ADMIN_MENUS, MENU, PLATFORM_MENUS, adminOnlyMenu, flattenMenu, menuForPath, providerOnly, readOnlyExempt } from './menu.js';
 
 describe('read-only viewer menus (HANDOFF 157)', () => {
   it('maps a screen address to its menu (longest route wins, sub-pages included)', () => {
@@ -39,5 +39,15 @@ describe('read-only viewer menus (HANDOFF 157)', () => {
     expect([adminOnlyMenu('SET.COS'), adminOnlyMenu('SET.YEARFIX'), adminOnlyMenu('SET.CO')]).toEqual(['hide', 'fade', null]);
     // HANDOFF 207: customer view of provider actions = admin only, not a provider menu
     expect([menuForPath('/settings/provider-actions'), adminOnlyMenu('SET.PVLOG'), providerOnly('SET.PVLOG')]).toEqual(['SET.PVLOG', 'hide', false]);
+  });
+  it('HANDOFF 348: แผงควบคุม groups the customer admin work; same codes and addresses, provider menus untouched', () => {
+    const kids = (g: string) => MENU.find((x) => x.code === g)!.children!.map((m) => m.code);
+    const ADM = ['SET.SEC', 'SET.COS', 'SET.NEWCO', 'OT.IMPORT', 'SET.API', 'SET.PDPA', 'SET.PVLOG'];
+    expect(MENU.find((x) => x.code === 'ADM')?.label).toBe('แผงควบคุม');
+    expect(kids('ADM')).toEqual(ADM);
+    for (const c of ADM) { expect(kids('SET')).not.toContain(c); expect(kids('OT')).not.toContain(c); }
+    expect([menuForPath('/settings/users'), menuForPath('/settings/companies'), menuForPath('/companies/new'), menuForPath('/admin/import'), menuForPath('/settings/api-keys'), menuForPath('/settings/pdpa'), menuForPath('/settings/provider-actions')]).toEqual(ADM);
+    expect(kids('PV')).toEqual(['PV.CUS', 'SET.TENANT', 'SET.PKG', 'PV.ACT', 'PV.STAFF', 'PV.ONLINE', 'SET.USAGE']);
+    expect(ADM.some((c) => providerOnly(c))).toBe(false);
   });
 });
