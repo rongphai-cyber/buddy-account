@@ -1029,6 +1029,10 @@ describe('Buddy Account API (PGlite)', () => {
     expect((await call('PUT', '/api/v1/payment-methods/R', { rows: [{ ...rows[2], bank_account_id: null }] })).body.error.message).toMatch(/ธนาคาร/);
     expect((await call('PUT', '/api/v1/payment-methods/R', { rows: [{ ...rows[1], gl_account_id: null }] })).body.error.message).toMatch(/เลขที่บัญชี/);
     expect((await call('PUT', '/api/v1/payment-methods/R', { rows: [rows[1], rows[1]] })).body.error.message).toMatch(/ซ้ำ/);
+    // รหัส 4 ตัว (เช่น LVDP ที่ตั้งค่า WTS-Living สร้าง) บันทึกทั้งชุดได้ · 5 ตัวไม่ได้
+    expect((await call('PUT', '/api/v1/payment-methods/R', { rows: [{ ...rows[1], code: 'CHABC' }] })).body.error.message).toMatch(/ไม่เกิน 4 ตัว/);
+    expect((await call('PUT', '/api/v1/payment-methods/R', { rows: [{ ...rows[1], code: 'lvdp' }] })).status).toBe(200);
+    expect((await call('GET', '/api/v1/payment-methods/R')).body.map((r: { code: string }) => r.code)).toEqual(['LVDP']);
     expect((await call('PUT', '/api/v1/payment-methods/R', { rows })).status).toBe(200);
     let got = (await call('GET', '/api/v1/payment-methods/R')).body;
     expect(got.map((r: { code: string }) => r.code)).toEqual(['QR', 'CH', 'TR']);

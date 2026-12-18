@@ -81,7 +81,7 @@ export function bankingRoutes(app: FastifyInstance, db: Db) {
       .orderBy(sql`coalesce(p.seq, '99')`).orderBy('p.code').execute();
   });
   const pmRow = z.object({
-    id: uuid.optional(), seq: str(4), code: z.string().trim().min(1, 'ป้อนรหัส').max(2, 'รหัสวิธีชำระ 2 ตัว (นำหน้าเลขที่รายการ)').transform((v) => v.toUpperCase()),
+    id: uuid.optional(), seq: str(4), code: z.string().trim().min(1, 'ป้อนรหัส').max(4, 'รหัสวิธีชำระไม่เกิน 4 ตัว (นำหน้าเลขที่รายการ) — พิมพ์รหัสให้สั้นลง').transform((v) => v.toUpperCase()),
     name_th: z.string().trim().min(1, 'ป้อนคำอธิบายไทย').max(120), name_en: str(120),
     kind: z.enum(['CASH', 'CHEQUE', 'TRANSFER', 'CARD', 'WHT', 'DISCOUNT', 'DEPOSIT', 'FX', 'OTHER']).default('OTHER'),
     creates_cheque: z.boolean().default(false), gl_account_id: optId, bank_account_id: optId, status: z.enum(['A', 'I']).default('A'),

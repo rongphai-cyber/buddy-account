@@ -144,7 +144,7 @@ export function PaymentMethodsPage() {
             {rows.map((r, i) => (
               <tr key={r.id ?? `n${i}`} className={cx(cur === i && 'sel', r.status === 'I' && 'void')} onFocus={() => setCur(i)} onClick={() => setCur(i)}>
                 <td><input className="mono" value={r.seq ?? ''} maxLength={4} onChange={(e) => set(i, { seq: e.target.value })} aria-label="ลำดับ" /></td>
-                <td><input className="mono" value={r.code} maxLength={2} onChange={(e) => set(i, { code: e.target.value.toUpperCase() })} aria-label="รหัส" /></td>
+                <td><input className="mono" value={r.code} maxLength={4}onChange={(e) => set(i, { code: e.target.value.toUpperCase() })} aria-label="รหัส" /></td>
                 <td><input value={r.name_th} maxLength={120} onChange={(e) => set(i, { name_th: e.target.value })} aria-label="คำอธิบายไทย" /></td>
                 <td><input value={r.name_en ?? ''} maxLength={120} onChange={(e) => set(i, { name_en: e.target.value })} aria-label="คำอธิบายอังกฤษ" /></td>
                 <td><select value={r.kind} onChange={(e) => set(i, { kind: e.target.value, creates_cheque: e.target.value === 'CHEQUE' || e.target.value === 'CARD' ? true : r.creates_cheque })} aria-label="ลักษณะ">{KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
@@ -157,7 +157,7 @@ export function PaymentMethodsPage() {
             ))}
             {!rows.length && <tr><td colSpan={10} className="empty">ยังไม่มีวิธีชำระ</td></tr>}
           </tbody>
-          <tfoot><tr><td colSpan={10}><span className="hint">รหัส 2 ตัวนำหน้าเลขที่ในรายการชำระ เช่น QR TR TS · วิธีที่ใช้ในเอกสารแล้วลบไม่ได้ (เปลี่ยนเป็นเลิกใช้)</span></td></tr></tfoot>
+          <tfoot><tr><td colSpan={10}><span className="hint">รหัส 2–4 ตัวนำหน้าเลขที่ในรายการชำระ เช่น QR TR TS LVDP · วิธีที่ใช้ในเอกสารแล้วลบไม่ได้ (เปลี่ยนเป็นเลิกใช้)</span></td></tr></tfoot>
         </table>
       </div>}
       <KeyHints keys={[['Ins', 'เพิ่มวิธีชำระ'], ['Enter', 'ช่องถัดไป'], ['F4', 'ค้นหาบัญชี'], ['F9', 'บันทึก']]} />
