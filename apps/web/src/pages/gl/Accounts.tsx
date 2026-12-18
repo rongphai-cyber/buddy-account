@@ -60,7 +60,7 @@ export function AccountsPage() {
           <thead><tr><th style={{ width: 120 }}>เลขที่บัญชี</th><th>ชื่อบัญชี</th><th>บัญชีคุม</th><th className="c">ระดับ</th><th>หมวด</th><th>ประเภท</th><th className="c">แผนก</th><th className="r">ยอดคงเหลือ</th><th className="r">รายการ</th></tr></thead>
           <tbody>
             {list.map((a, i) => (
-              <tr key={a.id} className={cx('row-open', a.is_control && 'ctl', i === sel && 'sel', a.status === 'I' && 'void')} onClick={() => { setSel(i); setEdit(a); }} onMouseEnter={() => setSel(i)}>
+              <tr key={a.id} className={cx('row-open', a.is_control && 'ctl', i === sel && 'sel', a.status === 'I' && 'void')} onClick={() => { setSel(i); setEdit(a); }}>
                 <td className="mono">{a.account_no}</td>
                 <td style={{ paddingLeft: 10 + (sort === 'no' ? (a.level - 1) * 16 : 0) }}>{a.name_th}{a.name_en && <span className="muted small"> · {a.name_en}</span>}</td>
                 <td className="mono muted">{a.parent_no}</td><td className="c">{a.level}</td><td>{GROUP_TH[a.account_group]}</td>
@@ -75,7 +75,7 @@ export function AccountsPage() {
       </div>
       <KeyHints keys={[['Ins', 'เพิ่ม'], ['Enter', 'แก้ไข'], ['Ctrl+G', 'เปลี่ยนเลขที่บัญชี'], ['Alt+D', 'ลบ'], ['↑↓', 'เลือก']]} />
       {tpl && <ChartTemplateDialog onClose={() => setTpl(false)} />}
-      {edit && <AccountForm acct={edit === 'new' ? null : edit} copyFrom={edit === 'new' ? copyFrom : null} all={accts.data ?? []} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); reload(); }} />}
+      {edit && <AccountForm key={edit === 'new' ? `new-${copyFrom?.id ?? ''}` : edit.id} acct={edit === 'new' ? null : edit} copyFrom={edit === 'new' ? copyFrom : null} onCopy={(a) => { setCopyFrom(a); setEdit('new'); }} all={accts.data ?? []} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); reload(); }} />}
       {renum && <RenumberDialog acct={renum} onClose={() => setRenum(null)} onDone={() => { setRenum(null); reload(); }} />}
       {del && <Confirm title="ลบบัญชี" danger okText="ลบ" text={`ลบบัญชี ${del.account_no} ${del.name_th} ?`} onClose={() => setDel(null)}
         onOk={() => api.del(`/api/v1/gl/accounts/${del.id}`).then(() => { toast('ลบบัญชีแล้ว'); setDel(null); reload(); }).catch((e) => { toastError(e); setDel(null); })} />}
@@ -95,7 +95,7 @@ export function nextFreeNo(no: string, used: Set<string>): string {
   return '';
 }
 
-export function AccountForm({ acct, all, onClose, onSaved, initialNo, copyFrom }: { acct: Account | null; all: Account[]; onClose: () => void; onSaved: (id: string) => void; initialNo?: string; copyFrom?: Account | null }) {
+export function AccountForm({ acct, all, onClose, onSaved, initialNo, copyFrom, onCopy }: { acct: Account | null; all: Account[]; onClose: () => void; onSaved: (id: string) => void; initialNo?: string; copyFrom?: Account | null; onCopy?: (a: Account) => void }) {
   const src = acct ? null : copyFrom ?? null;
   const [f, setF] = useState({
     account_no: acct?.account_no ?? initialNo ?? (src ? nextFreeNo(src.account_no, new Set(all.map((a) => a.account_no))) : ''), name_th: acct?.name_th ?? '', name_en: acct?.name_en ?? '', parent_id: acct?.parent_id ?? src?.parent_id ?? '',
@@ -120,7 +120,7 @@ export function AccountForm({ acct, all, onClose, onSaved, initialNo, copyFrom }
   const issue = (k: string) => (err as { issues?: Array<{ field?: string; message: string }> })?.issues?.find((i) => i.field === k)?.message;
   return (
     <Modal title={acct ? `แก้ไขบัญชี ${acct.account_no}` : src ? `เพิ่มบัญชี (คัดลอกจาก ${src.account_no} ${src.name_th})` : 'เพิ่มบัญชี'} onClose={onClose}
-      footer={<><button onClick={onClose}>ยกเลิก <kbd>Esc</kbd></button><button className="primary" onClick={save}>บันทึก <kbd>F9</kbd></button></>}>
+      footer={<>{acct && onCopy && <button style={{ marginRight: 'auto' }} onClick={() => onCopy(acct)} title="เปิดหน้าต่างเพิ่มบัญชี คัดลอกบัญชีคุม ระดับ หมวด ประเภท จากบัญชีนี้ (ไม่บันทึกที่แก้ในหน้าต่างนี้)">+ เพิ่มบัญชีใหม่จากบัญชีนี้</button>}<button onClick={onClose}>ยกเลิก <kbd>Esc</kbd></button><button className="primary" onClick={save}>บันทึก <kbd>F9</kbd></button></>}>
       <ErrorBox error={err} help="gl.accounts" />
       {src && <p className="hint">คัดลอกบัญชีคุม ระดับ หมวด ประเภท และแยกแผนกจาก {src.account_no} แล้ว — ป้อนชื่อบัญชี และตรวจเลขที่บัญชี (เลขที่หรือชื่อซ้ำกับบัญชีที่มีอยู่ บันทึกไม่ได้)</p>}
       <div className="form-grid">

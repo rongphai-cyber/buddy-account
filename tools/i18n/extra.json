@@ -9586,5 +9586,7 @@
  "แผงควบคุม › ผู้ใช้งานและสิทธิ์ › โปรแกรมที่เปิดได้": "Control panel › Users and Rights › Programs allowed",
  "ไม่มีสิทธิ์{0}ในเมนู \"{1}\" ({2}) — ติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์ (เมนู แผงควบคุม › ผู้ใช้งานและสิทธิ์)": "No permission to {0} in menu \"{1}\" ({2}) — ask your administrator for permission (menu Control panel › Users & Permissions)",
  "ไม่มีสิทธิ์พิมพ์/ส่งออก Excel ในเมนู \"{0}\" ({1}) — ติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์ (เมนู แผงควบคุม › ผู้ใช้งานและสิทธิ์)": "No right to print/export Excel in menu \"{0}\" ({1}) — ask the administrator for the right (Control panel › Users and Rights)",
- "— ให้ผู้ดูแลระบบของบริษัทติ๊ก \"โปรแกรมที่เปิดได้\" ให้คุณที่ แผงควบคุม › ผู้ใช้งานและสิทธิ์": "— ask your company administrator to tick \"Programs allowed\" for you at Control panel › Users and Rights"
+ "— ให้ผู้ดูแลระบบของบริษัทติ๊ก \"โปรแกรมที่เปิดได้\" ให้คุณที่ แผงควบคุม › ผู้ใช้งานและสิทธิ์": "— ask your company administrator to tick \"Programs allowed\" for you at Control panel › Users and Rights",
+ "เปิดหน้าต่างเพิ่มบัญชี คัดลอกบัญชีคุม ระดับ หมวด ประเภท จากบัญชีนี้ (ไม่บันทึกที่แก้ในหน้าต่างนี้)": "Opens Add account with the control account, level, group and type copied from this account (changes in this window are not saved)",
+ "+ เพิ่มบัญชีใหม่จากบัญชีนี้": "+ New account from this one"
 }
