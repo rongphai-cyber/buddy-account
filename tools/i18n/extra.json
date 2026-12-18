@@ -9554,5 +9554,12 @@
  "ไม่เปลี่ยน": "Don't replace",
  "ไม่เลือกทั้งหมด": "Select none",
  "ผังบัญชีสำเร็จรูป": "Ready-made charts",
- "เพิ่มชุดบัญชีตามประเภทธุรกิจ หรือเปลี่ยนผังทั้งชุด (ก่อนเริ่มใช้งานจริง)": "Add accounts by business type, or replace the whole chart (before going live)"
+ "เพิ่มชุดบัญชีตามประเภทธุรกิจ หรือเปลี่ยนผังทั้งชุด (ก่อนเริ่มใช้งานจริง)": "Add accounts by business type, or replace the whole chart (before going live)",
+ "คัดลอกบัญชีคุม ระดับ หมวด ประเภท จากแถวที่เลือก (แถบสี)": "Copies the control account, level, group and type from the highlighted row",
+ "คัดลอกบัญชีคุม ระดับ หมวด ประเภท และแยกแผนกจาก {0} แล้ว — ป้อนชื่อบัญชี และตรวจเลขที่บัญชี (เลขที่หรือชื่อซ้ำกับบัญชีที่มีอยู่ บันทึกไม่ได้)": "Control account, level, group, type and department setting copied from {0} — enter the account name and check the account number (a number or name that already exists cannot be saved)",
+ "ชื่อบัญชี \"{0}\" ซ้ำกับบัญชี {1} — แก้ชื่อไทยให้ต่างกัน แล้วบันทึกอีกครั้ง": "Account name \"{0}\" is the same as account {1} — change the Thai name, then save again",
+ "ซ้ำกับ {0}": "Same as {0}",
+ "เพิ่มบัญชี (คัดลอกจาก {0} {1})": "Add account (copied from {0} {1})",
+ "เลขที่บัญชี {0} มีอยู่แล้ว — เปลี่ยนเลขที่บัญชีเป็นเลขที่ยังไม่ใช้ แล้วบันทึกอีกครั้ง": "Account number {0} already exists — change it to an unused number, then save again",
+ "เลขนี้มีอยู่แล้ว": "This number already exists"
 }

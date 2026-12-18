@@ -15,7 +15,9 @@ export function AccountsPage() {
   const [q, setQ] = useState('');
   const [group, setGroup] = useState('');
   const [sort, setSort] = useState<'no' | 'name'>('no');
+  // เพิ่มบัญชี: คัดลอกบัญชีคุม/ระดับ/หมวด/ประเภท/แยกแผนกจากแถวที่เลือก (แถบสี) — HANDOFF 349
   const [edit, setEdit] = useState<Account | 'new' | null>(null);
+  const [copyFrom, setCopyFrom] = useState<Account | null>(null);
   const [renum, setRenum] = useState<Account | null>(null);
   const [del, setDel] = useState<Account | null>(null);
   const [sel, setSel] = useState(0);
@@ -29,7 +31,8 @@ export function AccountsPage() {
     return r;
   }, [accts.data, q, group, sort]);
   const cur = list[sel];
-  useHotkeys({ Insert: () => setEdit('new'), 'Alt+A': () => setEdit('new'), 'Alt+E': () => cur && setEdit(cur), 'Ctrl+G': () => cur && setRenum(cur), 'Alt+D': () => cur && setDel(cur) }, [cur]);
+  const add = () => { setCopyFrom(cur ?? null); setEdit('new'); };
+  useHotkeys({ Insert: add, 'Alt+A': add, 'Alt+E': () => cur && setEdit(cur), 'Ctrl+G': () => cur && setRenum(cur), 'Alt+D': () => cur && setDel(cur) }, [cur]);
   const reload = () => qc.invalidateQueries({ queryKey: ['accounts'] });
   return (
     <div className="page" data-tone="gl">
@@ -40,7 +43,7 @@ export function AccountsPage() {
               { key: 'account_group', label: 'หมวด', get: (r) => `${r.account_group} ${GROUP_TH[String(r.account_group)] ?? ''}`.trim() }, { key: 'is_control', label: 'ประเภท', get: (r) => (r.is_control ? 'บัญชีคุม' : 'บัญชีย่อย') },
               { key: 'use_department', label: 'แยกแผนก', get: (r) => (r.use_department ? 'ใช่' : '') }, { key: 'balance', label: 'ยอดคงเหลือ', type: 'money', optional: true }, { key: 'line_count', label: 'รายการ', type: 'int', optional: true },
               { key: 'status', label: 'สถานะ', get: (r) => (r.status === 'A' ? 'ใช้งาน' : 'เลิกใช้') }]} />
-          <button className="primary" onClick={() => setEdit('new')}>+ เพิ่มบัญชี <kbd>Ins</kbd></button>
+          <button className="primary" onClick={add} title="คัดลอกบัญชีคุม ระดับ หมวด ประเภท จากแถวที่เลือก (แถบสี)">+ เพิ่มบัญชี <kbd>Ins</kbd></button>
           <button disabled={!cur} onClick={() => cur && setRenum(cur)}>เปลี่ยนเลขที่บัญชี <kbd>Ctrl+G</kbd></button>
           <button onClick={() => setTpl(true)} title="เพิ่มชุดบัญชีตามประเภทธุรกิจ หรือเปลี่ยนผังทั้งชุด (ก่อนเริ่มใช้งานจริง)">ผังบัญชีสำเร็จรูป</button>
         </>} />
@@ -72,7 +75,7 @@ export function AccountsPage() {
       </div>
       <KeyHints keys={[['Ins', 'เพิ่ม'], ['Enter', 'แก้ไข'], ['Ctrl+G', 'เปลี่ยนเลขที่บัญชี'], ['Alt+D', 'ลบ'], ['↑↓', 'เลือก']]} />
       {tpl && <ChartTemplateDialog onClose={() => setTpl(false)} />}
-      {edit && <AccountForm acct={edit === 'new' ? null : edit} all={accts.data ?? []} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); reload(); }} />}
+      {edit && <AccountForm acct={edit === 'new' ? null : edit} copyFrom={edit === 'new' ? copyFrom : null} all={accts.data ?? []} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); reload(); }} />}
       {renum && <RenumberDialog acct={renum} onClose={() => setRenum(null)} onDone={() => { setRenum(null); reload(); }} />}
       {del && <Confirm title="ลบบัญชี" danger okText="ลบ" text={`ลบบัญชี ${del.account_no} ${del.name_th} ?`} onClose={() => setDel(null)}
         onOk={() => api.del(`/api/v1/gl/accounts/${del.id}`).then(() => { toast('ลบบัญชีแล้ว'); setDel(null); reload(); }).catch((e) => { toastError(e); setDel(null); })} />}
@@ -80,10 +83,23 @@ export function AccountsPage() {
   );
 }
 
-export function AccountForm({ acct, all, onClose, onSaved, initialNo }: { acct: Account | null; all: Account[]; onClose: () => void; onSaved: (id: string) => void; initialNo?: string }) {
+/** เลขที่ถัดไปที่ยังไม่ใช้ ในชุดเดียวกับบัญชีต้นแบบ (เช่น 4400-02 → 4400-09 เมื่อ -03 ถึง -08 มีแล้ว) · หาไม่ได้ = ว่าง */
+export function nextFreeNo(no: string, used: Set<string>): string {
+  const m = /^(.*?)(\d+)$/.exec(no);
+  if (!m) return '';
+  const [, head, digits] = m;
+  for (let n = Number(digits) + 1; String(n).length <= digits!.length; n++) {
+    const c = head + String(n).padStart(digits!.length, '0');
+    if (!used.has(c)) return c;
+  }
+  return '';
+}
+
+export function AccountForm({ acct, all, onClose, onSaved, initialNo, copyFrom }: { acct: Account | null; all: Account[]; onClose: () => void; onSaved: (id: string) => void; initialNo?: string; copyFrom?: Account | null }) {
+  const src = acct ? null : copyFrom ?? null;
   const [f, setF] = useState({
-    account_no: acct?.account_no ?? initialNo ?? '', name_th: acct?.name_th ?? '', name_en: acct?.name_en ?? '', parent_id: acct?.parent_id ?? '',
-    level: acct?.level ?? 1, account_group: acct?.account_group ?? '1', is_control: acct?.is_control ?? false, use_department: acct?.use_department ?? false, status: acct?.status ?? 'A',
+    account_no: acct?.account_no ?? initialNo ?? (src ? nextFreeNo(src.account_no, new Set(all.map((a) => a.account_no))) : ''), name_th: acct?.name_th ?? '', name_en: acct?.name_en ?? '', parent_id: acct?.parent_id ?? src?.parent_id ?? '',
+    level: acct?.level ?? src?.level ?? 1, account_group: acct?.account_group ?? src?.account_group ?? '1', is_control: acct?.is_control ?? src?.is_control ?? false, use_department: acct?.use_department ?? src?.use_department ?? false, status: acct?.status ?? 'A',
   });
   const [err, setErr] = useState<unknown>(null);
   const controls = all.filter((a) => a.is_control && a.id !== acct?.id);
@@ -103,13 +119,14 @@ export function AccountForm({ acct, all, onClose, onSaved, initialNo }: { acct: 
   useHotkeys({ F9: save, 'Ctrl+S': save }, [f]);
   const issue = (k: string) => (err as { issues?: Array<{ field?: string; message: string }> })?.issues?.find((i) => i.field === k)?.message;
   return (
-    <Modal title={acct ? `แก้ไขบัญชี ${acct.account_no}` : 'เพิ่มบัญชี'} onClose={onClose}
+    <Modal title={acct ? `แก้ไขบัญชี ${acct.account_no}` : src ? `เพิ่มบัญชี (คัดลอกจาก ${src.account_no} ${src.name_th})` : 'เพิ่มบัญชี'} onClose={onClose}
       footer={<><button onClick={onClose}>ยกเลิก <kbd>Esc</kbd></button><button className="primary" onClick={save}>บันทึก <kbd>F9</kbd></button></>}>
       <ErrorBox error={err} help="gl.accounts" />
+      {src && <p className="hint">คัดลอกบัญชีคุม ระดับ หมวด ประเภท และแยกแผนกจาก {src.account_no} แล้ว — ป้อนชื่อบัญชี และตรวจเลขที่บัญชี (เลขที่หรือชื่อซ้ำกับบัญชีที่มีอยู่ บันทึกไม่ได้)</p>}
       <div className="form-grid">
         <Field label="เลขที่บัญชี" req error={issue('account_no')} hint={acct ? 'เปลี่ยนเลขที่บัญชีใช้ Ctrl+G ที่หน้ารายการ' : undefined}><input value={f.account_no} readOnly={!!acct} onChange={(e) => setF({ ...f, account_no: e.target.value })} autoFocus={!acct} /></Field>
         <Field label="สถานะ"><select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="A">ใช้งาน</option><option value="I">เลิกใช้</option></select></Field>
-        <Field label="ชื่อไทย" req wide><input value={f.name_th} onChange={(e) => setF({ ...f, name_th: e.target.value })} autoFocus={!!acct} /></Field>
+        <Field label="ชื่อไทย" req wide error={issue('name_th')}><input value={f.name_th} onChange={(e) => setF({ ...f, name_th: e.target.value })} autoFocus={!!acct} /></Field>
         <Field label="ชื่ออังกฤษ" wide><input value={f.name_en} onChange={(e) => setF({ ...f, name_en: e.target.value })} /></Field>
         <Field label="บัญชีคุม" error={issue('parent_id')} hint="บังคับถ้าระดับมากกว่า 1 — ระดับและหมวดจะตั้งตามบัญชีคุม" wide>
           <select value={f.parent_id} onChange={(e) => setParent(e.target.value)}>

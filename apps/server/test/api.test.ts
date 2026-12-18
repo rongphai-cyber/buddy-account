@@ -103,6 +103,17 @@ describe('Buddy Account API (PGlite)', () => {
     const parent = (await call('GET', '/api/v1/gl/accounts')).body.find((a: { account_no: string }) => a.account_no === '1110-00');
     const ok = await call('POST', '/api/v1/gl/accounts', { account_no: '1111-99', name_th: 'เงินสดทดสอบ', parent_id: parent.id, level: parent.level + 1, account_group: '1', is_control: false });
     expect(ok.status).toBe(200);
+    // HANDOFF 349: เลขซ้ำ/ชื่อซ้ำ บันทึกไม่ได้ บอกวิธีแก้ (ช่องที่ผิด) · แก้อย่างอื่นของบัญชีเดิมได้แม้ชื่อเดิมซ้ำอยู่แล้ว
+    const base = { parent_id: parent.id, level: parent.level + 1, account_group: '1', is_control: false };
+    const dupNo = await call('POST', '/api/v1/gl/accounts', { ...base, account_no: '1111-99', name_th: 'เงินสดทดสอบสอง' });
+    expect([dupNo.status, dupNo.body.error.message, dupNo.body.error.issues?.[0]?.field]).toEqual([409, expect.stringMatching(/1111-99 มีอยู่แล้ว — เปลี่ยนเลขที่บัญชี/), 'account_no']);
+    const dupName = await call('POST', '/api/v1/gl/accounts', { ...base, account_no: '1111-98', name_th: '  เงินสดทดสอบ ' });
+    expect([dupName.status, dupName.body.error.message, dupName.body.error.issues?.[0]?.field]).toEqual([409, expect.stringMatching(/ซ้ำกับบัญชี 1111-99 — แก้ชื่อไทย/), 'name_th']);
+    const two = (await call('POST', '/api/v1/gl/accounts', { ...base, account_no: '1111-98', name_th: 'เงินสดทดสอบสอง' })).body.id;
+    expect((await call('PUT', `/api/v1/gl/accounts/${two}`, { ...base, account_no: '1111-98', name_th: 'เงินสดทดสอบ' })).status).toBe(409);
+    await sql`UPDATE gl_account SET name_th = 'เงินสดทดสอบ' WHERE id = ${two}`.execute(database.db);   // ชื่อซ้ำที่มีอยู่ก่อน (ข้อมูลเดิม)
+    expect((await call('PUT', `/api/v1/gl/accounts/${two}`, { ...base, account_no: '1111-98', name_th: 'เงินสดทดสอบ', name_en: 'Test cash 2' })).status).toBe(200);
+    expect((await call('DELETE', `/api/v1/gl/accounts/${two}`)).status).toBe(200);
   });
 
   it('rejects an unbalanced journal and a control account', async () => {

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { d, ZERO, addMonths, addDays } from '@buddy/core';
 import { branchOf } from '../docs/payments.js';
 import type { Db } from '../../db.js';
-import { badRequest, conflict, notFound, parse, requireCompany } from '../../http.js';
+import { AppError, badRequest, conflict, notFound, parse, requireCompany } from '../../http.js';
 import { checkOwned } from '../../owned.js';
 import { logActivity } from '../../audit.js';
 import { companySettings } from '../../company-template.js';
@@ -58,7 +58,8 @@ export function glRoutes(app: FastifyInstance, db: Db) {
     status: z.enum(['A', 'I']).default('A'),
   });
 
-  async function checkAccount(companyId: string, b: z.infer<typeof accountBody>, selfId?: string) {
+  /** ตรวจบัญชีก่อนบันทึก · checkName = ตรวจชื่อไทยซ้ำ (เพิ่มใหม่ หรือแก้ชื่อ — บัญชีเดิมที่ชื่อซ้ำอยู่แล้วแก้อย่างอื่นได้) HANDOFF 349 */
+  async function checkAccount(companyId: string, b: z.infer<typeof accountBody>, selfId?: string, checkName = true) {
     const mask = (await companySettings(db, companyId))['gl.account_mask'];
     if (typeof mask === 'string' && mask) {
       const re = new RegExp('^' + mask.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/9/g, '\\d').replace(/!/g, '.').replace(/X/gi, '[A-Za-z0-9]') + '$');
@@ -74,7 +75,12 @@ export function glRoutes(app: FastifyInstance, db: Db) {
       if (selfId && p.id === selfId) throw badRequest('บัญชีคุมเป็นตัวเองไม่ได้');
     }
     const dup = await db.selectFrom('gl_account').select('id').where('company_id', '=', companyId).where('account_no', '=', b.account_no).where('deleted_at', 'is', null).executeTakeFirst();
-    if (dup && dup.id !== selfId) throw conflict(`เลขที่บัญชี ${b.account_no} มีอยู่แล้ว`);
+    if (dup && dup.id !== selfId) throw new AppError(409, 'CONFLICT', `เลขที่บัญชี ${b.account_no} มีอยู่แล้ว — เปลี่ยนเลขที่บัญชีเป็นเลขที่ยังไม่ใช้ แล้วบันทึกอีกครั้ง`, [{ field: 'account_no', message: 'เลขนี้มีอยู่แล้ว' }]);
+    if (checkName) {
+      const same = await db.selectFrom('gl_account').select(['id', 'account_no']).where('company_id', '=', companyId).where('deleted_at', 'is', null)
+        .where(sql<boolean>`btrim(name_th) = ${b.name_th.trim()}`).executeTakeFirst();
+      if (same && same.id !== selfId) throw new AppError(409, 'CONFLICT', `ชื่อบัญชี "${b.name_th.trim()}" ซ้ำกับบัญชี ${same.account_no} — แก้ชื่อไทยให้ต่างกัน แล้วบันทึกอีกครั้ง`, [{ field: 'name_th', message: `ซ้ำกับ ${same.account_no}` }]);
+    }
   }
 
   app.post('/api/v1/gl/accounts', async (req) => {
@@ -93,7 +99,7 @@ export function glRoutes(app: FastifyInstance, db: Db) {
     const cur = await db.selectFrom('gl_account').selectAll().where('id', '=', id).where('company_id', '=', a.companyId).where('deleted_at', 'is', null).executeTakeFirst();
     if (!cur) throw notFound('บัญชี');
     if (b.account_no !== cur.account_no) throw badRequest('เปลี่ยนเลขที่บัญชีให้ใช้เมนู "เปลี่ยนเลขที่บัญชี" (Ctrl+G)');
-    await checkAccount(a.companyId, b, id);
+    await checkAccount(a.companyId, b, id, b.name_th.replace(/\s+/g, ' ').trim() !== cur.name_th.replace(/\s+/g, ' ').trim());
     if (cur.is_control && !b.is_control) {
       const kids = await db.selectFrom('gl_account').select('id').where('parent_id', '=', id).where('deleted_at', 'is', null).executeTakeFirst();
       if (kids) throw badRequest('บัญชีนี้มีบัญชีย่อยอยู่ เปลี่ยนเป็นบัญชีย่อยไม่ได้');
