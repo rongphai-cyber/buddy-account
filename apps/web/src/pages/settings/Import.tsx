@@ -17,7 +17,7 @@ const QUALITY_TH: Record<string, string> = {
 };
 
 /**
- * อื่น ๆ › นำเข้าจากระบบบัญชีอื่น (OT.IMPORT · HANDOFF 212 เจ้าของ 29/11/2569) — เลือกโปรแกรมต้นทางจาก IMPORT_SOURCES (@buddy/core)
+ * แผงควบคุม › นำเข้าจากระบบบัญชีอื่น (OT.IMPORT · HANDOFF 212 เจ้าของ 29/11/2569) — เลือกโปรแกรมต้นทางจาก IMPORT_SOURCES (@buddy/core)
  * เลือกแล้วจำในที่อยู่ ?from=<รหัส> · ผู้ดูแลระบบของกิจการใช้เอง เมื่อผู้ให้บริการเปิดสวิตช์ "นำเข้าจากระบบบัญชีอื่น" ให้ลูกค้ารายนั้นแล้ว (HANDOFF 213 · ปิด = ไม่มีเมนู)
  */
 export function ImportPage() {
@@ -27,7 +27,7 @@ export function ImportPage() {
   if (!me?.user.is_admin) return <div className="page"><div className="notebox">เฉพาะผู้ดูแลระบบ</div></div>;
   return (
     <div className="page" data-tone="home">
-      <PageHead eyebrow="อื่น ๆ › นำเข้าจากระบบบัญชีอื่น" title="นำเข้าจากระบบบัญชีอื่น"
+      <PageHead eyebrow="แผงควบคุม › นำเข้าจากระบบบัญชีอื่น" title="นำเข้าจากระบบบัญชีอื่น"
         lead="ย้ายข้อมูลจากโปรแกรมบัญชีที่ใช้อยู่เดิมมาเป็นบริษัทใหม่ใน Buddy Account — ไม่แก้ไขบริษัทที่มีอยู่และไม่แก้ไขแฟ้มของโปรแกรมเดิม" />
       <section className="card import-src">
         <h2>นำเข้าจากโปรแกรม:</h2>

@@ -26,6 +26,7 @@
 | รายงาน | Reports |
 | เริ่มระบบ | Setup |
 | อื่น ๆ | Others |
+| แผงควบคุม | Control panel (งานของผู้ดูแลระบบของลูกค้า — ไม่ใช้ Administrator) |
 | หน้าแรก | Home |
 | ค้นหาเมนู | Search menu |
 

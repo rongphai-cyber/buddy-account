@@ -50,7 +50,7 @@ export function PdpaPage() {
   const pending = reqs.data?.filter((r) => r.status === 'O').length;
   return (
     <div className="page" data-tone="settings">
-      <PageHead eyebrow="เริ่มระบบ › ความปลอดภัย" title="ข้อมูลส่วนบุคคล (PDPA)"
+      <PageHead eyebrow="แผงควบคุม › ความปลอดภัย" title="ข้อมูลส่วนบุคคล (PDPA)"
         lead={<>ข้อมูลบุคคลของ <b>{me?.company?.name_th}</b> — รับคำขอของเจ้าของข้อมูล (ขอดู ขอสำเนา ขอลบ) ภายใน 30 วัน · เอกสารบัญชี/ภาษีต้องเก็บ 5 ปี จึงลบได้เฉพาะข้อมูลติดต่อก่อนครบกำหนด</>}
         actions={tab === 'requests' && can('add') && <button className="primary" onClick={() => setNewReq({ kind: 'CUSTOMER', id: null, code: null })}>+ บันทึกคำขอ <kbd>Ins</kbd></button>} />
       <Tabs active={tab} onChange={setTab} tabs={[{ key: 'subjects', label: 'เจ้าของข้อมูล' }, { key: 'requests', label: 'ทะเบียนคำขอ', badge: pending || undefined }, { key: 'register', label: 'ทะเบียนข้อมูลส่วนบุคคล' }]} />

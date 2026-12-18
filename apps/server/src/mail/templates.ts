@@ -91,8 +91,8 @@ export function renderSignupMail(kind: SignupMailKind, d: SignupMailData): Mail 
       'Scan the QR code on the screen with the app, then enter the 6-digit code it shows. Two-factor authentication (2FA) is required for every user.', 'Keep the 10 backup codes somewhere safe. They let you sign in if you lose your phone.'];
     const rowsTh: Array<[string, string]> = [['กิจการ', d.business_name], ['รหัสผู้ใช้', d.username], ...(d.expires_on ? [['ทดลองใช้ถึง', formatDate(d.expires_on, 'B')] as [string, string]] : [])];
     const rowsEn: Array<[string, string]> = [['Business', d.business_name], ['Username', d.username], ...(d.expires_on ? [['Trial until', formatDateEn(d.expires_on)] as [string, string]] : [])];
-    const inviteTh = 'เพิ่มพนักงาน: เริ่มระบบ › ผู้ใช้งานและสิทธิ์ › เพิ่มผู้ใช้ › "ให้ผู้ใช้ตั้งรหัสผ่านเองจากลิงก์เชิญ" แล้วส่งลิงก์ให้พนักงานทาง LINE';
-    const inviteEn = 'To add staff: Setup › Users and Permissions › Add User. Leave "the user sets their own password from an invite link" selected, then send the invite link to the staff member (for example by LINE).';
+    const inviteTh = 'เพิ่มพนักงาน: แผงควบคุม › ผู้ใช้งานและสิทธิ์ › เพิ่มผู้ใช้ › "ให้ผู้ใช้ตั้งรหัสผ่านเองจากลิงก์เชิญ" แล้วส่งลิงก์ให้พนักงานทาง LINE';
+    const inviteEn = 'To add staff: Control panel › Users and Permissions › Add User. Leave "the user sets their own password from an invite link" selected, then send the invite link to the staff member (for example by LINE).';
     const th: Part = { title: 'อนุมัติใบสมัครแล้ว — เริ่มใช้งานได้เลย',
       html: [p(`เรียน คุณ${esc(d.contact_name)}`), table(rowsTh), button(home, 'เข้า Buddy Account'), p('<b>เข้าระบบครั้งแรก</b>'), list(stepsTh, true), p(esc(inviteTh)),
         p('<b>การเก็บข้อมูลเมื่อค้างชำระหรือเลิกใช้บริการ</b>'), list(RETENTION_TERMS)],

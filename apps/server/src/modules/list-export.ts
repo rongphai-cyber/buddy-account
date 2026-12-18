@@ -51,7 +51,7 @@ export function listExportRoutes(app: FastifyInstance, database: Database, rls: 
     const menu = exportMenuOf(b.api, b.params);
     if (!spec || !menu) throw badRequest('หน้าจอนี้ยังส่งออก Excel ไม่ได้ — แจ้งผู้พัฒนาโปรแกรม');
     const perm = await allowedFor(db, a, menu, 'print');
-    if (!perm.allowed) throw forbidden(`ไม่มีสิทธิ์พิมพ์/ส่งออก Excel ในเมนู "${LABEL.get(menu) ?? menu}" (${whyText(perm, a, menu, 'print')}) — ติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์ (เมนู อื่น ๆ › ผู้ใช้งานและสิทธิ์)`);
+    if (!perm.allowed) throw forbidden(`ไม่มีสิทธิ์พิมพ์/ส่งออก Excel ในเมนู "${LABEL.get(menu) ?? menu}" (${whyText(perm, a, menu, 'print')}) — ติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์ (เมนู แผงควบคุม › ผู้ใช้งานและสิทธิ์)`);
     if (perm.screenOnly) throw forbidden('สิทธิ์ของคุณพิมพ์ได้เฉพาะแสดงทางจอภาพ — ส่งออก Excel ไม่ได้ ติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์พิมพ์');
 
     const fetchRows = async (limit: number) => {

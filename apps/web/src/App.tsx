@@ -117,13 +117,13 @@ import { ProviderOnlinePage } from './pages/provider/OnlineUsers';
 /** หน้าในศูนย์ผู้ให้บริการที่มีเมนูของตัวเอง — ลิงก์ "ลูกค้าทั้งหมด" (/provider) ไม่ติดสถานะเลือก */
 const ownProviderPage = (p: string) => p.startsWith('/provider/actions') || p.startsWith('/provider/staff') || p.startsWith('/provider/online');
 
-export const TONE: Record<string, string> = { PU: 'purchase', SA: 'sales', FI: 'finance', 'FI.BK': 'bank', TX: 'tax', IC: 'inventory', GL: 'gl', PAY: 'payroll', RP: 'reports', SET: 'setup', AI: 'ai', OT: 'home' };
+export const TONE: Record<string, string> = { PU: 'purchase', SA: 'sales', FI: 'finance', 'FI.BK': 'bank', TX: 'tax', IC: 'inventory', GL: 'gl', PAY: 'payroll', RP: 'reports', SET: 'setup', AI: 'ai', OT: 'home', ADM: 'admin' };
 /**
  * ไอคอนเมนูหลัก — ชุดไอคอน WTS ของเจ้าของ (15/12/2569 · apps/web/public/icons/menu/*.webp 128px โปร่งใส)
  * ความหมายเดียวกันใช้ไอคอนเดียวกันทุกโปรแกรม WTS (docs/18) · เมนูที่ยังไม่มีไอคอนในชุด (ศูนย์ผู้ให้บริการ) ใช้สัญลักษณ์แทนจนกว่าเจ้าของส่งไอคอนมา
  */
 const ICON: Record<string, string> = { PU: 'purchases', SA: 'sales', FI: 'finance', 'FI.BK': 'bank', TX: 'tax', IC: 'inventory', GL: 'accounting', PAY: 'payroll', RP: 'reports', SET: 'system-setup', OT: 'others' };
-const ICON_FALLBACK: Record<string, string> = { PV: '🛎️', AI: '✨' };
+const ICON_FALLBACK: Record<string, string> = { PV: '🛎️', AI: '✨', ADM: '🎛️' };
 /** ไอคอนในกล่องสีพาสเทลของเมนู · alt ว่าง (ชื่อเมนูอยู่ที่ aria-label ของปุ่ม) */
 function MenuIcon({ name, fallback = '•' }: { name?: string; fallback?: string }) {
   if (!name) return <span className="hot" aria-hidden="true">{fallback}</span>;
@@ -469,7 +469,7 @@ function MenuEntry({ it, me }: { it: MenuItem; me: Me | null | undefined }) {
   const st = it.route ? menuState(it.code, me) : null;
   // ไม่มีสิทธิ์: แสดงจาง ชี้/กดแล้วบอกเหตุผล (ไม่เปิดหน้า)
   if (st?.state === 'off') {
-    const tell = (el: HTMLElement) => toast(`${it.label}: ${st.why} — ขอสิทธิ์จากผู้ดูแลระบบ (อื่น ๆ › ผู้ใช้งานและสิทธิ์)`, 'warn', el);
+    const tell = (el: HTMLElement) => toast(`${it.label}: ${st.why} — ขอสิทธิ์จากผู้ดูแลระบบ (แผงควบคุม › ผู้ใช้งานและสิทธิ์)`, 'warn', el);
     return <span className="sub-item no-right" role="link" aria-disabled="true" tabIndex={0} title={st.why} onClick={(e) => tell(e.currentTarget)}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tell(e.currentTarget); } }}>{it.label}<span className="lock" aria-hidden="true">🔒</span></span>;
   }

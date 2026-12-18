@@ -786,7 +786,7 @@ export function companyRoutes(app: FastifyInstance, database: Database) {
     const demo = await tenantIsDemo(db, id);
     const sameOrMasked = (v: string | null | undefined) => !v || v.toLowerCase() === (cur.contact_email ?? '').toLowerCase() || (!!cur.contact_email && v === maskEmail(cur.contact_email));
     const samePhone = (v: string | null | undefined) => !v || v === (cur.contact_phone ?? '') || (!!cur.contact_phone && v === maskPhone(cur.contact_phone));
-    if (!demo && (!sameOrMasked(b.contact_email) || !samePhone(b.contact_phone))) throw forbidden(`อีเมล/โทรศัพท์ผู้ติดต่อของลูกค้าจริง (${cur.code}) ผู้ให้บริการเปลี่ยนไม่ได้ — ผู้ดูแลระบบของลูกค้าเปลี่ยนเองที่ เริ่มระบบ › ผู้ใช้งานและสิทธิ์ (HANDOFF 204)`);
+    if (!demo && (!sameOrMasked(b.contact_email) || !samePhone(b.contact_phone))) throw forbidden(`อีเมล/โทรศัพท์ผู้ติดต่อของลูกค้าจริง (${cur.code}) ผู้ให้บริการเปลี่ยนไม่ได้ — ผู้ดูแลระบบของลูกค้าเปลี่ยนเองที่ แผงควบคุม › ผู้ใช้งานและสิทธิ์ (HANDOFF 204)`);
     if (!demo) { b.contact_email = cur.contact_email; b.contact_phone = cur.contact_phone; }
     // ลูกค้าข้อมูลตัวอย่าง: เปลี่ยน = จดเวลา + แจ้งอีเมลเดิม
     const emailChanged = (cur.contact_email ?? '').toLowerCase() !== (b.contact_email ?? '').toLowerCase();

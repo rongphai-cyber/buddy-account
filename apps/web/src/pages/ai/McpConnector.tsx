@@ -116,7 +116,7 @@ function AdminSettings({ s, onSaved }: { s: Status; onSaved: () => void }) {
       <h2>ตั้งค่า (เฉพาะผู้ดูแลระบบ)</h2>
       <ErrorBox error={err} />
       <label className="check mcp-enable"><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /> <span><b>เปิดให้เชื่อมแอป AI ภายนอก</b> ในบริษัทนี้ (ปิด = ทุกการเชื่อมต่อของบริษัทนี้ถูกยกเลิกทันที)</span></label>
-      <p className="hint">ผู้ที่เชื่อมได้: ผู้ดูแลระบบ (กลุ่ม ADMIN) ได้เสมอ · กลุ่มอื่นติ๊กให้ด้านล่าง (หรือให้รายคนที่ อื่น ๆ › ผู้ใช้งานและสิทธิ์ เมนู "เชื่อมแอป AI ภายนอก" ช่องอ่าน) — ติ๊กที่นี่ไม่เปลี่ยนสิทธิ์เมนูอื่นของกลุ่ม</p>
+      <p className="hint">ผู้ที่เชื่อมได้: ผู้ดูแลระบบ (กลุ่ม ADMIN) ได้เสมอ · กลุ่มอื่นติ๊กให้ด้านล่าง (หรือให้รายคนที่ แผงควบคุม › ผู้ใช้งานและสิทธิ์ เมนู "เชื่อมแอป AI ภายนอก" ช่องอ่าน) — ติ๊กที่นี่ไม่เปลี่ยนสิทธิ์เมนูอื่นของกลุ่ม</p>
       {s.groups.length ? <div className="mcp-groups">
         {s.groups.map((g) => (
           <label key={g.id} className="check"><input type="checkbox" disabled={!enabled} checked={groups.has(g.id)}

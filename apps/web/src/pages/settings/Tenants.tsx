@@ -123,7 +123,7 @@ function TenantForm({ t, onClose, onSaved }: { t: Tenant | null; onClose: () => 
             : <>ระงับโดยไม่นับวันลบข้อมูล — ผู้ใช้ทุกคนของลูกค้าเข้าระบบไม่ได้จนกว่าจะเปลี่ยนเป็น "ใช้งาน"</>}</div>}
           <Field label="ชื่อลูกค้า" req wide><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           {/* HANDOFF 204 C3: ลูกค้าจริงที่สร้างแล้ว = ผู้ให้บริการเปลี่ยนอีเมล/โทรผู้ติดต่อไม่ได้ (แสดงแบบปิดบัง) */}
-          <Field label="อีเมลผู้ติดต่อ" req={!t && !f.is_demo} hint={t && !t.is_demo ? 'ผู้ดูแลระบบของลูกค้าเปลี่ยนเองที่ เริ่มระบบ › ผู้ใช้งานและสิทธิ์ — ผู้ให้บริการเปลี่ยนไม่ได้' : !t ? 'ลิงก์ตั้งรหัสผ่านของผู้ดูแลคนแรกส่งไปที่อีเมลนี้' : undefined}>
+          <Field label="อีเมลผู้ติดต่อ" req={!t && !f.is_demo} hint={t && !t.is_demo ? 'ผู้ดูแลระบบของลูกค้าเปลี่ยนเองที่ แผงควบคุม › ผู้ใช้งานและสิทธิ์ — ผู้ให้บริการเปลี่ยนไม่ได้' : !t ? 'ลิงก์ตั้งรหัสผ่านของผู้ดูแลคนแรกส่งไปที่อีเมลนี้' : undefined}>
             <input value={f.contact_email} readOnly={!!t && !t.is_demo} onChange={(e) => setF({ ...f, contact_email: e.target.value })} /></Field>
           <Field label="โทรศัพท์"><input value={f.contact_phone} readOnly={!!t && !t.is_demo} onChange={(e) => setF({ ...f, contact_phone: e.target.value })} /></Field>
           <Field label="หมดอายุ"><DateInput value={f.expires_on} onChange={(v) => setF({ ...f, expires_on: v })} /></Field>

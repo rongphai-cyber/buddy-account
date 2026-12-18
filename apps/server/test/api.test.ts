@@ -4731,6 +4731,37 @@ describe('Buddy Account API (PGlite)', () => {
     await syncMenus(database.db);
     expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_permission WHERE subject_id = ${grp} AND deleted_at IS NULL`.execute(database.db)).rows[0]!.n).toBe(4);
   });
+  it('menu move (HANDOFF 348): new group แผงควบคุม takes admin work from เริ่มระบบ and อื่น ๆ; every user keeps the same rights per menu', async () => {
+    const id = async (code: string) => (await sql<{ id: string; parent_id: string | null }>`SELECT id, parent_id FROM sys_menu WHERE code = ${code} AND deleted_at IS NULL`.execute(database.db)).rows[0];
+    const set = (await id('SET'))!.id, ot = (await id('OT'))!.id;
+    const FROM_SET = ['SET.SEC', 'SET.COS', 'SET.NEWCO', 'SET.API', 'SET.PDPA', 'SET.PVLOG'];
+    // จำลองโครงเดิม: 6 เมนูอยู่ใต้ เริ่มระบบ · นำเข้าจากระบบบัญชีอื่นอยู่ใต้ อื่น ๆ · ยังไม่มีกลุ่ม แผงควบคุม
+    for (const c of FROM_SET) await sql`UPDATE sys_menu SET parent_id = ${set} WHERE code = ${c}`.execute(database.db);
+    await sql`UPDATE sys_menu SET parent_id = ${ot} WHERE code = 'OT.IMPORT'`.execute(database.db);
+    await sql`UPDATE sys_menu SET deleted_at = now(), code = code || '-old' WHERE code = 'ADM'`.execute(database.db);
+    const tenant_id = (await call('GET', '/api/v1/tenants')).body.find((t: { code: string }) => t.code === 'DEFAULT').id;
+    const grp = (await call('POST', '/api/v1/user-groups', { code: 'SETUP348', name: 'ตั้งค่าได้ อื่น ๆ ไม่ได้', tenant_id })).body.id;
+    const put = (menu: string, v: string) => sql`INSERT INTO sys_permission (company_id, subject_type, subject_id, menu_id, can_read, can_add, can_edit, can_cancel, can_delete, can_print, can_approve)
+      VALUES (${companyId}, 'G', ${grp}, ${menu}, ${v}, ${v}, ${v}, ${v}, ${v}, ${v}, ${v})`.execute(database.db);
+    await put(set, 'Y'); await put(ot, 'N');
+    // ตั้งเองที่เมนูแล้ว = ไม่ทับ
+    await put((await id('SET.PDPA'))!.id, 'N');
+    await syncMenus(database.db);
+    const adm = (await id('ADM'))!;
+    expect(adm.parent_id).toBeNull();
+    for (const c of [...FROM_SET, 'OT.IMPORT']) expect((await id(c))!.parent_id, c).toBe(adm.id);
+    for (const c of ['SET.CO', 'SET.DEVICE', 'SET.YEARFIX']) expect((await id(c))!.parent_id, c).toBe(set);
+    expect((await id('OT.LOG'))!.parent_id).toBe(ot);
+    const rows = (await sql<{ code: string; can_read: string }>`SELECT m.code, p.can_read FROM sys_permission p JOIN sys_menu m ON m.id = p.menu_id
+      WHERE p.subject_id = ${grp} AND p.deleted_at IS NULL ORDER BY m.code`.execute(database.db)).rows;
+    expect(rows.map((r) => `${r.code}:${r.can_read}`)).toEqual(['OT:N', 'OT.IMPORT:N', 'SET:Y', 'SET.API:Y', 'SET.COS:Y', 'SET.NEWCO:Y', 'SET.PDPA:N', 'SET.PVLOG:Y', 'SET.SEC:Y']);
+    await syncMenus(database.db);
+    expect((await sql<{ n: number }>`SELECT count(*)::int AS n FROM sys_permission WHERE subject_id = ${grp} AND deleted_at IS NULL`.execute(database.db)).rows[0]!.n).toBe(rows.length);
+    // ตารางสิทธิ์: กลุ่มใหม่อยู่ระดับบนสุด เมนูข้างในระดับถัดไป
+    const menus = (await call('GET', '/api/v1/permissions/menus')).body as Array<{ code: string; depth: number; group: boolean }>;
+    expect(menus.find((m) => m.code === 'ADM')).toMatchObject({ depth: 1, group: true });
+    expect(menus.find((m) => m.code === 'SET.SEC')).toMatchObject({ depth: 2 });
+  });
   it('documents refuse department/salesperson/warehouse/unit/ship-to/bank/payment method/journal book ids of another company (กติกาข้อ 7)', async () => {
     await call('POST', '/api/v1/auth/select', { company_id: companyId });
     // ข้อมูลหลักของบริษัทอื่น — FK ผ่านแต่ต้องไม่ถูกบันทึกลงเอกสารของบริษัทนี้

@@ -26,7 +26,7 @@ export function CompanyPage() {
   const qc = useQueryClient();
   const { refresh, me } = useSession();
   const nav = useNavigate();
-  // HANDOFF 201: แท็บ "บริษัททั้งหมด / ลบบริษัท" ย้ายไปเมนู เริ่มระบบ › บริษัททั้งหมด / ลบบริษัท (เฉพาะผู้ดูแลระบบ) — ลิงก์เดิม #companies ไปที่ใหม่
+  // HANDOFF 201: แท็บ "บริษัททั้งหมด / ลบบริษัท" ย้ายไปเมนู แผงควบคุม › บริษัททั้งหมด / ลบบริษัท (เฉพาะผู้ดูแลระบบ) — ลิงก์เดิม #companies ไปที่ใหม่
   const { hash } = useLocation();
   useEffect(() => { if (hash === '#companies') nav('/settings/companies', { replace: true }); }, [hash, nav]);
   const q = useQuery({ queryKey: ['company'], queryFn: () => api.get<Co>('/api/v1/company') });

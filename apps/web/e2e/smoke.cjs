@@ -1119,10 +1119,29 @@ require('fs').mkdirSync(OUT, { recursive: true });
       await shot(`15w-settle-now-${k.api}`);
     }
   });
-  await step('HANDOFF 212: อื่น ๆ › นำเข้าจากระบบบัญชีอื่น — menu names no program · choose the source program · Express shows its steps (nothing uploaded)', async () => {
-    await page.goto(BASE + '/'); await page.waitForSelector('#menu-OT .menu-head', { timeout: 15000 });
-    await page.click('#menu-OT .menu-head');
-    const link = page.locator('#menu-OT .sub a[href="/admin/import"]');
+  await step('HANDOFF 348: แผงควบคุม — admin work in its own group (users, companies, keys, PDPA, provider actions, import); not under เริ่มระบบ / อื่น ๆ', async () => {
+    const ADM = ['/settings/users', '/settings/companies', '/companies/new', '/admin/import', '/settings/api-keys', '/settings/pdpa', '/settings/provider-actions'];
+    await page.goto(BASE + '/'); await page.waitForSelector('#menu-ADM .menu-head', { timeout: 15000 });
+    const head = (await page.locator('#menu-ADM .menu-head .lbl').innerText()).trim();
+    if (head !== 'แผงควบคุม') throw new Error('group name ' + JSON.stringify(head));
+    await page.click('#menu-ADM .menu-head');
+    await page.waitForSelector('#menu-ADM .sub a', { timeout: 10000 });
+    const hrefs = await page.locator('#menu-ADM .sub a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    const stray = hrefs.filter((h) => !ADM.includes(h));
+    if (stray.length) throw new Error('not admin work in แผงควบคุม: ' + stray.join(' '));
+    for (const h of ['/settings/users', '/settings/companies', '/companies/new', '/settings/provider-actions']) if (!hrefs.includes(h)) throw new Error('missing ' + h + ' in ' + hrefs.join(' '));
+    await shot('15u-348-admin-group');
+    for (const g of ['SET', 'OT']) {
+      await page.click(`#menu-${g} .menu-head`);
+      await page.waitForSelector(`#menu-${g} .sub a`, { timeout: 10000 });
+      const left = await page.locator(`#menu-${g} .sub a`).evaluateAll((as, adm) => as.map((a) => a.getAttribute('href')).filter((h) => adm.includes(h)), ADM);
+      if (left.length) throw new Error(`still under ${g}: ${left.join(' ')}`);
+    }
+  });
+  await step('HANDOFF 212: แผงควบคุม › นำเข้าจากระบบบัญชีอื่น — menu names no program · choose the source program · Express shows its steps (nothing uploaded)', async () => {
+    await page.goto(BASE + '/'); await page.waitForSelector('#menu-ADM .menu-head', { timeout: 15000 });
+    await page.click('#menu-ADM .menu-head');
+    const link = page.locator('#menu-ADM .sub a[href="/admin/import"]');
     await link.waitFor({ timeout: 10000 });
     const label = (await link.innerText()).trim();
     if (label !== 'นำเข้าจากระบบบัญชีอื่น') throw new Error('menu label ' + JSON.stringify(label));

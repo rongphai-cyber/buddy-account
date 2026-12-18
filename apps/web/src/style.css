@@ -45,6 +45,8 @@
 [data-tone='link'] { --tone: #2f86a6; }
 [data-tone='ai'] { --tone: #a3559b; }
 [data-tone='setup'] { --tone: #8a7357; }
+/* แผงควบคุม (HANDOFF 348) — งานของผู้ดูแลระบบของลูกค้า */
+[data-tone='admin'] { --tone: #5f7f3e; }
 [data-tone='home'] { --tone: var(--accent); }
 
 * { box-sizing: border-box; }

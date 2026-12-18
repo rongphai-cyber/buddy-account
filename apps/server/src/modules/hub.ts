@@ -114,7 +114,7 @@ export function hubRoutes(app: FastifyInstance, db: Db, cfg: Config) {
     if (!tenantId) throw new AppError(403, 'SSO_NO_TENANT', 'บัตรผ่านนี้ไม่ได้ออกจากบริษัทของลูกค้า — เลือกบริษัทของลูกค้าใน Buddy แล้วกดเปิด WTS-HR ใหม่');
     if (!who.isPlatform && who.tenantId !== tenantId) throw new AppError(401, 'SSO_INVALID', `บัตรผ่านไม่ตรงกับลูกค้าของผู้ใช้ — ${again}`);
     await requireDemoForProvider(db, who, tenantId);
-    if (!userCanOpen(normalizeAppAccess(u.app_access), 'hr', isAdmin)) throw forbidden(`ผู้ดูแลระบบยังไม่ให้สิทธิ์คุณเปิด ${HUB_APPS.hr.name} — ขอสิทธิ์จากผู้ดูแลระบบของบริษัท (อื่น ๆ › ผู้ใช้งานและสิทธิ์ › โปรแกรมที่เปิดได้)`);
+    if (!userCanOpen(normalizeAppAccess(u.app_access), 'hr', isAdmin)) throw forbidden(`ผู้ดูแลระบบยังไม่ให้สิทธิ์คุณเปิด ${HUB_APPS.hr.name} — ขอสิทธิ์จากผู้ดูแลระบบของบริษัท (แผงควบคุม › ผู้ใช้งานและสิทธิ์ › โปรแกรมที่เปิดได้)`);
     const mod = tenantModuleStatus(await tenantRows(db, tenantId), today()).find((x) => x.key === 'hr');
     if (!mod?.active) throw forbidden(`ลูกค้านี้ยังไม่ได้เปิดใช้ ${HUB_APPS.hr.name} หรือหมดอายุแล้ว — ติดต่อผู้ให้บริการ`);
     const tenant = await db.selectFrom('sys_tenant').select(['code', 'name']).where('id', '=', tenantId).where('deleted_at', 'is', null).executeTakeFirst();
@@ -197,7 +197,7 @@ export function hubRoutes(app: FastifyInstance, db: Db, cfg: Config) {
     const m = tenantModuleStatus(rows, today()).find((x) => x.key === key)!;
     const url = rows.find((r) => r.module_key === key)?.app_url ?? null;
     const tile = hubTileState(key, m, url);
-    if (!userCanOpen(a.apps, key, a.isAdmin)) throw forbidden(`ผู้ดูแลระบบยังไม่ให้สิทธิ์คุณเปิด ${hub.name} — ขอสิทธิ์จากผู้ดูแลระบบของบริษัท (อื่น ๆ › ผู้ใช้งานและสิทธิ์ › โปรแกรมที่เปิดได้)`);
+    if (!userCanOpen(a.apps, key, a.isAdmin)) throw forbidden(`ผู้ดูแลระบบยังไม่ให้สิทธิ์คุณเปิด ${hub.name} — ขอสิทธิ์จากผู้ดูแลระบบของบริษัท (แผงควบคุม › ผู้ใช้งานและสิทธิ์ › โปรแกรมที่เปิดได้)`);
     if (tile.status !== 'active') throw forbidden(tile.reason ?? `เปิด ${hub.name} ไม่ได้`);
     if (!url) throw new AppError(409, 'APP_URL_MISSING', tile.reason!);
     const bad = appUrlProblem(url);
